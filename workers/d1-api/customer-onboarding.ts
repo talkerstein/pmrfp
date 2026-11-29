@@ -10,6 +10,7 @@ import { D1ApiError, RFP_SLUG, UUID, type D1Binding, type D1Statement } from "..
 import { isUsState } from "../../src/lib/geo";
 import { scoreOrgRisk, statusFromRisk, type OrgRiskInput } from "../../src/lib/spam/org-risk";
 import { companyProfileSchema, signUpSchema } from "../../src/lib/validations";
+import { personNameSchema } from "../../src/lib/registration/person-name";
 import { customerAppAuthority } from "./customer-signup";
 import type { UserRole } from "../../src/types/db";
 
@@ -29,6 +30,8 @@ const company = companyProfileSchema.pick({
 }).strict();
 const inputSchema = z.strictObject({
   lang: z.enum(["en", "fr", "es"]),
+  /** The person behind the account (onboarding asks for it; older forms send none). */
+  fullName: personNameSchema.optional(),
   marketing: z.boolean(),
   weeklyEmail: z.boolean().optional(),
   browsing: z.boolean(),
@@ -161,7 +164,8 @@ export async function completeCustomerOnboarding(db: D1Binding, userId: string, 
     }
   }
   writes.push(
-    db.prepare("UPDATE users_profile SET onboarding_completed=1,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(userId),
+    db.prepare(`UPDATE users_profile SET onboarding_completed=1,full_name=coalesce(?,full_name),
+      updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?`).bind(parsed.data.fullName ?? null, userId),
     db.prepare("UPDATE digest_subscribers SET user_id=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE email_key=lower(?) AND user_id IS NULL").bind(userId, profile.email),
     db.prepare(`INSERT INTO signup_attribution (user_id,org_id,role,lang) VALUES(?,?,?,?)
       ON CONFLICT(user_id) DO UPDATE SET org_id=coalesce(excluded.org_id,signup_attribution.org_id)`)
