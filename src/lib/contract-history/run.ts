@@ -93,10 +93,16 @@ export async function runAwardHistory(request: Request, group: HistoryGroup): Pr
         entry.written = written;
         if (d1) {
           const after = await countSourceRows(db, "award_history", source.key);
+          // SEAO's dataset page can sit behind a bot challenge; the saved file list then brings nothing new.
+          const savedList = (extra as { fileList?: string }).fileList === "saved";
           health.push({
-            feed: source.key, job, country: source.country, status: "ok", seen: rows.length,
+            feed: source.key, job, country: source.country, status: savedList ? "partial" : "ok", seen: rows.length,
             ...splitWritten(written.upserted, before, after), removed: 0,
-            note: invalid ? `${invalid} rows failed validation and were skipped` : null, ms: Date.now() - started,
+            note: [
+              savedList ? "dataset page unreadable: read the saved file list, so no new weeks" : null,
+              invalid ? `${invalid} rows failed validation and were skipped` : null,
+            ].filter(Boolean).join("; ") || null,
+            ms: Date.now() - started,
           });
         }
       } else {

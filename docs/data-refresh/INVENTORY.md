@@ -84,13 +84,18 @@ If only one of the two D1 flags were set, the other group would fall back to Sup
 
 What it shows:
 - **SEAO answered from here.** Seven requests reached donneesquebec.ca without a block. ❓ Whether the VPS's IP gets through.
-- **Toronto awards gave 0 recent construction awards** (the code keeps awards from a recent window only). 🟡 The City's file may be lagging. With a minimum of 10, the job reports "partial" and archives nothing, which `/admin/feed-health` will now show.
-- **Manitoba capital has no dollar values** on any of its 818 rows. 🟡 Worth a look before featuring them.
+- **Toronto awards gave 0. Cause found ✅:** the City changed its awards CSV. It has no "Successful Supplier" column any more, and the winners sit as JSON inside the "Award" cell, with the value often in `Initial_Contract_Val`. All 7,851 rows use the new format. Both the tender source (`toronto-awards`) and award history (`ca-toronto-awards`) read the old column, so they silently kept nothing.
+  - **Fixed in the follow-up PR.** On the same file, the board gets 38 Toronto award listings (was 0), e.g. Orin Contractors, $11,618,750, Dec 18, 2025.
+  - Award history gets 84 rows from the last year.
+  - Individuals' names are left out, as on the supplier pages.
+- **Manitoba capital has no dollar values** on its 818 rows. By design ✅: it is the provincial highway capital plan, which publishes no value per project. The code says so on every row.
 - Not probed (large or slow): SAM.gov, SCBO, UNC, COMMBUYS, the award-history jobs, and major-projects core/local/corridor. Dev's dry-run commands in `DEV-SWITCH-ON.md` step 4 cover them from the VPS.
 
 ## Found while checking (risks, not all fixed here)
 
-1. **SEAO can fail silently.** If Québec's firewall blocks the file listing, both SEAO importers fall back to a saved file list (newest week Oct 5 to 11, 2026). They re-read old weeks, add nothing, and report "ok". 🟡 Watch SEAO's `rows_added` on `/admin/feed-health`. ❓ Whether the VPS is blocked.
+1. **SEAO behind a bot challenge.** If Québec's firewall blocks the dataset page, both SEAO importers fall back to a saved file list (newest week Oct 5 to 11, 2026). For tenders that was worse than silent: re-reading old weeks would make newer SEAO listings look "gone from the feed" and archive them.
+   - **Fixed in the follow-up PR.** The tender run now fails for SEAO and touches nothing when the page is unreadable and the saved list is more than 14 days old. Award history reports "partial" with the reason.
+   - ❓ Whether the VPS is blocked. From a home connection the page answered on Nov 29.
 2. **Tender imports do not clear page caches.** The D1 board picks up new rows through the board revision triggers (`deploy/vps/customer-board-revision.sql`). 🟡 Award-history pages refresh only in memory.
 3. **Toronto planned-procurements reader ignores CKAN's `success` flag.** An error page reads as zero rows. Zero rows delete nothing, and the new shrink guard covers a partial read. ✅ (test)
 4. **Licences not yet confirmed for public display:** the ArcGIS permit cities (`licenceChecked:false`), Toronto non-competitive contracts ("not specified" on CKAN), TxDOT (no licence stated), several US Socrata feeds ("unconfirmed"). They were already importing before the move; counsel should confirm before any marketing push.

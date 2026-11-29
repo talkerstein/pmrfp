@@ -125,6 +125,45 @@ export function parseAmount(v: string | undefined): number | null {
   return Math.round(n * 100) / 100;
 }
 
+export interface AwardedSupplier {
+  supplier: string;
+  /** Raw amount text, e.g. "771,931.57" (parse with parseAmount). */
+  amount: string;
+  date: string | null;
+}
+
+/**
+ * The City's awards CSV no longer has a "Successful Supplier" column (seen
+ * 2026-11-29: all 7,851 rows). The "Award" cell now holds every winner as
+ * JSON text that is itself JSON-encoded:
+ *   "[{\"Award_Amount\": \"771,931.57\", \"Date_Awarded\": \"2012-10-04\", \"Successful_Bidder\": \"…\", …}]"
+ * Returns the winners, or null when the cell is not that format (the older
+ * CSV kept a plain amount here and the supplier in its own column).
+ */
+export function parseAwardCell(cell: string | undefined): AwardedSupplier[] | null {
+  const text = (cell ?? "").trim();
+  if (!text.startsWith("[") && !text.startsWith('"')) return null;
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+    if (typeof value === "string") value = JSON.parse(value);
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(value)) return null;
+  return value.flatMap((item): AwardedSupplier[] => {
+    if (!item || typeof item !== "object") return [];
+    const o = item as Record<string, unknown>;
+    const supplier = typeof o.Successful_Bidder === "string" ? o.Successful_Bidder.trim().replace(/\s+/g, " ") : "";
+    if (!supplier) return [];
+    // Recent rows often leave Award_Amount empty and give the contract value as Initial_Contract_Val.
+    const raw = [o.Award_Amount, o.Initial_Contract_Val].find((v) => v != null && String(v).trim() !== "");
+    const amount = raw == null ? "" : String(raw).replace(/\s*CAD\s*$/i, "").trim();
+    const date = [o.Date_Awarded, o.AwardedDate].find((d): d is string => typeof d === "string" && /^\d{4}-\d{2}-\d{2}/.test(d));
+    return [{ supplier, amount, date: date?.slice(0, 10) ?? null }];
+  });
+}
+
 export interface TorontoRow extends TorontoAward {
   supplier: string;
 }
@@ -148,21 +187,24 @@ export function rowsFromCsv(text: string): TorontoRow[] {
   const get = (r: string[], i: number) => (i >= 0 ? (r[i] ?? "").trim() : "");
   const out: TorontoRow[] = [];
   for (const r of body) {
-    const supplier = get(r, c.supplier).replace(/\s+/g, " ");
-    if (!supplier) continue;
-    const date = get(r, c.date);
+    const rawDate = get(r, c.date);
+    const date = /^\d{4}-\d{2}-\d{2}/.test(rawDate) ? rawDate.slice(0, 10) : null;
+    const named = get(r, c.supplier).replace(/\s+/g, " ");
+    // Old CSV: one supplier column + a plain amount. Current CSV: winners as JSON in "Award".
+    const winners = named
+      ? [{ supplier: named, amount: parseAmount(get(r, c.amount)), date }]
+      : (parseAwardCell(get(r, c.amount)) ?? []).map((w) => ({ supplier: w.supplier, amount: parseAmount(w.amount), date: date ?? w.date }));
+    if (!winners.length) continue;
     const wards = get(r, c.wards);
-    out.push({
-      supplier,
+    const shared = {
       doc: get(r, c.doc),
       type: get(r, c.type),
       category: get(r, c.category).replace(/&/g, "and").replace(/\s+/g, " "),
-      amount: parseAmount(get(r, c.amount)),
-      date: /^\d{4}-\d{2}-\d{2}/.test(date) ? date.slice(0, 10) : null,
       division: get(r, c.division),
       description: get(r, c.description).replace(/\s+/g, " "),
       wards: wards ? wards.split(",").filter((w) => /ward/i.test(w)).length : 0,
-    });
+    };
+    for (const w of winners) out.push({ ...shared, supplier: w.supplier, amount: w.amount, date: w.date });
   }
   return out;
 }

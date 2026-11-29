@@ -23,6 +23,7 @@ export const TORONTO_OPEN_URL =
 export const TORONTO_PORTAL_URL =
   "https://www.toronto.ca/business-economy/doing-business-with-the-city/searching-bidding-on-city-contracts/toronto-bids-portal/";
 import { OGL_TORONTO_ATTRIBUTION as TORONTO_ATTRIBUTION } from "./sources";
+import { isPublishableSupplier, parseAmount, parseAwardCell } from "@/lib/data/toronto-awards";
 export { TORONTO_ATTRIBUTION };
 
 export type TorontoRow = Record<string, string>;
@@ -368,11 +369,37 @@ export function torontoAwardToRfpInsert(r: TorontoRow, _today?: string): TenderI
   };
 }
 
+/**
+ * The City's awards CSV now carries its winners as JSON in the "Award" cell
+ * (no "Successful Supplier" column; see parseAwardCell). Give each row the
+ * columns the classifier reads: one listing per contract, named after the
+ * largest winner ("… and 2 other suppliers"), with the total awarded.
+ * Individuals' names are left out, as on the supplier pages.
+ */
+export function withAwardWinners(rows: TorontoRow[]): TorontoRow[] {
+  return rows.map((r) => {
+    if ((r[AWD.supplier] ?? "").trim()) return r;
+    const winners = (parseAwardCell(r[AWD.award]) ?? [])
+      .filter((w) => isPublishableSupplier(w.supplier))
+      .map((w) => ({ ...w, value: parseAmount(w.amount) ?? 0 }))
+      .sort((a, b) => b.value - a.value);
+    if (!winners.length) return { ...r, [AWD.award]: "" };
+    const total = winners.reduce((sum, w) => sum + w.value, 0);
+    const others = winners.length - 1;
+    return {
+      ...r,
+      [AWD.supplier]: others ? `${winners[0].supplier} and ${others} other supplier${others > 1 ? "s" : ""}` : winners[0].supplier,
+      [AWD.award]: total > 0 ? String(Math.round(total * 100) / 100) : "",
+      [AWD.date]: (r[AWD.date] ?? "").trim() || winners.find((w) => w.date)?.date || "",
+    };
+  });
+}
+
 export async function fetchTorontoAwards(): Promise<TorontoRow[]> {
   const res = await fetch(TORONTO_AWARDS_URL, {
     cache: "no-store",
     headers: { "User-Agent": "PMRFP-TenderFeed/1.0 (+https://pmrfp.com)" },
   });
   if (!res.ok) throw new Error(`Toronto awards fetch failed: HTTP ${res.status}`);
-  return parseCsv(await res.text());
+  return withAwardWinners(parseCsv(await res.text()));
 }
