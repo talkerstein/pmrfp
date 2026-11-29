@@ -10,6 +10,7 @@ import { isoDay } from "./model";
 import { historySourcesFor, type HistoryGroup, type RunParams } from "./registry";
 import { applyHistory, dedupeBids, prepareAwards } from "./sync";
 import { forgetHistorySlice } from "./load";
+import { countSourceRows, feedNote, recordFeedHealth, splitWritten, type FeedRun } from "@/lib/feeds/health";
 
 /** Default look-back: five years, the renewal radar's reach. */
 export const HISTORY_YEARS = 5;
@@ -62,10 +63,15 @@ export async function runAwardHistory(request: Request, group: HistoryGroup): Pr
   const sources = historySourcesFor(group, q.get("source"));
   const db = dry ? null : d1 ? vpsAppDatabase() : createServiceClient();
   const report: Record<string, unknown>[] = [];
+  const health: FeedRun[] = [];
+  const job = `award-history/${group}`;
+  // A one-off backfill (?source=, ?since=, ?files=...) is not the scheduled feed: keep it out of the health record.
+  const scheduled = ["source", "since", "files", "weeks", "from", "to", "file", "url", "limit"].every((k) => !q.has(k));
   let failed = 0;
 
   for (const source of sources) {
     const started = Date.now();
+    let stage = "fetch";
     try {
       const batch = await source.collect!(params);
       const { rows, invalid } = prepareAwards(batch.awards);
@@ -81,7 +87,18 @@ export async function runAwardHistory(request: Request, group: HistoryGroup): Pr
         coverage: coverageOf(rows, bids, today),
       };
       if (db) {
-        entry.written = await applyHistory(db, rows, bids);
+        stage = "write";
+        const before = d1 ? await countSourceRows(db, "award_history", source.key) : null;
+        const written = await applyHistory(db, rows, bids);
+        entry.written = written;
+        if (d1) {
+          const after = await countSourceRows(db, "award_history", source.key);
+          health.push({
+            feed: source.key, job, country: source.country, status: "ok", seen: rows.length,
+            ...splitWritten(written.upserted, before, after), removed: 0,
+            note: invalid ? `${invalid} rows failed validation and were skipped` : null, ms: Date.now() - started,
+          });
+        }
       } else {
         entry.sample = rows.slice(0, 3).map((r) => ({
           title: r.title,
@@ -100,8 +117,10 @@ export async function runAwardHistory(request: Request, group: HistoryGroup): Pr
     } catch (e) {
       failed++;
       report.push({ source: source.key, error: e instanceof Error ? e.message : String(e), ms: Date.now() - started });
+      health.push({ feed: source.key, job, country: source.country, status: "error", note: `${stage} failed: ${feedNote(e)}`, ms: Date.now() - started });
     }
   }
   if (db) forgetHistorySlice();
+  if (db && d1 && scheduled) await recordFeedHealth(db, health);
   return NextResponse.json({ dry, group, today, since: params.since, sources: report }, { status: failed && failed === sources.length ? 500 : 200 });
 }

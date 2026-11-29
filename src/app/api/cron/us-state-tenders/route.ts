@@ -81,6 +81,7 @@ export async function GET(request: Request) {
 
   const { status, body } = await syncPublicSources(db, SOURCES, {
     today: new Date().toISOString().slice(0, 10),
+    job: "us-state-tenders",
     dry: new URL(request.url).searchParams.get("dry") === "1",
   });
   return NextResponse.json(body, { status });

@@ -19,7 +19,8 @@ import { vpsAppDatabase } from "@/lib/d1/http-binding";
 import { publicTenderSource } from "./sources";
 import type { TenderInsert } from "./canadabuys";
 import { diffListing, recordRfpChanges, withoutTitleFlood, type PendingChange } from "@/lib/rfp-detail/changes";
-import { readD1TenderSync, writeD1TenderSync, type TenderUpdate } from "./d1-sync";
+import { feedNote, recordFeedHealth, type FeedRun } from "@/lib/feeds/health";
+import { newTenderProgress, readD1TenderSync, writeD1TenderSync, type TenderUpdate } from "./d1-sync";
 
 export interface Candidate {
   insert: TenderInsert;
@@ -33,6 +34,8 @@ export interface Source {
   minMatchesToArchive: number;
   /** Region used when a candidate's slug doesn't exist yet. */
   fallbackRegion?: string;
+  /** Country for the feed-health report; defaults from fallbackRegion (US) or Canada. */
+  country?: "CA" | "US";
   /**
    * A closed-tender archive (real notices that have closed). Its rows share
    * official notice URLs with the open feed's old, archived rows, so it keeps
@@ -69,21 +72,46 @@ async function readSupabaseTenderSync(db: Service) {
   return [cats ?? [], regions ?? [], existing] as const;
 }
 
-export async function syncPublicSources(db: Service | D1Binding, sources: Source[], opts: { today: string; dry: boolean }) {
+export const sourceCountry = (src: Pick<Source, "country" | "fallbackRegion">): "CA" | "US" =>
+  src.country ?? (src.fallbackRegion?.startsWith("united-states") || src.fallbackRegion?.startsWith("us-") ? "US" : "CA");
+
+/** A feed the job knows but did not run (no permission yet, robots rule): reported as "skipped". */
+export interface OffFeed {
+  feed: string;
+  note: string;
+  country?: "CA" | "US";
+}
+
+export async function syncPublicSources(
+  db: Service | D1Binding, sources: Source[],
+  opts: { today: string; dry: boolean; job?: string; off?: readonly OffFeed[] },
+) {
   const { today, dry } = opts;
+  const job = opts.job ?? "public-tenders";
+  const started = Date.now();
+  const offRuns = (): FeedRun[] => (opts.off ?? []).map((o) => ({
+    feed: o.feed, job, country: o.country ?? "CA", status: "skipped", note: o.note,
+  }));
 
   // Fetch every source; a failed one is skipped (and its tenders untouched).
   const results = await Promise.all(
     sources.map(async (src) => {
       try {
-        return { src, candidates: await src.collect(today), ok: true as const };
+        return { src, candidates: await src.collect(today), ok: true as const, error: null };
       } catch (err) {
         console.error(`[public-tenders] ${src.key} fetch failed:`, err);
-        return { src, candidates: [] as Candidate[], ok: false as const };
+        return { src, candidates: [] as Candidate[], ok: false as const, error: feedNote(err) ?? "fetch failed" };
       }
     }),
   );
-  if (results.every((r) => !r.ok)) return { status: 502, body: { error: "all sources failed" } };
+  const fetchErrors = (): FeedRun[] => results.filter((r) => !r.ok).map((r) => ({
+    feed: r.src.key, job, country: sourceCountry(r.src), status: "error", note: `fetch failed: ${r.error}`,
+    ms: Date.now() - started,
+  }));
+  if (results.every((r) => !r.ok)) {
+    if (!dry) await recordFeedHealth(db, [...fetchErrors(), ...offRuns()]);
+    return { status: 502, body: { error: "all sources failed", failed: results.map((r) => r.src.key) } };
+  }
 
   const native = "prepare" in db;
   const [cats, regions, existing] = native ? await readD1TenderSync(db) : await readSupabaseTenderSync(db);
@@ -216,9 +244,38 @@ export async function syncPublicSources(db: Service | D1Binding, sources: Source
   }
 
   if (native) {
-    const applied = await writeD1TenderSync(db, updates, toInsert, archiveRows, categoriesBySource,
-      withoutTitleFlood(updates.flatMap(update => update.changes)));
-    return { status: 200, body: { matched, failed, ...applied } };
+    const progress = newTenderProgress();
+    // One health row per source this run attempted, from what was actually written.
+    const health = (writeError: string | null): FeedRun[] => [
+      ...results.filter((r) => r.ok).map((r): FeedRun => {
+        const done = progress.bySource[r.src.key] ?? { inserted: 0, refreshed: 0, archived: 0 };
+        const seen = matchedBySource.get(r.src.key) ?? 0;
+        const heldBack = !archivable.has(r.src.key);
+        return {
+          feed: r.src.key, job, country: sourceCountry(r.src),
+          status: writeError ? "error" : heldBack ? "partial" : "ok",
+          seen, added: done.inserted, updated: done.refreshed, removed: done.archived,
+          note: writeError ? `write failed: ${writeError}` : heldBack
+            ? `${seen} rows, below the ${r.src.minMatchesToArchive} needed to trust the feed: nothing archived`
+            : null,
+          ms: Date.now() - started,
+        };
+      }),
+      ...fetchErrors(),
+      ...offRuns(),
+    ];
+    try {
+      await writeD1TenderSync(db, updates, toInsert, archiveRows, categoriesBySource,
+        withoutTitleFlood(updates.flatMap(update => update.changes)), progress);
+    } catch (err) {
+      // Batches already committed stay (each is atomic and every later run
+      // matches them by URL), nothing is deleted, and the next run resumes.
+      console.error("[public-tenders] D1 write failed:", err);
+      await recordFeedHealth(db, health(feedNote(err) ?? "write failed"));
+      return { status: 503, body: { error: "write failed", matched, failed, ...progress.totals } };
+    }
+    const recorded = await recordFeedHealth(db, health(null));
+    return { status: 200, body: { matched, failed, ...progress.totals, health: recorded } };
   }
   const supabase = db;
   let refreshed = 0;
