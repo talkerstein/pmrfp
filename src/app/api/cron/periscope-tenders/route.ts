@@ -32,6 +32,7 @@ export async function GET(request: Request) {
   );
   const { status, body } = await syncPublicSources(db, sources, {
     today: new Date().toISOString().slice(0, 10),
+    job: "periscope-tenders",
     dry: new URL(request.url).searchParams.get("dry") === "1",
   });
   return NextResponse.json(body, { status });

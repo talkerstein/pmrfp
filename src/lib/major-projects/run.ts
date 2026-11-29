@@ -10,6 +10,7 @@ import { sourcesFor } from "./registry";
 import type { SourceGroup } from "./sources";
 import { refreshLinkGroups } from "./links";
 import { applySync, loadExisting, loadRegionLookup, planSummary, planSync } from "./sync";
+import { feedNote, recordFeedHealth, type FeedRun } from "@/lib/feeds/health";
 
 /**
  * One weekly major-projects import run (Vercel cron), shared by
@@ -45,6 +46,8 @@ export async function runMajorProjectImport(request: Request, group: SourceGroup
   const regions = db ? await loadRegionLookup(db) : null;
   const sources = sourcesFor(group, only);
   const report: Record<string, unknown>[] = [];
+  const health: FeedRun[] = [];
+  const job = group === "core" ? "major-projects" : `major-projects/${group}`;
   let failed = 0;
 
   for (const source of sources) {
@@ -55,6 +58,7 @@ export async function runMajorProjectImport(request: Request, group: SourceGroup
     } catch (e) {
       failed++;
       report.push({ source: source.key, error: e instanceof Error ? e.message : String(e) });
+      health.push({ feed: source.key, job, country: "CA", status: "error", note: `fetch failed: ${feedNote(e)}`, ms: Date.now() - started });
       continue;
     }
     const entry: Record<string, unknown> = {
@@ -78,10 +82,19 @@ export async function runMajorProjectImport(request: Request, group: SourceGroup
           provinceRegionId: regions.provinceRegionId,
         });
         Object.assign(entry, planSummary(plan));
-        if (!dry) await applySync(db, plan, today);
+        if (!dry) {
+          await applySync(db, plan, today);
+          health.push({
+            feed: source.key, job, country: "CA", status: plan.staleGuardTripped ? "partial" : "ok",
+            seen: rows.length, added: plan.inserts.length, updated: plan.updates.length, removed: plan.stale.length,
+            note: plan.staleGuardTripped ? "feed shrank by half or more: nothing marked stale" : null,
+            ms: Date.now() - started,
+          });
+        }
       } catch (e) {
         failed++;
         entry.error = e instanceof Error ? e.message : String(e);
+        if (!dry) health.push({ feed: source.key, job, country: "CA", status: "error", seen: rows.length, note: `write failed: ${feedNote(e)}`, ms: Date.now() - started });
       }
     }
     if (dry) entry.sample = rows.slice(0, 2).map((r) => ({ name: r.name, city: r.city, value: r.estValueCad, status: r.status, category: r.category }));
@@ -98,8 +111,9 @@ export async function runMajorProjectImport(request: Request, group: SourceGroup
   }
 
   if (d1 && !dry && failed < sources.length) revalidateTag(MAJOR_PROJECTS_TAG, "max");
+  const recorded = d1 && !dry ? await recordFeedHealth(db, health) : "skipped";
 
-  return NextResponse.json({ dry, group: only ? null : group, today, minValue, fundingMin, sources: report, links }, { status: failed && failed === sources.length ? 500 : 200 });
+  return NextResponse.json({ dry, group: only ? null : group, today, minValue, fundingMin, sources: report, links, health: recorded }, { status: failed && failed === sources.length ? 500 : 200 });
 }
 
 function countBy<T>(rows: readonly T[], key: (r: T) => string): Record<string, number> {

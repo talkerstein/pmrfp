@@ -21,6 +21,7 @@ export async function GET(request: Request) {
 
   const { status, body } = await syncPublicSources(db, [uncSystemSource()], {
     today: new Date().toISOString().slice(0, 10),
+    job: "unc-system-tenders",
     dry: new URL(request.url).searchParams.get("dry") === "1",
   });
   return NextResponse.json(body, { status });

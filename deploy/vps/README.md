@@ -61,8 +61,11 @@ The refresh job uses `--atomic-publish`. It verifies the old copy, then checks t
 Generate the VPS systemd unit files from the same schedules used in Vercel:
 
 ```sh
-node deploy/vps/render-cron-units.mjs /tmp/pmrfp-cron-units
+PMRFP_CRON_CONTAINER=<live app container from docker ps> PMRFP_CRON_PORT=4323 \
+  node deploy/vps/render-cron-units.mjs /tmp/pmrfp-cron-units
 ```
+
+Both variables are required: the earlier defaults pointed at the retired rehearsal app (`pmrfp-vps-app-1`, port 4320). Pass route paths after the directory to render only those jobs (see `docs/data-refresh/DEV-SWITCH-ON.md` for the data-import set). Each run logs one line with the HTTP status and the import counts, and every import writes a `feed_health` row (`deploy/vps/feed-health.sql`).
 
 The timer expressions use UTC. Each service reads `CRON_SECRET` from the application container and calls its route over loopback. The staging app still returns 404 on cron routes. Production ingress rejects a missing secret with 503 and an incorrect bearer with 401.
 

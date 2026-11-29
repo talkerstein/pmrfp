@@ -118,9 +118,12 @@ export async function GET(request: Request) {
   if (!db) return NextResponse.json({ skipped: "no service client" });
 
   const dry = new URL(request.url).searchParams.get("dry") === "1";
-  const { status, body } = await syncPublicSources(db, allowedSources(SOURCES), {
+  const allowed = allowedSources(SOURCES);
+  const { status, body } = await syncPublicSources(db, allowed, {
     today: new Date().toISOString().slice(0, 10),
+    job: "public-tenders",
     dry,
+    off: SOURCES.filter((s) => !allowed.includes(s)).map((s) => ({ feed: s.key, note: CANADABUYS_OFF_NOTE })),
   });
   // New tenders/awards → one automatic "PMRFP Board" forum thread each
   // (idempotent; no-ops until the auto-threads migration is applied).

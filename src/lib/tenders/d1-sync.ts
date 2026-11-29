@@ -15,6 +15,16 @@ export type TenderUpdate = {
 };
 export type NewTender = TenderInsert & { region_id: string | null };
 
+type Count = "inserted" | "refreshed" | "archived" | "logged";
+type SourceCounts = Record<Exclude<Count, "logged">, number>;
+/** What a run has committed so far, in total and per source key. Filled in as each batch commits. */
+export interface TenderProgress {
+  totals: Record<Count, number>;
+  bySource: Record<string, SourceCounts>;
+}
+export const newTenderProgress = (): TenderProgress =>
+  ({ totals: { inserted: 0, refreshed: 0, archived: 0, logged: 0 }, bySource: {} });
+
 export async function readD1TenderSync(db: D1Binding) {
   const [gate, cats, regions] = await db.batch<Taxon>([
     authority(db),
@@ -44,7 +54,7 @@ const unchanged = "id=? AND updated_at IS ? AND source_type='public_source' AND 
 
 export async function writeD1TenderSync(
   db: D1Binding, updates: TenderUpdate[], inserts: NewTender[], archiveRows: ExistingRow[],
-  categories: Map<string, string[]>, changes: PendingChange[],
+  categories: Map<string, string[]>, changes: PendingChange[], progress: TenderProgress = newTenderProgress(),
 ) {
   const now = new Date();
   const timestamp = now.toISOString();
@@ -55,9 +65,8 @@ export async function writeD1TenderSync(
     if (existing) existing.push(change);
     else edits.set(change.rfpId, [change]);
   }
-  type Count = "inserted" | "refreshed" | "archived" | "logged";
-  const counts = { inserted: 0, refreshed: 0, archived: 0, logged: 0 };
-  const queue: { statement: D1Statement; count?: Count }[] = [];
+  const counts = progress.totals;
+  const queue: { statement: D1Statement; count?: Count; source?: string }[] = [];
   function record(change: PendingChange, prior: ExistingRow) {
     queue.push({ count: "logged", statement: db.prepare(`INSERT INTO rfp_changes
       (id,rfp_id,slug,field,old_value,new_value,source_key,change_day,changed_at)
@@ -72,14 +81,20 @@ export async function writeD1TenderSync(
     if (results.length !== queue.length + 1 || results.some(result => !result.success)) {
       throw new D1ApiError(503, "tender_write_failed");
     }
-    queue.forEach(({ count }, index) => {
-      if (count) counts[count] += results[index + 1].meta.changes ?? 0;
+    queue.forEach(({ count, source }, index) => {
+      if (!count) return;
+      const changed = results[index + 1].meta.changes ?? 0;
+      counts[count] += changed;
+      if (source && count !== "logged") {
+        const own = progress.bySource[source] ??= { inserted: 0, refreshed: 0, archived: 0 };
+        own[count] += changed;
+      }
     });
     queue.length = 0;
   }
   for (const { prior, patch } of updates) {
     for (const change of edits.get(prior.id) ?? []) record(change, prior);
-    queue.push({ count: "refreshed", statement: db.prepare(`UPDATE rfp_posts
+    queue.push({ count: "refreshed", source: publicTenderSource(prior.slug).key, statement: db.prepare(`UPDATE rfp_posts
       SET title=?,deadline=?,summary=COALESCE(?,summary),scope=COALESCE(?,scope),
       region_id=COALESCE(?,region_id),updated_at=? WHERE ${unchanged}`)
       .bind(patch.title, patch.deadline, patch.summary ?? null, patch.scope ?? null, patch.region_id ?? null,
@@ -88,7 +103,7 @@ export async function writeD1TenderSync(
   }
   for (const r of inserts) {
     const id = randomUUID();
-    queue.push({ count: "inserted", statement: db.prepare(`INSERT INTO rfp_posts
+    queue.push({ count: "inserted", source: publicTenderSource(r.slug).key, statement: db.prepare(`INSERT INTO rfp_posts
       (id,title,slug,summary,scope,requirements,province,region_id,deadline,submission_instructions,contact_name,
         contact_email,contact_phone,contact_visibility,source_type,source_url,source_notes,status,published_at,keep_alive_token)
       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,'public_source',?,?,'published',?,?) ON CONFLICT(slug) DO NOTHING`)
@@ -104,7 +119,7 @@ export async function writeD1TenderSync(
   for (const r of archiveRows) {
     record({ rfpId: r.id, slug: r.slug, sourceKey: publicTenderSource(r.slug).key,
       field: "status", oldValue: "published", newValue: "archived" }, r);
-    queue.push({ count: "archived", statement: db.prepare(`UPDATE rfp_posts SET status='archived',closed_at=?,updated_at=?
+    queue.push({ count: "archived", source: publicTenderSource(r.slug).key, statement: db.prepare(`UPDATE rfp_posts SET status='archived',closed_at=?,updated_at=?
       WHERE ${unchanged}`).bind(timestamp, timestamp, r.id, r.updated_at ?? null) });
     if (queue.length >= 16) await flush();
   }
