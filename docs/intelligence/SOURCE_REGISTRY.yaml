@@ -1,0 +1,88 @@
+# Official sources checked for PMRFP property & construction intelligence.
+# status: live = used by shipped code; verified = checked and usable, not wired yet;
+#         watch = usable with a caveat; rejected = do not use (reason given).
+# Every entry names its evidence. Re-verify anything older than 30 days before relying on it.
+
+toronto-permits-active:
+  status: live
+  used_by: src/lib/property-intel (permit history); src/lib/major-projects/sources.ts (>= C$5M)
+  api: CKAN datastore_search, resource 6d0229af-bc54-46de-9c2b-26759b01dd05
+  licence: Open Government Licence – Toronto (license_id verified via CKAN 2026-11-29)
+  refresh: daily (last 2026-11-28 10:22)
+  rows: 195227
+  address_id: GEO_ID (text) = address point ADDRESS_POINT_ID
+  personal_data: BUILDER_NAME can be a person -> businessOnly()
+  evidence: SOURCE_PROOFS/2026-11-29-toronto.md
+
+toronto-permits-cleared:
+  status: live
+  used_by: src/lib/property-intel
+  api: CKAN datastore_search, resource a96c0ba4-3026-402b-b09d-5b1268b8f810
+  licence: Open Government Licence – Toronto
+  refresh: daily (last 2026-11-28 11:16)
+  rows: 456049
+  coverage: cleared 2017 onward; 2000-2016 is a separate CSV (not read yet)
+  evidence: SOURCE_PROOFS/2026-11-29-toronto.md
+
+toronto-address-points:
+  status: live
+  used_by: src/lib/property-intel (address resolution)
+  api: CKAN datastore_search, resource 0b3756af-9caf-4f0f-ac28-9c6617adede4
+  licence: Open Government Licence – Toronto
+  refresh: daily (last 2026-11-27)
+  rows: 524976
+  quirks: empty values are the string "None"; ADDRESS_POINT_ID int; several points per address
+  evidence: SOURCE_PROOFS/2026-11-29-toronto.md
+
+toronto-dev-applications:
+  status: live
+  used_by: src/lib/property-intel; src/lib/major-projects/sources-wave2.ts
+  api: CKAN datastore_search, resource 8907d8ed-c515-4ce9-b674-9f8c6eefcf0d
+  licence: Open Government Licence – Toronto
+  refresh: daily (last 2026-11-29 07:25)
+  rows: 26713
+  personal_data: CONTACT_NAME/PHONE/EMAIL (City planner) -> never requested
+  matching: no GEO_ID; street number + name only
+  evidence: SOURCE_PROOFS/2026-11-29-toronto.md
+
+toronto-permits-cleared-2000-2016:
+  status: verified
+  note: CSV resource on the cleared-permits package, not datastore-active. Needed for pre-2017 history.
+  next: BACKLOG #3 (needs storage: D1 via Dev, or a static index file)
+
+mississauga-issued-permits:
+  status: watch
+  used_by: src/lib/major-projects/sources.ts (>= C$5M)
+  api: ArcGIS FeatureServer services6.arcgis.com/hM5ymMLbxIyWTjn2/.../Issued_Building_Permits/FeatureServer/0
+  rows: 35390 (2026-11-29)
+  freshness: max ISSUE_DATE 2026-10-30 (about a month behind)
+  fields: address, UNIT_NO, postal, lat/long, EST_CON_VALUE, STOREYS, RES_UNITS; no contractor
+  licence: City Terms of Use PDF (revocable, any lawful purpose per repo notes); PDF not re-read 2026-11-29
+  evidence: SOURCE_PROOFS/2026-11-29-gta-us.md
+
+mississauga-growth-management-permits:
+  status: rejected
+  reason: Hub licence says "may not be modified or copied without written consent"; 9,030-row subset, no status, ends 2026-06-30
+  evidence: SOURCE_PROOFS/2026-11-29-gta-us.md
+
+brampton-building-permits:
+  status: watch
+  used_by: src/lib/major-projects (permits-brampton)
+  api: maps1.brampton.ca/arcgis/rest/services/BuildingPermit/Building_Permits/MapServer/0
+  licence: CC BY 4.0
+  fields: address, CONTRACTOR, BUILDER; no value
+  caveat: live count 0 at about 03:30 ET 2026-11-29 (Hub cache 224,392). Probably a nightly reload; re-test in daytime. major-projects sync has MIN_FEED_RATIO guard.
+  data_quality: future ISSUEDATE (2026-12-03), 1900-01-01 placeholder INDATE -> clamp
+  evidence: SOURCE_PROOFS/2026-11-29-gta-us.md
+
+barrie-permits:
+  status: rejected
+  reason: licence PDF unread; active permits only (no history); applications layer has no address
+  evidence: SOURCE_PROOFS/2026-11-29-gta-us.md
+
+us-socrata-permits:
+  status: verified
+  note: all 14 checked feeds updated in the last 2 days (row update, not proof of new permits). Best for history + contractor: Austin (public domain), Seattle (public domain), Cincinnati (public domain), NYC DOB NOW (no licence stated), Orlando (no licence stated), Chicago (terms not read).
+  rejected: Norfolk mi4h-8pn3 (right-of-way permits, not building)
+  caution: several feeds carry owner/applicant/contact names -> never carry them over
+  evidence: SOURCE_PROOFS/2026-11-29-gta-us.md

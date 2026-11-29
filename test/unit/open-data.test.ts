@@ -39,6 +39,18 @@ describe("business names only (the licence excludes personal information)", () =
     expect(businessOnly("K D S CONSTRUCTION LTD")).toBe("K D S Construction Ltd");
   });
 
+  it("keeps design-build firms and companies named after their property (Toronto sample, 2026-11-29)", () => {
+    expect(businessOnly("TAILOR BUILD")).toBe("Tailor Build");
+    expect(businessOnly("EXAMPLE LUXURY BUILDS")).toBe("Example Luxury Builds");
+    expect(businessOnly("INLINE DESIGN BUILD")).toBe("Inline Design Build");
+    expect(businessOnly("AVTECH DESIGNS")).toBe("Avtech Designs");
+    expect(businessOnly("782 SPADINA ROAD INC")).toBe("782 Spadina Road Inc");
+    expect(businessOnly("190 RANEE AVENUE JV INC")).toBe("190 Ranee Avenue JV Inc");
+    // Still dropped: a street address after a name, and an address with a trade word but no legal suffix.
+    expect(businessOnly("JOHN SMITH 12 MAIN ST")).toBeNull();
+    expect(businessOnly("123 Main St Contracting")).toBeNull();
+  });
+
   it("drops people, placeholders and contact details", () => {
     for (const x of ["JOHN SMITH", "Smith, John A.", "Marie-Ève Tremblay", "Homeowner", "owner", "N/A", "Pomerleau", "info@acme.ca", "604-555-1234", "123 Main St Contracting", "", null, undefined]) {
       expect(businessOnly(x), String(x)).toBeNull();
