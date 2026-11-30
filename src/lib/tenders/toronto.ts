@@ -15,8 +15,9 @@
  * parts) are dropped: not work a building trade bids on.
  */
 import { parseCsv } from "./csv";
-import { CIVIL, EXCLUDE, RULES, clean, cutTitle, slugify } from "./shared";
+import { CIVIL, EXCLUDE, RULES, clean, cutTitle, isPublishableWinner, slugify } from "./shared";
 import type { TenderInsert } from "./canadabuys";
+import { fetchTorontoBidSolicitations, type PublicSolicitation } from "./toronto-bids-api";
 
 export const TORONTO_OPEN_URL =
   "https://ckan0.cf.opendata.inter.prod-toronto.ca/datastore/dump/f676f46c-de76-4e94-bba7-0a3951aa0603";
@@ -371,8 +372,47 @@ export function torontoAwardToRfpInsert(r: TorontoRow, _today?: string): TenderI
 export async function fetchTorontoAwards(): Promise<TorontoRow[]> {
   const res = await fetch(TORONTO_AWARDS_URL, {
     cache: "no-store",
+    signal: AbortSignal.timeout(12_000),
     headers: { "User-Agent": "PMRFP-TenderFeed/1.0 (+https://pmrfp.com)" },
-  });
-  if (!res.ok) throw new Error(`Toronto awards fetch failed: HTTP ${res.status}`);
-  return parseCsv(await res.text());
+  }).catch(() => null);
+  const csv = res?.ok ? await res.text().catch(() => "") : "";
+  const rows = parseCsv(csv);
+  if (rows.some(row => row[AWD.supplier]?.trim())) return rows;
+  const fromApi = boardAwardsFromTorontoBids(await fetchTorontoBidSolicitations());
+  if (!fromApi.length) throw new Error("Toronto awards sources contain no usable supplier records");
+  return fromApi;
+}
+
+export function boardAwardsFromTorontoBids(records: PublicSolicitation[]): TorontoRow[] {
+  const byDocument = new Map<string, TorontoRow | null>();
+  for (const record of records) {
+    const doc = record.Solicitation_Document_Number?.trim();
+    const suppliers = record.Awarded_Suppliers;
+    // Board records have one supplier and one canonical URL per document.
+    // Supplier profiles can represent split awards, so keep those there.
+    if (record.Status !== "Awarded" || !doc || !suppliers?.length) continue;
+    if (byDocument.has(doc) || suppliers.length !== 1) {
+      byDocument.set(doc, null);
+      continue;
+    }
+    const award = suppliers[0];
+    const supplier = award.Successful_Bidder?.trim();
+    if (!supplier || !isPublishableWinner(supplier) || /^(mr|mrs|ms|miss|dr)\.?\s/i.test(supplier)) continue;
+    const date = [award.Date_Awarded, award.AwardedDate, record.Date_Awarded]
+      .find(value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value));
+    if (!date) continue;
+    const amount = String(award.Award_Amount ?? "").trim().match(/^\$?\s*([\d,]+(?:\.\d{2})?)(?:\s+CAD)?$/i)?.[1];
+    const value = amount ? Number(amount.replace(/,/g, "")) : 0;
+    byDocument.set(doc, {
+      [AWD.doc]: doc,
+      [AWD.type]: record.Solicitation_Document_Type ?? "",
+      [AWD.category]: (record.High_Level_Category ?? "").replace(/&/g, "and").replace(/\s+/g, " ").trim(),
+      [AWD.supplier]: supplier,
+      [AWD.award]: value > 0 && value < 1_000_000_000 ? String(value) : "",
+      [AWD.date]: date.slice(0, 10),
+      [AWD.division]: record.Client_Division?.[0] ?? "",
+      [AWD.description]: record.Solicitation_Document_Description || record.Posting_Title || "",
+    });
+  }
+  return [...byDocument.values()].filter((row): row is TorontoRow => row !== null);
 }
