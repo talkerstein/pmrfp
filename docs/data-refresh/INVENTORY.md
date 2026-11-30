@@ -85,9 +85,10 @@ If only one of the two D1 flags were set, the other group would fall back to Sup
 What it shows:
 - **SEAO answered from here.** Seven requests reached donneesquebec.ca without a block. ❓ Whether the VPS's IP gets through.
 - **Toronto awards gave 0. Cause found ✅:** the City changed its awards CSV. It has no "Successful Supplier" column any more, and the winners sit as JSON inside the "Award" cell, with the value often in `Initial_Contract_Val`. All 7,851 rows use the new format. Both the tender source (`toronto-awards`) and award history (`ca-toronto-awards`) read the old column, so they silently kept nothing.
-  - **Fixed in the follow-up PR.** On the same file, the board gets 38 Toronto award listings (was 0), e.g. Orin Contractors, $11,618,750, Dec 18, 2025.
-  - Award history gets 84 rows from the last year.
-  - Individuals' names are left out, as on the supplier pages.
+  - **Fixed in PR 228.** The board reads the new CSV format first. On Nov 30 that gives 36 Toronto award listings (was 0), all 36 with a dollar value, e.g. Orin Contractors, $11,618,750, Dec 18, 2025.
+  - **If the CSV still yields no suppliers,** the board falls back to the City Bids API (added on master by Dev's team, Nov 30). On Nov 30 both sources gave the same 36 contracts and suppliers, but the API had a value on only 1 of them.
+  - **Board rule:** one business supplier per contract. Split awards and individuals' names stay off the board, as on master.
+  - **Award history** gets 84 rows from the last year, one per winner, split awards included.
 - **Manitoba capital has no dollar values** on its 818 rows. By design ✅: it is the provincial highway capital plan, which publishes no value per project. The code says so on every row.
 - Not probed (large or slow): SAM.gov, SCBO, UNC, COMMBUYS, the award-history jobs, and major-projects core/local/corridor. Dev's dry-run commands in `DEV-SWITCH-ON.md` step 4 cover them from the VPS.
 

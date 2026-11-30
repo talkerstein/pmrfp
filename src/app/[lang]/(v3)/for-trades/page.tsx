@@ -9,7 +9,8 @@ import { alternatesFor } from "@/i18n/metadata";
 import { fmt } from "@/i18n/format";
 import { AudienceLanding } from "@/components/v3/audience";
 
-export const revalidate = 3600;
+// The audience landing reads the current D1 board at request time.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;

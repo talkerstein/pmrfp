@@ -48,16 +48,16 @@ describe("Toronto awards CSV, current format", () => {
     expect(JSON.stringify(rows)).not.toContain("j@toronto.ca");
   });
 
-  it("gives the tender board one listing per contract, led by the largest business winner, without individuals", () => {
+  it("gives the tender board single-winner business contracts only, like the Bids API fallback", () => {
     const rows = withAwardWinners(parseCsv(CSV));
     expect(rows.map((r) => [r["Successful Supplier"], r.Award])).toEqual([
       ["ORIN CONTRACTORS CORP.", "11618750"],
-      ["Big Roofing Inc and 1 other supplier", "1020000"],
+      [undefined, ""],
       [undefined, ""],
     ]);
     const today = "2026-11-29";
     const kept = rows.filter((r) => classifyTorontoAward(r, today).length);
-    expect(kept).toHaveLength(2);
+    expect(kept).toHaveLength(1);
     expect(torontoAwardToRfpInsert(kept[0], today)?.summary).toContain("to ORIN CONTRACTORS CORP. — $11,618,750 CAD");
     expect(JSON.stringify(kept)).not.toContain("John Smith");
   });

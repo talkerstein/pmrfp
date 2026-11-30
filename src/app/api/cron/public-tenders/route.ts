@@ -7,6 +7,7 @@ import {
   classifyTorontoAward,
   fetchTorontoAwards,
   fetchTorontoSolicitations,
+  torontoAwardCutoff,
   torontoAwardToRfpInsert,
   torontoToRfpInsert,
 } from "@/lib/tenders/toronto";
@@ -61,6 +62,8 @@ const SOURCES: Source[] = [
     // Toronto past contracts (winner; value on a minority of rows).
     key: "toronto-awards",
     minMatchesToArchive: 10,
+    // The fallback omits split awards, which may already be on the board.
+    archiveMissingBefore: torontoAwardCutoff,
     collect: async (today) =>
       (await fetchTorontoAwards()).flatMap((row) => {
         const categories = classifyTorontoAward(row, today);
