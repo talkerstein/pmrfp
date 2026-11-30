@@ -32,6 +32,8 @@ export interface Source {
   key: string;
   /** Below this many matches, assume a bad download and don't archive. */
   minMatchesToArchive: number;
+  /** Keep missing listings inside this source's date window. */
+  archiveMissingBefore?: (today: string) => string;
   /** Region used when a candidate's slug doesn't exist yet. */
   fallbackRegion?: string;
   /** Country for the feed-health report; defaults from fallbackRegion (US) or Canada. */
@@ -209,15 +211,17 @@ export async function syncPublicSources(
 
   // Archive per source: only sources that downloaded fine AND matched a sane
   // number of tenders may archive their own rows that left the open feed.
-  const archivable = new Set(
+  const archivable = new Map(
     results
       .filter((r) => r.ok && (matchedBySource.get(r.src.key) ?? 0) >= r.src.minMatchesToArchive)
-      .map((r) => r.src.key),
+      .map(({ src }) => [src.key, src.archiveMissingBefore?.(today)]),
   );
   const archiveRows = existing
-    .filter((e) => e.status === "published" && archivable.has(publicTenderSource(e.slug).key))
     .filter((e) => {
       const key = publicTenderSource(e.slug).key;
+      if (e.status !== "published" || !archivable.has(key)) return false;
+      const cutoff = archivable.get(key);
+      if (cutoff && (!e.deadline || e.deadline >= cutoff)) return false;
       const still = historySeen.get(key) ?? openSources;
       return !e.source_url || !still.has(e.source_url);
     });

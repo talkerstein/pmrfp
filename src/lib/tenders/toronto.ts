@@ -301,6 +301,10 @@ export const TORONTO_AWARDS_URL =
   "https://ckan0.cf.opendata.inter.prod-toronto.ca/datastore/dump/e211f003-5909-4bea-bd96-d75899d8e612";
 export const TORONTO_AWARD_WINDOW_DAYS = 365;
 
+export function torontoAwardCutoff(today: string): string {
+  return new Date(Date.parse(`${today}T00:00:00Z`) - TORONTO_AWARD_WINDOW_DAYS * 86_400_000).toISOString().slice(0, 10);
+}
+
 const AWD = {
   doc: "Document Number",
   type: "RFx (Solicitation) Type",
@@ -314,7 +318,7 @@ const AWD = {
 
 export function classifyTorontoAward(r: TorontoRow, today: string): string[] {
   const date = (r[AWD.date] ?? "").slice(0, 10);
-  const cutoff = new Date(Date.parse(`${today}T00:00:00Z`) - TORONTO_AWARD_WINDOW_DAYS * 86_400_000).toISOString().slice(0, 10);
+  const cutoff = torontoAwardCutoff(today);
   if (!date || date > today || date < cutoff) return [];
   if (!(r[AWD.supplier] ?? "").trim()) return [];
   const cat = r[AWD.category] ?? "";
