@@ -29,8 +29,8 @@ import { DigestSignupBlock } from "@/components/growth/digest-signup-block";
  * its own announcement bar, header and footer. Organization + WebSite JSON-LD
  * come from the root layout; canonical + hreflang from generateMetadata.
  */
-// The board refreshes daily from the public-tender feed.
-export const revalidate = 3600;
+// Production reads the current D1 board at request time.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
