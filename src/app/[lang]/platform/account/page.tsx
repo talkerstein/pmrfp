@@ -107,7 +107,7 @@ export default async function PlatformAccountPage({ params }: { params: Promise<
             <div className="pf-mo" style={{ color: "var(--pf-card)" }}>{t.adTag}</div>
             <strong className="pf-h" style={{ fontSize: 22, color: "var(--pf-card)" }}>{t.adTitle}</strong>
             <span>{t.adBody}</span>
-            <Link href="/advertise" className="pf-btn" style={{ alignSelf: "flex-start" }}>{t.adCta}</Link>
+            <Link href="/platform/advertise" className="pf-btn" style={{ alignSelf: "flex-start" }}>{t.adCta}</Link>
           </section>
 
           <section className="pf-card pf-stack" style={{ padding: 24, borderRadius: 20, gap: 0 }}>

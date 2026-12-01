@@ -256,7 +256,7 @@ export default async function PlatformHomePage({ params, searchParams }: { param
             </div>
             <div className="pf-wrap" style={{ gap: 12 }}>
               <Link href="/badge" className="pf-btn">{t.badge.cta}</Link>
-              <Link href="/for-trades" style={{ fontWeight: 700 }}>{t.badge.more}</Link>
+              <Link href="/platform/for-trades" style={{ fontWeight: 700 }}>{t.badge.more}</Link>
             </div>
           </section>
         </div>

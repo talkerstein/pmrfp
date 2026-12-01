@@ -40,7 +40,7 @@ export const PLATFORM_NAV: Record<RoleKind, NavItem[]> = {
     item("directory", "/platform/directory", "users"),
     item("jobs", "/platform/jobs", "bag"),
     item("forum", "/platform/forum", "chat"),
-    item("tools", "/resources", "grid"),
+    item("tools", "/platform/tools", "grid"),
     item("company", "/dashboard/company", "bldg"),
   ],
   hire: [
@@ -49,7 +49,7 @@ export const PLATFORM_NAV: Record<RoleKind, NavItem[]> = {
     item("findContractors", "/platform/directory", "users"),
     item("myJobs", "/pm-dashboard/rfps", "bag"),
     item("savedVendors", "/pm-dashboard/saved-vendors", "mark"),
-    item("vendorTools", "/vendor-insurance-tracker", "grid"),
+    item("vendorTools", "/platform/tools", "grid"),
     item("forum", "/platform/forum", "chat"),
     item("company", "/dashboard/company", "bldg"),
   ],
