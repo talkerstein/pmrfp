@@ -63,7 +63,8 @@ Each step names who does it. Nothing is sent or charged without Rishon's "send" 
 | 1 | Dec 1 | ~~Ship the reopen fix~~ Done: PR 231 merged Nov 30 | Rishon | done |
 | 2 | Dec 1-2 | ~~Dev confirms the imports write to the live database~~ Done: they do (Dev, Dec 1) | Dev | done |
 | 3 | Dec 2 | ~~Count open Canadian listings. **Go when 200+ are open**~~ Done: 525 open, Dec 1 1:15 AM ✅. Recheck after Dev watches the 7 AM run | Claude | done |
-| 4 | Dec 2-3 | Look up a public business inbox (website "contact" address, not a person's) for the 15 **High** Toronto prospects | Claude | none |
+| 3b | **Before any send** | (a) **Alert emails are paused** (all 13 timers, Dev Dec 1). Pro is sold as alerts, so a new subscriber gets none until Rishon says `alerts`. (b) **pmrfp.com/ontario says "0 open"** (cached) while open Toronto tenders exist; every supplier page's main button goes there. (c) Supplier-page award counts include repeated rows | Rishon (a), Dev (b), Claude (c) | blockers |
+| 4 | Dec 2-3 | ~~Look up a public business inbox for the 15 High Toronto prospects~~ Done Dec 1: only 2 clean role inboxes (Triumph Roofing, IPAC Paving), 2 contact forms, 11 with no confident website match. Drafts in the vault (`Ventures/PMRFP outreach batch 1 2026-12-01.md`). Small firms rarely publish an inbox, so batch 2 needs the phone or a contact form | Claude | done |
 | 5 | Dec 3-12 | Send Email A to those 15 from info@pmrfp.com, at most 5 a day; follow up once on day 5 | Claude drafts | Rishon's "send" per batch |
 | 6 | Dec 3 | Nudge existing free trade accounts to Pro (Email C). Count and list them first ❓ (Nov 2 audit: 17 real or unclear of 31 signups) | Claude drafts | "send" |
 | 7 | Dec 8 | Read results: replies, `/toronto-contracts/*` → sign-up clicks (Clarity), new Pro subscriptions (Stripe) | Claude | none |
