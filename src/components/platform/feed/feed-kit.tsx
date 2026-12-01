@@ -31,6 +31,13 @@ const ICON = {
   house: "M3 11l9-7 9 7M5 10v10h14V10",
   search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4",
   x: "M6 6l12 12M18 6L6 18",
+  phone: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z",
+  repeat: "M4 9a6 6 0 0 1 6-6h8l-3-3M20 15a6 6 0 0 1-6 6H6l3 3",
+  calendar: "M4 6h16v14H4V6zM4 10h16M8 3v4M16 3v4",
+  clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",
+  dollar: "M12 3v18M16 7.5C16 6 14.5 5 12 5S8 6 8 8s2 3 4 3.5 4 1.5 4 3.5-1.5 3-4 3-4-1-4-2.5",
+  check: "M5 12l5 5 9-10",
+  chev: "M9 5l7 7-7 7",
 } as const;
 export type FeedIcon = keyof typeof ICON;
 
