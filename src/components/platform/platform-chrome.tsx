@@ -121,7 +121,7 @@ export function PlatformHeader({ t, lang, menu, signedIn, accountLabel }: { t: C
           <a key={m.label} href={L(m.href)} className="l">{m.label}</a>
         ))}
         <div className="pf-menu-ctas">
-          <a href={L("/pm-dashboard/rfps/new")} className="pf-btn mint">{t.postJob}</a>
+          <a href={L("/platform/post-job")} className="pf-btn mint">{t.postJob}</a>
           {!signedIn && <a href={L("/sign-up")} className="pf-btn out-navy">{t.join}</a>}
         </div>
         <div className="pf-menu-foot">
