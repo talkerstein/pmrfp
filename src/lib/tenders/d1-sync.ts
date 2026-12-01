@@ -12,6 +12,8 @@ export type TenderUpdate = {
   prior: ExistingRow;
   patch: { title: string; deadline: string | null; summary?: string; scope?: string; region_id?: string };
   changes: PendingChange[];
+  /** Back on the board: status published, closed_at cleared (see shouldReopen). */
+  reopen?: boolean;
 };
 export type NewTender = TenderInsert & { region_id: string | null };
 
@@ -92,11 +94,12 @@ export async function writeD1TenderSync(
     });
     queue.length = 0;
   }
-  for (const { prior, patch } of updates) {
+  for (const { prior, patch, reopen } of updates) {
     for (const change of edits.get(prior.id) ?? []) record(change, prior);
+    const reopenSql = reopen ? ",status='published',closed_at=NULL" : "";
     queue.push({ count: "refreshed", source: publicTenderSource(prior.slug).key, statement: db.prepare(`UPDATE rfp_posts
       SET title=?,deadline=?,summary=COALESCE(?,summary),scope=COALESCE(?,scope),
-      region_id=COALESCE(?,region_id),updated_at=? WHERE ${unchanged}`)
+      region_id=COALESCE(?,region_id),updated_at=?${reopenSql} WHERE ${unchanged}`)
       .bind(patch.title, patch.deadline, patch.summary ?? null, patch.scope ?? null, patch.region_id ?? null,
         timestamp, prior.id, prior.updated_at ?? null) });
     if (queue.length >= 16) await flush();
