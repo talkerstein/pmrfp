@@ -83,6 +83,7 @@ import platformAudience from "./messages/platformAudience";
 import platformMoney from "./messages/platformMoney";
 import platformBets from "./messages/platformBets";
 import platformFeed from "./messages/platformFeed";
+import platformAuto from "./messages/platformAuto";
 
 const NAMESPACES = {
   common,
@@ -161,6 +162,7 @@ const NAMESPACES = {
   platformMoney,
   platformBets,
   platformFeed,
+  platformAuto,
 };
 
 type Namespaces = typeof NAMESPACES;
