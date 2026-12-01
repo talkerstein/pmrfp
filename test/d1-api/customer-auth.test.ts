@@ -314,8 +314,9 @@ it("provisions Google signup once, repairs a failed profile write and rejects ma
     auth.exec("INSERT INTO _auth_native_authority VALUES(1,'native-v1')");
     app.exec(readFileSync("d1/production-staging-copy-2026-11-05.sql", "utf8"));
     app.exec(readFileSync("deploy/vps/customer-app-authority.sql", "utf8"));
-    const sign = (email: string, subject: string, allowCreate = true) =>
-      provisionVpsGoogleProfile(d1(auth), d1(app), { email, subject, lang: "fr", allowCreate });
+    // Google's display name pre-fills onboarding; an email address in that slot is never kept as a name.
+    const sign = (email: string, subject: string, allowCreate = true, name: string | null = "  Sam   Rivera ") =>
+      provisionVpsGoogleProfile(d1(auth), d1(app), { email, subject, lang: "fr", allowCreate, name });
     const email = "google.profile@gmail.com";
     await expect(sign(email, "100")).rejects.toThrow("customer_app_authority_unavailable");
     app.exec("INSERT INTO _customer_app_authority VALUES(1,'native-v1')");
@@ -331,10 +332,14 @@ it("provisions Google signup once, repairs a failed profile write and rejects ma
     expect(await sign(email, "101")).toBeNull();
     expect(await sign("googleprofile+alias@googlemail.com", "102")).toBeNull();
     expect(auth.prepare("SELECT count(*) AS count FROM user").get()?.count).toBe(1);
-    expect(app.prepare("SELECT id,email,primary_role,onboarding_completed FROM users_profile").get())
-      .toMatchObject({ id, email, primary_role: "trade", onboarding_completed: 0 });
+    expect(app.prepare("SELECT id,email,full_name,primary_role,onboarding_completed FROM users_profile").get())
+      .toMatchObject({ id, email, full_name: "Sam Rivera", primary_role: "trade", onboarding_completed: 0 });
     expect(app.prepare("SELECT user_id,scope,source,lang FROM email_consents").all())
       .toEqual([{ user_id: id, scope: "service", source: "google_signup", lang: "fr" }]);
+    const other = "google.other@gmail.com";
+    expect(await sign(other, "200", true, other)).toBe(other);
+    expect(app.prepare("SELECT full_name FROM users_profile WHERE email=?").get(other)).toEqual({ full_name: null });
+    expect(auth.prepare("SELECT name FROM user WHERE email=?").get(other)).toEqual({ name: "" });
   } finally {
     auth.close();
     app.close();
@@ -1091,8 +1096,12 @@ it("verifies a native password signup and can finish it after an application-pro
     expect(app.prepare("SELECT count(*) AS n FROM organizations").get()?.n).toBe(1);
     expect(app.prepare("SELECT count(*) AS n FROM digest_subscribers").get()?.n).toBe(0);
     app.exec("DROP TRIGGER reject_consent");
-    expect(await (await submit(acknowledged)).json()).toEqual({ok:true,alreadyComplete:false});
-    expect(await (await submit(acknowledged)).json()).toEqual({ok:true,alreadyComplete:true});
+    // The person's name typed at onboarding (lib/registration/person-name): never an email address.
+    expect((await submit({...acknowledged,fullName:"sample.person@example.test"})).status).toBe(400);
+    expect(app.prepare("SELECT onboarding_completed FROM users_profile").get()?.onboarding_completed).toBe(0);
+    expect(await (await submit({...acknowledged,fullName:"  Jordan   Lee "})).json()).toEqual({ok:true,alreadyComplete:false});
+    expect(await (await submit({...acknowledged,fullName:"Someone Else"})).json()).toEqual({ok:true,alreadyComplete:true});
+    expect(app.prepare("SELECT full_name FROM users_profile").get()?.full_name).toBe("Jordan Lee");
     expect(app.prepare("SELECT email,status,source,consent_text_version,province,trades,lang,user_id FROM digest_subscribers").all())
       .toEqual([{email:input.email,status:"active",source:"onboarding",consent_text_version:"member-v1-2026-11",
         province:"Ontario",trades:'["roofing"]',lang:"fr",user_id:stored?.id}]);

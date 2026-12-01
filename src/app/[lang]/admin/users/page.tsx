@@ -16,6 +16,9 @@ import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
 import { vpsAppDatabase } from "@/lib/d1/http-binding";
 import { readD1 } from "@/lib/lifecycle/d1";
 import { activeRequestAdmin } from "@/lib/d1/customer-requests";
+import Link from "@/i18n/link";
+import { LEAD_ID } from "@/lib/registration/record";
+import { validPersonName } from "@/lib/registration/person-name";
 
 export const metadata: Metadata = { title: "Users · Admin · PMRFP" };
 
@@ -30,7 +33,32 @@ const DEMO_USERS: Pick<
   { id: "4", full_name: "Admin User", email: "admin@pmrfp.com", primary_role: "admin", status: "active", created_at: "2026-01-04", onboarding_completed: true },
 ];
 
-export default async function AdminUsersPage({ params, searchParams }: { params: Promise<object>; searchParams?: Promise<{ error?: string; enabled?: string }> }) {
+/** Basic filters (?role=, ?setup=, ?name=missing). The lead email's pending link uses ?stage=pending. */
+const ROLE_FILTERS: [string, string][] = [
+  ["", "All roles"], ["trade", "Trades"], ["supplier", "Suppliers"], ["property_manager", "Buyers"],
+  ["real_estate_agent", "Agents"], ["visitor", "Visitors"], ["talent", "Job seekers"],
+];
+
+function filterHref(current: Filters, change: Partial<Filters>): string {
+  const next = { ...current, ...change };
+  const qs = new URLSearchParams();
+  if (next.role) qs.set("role", next.role);
+  if (next.setup) qs.set("setup", next.setup);
+  if (next.name) qs.set("name", next.name);
+  const s = qs.toString();
+  return s ? `/admin/users?${s}` : "/admin/users";
+}
+
+interface Filters { role: string; setup: "" | "done" | "not_finished"; name: "" | "missing" }
+
+function readFilters(sp: { role?: string; setup?: string; name?: string; stage?: string } | undefined): Filters {
+  const role = ROLE_FILTERS.some(([v]) => v && v === sp?.role) ? sp!.role! : "";
+  // ?stage=pending (from a pending-registration email) shows accounts that have not finished setup.
+  const setup = sp?.setup === "done" ? "done" : sp?.setup === "not_finished" || sp?.stage === "pending" ? "not_finished" : "";
+  return { role, setup, name: sp?.name === "missing" ? "missing" : "" };
+}
+
+export default async function AdminUsersPage({ params, searchParams }: { params: Promise<object>; searchParams?: Promise<{ error?: string; enabled?: string; role?: string; setup?: string; name?: string; stage?: string }> }) {
   await setLangFrom(params);
   const admin = await requireRole(["admin", "super_admin"]);
   const native = isVpsLiveCustomerAuth();
@@ -63,6 +91,13 @@ export default async function AdminUsersPage({ params, searchParams }: { params:
     rows = data ?? [];
   }
 
+  const filters = readFilters(status);
+  const total = rows.length;
+  rows = rows.filter((u) =>
+    (!filters.role || u.primary_role === filters.role) &&
+    (!filters.setup || (filters.setup === "done") === Boolean(u.onboarding_completed)) &&
+    (!filters.name || !validPersonName(u.full_name)));
+
   return (
     <>
       <PageHeader title="Users" description="Everyone with a PMRFP account. A business that signed up as “Just looking” (visitor) can be switched to a trade or supplier here: their company setup opens the next time they sign in. No email is sent." />
@@ -73,13 +108,33 @@ export default async function AdminUsersPage({ params, searchParams }: { params:
       </p>}
       {status?.enabled && <p role="status" className="mb-4 text-sm text-teal-900">Account re-enabled.</p>}
 
+      <nav aria-label="Filter users" className="mb-4 flex flex-wrap items-center gap-1.5 text-xs">
+        {ROLE_FILTERS.map(([value, label]) => (
+          <Link key={value || "all"} href={filterHref(filters, { role: value })} aria-current={filters.role === value ? "page" : undefined}
+            className={`rounded-full border px-2.5 py-1 ${filters.role === value ? "border-teal-600 bg-teal-50 font-medium text-teal-900" : "border-border hover:bg-muted"}`}>{label}</Link>
+        ))}
+        <span className="mx-1 text-muted-foreground">·</span>
+        {([["", "Any setup"], ["done", "Setup done"], ["not_finished", "Setup not finished"]] as const).map(([value, label]) => (
+          <Link key={value || "any"} href={filterHref(filters, { setup: value })} aria-current={filters.setup === value ? "page" : undefined}
+            className={`rounded-full border px-2.5 py-1 ${filters.setup === value ? "border-teal-600 bg-teal-50 font-medium text-teal-900" : "border-border hover:bg-muted"}`}>{label}</Link>
+        ))}
+        <span className="mx-1 text-muted-foreground">·</span>
+        <Link href={filterHref(filters, { name: filters.name ? "" : "missing" })} aria-current={filters.name ? "page" : undefined}
+          className={`rounded-full border px-2.5 py-1 ${filters.name ? "border-teal-600 bg-teal-50 font-medium text-teal-900" : "border-border hover:bg-muted"}`}>No name</Link>
+        <span className="ml-auto text-muted-foreground">{rows.length} of {total}</span>
+      </nav>
+
       {unavailable ? <EmptyState title="Accounts could not be loaded" description="Refresh to try again." /> : rows.length === 0 ? (
         <EmptyState title="No users yet" description="New signups will appear here." />
       ) : (
         <AdminTable columns={["Name", "Email", "Role", "Onboarding", "Status", "Joined", ""]}>
           {rows.map((u) => (
             <TableRow key={u.id}>
-              <TableCell className="font-medium">{dash(u.full_name)}</TableCell>
+              <TableCell className="font-medium">
+                {LEAD_ID.test(u.id)
+                  ? <Link href={`/admin/users/${u.id}`} className="text-teal-800 underline-offset-2 hover:underline">{u.full_name?.trim() || "Name not given"}</Link>
+                  : dash(u.full_name)}
+              </TableCell>
               <TableCell className="text-muted-foreground">{dash(u.email)}</TableCell>
               <TableCell className="capitalize">{u.primary_role === "visitor" ? "Visitor (just looking)" : u.primary_role.replace(/_/g, " ")}</TableCell>
               <TableCell className="text-muted-foreground">{u.onboarding_completed ? "Done" : "Not finished"}</TableCell>

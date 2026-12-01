@@ -24,6 +24,7 @@ import {
 import { followAlertEmail, type FollowEmailItem } from "@/lib/follows/email-copy";
 import { pmJobAlertsEnabled } from "@/lib/pm-jobs/alerts";
 import { listingApprovedEmail, welcomeEmail, type WelcomeKind } from "@/lib/email/welcome-copy";
+import { leadEmail, qualifyLead, type LeadEmail, type LeadRecord } from "@/lib/registration/lead";
 
 /**
  * Transactional email via Resend. No-ops (logs) when RESEND_API_KEY is unset
@@ -53,16 +54,18 @@ async function send(
     smtpOnly?: boolean;
     /** utm_campaign for our pmrfp.com links (lib/email/utm). Member- and public-facing emails only. */
     utm?: string;
+    /** Plain-text part, when the email has one (internal lead alerts). */
+    text?: string;
   },
 ): Promise<void> {
   if (opts?.utm) html = tagEmailLinks(html, opts.utm, BASE);
   if (opts?.smtpOnly) {
-    await sendHostingerMail({ to, subject, html, headers, replyTo: opts.replyTo, cc: opts.cc, attachments: opts.attachments });
+    await sendHostingerMail({ to, subject, html, headers, replyTo: opts.replyTo, cc: opts.cc, attachments: opts.attachments, ...(opts.text ? { text: opts.text } : {}) });
     return;
   }
   try {
     if (process.env.PMRFP_SMTP_ENABLED === "enabled") {
-      await sendHostingerMail({ to, subject, html, headers, replyTo: opts?.replyTo, cc: opts?.cc, attachments: opts?.attachments });
+      await sendHostingerMail({ to, subject, html, headers, replyTo: opts?.replyTo, cc: opts?.cc, attachments: opts?.attachments, ...(opts?.text ? { text: opts.text } : {}) });
       return;
     }
     const resend = client();
@@ -79,6 +82,7 @@ async function send(
       ...(opts?.replyTo ? { replyTo: opts.replyTo } : {}),
       ...(opts?.cc?.length ? { cc: opts.cc } : {}),
       ...(opts?.attachments?.length ? { attachments: opts.attachments } : {}),
+      ...(opts?.text ? { text: opts.text } : {}),
     });
   } catch (err) {
     console.error("[email] send failed", err);
@@ -881,15 +885,11 @@ export async function sendTradeReferralConfirmation(to: string): Promise<void> {
 }
 
 const SIGNUP_ALERT = process.env.SIGNUP_ALERT_EMAIL || "hi@talkerstein.ca";
-const SIGNUP_ROLE: Record<string, string> = {
-  trade: "Trade company",
-  supplier: "Supplier",
-  property_manager: "Property manager",
-  real_estate_agent: "Real estate agent",
-  talent: "Tradesperson (jobs)",
-  visitor: "Browsing only",
-};
-/** One email per new account (email or Google) so no sign-up goes unnoticed. */
+/**
+ * A new account, before it is verified or set up: a "Registration pending"
+ * email (lib/registration/lead), never called a lead. The lead email goes out
+ * once, when onboarding completes (lib/registration/notify).
+ */
 export async function sendAdminNewSignup(p: {
   email: string;
   name?: string | null;
@@ -897,22 +897,32 @@ export async function sendAdminNewSignup(p: {
   method: "email" | "google";
   gc?: boolean;
   landlord?: boolean;
+  /** The new account's id, for the exact admin link. Unknown for a magic-link sign-up. */
+  userId?: string | null;
 }): Promise<void> {
-  const role = p.gc ? "General contractor" : p.landlord ? "Landlord" : SIGNUP_ROLE[p.role] ?? p.role;
-  await send(
-    SIGNUP_ALERT,
-    `New PMRFP sign-up: ${role}`,
-    layout(
-      "New sign-up",
-      `<ul>
-        <li><strong>Name:</strong> ${p.name ? escHtml(p.name) : "(not given)"}</li>
-        <li><strong>Email:</strong> ${escHtml(p.email)}</li>
-        <li><strong>Signed up as:</strong> ${role}</li>
-        <li><strong>Method:</strong> ${p.method === "google" ? "Google" : "Email and password (confirmation pending)"}</li>
-       </ul>
-       <p>${btn(`${BASE}/admin/users`, "Open users in admin")}</p>`,
-    ),
-  );
+  const lead: LeadRecord = {
+    userId: p.userId ?? "",
+    email: p.email,
+    // Google confirmed the address; an email sign-up has not clicked its link yet.
+    emailVerified: p.method === "google",
+    fullName: p.name ?? null,
+    role: p.role,
+    buyerKind: p.gc ? "builder" : p.landlord ? "landlord" : null,
+    company: null, categories: [], regions: [], city: null, province: null, country: null,
+    website: null, phone: null, listingStatus: null, source: null, marketingConsent: null,
+    method: p.method,
+    onboardingCompleted: false,
+  };
+  await sendAdminLead(leadEmail(lead, qualifyLead(lead), BASE));
+}
+
+/** The admin lead email (lib/registration/lead): no referral P.S.; HTML and text from one view model. */
+export function adminLeadHtml(view: LeadEmail): string {
+  return layout(view.title, `${view.bodyHtml}\n<p style="margin-top:20px">${btn(view.link, view.cta)}</p>`, undefined, { referralPs: false });
+}
+
+export async function sendAdminLead(view: LeadEmail): Promise<void> {
+  await send(SIGNUP_ALERT, view.subject, adminLeadHtml(view), undefined, { text: view.text });
 }
 
 /**
@@ -947,14 +957,14 @@ export async function sendAdminListingRejected(p: {
 export async function sendAdminContactEmail(params: { name: string; email: string; requestType: string; message: string }): Promise<void> {
   await send(
     adminInbox(),
-    `New contact request (${params.requestType})`,
+    `New contact request (${params.requestType.replace(/[\r\n]+/g, " ")})`,
     layout(
       "New contact request",
       `<ul>
-        <li><strong>From:</strong> ${params.name} (${params.email})</li>
-        <li><strong>Type:</strong> ${params.requestType}</li>
+        <li><strong>From:</strong> ${escHtml(params.name)} (${escHtml(params.email)})</li>
+        <li><strong>Type:</strong> ${escHtml(params.requestType)}</li>
        </ul>
-       <p><strong>Message:</strong><br/>${params.message}</p>`,
+       <p><strong>Message:</strong><br/>${escHtml(params.message).replace(/\r?\n/g, "<br/>")}</p>`,
     ),
   );
 }
