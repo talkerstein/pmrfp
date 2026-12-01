@@ -222,6 +222,7 @@ export const FOOTER_COLS = [
       { label: "RFP Templates", href: "/rfp-templates" },
       { label: "Cost Guides", href: "/cost-guides" },
       { label: "Bid comparison sheet (free)", href: "/bid-comparison" },
+      { label: "Toronto permit history", href: "/permit-history" },
       { label: "Guides", href: "/resources" },
       { label: "Case Studies", href: "/projects" },
       { label: "Compare", href: "/vs" },
