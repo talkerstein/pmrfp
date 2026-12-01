@@ -90,6 +90,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/after-hours-vendor-roster", priority: 0.8, freq: "monthly" },
     { path: "/vendor-insurance-tracker", priority: 0.8, freq: "monthly" },
     { path: "/contract-renewal-calendar", priority: 0.8, freq: "monthly" },
+    { path: "/permit-history", priority: 0.7, freq: "monthly" },
     { path: "/get-found", priority: 0.8, freq: "monthly" },
     { path: "/refer-a-project", priority: 0.9, freq: "monthly" },
     { path: "/contact", priority: 0.5, freq: "yearly" },
