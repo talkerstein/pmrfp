@@ -3,6 +3,7 @@ import { publicTenderSource } from "./sources";
 import { toRfpInsert, type TenderInsert } from "./canadabuys";
 import { syncPublicSources, type Candidate, type ExistingRow, type Source } from "./sync";
 import { torontoAwardCutoff } from "./toronto";
+import { seaoAwardCutoff } from "./seao";
 
 const key = (slug: string) => publicTenderSource(slug).key;
 
@@ -217,5 +218,21 @@ describe("archiving scope follows the corrected source", () => {
       today: "2026-11-30", dry: true,
     });
     expect(body).toMatchObject({ wouldInsert: 1, wouldArchive: 1, archiveSample: [{ slug: expired.slug }] });
+  });
+
+  it("keeps recent SEAO awards after their weekly files roll off", async () => {
+    const recentAward = row("recent-closure-qca-101", "https://seao/101#award");
+    const expiredAward = { ...row("old-closure-qca-102", "https://seao/102#award"), deadline: "2026-05-01" };
+    const absentOpen = row("unlisted-work-qc-103", "https://seao/103");
+    const source: Source = {
+      key: "seao",
+      minMatchesToArchive: 1,
+      archiveMissingBefore: (today, listing) => publicTenderSource(listing.slug).past ? seaoAwardCutoff(today) : null,
+      collect: async () => [candidate("new-work-qc-104", "https://seao/104")],
+    };
+    const { body } = await syncPublicSources(fakeDb([recentAward, expiredAward, absentOpen]), [source], {
+      today: "2026-12-01", dry: true,
+    });
+    expect(body).toMatchObject({ wouldArchive: 2, archiveSample: [{ slug: expiredAward.slug }, { slug: absentOpen.slug }] });
   });
 });

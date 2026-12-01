@@ -33,7 +33,7 @@ export interface Source {
   /** Below this many matches, assume a bad download and don't archive. */
   minMatchesToArchive: number;
   /** Keep missing listings inside this source's date window. */
-  archiveMissingBefore?: (today: string) => string;
+  archiveMissingBefore?: (today: string, listing: ExistingRow) => string | null;
   /** Region used when a candidate's slug doesn't exist yet. */
   fallbackRegion?: string;
   /** Country for the feed-health report; defaults from fallbackRegion (US) or Canada. */
@@ -231,13 +231,13 @@ export async function syncPublicSources(
   const archivable = new Map(
     results
       .filter((r) => r.ok && (matchedBySource.get(r.src.key) ?? 0) >= r.src.minMatchesToArchive)
-      .map(({ src }) => [src.key, src.archiveMissingBefore?.(today)]),
+      .map(({ src }) => [src.key, src.archiveMissingBefore]),
   );
   const archiveRows = existing
     .filter((e) => {
       const key = publicTenderSource(e.slug).key;
       if (e.status !== "published" || !archivable.has(key)) return false;
-      const cutoff = archivable.get(key);
+      const cutoff = archivable.get(key)?.(today, e);
       if (cutoff && (!e.deadline || e.deadline >= cutoff)) return false;
       const still = historySeen.get(key) ?? openSources;
       return !e.source_url || !still.has(e.source_url);

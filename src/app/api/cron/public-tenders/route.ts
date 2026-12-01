@@ -14,6 +14,7 @@ import {
 import { classifyNsAward, fetchNsAwards, nsAwardToRfpInsert } from "@/lib/tenders/nova-scotia";
 import { classifyYukon, fetchYukonOpenTenders, yukonToRfpInsert } from "@/lib/tenders/yukon";
 import { syncPublicSources, tenderSyncDatabase, type Source } from "@/lib/tenders/sync";
+import { publicTenderSource } from "@/lib/tenders/sources";
 import { CRON_CAP, CRON_DAYS, autoThreadsEnabled } from "@/lib/forum/auto-threads";
 import { runAutoThreads } from "@/lib/forum/auto-threads-server";
 import { fetchAwards } from "@/lib/tenders/awards";
@@ -22,6 +23,7 @@ import {
   classifySeaoAward,
   fetchSeaoReleases,
   regionForSeao,
+  seaoAwardCutoff,
   seaoAwardToRfpInsert,
   seaoToRfpInsert,
 } from "@/lib/tenders/seao";
@@ -44,6 +46,8 @@ const SOURCES: Source[] = [
     // Quebec: six weekly OCDS files, newest release per tender, open calls only.
     key: "seao",
     minMatchesToArchive: 25,
+    // Weekly files roll off before awards reach the end of their reporting window.
+    archiveMissingBefore: (today, row) => publicTenderSource(row.slug).past ? seaoAwardCutoff(today) : null,
     // Same files, two outputs: open calls, and past contracts (who won,
     // for how much) from award releases.
     collect: async (today) =>

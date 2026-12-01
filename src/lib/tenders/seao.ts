@@ -246,6 +246,10 @@ export function seaoToRfpInsert(r: OcdsRelease, today: string): TenderInsert | n
  * alert and digest ignores them. */
 export const SEAO_AWARD_WINDOW_DAYS = 180;
 
+export function seaoAwardCutoff(today: string): string {
+  return new Date(Date.parse(`${today}T00:00:00Z`) - SEAO_AWARD_WINDOW_DAYS * 86_400_000).toISOString().slice(0, 10);
+}
+
 function firstAward(r: OcdsRelease): OcdsAward | null {
   return (r.awards ?? []).find((a) => a.suppliers?.[0]?.name && a.date) ?? null;
 }
@@ -260,7 +264,7 @@ export function classifySeaoAward(r: OcdsRelease, today: string): string[] {
   if (/\bC02\b/.test(codes)) return [];
   const award = firstAward(r);
   const awarded = (award?.date ?? "").slice(0, 10);
-  const cutoff = new Date(Date.parse(`${today}T00:00:00Z`) - SEAO_AWARD_WINDOW_DAYS * 86_400_000).toISOString().slice(0, 10);
+  const cutoff = seaoAwardCutoff(today);
   if (!award || !awarded || awarded > today || awarded < cutoff) return [];
   if ((award.value?.currency ?? "CAD") !== "CAD") return [];
   return seaoTitleTrades(t);
