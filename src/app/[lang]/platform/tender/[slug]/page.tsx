@@ -148,6 +148,7 @@ export default async function PlatformTenderPage({ params }: { params: Promise<{
               </a>
             )}
             <a href={`mailto:?subject=${encodeURIComponent(fmt(t.shareSubject, { title: rfp.title }))}&body=${encodeURIComponent(pageUrl)}`} className="pf-btn out">{t.share}</a>
+            {open && <Link href={`/platform/should-bid?tender=${rfp.slug}`} className="pf-btn out">{getT("platformBets").shouldBid.metaTitle}</Link>}
             <div className="pf-tip"><strong>{t.tipLabel}</strong> {t.tip}</div>
           </section>
 

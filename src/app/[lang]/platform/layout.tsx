@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Link from "@/i18n/link";
 import { ServerMarketProvider } from "@/components/geo/server-market";
 import { PlatformShell } from "@/components/platform/platform-shell";
 import { getSession } from "@/lib/access/access";
@@ -30,7 +31,8 @@ export default async function PlatformLayout({ children, params }: { children: R
       {/* Admin-only screen text stays in English (src/i18n/README.md). */}
       {access === "admin" && (
         <div role="status" style={{ background: "#FFF1CC", color: "#6B3A00", padding: "8px 24px", fontSize: 14, fontWeight: 700 }}>
-          Admin preview. Only signed-in admins can see these pages; everyone else gets a 404.
+          Admin preview. Only signed-in admins can see these pages; everyone else gets a 404.{" "}
+          <Link href="/platform/emails" style={{ color: "inherit" }}>Email previews</Link> · <Link href="/platform/activity" style={{ color: "inherit" }}>Activity</Link>
         </div>
       )}
       <PlatformShell lang={lang}>{children}</PlatformShell>
