@@ -6,7 +6,9 @@ import { SavePill } from "@/components/platform/save-pill";
 import { daysUntil } from "@/lib/data/fomo";
 import type { RfpListItem } from "@/lib/data/types";
 import { PHOTOS } from "@/lib/photos";
-import { openTenders, platformContext } from "@/lib/platform/feed";
+import { MemberWall } from "@/components/platform/member-wall";
+import { visitorCut } from "@/lib/platform/nav";
+import { frenchLast, openTenders, platformContext } from "@/lib/platform/feed";
 import { ALL_REGION, MAX_PICKS, ROLE_SIGNUP } from "@/lib/platform/prefs";
 import { getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -73,6 +75,7 @@ export default async function PlatformSearchPage({ params, searchParams }: { par
   const join = localizePath(ctx.prefs ? ROLE_SIGNUP[ctx.prefs.role] : "/sign-up", lang);
   const unpicked = categories.filter((c) => !trades.includes(c.slug));
 
+  const cut = visitorCut(rows.length, LIMIT, !!ctx.session);
   return (
     <div className="pf-cols" style={{ alignItems: "flex-start" }}>
       <aside className="pf-card pf-filters">
@@ -143,14 +146,15 @@ export default async function PlatformSearchPage({ params, searchParams }: { par
               <div style={{ flex: "1 1 260px" }}><strong>{t.saveTitle}</strong> <span className="pf-mu">{t.saveBody}</span></div>
               <Link href="/weekly-email" className="pf-btn mint sm">{t.saveCta}</Link>
             </div>
-            {rows.slice(0, LIMIT).map((r) => (
+            {frenchLast(rows, lang).slice(0, cut.shown).map((r) => (
               <OpportunityCard
                 key={r.slug}
                 item={r}
                 action={ctx.canSave ? <SavePill slug={r.slug} initialSaved={ctx.saved.has(r.slug)} label={save.save} savedLabel={save.saved} errorLabel={errorLabel} /> : undefined}
               />
             ))}
-            <span className="pf-mu" style={{ fontSize: 13 }}>{rows.length > LIMIT ? `${fmt(t.more, { n: LIMIT })} ` : ""}{t.footnote}</span>
+            <MemberWall held={cut.held} />
+            <span className="pf-mu" style={{ fontSize: 13 }}>{ctx.session && rows.length > LIMIT ? `${fmt(t.more, { n: LIMIT })} ` : ""}{t.footnote}</span>
           </>
         ) : (
           <div className="pf-card pf-wrap" style={{ padding: 36, borderRadius: 24, gap: 28 }}>

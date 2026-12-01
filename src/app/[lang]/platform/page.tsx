@@ -10,9 +10,10 @@ import { compactDollars } from "@/lib/data/fomo";
 import { listWinners, type Winner } from "@/lib/data/winners";
 import type { RfpListItem, VendorListItem } from "@/lib/data/types";
 import { PHOTOS } from "@/lib/photos";
-import { openTenders, platformContext } from "@/lib/platform/feed";
+import { VisitorHome } from "@/components/platform/visitor-home";
+import { frenchLast, openTenders, platformContext } from "@/lib/platform/feed";
 import { PLATFORM_HOME } from "@/lib/platform/nav";
-import { ALL_REGION, INTEL_TOPICS, ROLE_KIND, ROLE_SIGNUP, isPersonalized, splitMatches } from "@/lib/platform/prefs";
+import { ALL_REGION, INTEL_TOPICS, ROLE_KIND, ROLE_SIGNUP, isPersonalized, roleFromAccount, splitMatches, type PlatformPrefs } from "@/lib/platform/prefs";
 import { getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
 import { hasLocale, localizePath } from "@/i18n/config";
@@ -41,12 +42,26 @@ export default async function PlatformHomePage({ params, searchParams }: { param
   const [{ setup }, ctx] = await Promise.all([searchParams, platformContext()]);
   const t = getT("platformCore").home;
   const j = getT("platformCore").journey;
+  const g = getT("platformGate").member;
   const errorLabel = getT("platformCore").tender.saveError;
-  const { prefs, country, session, categories, regions } = ctx;
+  const { country, session, categories, regions } = ctx;
   const L = (p: string) => localizePath(p, lang);
 
+  // Signed out: the preview and the push to a free account. Nobody is asked what they are here.
+  if (!session) {
+    const [open, companies, winnerRows] = await Promise.all([
+      openTenders(country),
+      listVendors({ country }).then((v) => v.length).catch(() => 0),
+      listWinners(country).catch(() => [] as Winner[]),
+    ]);
+    return <VisitorHome countryName={t.country[country]} open={frenchLast(open, lang)} companies={companies} winners={winnerRows.length} />;
+  }
+
+  // A member's side comes from their account, so the role question never opens on its own.
+  const prefs: PlatformPrefs = ctx.prefs ?? { role: roleFromAccount(session.profile?.primary_role), picks: [], region: "" };
+
   const personalized = isPersonalized(prefs);
-  const kind = personalized ? ROLE_KIND[prefs.role] : "work";
+  const kind = ROLE_KIND[prefs.role];
   const countryName = t.country[country];
   const pickNames = new Set(categories.filter((c) => prefs?.picks.includes(c.slug)).map((c) => c.name));
   const pickLabels = kind === "intel"
@@ -67,7 +82,7 @@ export default async function PlatformHomePage({ params, searchParams }: { param
       const inRegion = prefs.region === ALL_REGION ? open : await openTenders(country, prefs.region);
       ({ matches, others } = splitMatches(open, inRegion, pickNames));
     } else {
-      matches = open;
+      matches = frenchLast(open, lang);
     }
   } else if (kind === "hire") {
     const all = await listVendors({ country }).catch(() => [] as VendorListItem[]);
@@ -102,7 +117,8 @@ export default async function PlatformHomePage({ params, searchParams }: { param
 
   const tradeOptions: Option[] = categories.map((c) => ({ slug: c.slug, label: tradeName(c.name, lang) }));
   const regionOptions: Option[] = [{ slug: ALL_REGION, label: fmt(t.allOf, { country: countryName }) }, ...regions.slice(0, 14).map((r) => ({ slug: r.slug, label: regionName(r.name, lang) }))];
-  const showJourney = !prefs || setup === "role" || setup === "tailor";
+  // Only when the member asks for it ("Pick trades and area", "Edit").
+  const showJourney = setup === "role" || setup === "tailor";
 
   return (
     <>
@@ -122,12 +138,19 @@ export default async function PlatformHomePage({ params, searchParams }: { param
             </div>
           </div>
 
-          {prefs && prefs.role !== "exploring" && (
+          {personalized ? (
             <div className="pf-card pf-wrap" style={{ padding: "10px 14px" }}>
-              <strong>{[pickLabels.join(", "), prefs.region ? place : null].filter(Boolean).join(" - ") || j.roles[prefs.role].label}</strong>
-              <Link href={`${PLATFORM_HOME}?setup=tailor`} className="pf-textbtn">{t.edit}</Link>
+              <strong>{[pickLabels.join(", "), place].filter(Boolean).join(" - ")}</strong>
               <span className="pf-grow" />
-              <Link href={`${PLATFORM_HOME}?setup=role`} className="pf-btn out xs">{fmt(t.viewingAs, { role: j.roles[prefs.role].label })}</Link>
+              <Link href={`${PLATFORM_HOME}?setup=tailor`} className="pf-textbtn">{t.edit}</Link>
+            </div>
+          ) : (
+            <div className="pf-navy pf-wrap" style={{ borderRadius: 14, padding: "14px 16px", gap: 12 }}>
+              <div style={{ flex: "1 1 280px" }}>
+                <strong>{g.tailorTitle}</strong>
+                <div className="pf-mu" style={{ fontSize: 13 }}>{g.tailorBody}</div>
+              </div>
+              <Link href={`${PLATFORM_HOME}?setup=tailor`} className="pf-btn mint sm">{g.tailorCta}</Link>
             </div>
           )}
 

@@ -5,6 +5,8 @@ import { compactDollars } from "@/lib/data/fomo";
 import { getMajorProjects, type MajorProject } from "@/lib/major-projects/data";
 import { provinceCounts } from "@/lib/major-projects/filters";
 import type { MajorProjectStatus } from "@/lib/major-projects/model";
+import { MemberWall } from "@/components/platform/member-wall";
+import { visitorCut } from "@/lib/platform/nav";
 import { platformContext } from "@/lib/platform/feed";
 import { slugify } from "@/lib/tenders/shared";
 import { getT, setLangFrom } from "@/i18n/server";
@@ -69,6 +71,7 @@ export default async function PlatformProjectsPage({ params, searchParams }: { p
   };
   const max = provinces[0]?.n ?? 0;
 
+  const cut = visitorCut(rows.length, SHOWN, !!ctx.session);
   return (
     <div className="pf-stack" style={{ gap: 18 }}>
       <div className="pf-wrap" style={{ justifyContent: "space-between", alignItems: "flex-end", gap: 16 }}>
@@ -114,7 +117,7 @@ export default async function PlatformProjectsPage({ params, searchParams }: { p
 
           <section className="pf-stack" style={{ flex: "2 1 380px", gap: 12 }}>
             {rows.length === 0 && <div className="pf-card" style={{ padding: 20, borderRadius: 20 }}>{t.none}</div>}
-            {rows.slice(0, SHOWN).map((p, i) => {
+            {rows.slice(0, cut.shown).map((p, i) => {
               const st = STAGE[p.status];
               const needs = p.tradesNeeded.slice(0, 3).map((s) => tradeNames.get(s) ?? s.replace(/-/g, " "));
               const place = [p.city, p.province].filter(Boolean).join(", ");
@@ -137,7 +140,8 @@ export default async function PlatformProjectsPage({ params, searchParams }: { p
                 </article>
               );
             })}
-            {rows.length > SHOWN && <Link href="/major-projects" style={{ fontWeight: 700 }}>{fmt(t.seeAll, { n: formatNumber(rows.length, lang) })}</Link>}
+            <MemberWall held={cut.held} />
+            {ctx.session && rows.length > SHOWN && <Link href="/major-projects" style={{ fontWeight: 700 }}>{fmt(t.seeAll, { n: formatNumber(rows.length, lang) })}</Link>}
             <div className="pf-navy pf-stack" style={{ borderRadius: 18, padding: "16px 18px", gap: 8 }}>
               <span className="pf-mo" style={{ fontSize: 11 }}>{t.proTag}</span>
               <span>{t.pro}</span>
