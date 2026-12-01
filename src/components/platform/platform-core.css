@@ -187,3 +187,45 @@
   .pf .pf-hero .pf-h, .pf .pf-dark > section:first-child .pf-h, .pf .pf-navy > .pf-stack > h1.pf-h { font-size: 36px !important; letter-spacing: -1.2px !important; line-height: 1.05 !important; }
   .pf h1.pf-h { overflow-wrap: anywhere; }
 }
+
+/* ============================================================ audience pages (PR 4) */
+.pf-sec { background: #fff; border: 1px solid var(--pf-line); border-radius: 24px; padding: 36px; }
+.pf-num.inv { background: var(--pf-mint); color: var(--pf-card); }
+.pf .pf-jump { display: flex; flex-direction: column; gap: 6px; min-height: 150px; padding: 20px; border-radius: 20px; background: #fff; border: 1px solid var(--pf-line); color: var(--pf-sub); text-decoration: none; }
+.pf .pf-jump.dark { background: var(--pf-card); border-color: var(--pf-card); color: var(--pf-lav); }
+.pf .pf-jump.dark .pf-h { color: #fff; }
+.pf-mockb { background: #fff; border: 1px solid var(--pf-line); border-radius: 18px; overflow: hidden; }
+.pf-mockb .bar { display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: var(--pf-chip); }
+.pf-mockb .bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--pf-lav); }
+.pf-mockb .bar span { flex: 1 1 0; min-width: 0; margin-left: 6px; padding: 3px 10px; border-radius: 999px; background: #fff; color: var(--pf-sub); font-family: var(--pf-fm); font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-mockb .bar.dark { background: var(--pf-card); }
+.pf-mockb .bar.dark i { background: var(--pf-out-navy); }
+.pf-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pf-shots figure { margin: 0; padding: 6px 6px 10px; border-radius: 16px; background: var(--pf-ground); }
+.pf-shots img { display: block; width: 100%; height: 120px; object-fit: cover; border-radius: 12px; }
+.pf-shots.plain img { height: 140px; border-radius: 16px; }
+.pf-shots figcaption { padding-top: 6px; font-family: var(--pf-fp); font-weight: 700; font-size: 14px; }
+.pf-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.pf-flow span { padding: 10px 14px; border-radius: 14px; background: var(--pf-card); border: 1px solid var(--pf-rule-navy); font-weight: 700; }
+.pf-flow span + span::before { content: "\2192"; margin-right: 10px; color: var(--pf-mint); font-family: var(--pf-fm); }
+.pf-flow span.last { background: var(--pf-mint); border-color: var(--pf-mint); color: var(--pf-card); }
+.pf-flow span.last::before { color: var(--pf-card); }
+.pf-statn { font-family: var(--pf-fp); font-weight: 700; font-size: 44px; line-height: 1.05; letter-spacing: -1.4px; color: var(--pf-mint); }
+.pf-statn.outline { color: transparent; -webkit-text-stroke: 2px var(--pf-mint); }
+
+/* website setup */
+.pf-wstep { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; border: 1px dashed var(--pf-field); border-radius: 16px; background: transparent; color: var(--pf-sub); font: inherit; text-align: left; cursor: pointer; }
+.pf-wstep .o { width: 26px; height: 26px; flex: none; border-radius: 50%; border: 2px solid var(--pf-field); display: flex; align-items: center; justify-content: center; font-family: var(--pf-fm); font-size: 12px; }
+.pf-wstep.on { border: 0; padding: 0 4px; color: var(--pf-indigo); }
+.pf-wstep.on .o { border-color: var(--pf-card); background: var(--pf-card); color: var(--pf-mint); }
+.pf-wstep.done { border-style: solid; border-color: var(--pf-line); background: #fff; color: var(--pf-card); }
+.pf-wstep.done .o { border-color: var(--pf-green); background: var(--pf-green); color: #fff; }
+.pf-wpart { min-height: 60px; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 14px; border: 1px solid var(--pf-line); cursor: pointer; }
+.pf-wpart input { width: 22px; height: 22px; accent-color: var(--pf-card); }
+
+@media (max-width: 899px) {
+  .pf-sec { padding: 20px; }
+  .pf .pf-sec .pf-h, .pf .pf-mint > .pf-stack > .pf-h, .pf .pf-navy > .pf-stack > h2.pf-h, .pf .pf-navy > .pf-stack > .pf-stack > h2.pf-h { font-size: 28px !important; letter-spacing: -0.9px !important; }
+  .pf-mockb, .pf-shots figure, .pf-shots img { transform: none !important; }
+  .pf-statn { font-size: 34px; }
+}
