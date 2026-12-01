@@ -21,7 +21,14 @@ Tags: ✅ checked tonight · 🟡 likely, from an earlier check · ❓ not known
 | No Nova Scotia open-tender feed (we only have NS contract awards) | same file | ✅ |
 | Daily imports: Dev says the timers run and return 200, but the board did not grow | Dev's reply, Nov 30 | ✅ reply; cause 🟡 (see Appendix A) |
 
-**The main problem is thin supply, not marketing.** The product people would pay for is a board full of open work in their trade. Tonight it has 53 open Canadian listings, and Quebec, our biggest source, shows about 1% of its open calls. Selling alerts into a near-empty board would burn the warm leads we have.
+**The main problem was thin supply, not marketing.** The product people would pay for is a board full of open work in their trade. On Nov 30 it had 53 open Canadian listings, and Quebec, our biggest source, showed about 1% of its open calls.
+
+**Update, Dec 1, 1:15 AM: the board shows 525 open listings ✅.**
+- Dev ran the importer by hand against the live database: 992 new listings (459 of them open) and 13 SEAO tenders reopened.
+- Two things had held Quebec back:
+  - The D1 part of the reopen fix never matched an archived row (see the correction in section 2).
+  - The server's SEAO file list was stale. Dev refreshed it from the official weekly downloads.
+- The 200-listing gate in section 3 is met.
 
 ---
 
@@ -34,7 +41,16 @@ Tags: ✅ checked tonight · 🟡 likely, from an earlier check · ❓ not known
   - Not reopened: closed history, a past closing date, or a notice already published under another listing.
 - **Effect:** on the first real run after deploy, roughly 228 Quebec listings should return 🟡 (243 matched in Dev's dry run, minus the 15 it proposed to insert). Dry runs now report `wouldReopen`.
 - **Tests:** `src/lib/tenders/reopen.test.ts` (5 new). Typecheck passes. The full suite has 3,390 passing and 12 failing; the 12 are in four `test/d1-api/capture*` database-migration files this change does not touch 🟡 (not rerun on master).
-- **Status:** a pull request, **not merged**. Merging deploys pmrfp.com, so it waits for Rishon's "ship".
+- **Status:** merged Nov 30 as PR 231 (deployed 9:50 PM).
+
+**Correction, Dec 1.** Two things above were wrong:
+- **The live database part did nothing.** Its update still required the row to be published, so it could never match an archived row. The test covered only the Supabase path. Dev fixed it in 0b20461 with a D1 test.
+- **The "~228 Quebec listings" estimate was wrong.** It was inferred from dry-run totals, not checked in the database. Only 13 SEAO rows were archived and open; the big Quebec gain came from the refreshed SEAO file list.
+
+**Also fixed (PR 232):** Feed Health counted every write twice.
+- **Cause:** D1 reports its change count from `sqlite3_total_changes()`, which also counts the board-revision trigger's write.
+- **Effect:** Dec 1 showed 1,984 SEAO inserts for 992 real ones, and 8 archives for 4.
+- **Fix:** each counted statement writes at most one row, so the count per statement is capped at 1. Test: `test/d1-api/tender-sync-counts.test.ts`.
 
 ---
 
@@ -44,9 +60,9 @@ Each step names who does it. Nothing is sent or charged without Rishon's "send" 
 
 | # | When | Step | Who | Gate |
 |---|---|---|---|---|
-| 1 | Dec 1 | Ship the reopen fix | Rishon says "ship" | his OK |
-| 2 | Dec 1-2 | Dev confirms the tender imports write to the live database (D1), not the Supabase backup copy (Appendix A has the 4 checks) | Dev | Rishon forwards |
-| 3 | Dec 2 | Count open Canadian listings again. **Go when 200+ are open** and Quebec is back | Claude | none |
+| 1 | Dec 1 | ~~Ship the reopen fix~~ Done: PR 231 merged Nov 30 | Rishon | done |
+| 2 | Dec 1-2 | ~~Dev confirms the imports write to the live database~~ Done: they do (Dev, Dec 1) | Dev | done |
+| 3 | Dec 2 | ~~Count open Canadian listings. **Go when 200+ are open**~~ Done: 525 open, Dec 1 1:15 AM ✅. Recheck after Dev watches the 7 AM run | Claude | done |
 | 4 | Dec 2-3 | Look up a public business inbox (website "contact" address, not a person's) for the 15 **High** Toronto prospects | Claude | none |
 | 5 | Dec 3-12 | Send Email A to those 15 from info@pmrfp.com, at most 5 a day; follow up once on day 5 | Claude drafts | Rishon's "send" per batch |
 | 6 | Dec 3 | Nudge existing free trade accounts to Pro (Email C). Count and list them first ❓ (Nov 2 audit: 17 real or unclear of 31 signups) | Claude drafts | "send" |
@@ -152,8 +168,10 @@ Prices below are **not verified tonight ❓**; check each site before quoting on
 
 ## 8. Open items
 
-- [ ] "ship" the reopen-fix pull request (Rishon)
-- [ ] Dev: the four import checks in Appendix A
+- [x] "ship" the reopen-fix pull request (PR 231, merged Nov 30)
+- [x] Dev: import checks (done Dec 1, see Appendix A)
+- [ ] The RFP expiry sweep reports its "expired" count the same doubled way (`src/lib/d1/rfp-expiry.ts`; it updates many rows at once, so it needs `RETURNING id` rather than a cap). Report figure only
+- [ ] Dev's question: a supported, machine-readable SEAO file index or a contact for permitted automated access. The Données Québec draft in the permission queue is the closest thing; it stays on hold
 - [ ] Recheck Stripe (count and plan type of paying subscribers) before quoting MRR
 - [ ] Funnel walkthrough not done tonight: `/pricing` → sign-up → checkout as a trade, on a phone
 - [ ] Duplicate award rows on supplier pages
@@ -163,6 +181,15 @@ Prices below are **not verified tonight ❓**; check each site before quoting on
 ---
 
 ## Appendix A: why the scheduled imports may not show up on the board
+
+**Resolved Dec 1** (Dev's reply).
+- **Writes:** the timers were writing to the live database (D1) all along, so cause 2 below is ruled out ✅.
+- **Real causes:**
+  - The D1 reopen update required status "published", so it never matched an archived row.
+  - The server could not read the SEAO index, and its backup file links were stale.
+- Dev fixed both and ran the importer by hand: 525 open listings.
+
+What follows is the Nov 30 diagnosis, kept for the record.
 
 Dev reports the timers ran and returned 200, yet the board did not grow. Two causes, one confirmed in code:
 
