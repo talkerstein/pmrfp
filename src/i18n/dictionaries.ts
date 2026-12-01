@@ -75,6 +75,8 @@ import certs from "./messages/certs";
 import certsClient from "./messages/certsClient";
 import contracts from "./messages/contracts";
 import contractsClient from "./messages/contractsClient";
+import platform from "./messages/platform";
+import platformCore from "./messages/platformCore";
 
 const NAMESPACES = {
   common,
@@ -145,6 +147,8 @@ const NAMESPACES = {
   certsClient,
   contracts,
   contractsClient,
+  platform,
+  platformCore,
 };
 
 type Namespaces = typeof NAMESPACES;
