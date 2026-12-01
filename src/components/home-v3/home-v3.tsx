@@ -1,6 +1,7 @@
 "use client";
 
 import "./home-v3.css";
+import "./home-v3-busy.css";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, useTransition, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { useUsdPerCad, useVisitorMarket } from "@/components/geo/use-visitor-market";
@@ -11,6 +12,8 @@ import { joinRegionalWaitlistAction } from "@/lib/waitlist/actions";
 import { signUpHrefForPlan } from "@/lib/billing/plan-intent";
 import { PRICING } from "@/lib/site";
 import { FOUNDING } from "@/lib/founding/config";
+import { sponsorPrice } from "@/lib/sponsors/pricing";
+import { FREE_PHOTO_LIMIT, FREE_PROJECT_LIMIT } from "@/lib/projects/limits";
 import { toUsd } from "@/lib/markets";
 import { localizePath, type Locale } from "@/i18n/config";
 import { fmt, formatNumber } from "@/i18n/format";
@@ -45,6 +48,8 @@ export interface V3Data {
   areaOptions: { label: string; region?: string; country?: "ca" | "us" }[];
   closingCa: V3Closing[];
   closingUs: V3Closing[];
+  /** The ticker under the hero: this country's next closers. Empty hides it. */
+  ticker: { tag: string; title: string; when: string; href: string }[];
   toast: { tag: string; color: string; title: string }[];
   alertTrade: string;
   alerts: { where: string; title: string; href: string }[];
@@ -66,6 +71,12 @@ export interface V3Data {
 const IMG = {
   mark: "/brand/mark-white.svg",
   roofing: "/images/home/hero-roofing.webp",
+  hvac: "/images/home/trade-hvac.webp",
+  cleaning: "/images/home/trade-cleaning.webp",
+  electrical: "/images/photos/electrical-panel-testing.webp",
+  retail: "/images/photos/retail-power-centre-aerial.webp",
+  keys: "/images/photos/keys-in-door.webp",
+  warehouse: "/images/photos/warehouse-loading-docks.webp",
 };
 
 const H = {
@@ -75,8 +86,14 @@ const H = {
   regions: "/regions",
   winners: "/contract-winners",
   jobs: "/jobs",
+  postJob: "/jobs/post",
   forum: "/forum",
   talent: "/talent",
+  talentSignUp: "/sign-up?role=talent",
+  suppliers: "/suppliers",
+  directory: "/directory",
+  projects: "/projects",
+  badge: "/badge",
   joinTrade: "/sign-up?role=trade",
   // Property managers write the RFP first; sign-up comes only at "Post it free".
   postRfp: "/rfp-writer",
@@ -92,10 +109,23 @@ const H = {
 
 /** One link per t.doors.tools. */
 const PM_TOOL_HREF = ["/vendor-insurance-tracker", "/contract-renewal-calendar", "/bid-comparison", "/after-hours-vendor-roster"];
-/** One link per t.also.items. */
-const ALSO_HREF = [H.forum, H.jobs, H.talent, H.joinTrade, H.advertise];
+/** One link per t.seo.steps (null: that step has no link). */
+const SEO_HREF = [H.badge, null, H.directory, H.trades];
 const SMALL_BG = ["#4A4E85", "#444879", "#3D416F", "#363A66", "#30335D"];
+/** The example project deck in the SEO section. */
+const DECK = [IMG.roofing, IMG.hvac, IMG.electrical, IMG.cleaning];
+const TF_D = ["translate(0px,0px) rotate(-3deg)", "translate(34px,10px) rotate(5deg)", "translate(60px,24px) rotate(11deg)", "translate(-22px,16px) rotate(-10deg)"];
+const TF_M = ["translate(0px,0px) rotate(-3deg)", "translate(30px,8px) rotate(5deg)", "translate(54px,20px) rotate(11deg)", "translate(-20px,14px) rotate(-10deg)"];
+const PAL = [["#91F2CF", "#1B1D3A"], ["#282B59", "#FFFFFF"], ["#4A4E85", "#FFFFFF"], ["#FFFFFF", "#1B1D3A"]];
+/** Forum bubbles: desktop x/y, mobile x/y, desktop font size, palette. */
+const BUBBLES = [
+  ["0%", "4%", "0%", "2%", 19, 0], ["36%", "0%", "34%", "0%", 15, 1], ["74%", "4%", "68%", "6%", 15, 2], ["50%", "24%", "40%", "24%", 16, 3], ["4%", "34%", "0%", "30%", 15, 2],
+  ["30%", "48%", "22%", "50%", 18, 0], ["74%", "50%", "70%", "48%", 15, 1], ["0%", "70%", "0%", "72%", 15, 3], ["24%", "78%", "28%", "78%", 15, 1], ["62%", "76%", "72%", "76%", 17, 0],
+] as const;
+const FACES = [["#EEEEF8", "#282B59", "#91F2CF"], ["#DDFBF0", "#282B59", "#1B1D3A"], ["#282B59", "#FFFFFF", "#91F2CF"], ["#91F2CF", "#282B59", "#1B1D3A"], ["#EEEEF8", "#4A4E85", "#282B59"]].map((f) => ({ bg: f[0], fg: f[1], hat: f[2] }));
+const BARS = [{ h: 16, c: "#4A4E85" }, { h: 26, c: "#5A6394" }, { h: 36, c: "#3E9F85" }, { h: 46, c: "#5FD3AC" }, { h: 56, c: "#91F2CF" }];
 
+const reducedMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
 
 /* ------------------------------------------------------------------ shared bits */
@@ -112,6 +142,16 @@ const Arrow = () => (
 const CloseX = ({ size, stroke }: { size: number; stroke: string }) => (
   <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke={stroke} strokeWidth="2.5" aria-hidden><path d="M3 3l10 10M13 3L3 13" /></svg>
 );
+function Face({ f }: { f: (typeof FACES)[number] }) {
+  return (
+    <svg viewBox="0 0 44 48" fill={f.fg} aria-hidden>
+      <circle cx="22" cy="18" r="10" />
+      <path d="M2 48c2-12 10-17 20-17s18 5 20 17z" />
+      <path d="M10 14c0-8 5-12 12-12s12 4 12 12z" fill={f.hat} />
+      <rect x="8" y="13" width="28" height="3" rx="1.5" fill={f.hat} />
+    </svg>
+  );
+}
 /** Fixed-width placeholder while the visitor's market (and so the currency) is unknown. */
 const Sk = ({ w }: { w: string }) => <span className="v3-sk" aria-hidden style={{ width: w }} />;
 
@@ -147,6 +187,9 @@ export function HomeV3({
   const rate = useUsdPerCad();
   const L = (p: string) => localizePath(p, lang);
   const num = (n: number) => (lang === "en" ? String(n) : formatNumber(n, lang));
+  /** A "{n} …" line, or null (hidden) when the count is unknown or zero ("0 open tenders" reads as a dead board). Lines without {n} pass through. */
+  const factLine = (tpl: string, n: number | null): string | null =>
+    !tpl.includes("{n}") ? tpl : !n ? null : fmt(tpl, { n: num(n) });
   /**
    * Open PUBLIC tenders: the headline counters say "public tenders", and the
    * property-manager RFPs are counted on their own (persona QA 2026-10-21:
@@ -170,6 +213,19 @@ export function HomeV3({
     const n = formatNumber(us ? FOUNDING.priceUsd : FOUNDING.priceCad, lang);
     return `${lang === "fr" ? `${n} $` : `$${n}`} ${currency}`;
   };
+  /** Sponsorship prices are set per currency (lib/sponsors/pricing), never converted. */
+  const sponsorMoney = (tier: "province" | "national") => {
+    const n = formatNumber(sponsorPrice(tier, us ? "US" : "CA").amount, lang);
+    return lang === "fr" ? `${n} $` : `$${n}`;
+  };
+
+  const [deck, setDeck] = useState(0);
+  // The example project deck turns every 2.8 s; held still for reduced motion.
+  useEffect(() => {
+    if (reducedMotion()) return;
+    const timer = setInterval(() => setDeck((d) => (d + 1) % DECK.length), 2800);
+    return () => clearInterval(timer);
+  }, []);
 
   const heroRef = useRef<HTMLDivElement>(null);
   const [pastHero, setPastHero] = useState(false);
@@ -313,6 +369,23 @@ export function HomeV3({
   const showFounding = spots != null;
   const w = data.winners;
   const top = w.top;
+  /** Doubled so the marquee loops seamlessly; the copy is hidden from screen readers and tab order. */
+  const ticker = data.ticker.concat(data.ticker);
+  const bigwords = [
+    factLine(t.platform.bigwords.open, pub),
+    factLine(t.platform.bigwords.trades, data.trades),
+    factLine(t.platform.bigwords.regions, data.regions),
+    ...(top.length ? [fmt(t.platform.bigwords.awarded, { value: w.value })] : []),
+  ].filter((x): x is string => x != null);
+  /** A big "0 property-manager RFPs" reads as an empty board, so while there are none that slot shows awarded contracts. */
+  const second = data.openPm ? ([data.openPm, t.stats.pm] as const) : ([top.length && w.contracts ? w.contracts : null, t.stats.awarded] as const);
+  const stats = ([[pub, t.stats.open], second, [data.closing7, t.stats.closing], [data.trades, t.stats.trades]] as const).filter(
+    (s): s is readonly [number, string] => s[0] != null && s[0] > 0,
+  );
+  const cards = DECK.map((img, i) => {
+    const slot = (i - deck + DECK.length) % DECK.length;
+    return { no: `0${i + 1}`, cap: t.seo.cards[i], img, slot, z: DECK.length - slot };
+  });
   const plans = [
     { ...t.plans.items[0], price: known ? (lang === "fr" ? "0 $" : "$0") : null, per: t.plans.forever, href: H.joinTrade, pop: false, w: "3ch" },
     { ...t.plans.items[1], price: known ? money(PRICING.proAnnual) : null, per: known ? fmt(t.plans.perYearOr, { currency, monthly: money(PRICING.proMonthly) }) : null, href: H.proAnnual, pop: true, w: "4ch" },
@@ -440,7 +513,91 @@ export function HomeV3({
               </div>
             </div>
           </section>
+
+          {data.ticker.length > 0 && (
+          <div className="v3-ticker">
+            <div className="marquee">
+              {ticker.map((k, i) => (
+                <a key={i} href={L(k.href)} onClick={pickTrade} aria-hidden={i >= data.ticker.length || undefined} tabIndex={i >= data.ticker.length ? -1 : undefined}>
+                  <span className="tg">{k.tag}</span>
+                  <span className="tt">{k.title}</span>
+                  <span className="tw">{k.when}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+          )}
         </div>
+
+        {stats.length > 0 && (
+          <section className="v3-wrap v3-stats" aria-label={t.stats.open}>
+            {stats.map(([n, l]) => (
+              <div key={l}><div className="n">{num(n)}</div><div className="l">{l}</div></div>
+            ))}
+          </section>
+        )}
+
+        {bigwords.length > 0 && (
+          <div className="v3-wrap">
+            <div className="v3-band" aria-hidden>
+              <div className="marquee">
+                {bigwords.concat(bigwords).map((x, i) => <span key={i} className={i % 2 ? "o" : undefined}>{x} ·</span>)}
+              </div>
+            </div>
+          </div>
+        )}
+
+        <section className="v3-seo" aria-labelledby="v3-seo-title">
+          <div className="v3-wrap v3-seo-in">
+            <div className="v3-seo-head">
+              <div>
+                <div className="v3-eyebrow">{t.seo.eyebrow}</div>
+                <h2 className="v3-h2" id="v3-seo-title">{t.seo.title} <span className="mk">{t.seo.titleMark}</span></h2>
+              </div>
+              <p>{t.seo.sub}</p>
+            </div>
+            <div className="v3-seo-body">
+              <ol className="v3-chain">
+                {t.seo.steps.map((s, i) => {
+                  const href = SEO_HREF[i];
+                  return (
+                    <li key={s.head}>
+                      <span className="no" aria-hidden>0{i + 1}</span>
+                      <b>{s.head}</b>
+                      <p>{s.body}</p>
+                      {href && s.link && <a href={L(href)} className="lk">{s.link} →</a>}
+                    </li>
+                  );
+                })}
+              </ol>
+              <div className="v3-seo-art" aria-hidden>
+                <div className="v3-deck">
+                  <div className="sun" />
+                  {cards.map((c) => (
+                    <div key={c.no} className="v3-pcard" style={vars({ "--td": TF_D[c.slot], "--tm": TF_M[c.slot], zIndex: c.z })}>
+                      <div className="ph"><Image src={c.img} alt="" fill sizes="250px" className="v3-img" /></div>
+                      <div className="cap"><b>{c.cap}</b><span>{c.no}/04</span></div>
+                    </div>
+                  ))}
+                  <span className="v3-example">{t.seo.example}</span>
+                </div>
+              </div>
+            </div>
+            <div className="v3-seo-cta">
+              <a href={L(H.joinTrade)} onClick={pickTrade} className="v3-pill navy">{t.seo.cta}</a>
+              <a href={L(H.projects)} className="lk">{t.seo.see} →</a>
+              <span className="fine">{fmt(t.seo.free, { n: num(FREE_PROJECT_LIMIT), photos: num(FREE_PHOTO_LIMIT) })}</span>
+            </div>
+            <div className="v3-seo-pro">
+              <div>
+                <div className="v3-label mint">{t.seo.pro.label}</div>
+                <h3 className="hd">{t.seo.pro.head}</h3>
+                <p className="bd">{t.seo.pro.body}</p>
+              </div>
+              <a href={L(H.proAnnual)} onClick={pickTrade} className="v3-pill mint">{t.seo.pro.cta}</a>
+            </div>
+          </div>
+        </section>
 
         <section className="v3-wrap v3-how">
           <h2 className="v3-h2">{t.how.title}</h2>
@@ -626,12 +783,129 @@ export function HomeV3({
         </section>
         )}
 
-        <section className="v3-wrap v3-also">
-          <h2 className="v3-h3">{t.also.title}</h2>
-          <div className="v3-also-grid">
-            {t.also.items.map((x, i) => (
-              <a key={x.name} href={L(ALSO_HREF[i])}><b>{x.name}</b><span>{x.what}</span></a>
-            ))}
+        <section className="v3-plat">
+          <div className="v3-wrap v3-plat-in">
+            <div className="v3-plat-head">
+              <div>
+                <div className="v3-eyebrow">{t.platform.eyebrow}</div>
+                <h2 className="v3-h2">{t.platform.title} <span className="mk">{t.platform.titleMark}</span></h2>
+              </div>
+              <p>{t.platform.sub}</p>
+            </div>
+
+            <div className="v3-grid">
+              <div className="v3-card ink v3-forum">
+                <div className="v3-label mint">{t.platform.forum.label}</div>
+                <h3 className="hd">{t.platform.forum.head}</h3>
+                <div className="v3-bubbles" aria-hidden>
+                  {BUBBLES.map((b, i) => (
+                    <span key={i} className="float" style={vars({ "--xd": b[0], "--yd": b[1], "--xm": b[2], "--ym": b[3], "--fs": `${b[4]}px`, background: PAL[b[5]][0], color: PAL[b[5]][1], animationDuration: `${4 + (i % 4)}s`, animationDelay: `${-i * 0.7}s` })}>{t.platform.forum.bubbles[i]}</span>
+                  ))}
+                </div>
+                <div className="v3-forum-foot">
+                  <a href={L(H.forum)} className="v3-pill mint">{t.platform.forum.cta}</a>
+                  <div aria-hidden>
+                    <div className="v3-bars">
+                      {BARS.map((b, i) => <span key={i} className="wave" style={vars({ "--h": `${b.h}px`, background: b.c, animationDelay: `${i * 0.2}s` })} />)}
+                    </div>
+                    <div className="v3-rank">{t.platform.forum.rank}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="v3-card navy v3-jobs">
+                <div className="v3-label mint">{t.platform.jobs.label}</div>
+                <h3 className="hd">{t.platform.jobs.head}<span className="v3-sr"> {t.platform.jobs.roll.join(" ")}</span> <span className="v3-roll-box" style={{ display: "block" }} aria-hidden>
+                  <span className="roll" style={{ display: "flex" }}>
+                    {[...t.platform.jobs.roll, t.platform.jobs.roll[0]].map((r, i) => <span key={i}>{r}</span>)}
+                  </span>
+                </span></h3>
+                <div className="v3-types">
+                  {t.platform.jobs.types.map((x, i) => <span key={x} className={i === 4 ? "on" : undefined}>{x}</span>)}
+                </div>
+                <div className="v3-note">{t.platform.jobs.note}</div>
+                <a href={L(H.postJob)} className="lk" style={{ marginTop: 14 }}>{t.platform.jobs.cta}</a>
+              </div>
+
+              <div className="v3-card white">
+                <div className="v3-label">{t.platform.hiring.label}</div>
+                <h3 className="hd">{t.platform.hiring.head}</h3>
+                <div className="v3-faces">
+                  {FACES.map((f, i) => (
+                    <span key={i} className="v3-face" style={{ background: f.bg }}><Face f={f} /></span>
+                  ))}
+                  <span className="v3-avail"><span className="dot"><span className="ping" /><span /></span>{t.platform.hiring.available}</span>
+                </div>
+                <div className="v3-tags">
+                  <span style={{ background: "#282B59", color: "#FFFFFF" }}>{t.platform.hiring.chips[0]}</span>
+                  <span style={{ background: "#EEEEF8" }}>{t.platform.hiring.chips[1]}</span>
+                  <span style={{ background: "#DDFBF0" }}>{t.platform.hiring.chips[2]}</span>
+                </div>
+                <div className="v3-note" style={{ marginTop: 14 }}>{t.platform.hiring.note}</div>
+                <div className="v3-links2"><a href={L(H.talent)} className="lk">{t.platform.hiring.see}</a><a href={L(H.talentSignUp)} className="lk">{t.platform.hiring.profile}</a></div>
+              </div>
+
+              <a className="v3-card v3-photo zoom" href={L(H.suppliers)}>
+                <Image src={IMG.warehouse} alt="" fill sizes="(max-width: 1023px) 100vw, 400px" className="v3-img" style={{ opacity: 0.6 }} />
+                <span className="sh" />
+                <span className="v3-ring spin" aria-hidden><svg width="96" height="96" viewBox="0 0 96 96"><defs><path id="v3circ" d="M48 48m-36 0a36 36 0 1 1 72 0a36 36 0 1 1 -72 0" /></defs><text fontFamily="IBM Plex Mono, monospace" fontSize="10.5" letterSpacing="2.2" fill="#91F2CF"><textPath href="#v3circ">{t.platform.suppliers.ring}</textPath></text></svg></span>
+                <span className="rel v3-label mint">{t.platform.suppliers.label}</span>
+                <span className="rel hd">{t.platform.suppliers.head}</span>
+                <span className="sub m">{t.platform.suppliers.sub}</span>
+                <span className="cta">{t.platform.suppliers.cta}</span>
+              </a>
+
+              <a className="v3-card v3-photo zoom" href={L(H.landlord)} onClick={pickPm}>
+                <Image src={IMG.retail} alt="" fill sizes="(max-width: 1023px) 100vw, 400px" className="v3-img" style={{ opacity: 0.6 }} />
+                <span className="sh" />
+                <span className="v3-freebadge">{t.platform.landlords.badge}</span>
+                <span className="rel v3-label mint">{t.platform.landlords.label}</span>
+                <span className="rel hd">{t.platform.landlords.head}</span>
+                <span className="sub m">{t.platform.landlords.badge}.</span>
+                <span className="cta">{t.platform.landlords.cta}</span>
+              </a>
+
+              <div className="v3-card mint v3-realtors">
+                <div className="v3-label ink">{t.platform.realtors.label}</div>
+                <h3 className="hd">{t.platform.realtors.head}</h3>
+                <div className="v3-chat">
+                  <div className="drop" style={{ animationDelay: "0s" }}>{t.platform.realtors.message}</div>
+                  <div className="drop url" style={{ animationDelay: "0.6s" }}>{t.platform.realtors.link}</div>
+                  <div className="drop tags" style={{ animationDelay: "1.2s" }}>{t.platform.realtors.tags.map((x) => <span key={x}>{x}</span>)}</div>
+                </div>
+                <div className="v3-note" style={{ marginTop: 14 }}>{known ? fmt(t.platform.realtors.price, { price: `${money(PRICING.realtorAnnual)} ${currency}` }) : <Sk w="14em" />}</div>
+                <a href={L(H.forRealEstate)} className="lk" style={{ marginTop: 10 }}>{t.platform.realtors.cta}</a>
+              </div>
+
+              <a className="v3-card v3-photo zoom v3-resi" href={L(H.forRealEstate)}>
+                <Image src={IMG.keys} alt="" fill sizes="(max-width: 1023px) 100vw, 600px" className="v3-img" style={{ opacity: 0.65 }} />
+                <span className="sh" />
+                <span className="rel v3-label mint">{t.platform.residential.label}</span>
+                <span className="rel hd">{t.platform.residential.head}</span>
+                <span className="sub">{t.platform.residential.sub}</span>
+                <span className="cta">{t.platform.residential.cta}</span>
+              </a>
+
+              <div className="v3-card navy v3-spon">
+                <div className="v3-spon-in">
+                  <div className="v3-spon-l">
+                    <div className="v3-label mint">{t.platform.sponsor.label}</div>
+                    <h3 className="hd">{t.platform.sponsor.head}</h3>
+                    <a href={L(H.advertise)} className="v3-pill mint">{t.platform.sponsor.cta}</a>
+                  </div>
+                  <div className="v3-offer dk blk">
+                    <div className="t">{t.platform.sponsor.spotlight}</div>
+                    <div className="pr">{known ? <>{sponsorMoney("province")} <small>{fmt(t.platform.sponsor.perMonth, { currency })}</small></> : <Sk w="3.5ch" />}</div>
+                    <div className="bd">{t.platform.sponsor.spotlightBody}</div>
+                  </div>
+                  <div className="v3-offer lt blk">
+                    <div className="t">{t.platform.sponsor.partner}<span className="b">{t.platform.sponsor.partnerBadge}</span></div>
+                    <div className="pr">{known ? <>{sponsorMoney("national")} <small>{fmt(t.platform.sponsor.perMonth, { currency })}</small></> : <Sk w="3.5ch" />}</div>
+                    <div className="bd">{t.platform.sponsor.partnerBody}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
