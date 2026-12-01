@@ -45,7 +45,7 @@ export default async function PlatformAccountPage({ params }: { params: Promise<
   const pro = session.hasTradeAccess;
   const trial = pro && !session.paid;
   const upgrade = checkoutPath("pro", "annual");
-  const billing = "/dashboard/billing";
+  const billing = "/platform/billing";
 
   return (
     <div className="pf-stack" style={{ gap: 24, maxWidth: 1100 }}>
