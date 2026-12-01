@@ -185,6 +185,23 @@ export async function syncPublicSources(
               },
             });
           }
+        } else if (shouldReopen(prior, byUrl.get(ins.source_url) ?? [], src, ins.deadline ?? null, today)) {
+          // Archived by an earlier run (a short download, a stale SEAO file
+          // list), yet the buyer still lists it as open: put it back on the
+          // board. Without this an archived tender never returned — on
+          // 2026-11-30 the live board showed 3 of SEAO's 243 open calls.
+          updates.push({
+            prior,
+            reopen: true,
+            changes: [{ rfpId: prior.id, slug: prior.slug, sourceKey: publicTenderSource(prior.slug).key,
+              field: "status", oldValue: "archived", newValue: "published" }],
+            patch: {
+              title: ins.title,
+              ...(src.enrich ? {} : { summary: ins.summary, scope: ins.scope }),
+              deadline: ins.deadline,
+              ...(region ? { region_id: region } : {}),
+            },
+          });
         }
         continue;
       }
@@ -239,6 +256,7 @@ export async function syncPublicSources(
         failed,
         wouldInsert: toInsert.length,
         wouldRefresh: updates.length,
+        wouldReopen: updates.filter((u) => u.reopen).length,
         wouldLogChanges: withoutTitleFlood(updates.flatMap((u) => u.changes)).length,
         wouldArchive: toArchive.length,
         sample: toInsert.slice(0, 8).map((t) => ({ title: t.title, deadline: t.deadline, slug: t.slug })),
@@ -288,8 +306,10 @@ export async function syncPublicSources(
   for (let i = 0; i < updates.length; i += 25) {
     const batch = updates.slice(i, i + 25);
     const res = await Promise.all(
-      batch.map(({ prior, patch }) =>
-        supabase.from("rfp_posts").update(patch).eq("id", prior.id).eq("source_type", "public_source"),
+      batch.map(({ prior, patch, reopen }) =>
+        supabase.from("rfp_posts")
+          .update(reopen ? { ...patch, status: "published", closed_at: null } : patch)
+          .eq("id", prior.id).eq("source_type", "public_source"),
       ),
     );
     res.forEach((r, k) => {
@@ -340,6 +360,25 @@ export async function syncPublicSources(
   }
 
   return { status: 200, body: { matched, failed, inserted, refreshed, archived, logged } };
+}
+
+/**
+ * Re-publish an archived row when its open feed lists the notice again and
+ * it is still open. Only the sync archives public tenders (admins publish or
+ * reject; buyers close their own RFPs as awarded/closed/expired), so this
+ * undoes only our own archiving. Never for history feeds, never past the
+ * closing date, never when another row for the same notice is published.
+ */
+export function shouldReopen(
+  prior: ExistingRow,
+  sameUrl: ExistingRow[],
+  src: Pick<Source, "history">,
+  deadline: string | null,
+  today: string,
+): boolean {
+  if (prior.status !== "archived" || src.history) return false;
+  if (!deadline || deadline < today) return false;
+  return !sameUrl.some((e) => e.status === "published");
 }
 
 /**
