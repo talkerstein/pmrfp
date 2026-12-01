@@ -177,6 +177,7 @@ export default async function OnboardingPage({
         preselectedRegions={preselectedRegions}
         preselectedCategories={preselectedCategories}
         defaultName={prefs.company}
+        personName={session.profile.full_name?.trim() || null}
         orgKind={isGc ? "builder" : isLandlord ? "landlord" : "property_manager"}
         award={award}
       />

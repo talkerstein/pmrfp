@@ -166,6 +166,8 @@ const en = {
       landlord: { label: "Landlord / building owner", hint: "Post repair and maintenance jobs for buildings you own" },
     },
     companyName: "Company name",
+    yourName: "Your full name",
+    yourNameHint: "So we know who to talk to. It is not shown on your listing.",
     landlordName: "Company or ownership name (optional)",
     landlordNamePlaceholder: "Leave blank if you own as an individual",
     landlordDescriptionPlaceholder: "Your buildings in one sentence, e.g. \"Two 12-unit walk-ups in Hamilton\".",
@@ -270,6 +272,7 @@ const en = {
       under300: "Keep this under 300 characters",
       selectCategory: "Select at least one service category",
       selectRegion: "Select at least one service region",
+      nameInvalid: "Enter your name as you'd like us to address you",
     },
     /** Supabase Auth errors, matched by their English text. Anything else is shown as Supabase wrote it. */
     upstream: {
@@ -445,6 +448,8 @@ const fr: typeof en = {
       landlord: { label: "Propriétaire bailleur", hint: "Publiez les travaux de réparation et d'entretien de vos immeubles" },
     },
     companyName: "Nom de l'entreprise",
+    yourName: "Votre nom complet",
+    yourNameHint: "Pour savoir à qui parler. Il n'apparaît pas sur votre fiche.",
     landlordName: "Nom de l'entreprise ou de la société de gestion (facultatif)",
     landlordNamePlaceholder: "Laissez vide si vous êtes propriétaire à titre personnel",
     landlordDescriptionPlaceholder: "Vos immeubles en une phrase, p. ex. « Deux immeubles de 12 logements à Hamilton ».",
@@ -547,6 +552,7 @@ const fr: typeof en = {
       under300: "Limitez-vous à 300 caractères",
       selectCategory: "Sélectionnez au moins une catégorie de services",
       selectRegion: "Sélectionnez au moins une région desservie",
+      nameInvalid: "Entrez votre nom tel que vous souhaitez qu'on s'adresse à vous",
     },
     upstream: {
       invalidCredentials: "Courriel ou mot de passe invalide.",
@@ -721,6 +727,8 @@ const es: typeof en = {
       landlord: { label: "Propietario / dueño de edificios", hint: "Publique trabajos de reparación y mantenimiento para sus edificios" },
     },
     companyName: "Nombre de la empresa",
+    yourName: "Su nombre completo",
+    yourNameHint: "Para saber con quién hablar. No se muestra en su ficha.",
     landlordName: "Nombre de la empresa o sociedad propietaria (opcional)",
     landlordNamePlaceholder: "Déjelo en blanco si es propietario a título personal",
     landlordDescriptionPlaceholder: "Sus edificios en una frase, p. ej. \"Dos edificios de 12 unidades en Hamilton\".",
@@ -823,6 +831,7 @@ const es: typeof en = {
       under300: "Use menos de 300 caracteres",
       selectCategory: "Seleccione al menos una categoría de servicio",
       selectRegion: "Seleccione al menos una región de servicio",
+      nameInvalid: "Escriba su nombre como desea que nos dirijamos a usted",
     },
     upstream: {
       invalidCredentials: "Correo electrónico o contraseña no válidos.",
