@@ -290,6 +290,11 @@ export function newestWeekly(files: SeaoFile[], weeks = SEAO_WEEKS): string[] {
  * page can't be read. A bot challenge is never solved or worked around.
  */
 export async function seaoWeeklyUrls(weeks = SEAO_WEEKS): Promise<string[]> {
+  return (await seaoWeeklyFiles(weeks)).urls;
+}
+
+/** As seaoWeeklyUrls, plus whether the live page answered and the newest week's start (YYYYMMDD). */
+export async function seaoWeeklyFiles(weeks = SEAO_WEEKS): Promise<{ urls: string[]; livePage: boolean; newest: string | null }> {
   let live: SeaoFile[] = [];
   try {
     const res = await seaoGet(SEAO_DATASET_PAGE, "text/html");
@@ -298,16 +303,39 @@ export async function seaoWeeklyUrls(weeks = SEAO_WEEKS): Promise<string[]> {
     // Unreachable page: the saved list below.
   }
   const names = new Set(live.map((f) => f.name));
-  return newestWeekly([...live, ...savedSeaoFiles().filter((f) => !names.has(f.name))], weeks);
+  const files = [...live, ...savedSeaoFiles().filter((f) => !names.has(f.name))];
+  const newest = files.filter((f) => f.kind === "hebdo").map((f) => f.from).sort().at(-1) ?? null;
+  return { urls: newestWeekly(files, weeks), livePage: live.length > 0, newest };
+}
+
+/** Saved weekly files older than this can't stand in for the live list. */
+export const SEAO_SAVED_MAX_AGE_DAYS = 14;
+
+/**
+ * Throws when the dataset page could not be read and the saved list is too
+ * old to describe today's open tenders. Re-reading old weeks would make
+ * every newer SEAO listing look "gone from the feed" and archive it, so the
+ * run fails instead: nothing is refreshed or archived, and feed health
+ * records the reason.
+ */
+export function assertSeaoListFresh(list: { livePage: boolean; newest: string | null }, today: string): void {
+  if (list.livePage) return;
+  const newest = list.newest ? `${list.newest.slice(0, 4)}-${list.newest.slice(4, 6)}-${list.newest.slice(6, 8)}` : null;
+  const cutoff = new Date(Date.parse(`${today}T00:00:00Z`) - SEAO_SAVED_MAX_AGE_DAYS * 86_400_000).toISOString().slice(0, 10);
+  if (!newest || newest < cutoff) {
+    throw new Error(`SEAO dataset page unreadable (bot challenge or outage); the saved file list ends with the week of ${newest ?? "unknown"}, so nothing was refreshed or archived`);
+  }
 }
 
 /**
  * Reads the recent weekly files one at a time (each ~17 MB), 10 s apart,
  * and keeps only tender-bearing releases, so memory stays flat.
  */
-export async function fetchSeaoReleases(): Promise<OcdsRelease[]> {
+export async function fetchSeaoReleases(today = new Date().toISOString().slice(0, 10)): Promise<OcdsRelease[]> {
   const kept: OcdsRelease[] = [];
-  for (const url of await seaoWeeklyUrls()) {
+  const list = await seaoWeeklyFiles();
+  assertSeaoListFresh(list, today);
+  for (const url of list.urls) {
     const res = await seaoGet(url, "application/json");
     if (!res.ok) throw new Error(`SEAO weekly fetch failed: HTTP ${res.status}`);
     const { releases } = (await res.json()) as { releases: OcdsRelease[] };

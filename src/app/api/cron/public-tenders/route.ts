@@ -47,7 +47,7 @@ const SOURCES: Source[] = [
     // Same files, two outputs: open calls, and past contracts (who won,
     // for how much) from award releases.
     collect: async (today) =>
-      (await fetchSeaoReleases()).flatMap((r) => {
+      (await fetchSeaoReleases(today)).flatMap((r) => {
         const open = classifySeao(r, today);
         if (open.length) {
           const insert = seaoToRfpInsert(r, today);

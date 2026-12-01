@@ -24,6 +24,7 @@ export const TORONTO_OPEN_URL =
 export const TORONTO_PORTAL_URL =
   "https://www.toronto.ca/business-economy/doing-business-with-the-city/searching-bidding-on-city-contracts/toronto-bids-portal/";
 import { OGL_TORONTO_ATTRIBUTION as TORONTO_ATTRIBUTION } from "./sources";
+import { isPublishableSupplier, parseAmount, parseAwardCell } from "@/lib/data/toronto-awards";
 export { TORONTO_ATTRIBUTION };
 
 export type TorontoRow = Record<string, string>;
@@ -373,6 +374,31 @@ export function torontoAwardToRfpInsert(r: TorontoRow, _today?: string): TenderI
   };
 }
 
+/**
+ * The City's awards CSV now carries its winners as JSON in the "Award" cell
+ * (no "Successful Supplier" column; see parseAwardCell). Give each row the
+ * columns the classifier reads. Contracts with one business winner become a
+ * listing; split awards and individuals' names are left out, as with the
+ * Bids API fallback.
+ */
+export function withAwardWinners(rows: TorontoRow[]): TorontoRow[] {
+  return rows.map((r) => {
+    if ((r[AWD.supplier] ?? "").trim()) return r;
+    const winners = parseAwardCell(r[AWD.award]) ?? [];
+    // Same rule as the Bids API fallback: a board listing has one supplier and
+    // one canonical URL, so split awards stay on the supplier pages only.
+    const only = winners.length === 1 ? winners[0] : null;
+    if (!only || !isPublishableSupplier(only.supplier)) return { ...r, [AWD.award]: "" };
+    const value = parseAmount(only.amount) ?? 0;
+    return {
+      ...r,
+      [AWD.supplier]: only.supplier,
+      [AWD.award]: value > 0 && value < 1_000_000_000 ? String(value) : "",
+      [AWD.date]: (r[AWD.date] ?? "").trim() || only.date || "",
+    };
+  });
+}
+
 export async function fetchTorontoAwards(): Promise<TorontoRow[]> {
   const res = await fetch(TORONTO_AWARDS_URL, {
     cache: "no-store",
@@ -380,7 +406,8 @@ export async function fetchTorontoAwards(): Promise<TorontoRow[]> {
     headers: { "User-Agent": "PMRFP-TenderFeed/1.0 (+https://pmrfp.com)" },
   }).catch(() => null);
   const csv = res?.ok ? await res.text().catch(() => "") : "";
-  const rows = parseCsv(csv);
+  // Since late 2026 the CSV carries winners as JSON in its "Award" cell.
+  const rows = withAwardWinners(parseCsv(csv));
   if (rows.some(row => row[AWD.supplier]?.trim())) return rows;
   const fromApi = boardAwardsFromTorontoBids(await fetchTorontoBidSolicitations());
   if (!fromApi.length) throw new Error("Toronto awards sources contain no usable supplier records");
