@@ -52,7 +52,7 @@ function authority(db: D1Binding) {
   return db.prepare(`SELECT CASE WHEN ${customerAppAuthority} THEN 1 ELSE json('tender_database_unavailable') END`);
 }
 
-const unchanged = "id=? AND updated_at IS ? AND source_type='public_source' AND is_demo=0 AND status='published'";
+const unchanged = "id=? AND updated_at IS ? AND source_type='public_source' AND is_demo=0 AND status=?";
 
 export async function writeD1TenderSync(
   db: D1Binding, updates: TenderUpdate[], inserts: NewTender[], archiveRows: ExistingRow[],
@@ -69,13 +69,13 @@ export async function writeD1TenderSync(
   }
   const counts = progress.totals;
   const queue: { statement: D1Statement; count?: Count; source?: string }[] = [];
-  function record(change: PendingChange, prior: ExistingRow) {
+  function record(change: PendingChange, prior: ExistingRow, expectedStatus: "published" | "archived") {
     queue.push({ count: "logged", statement: db.prepare(`INSERT INTO rfp_changes
       (id,rfp_id,slug,field,old_value,new_value,source_key,change_day,changed_at)
       SELECT ?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM rfp_posts WHERE ${unchanged})
       ON CONFLICT(rfp_id,field,old_value,new_value,change_day) DO NOTHING`)
       .bind(randomUUID(), change.rfpId, change.slug, change.field, change.oldValue, change.newValue,
-        change.sourceKey, day, timestamp, prior.id, prior.updated_at ?? null) });
+        change.sourceKey, day, timestamp, prior.id, prior.updated_at ?? null, expectedStatus) });
   }
   async function flush() {
     if (!queue.length) return;
@@ -95,13 +95,14 @@ export async function writeD1TenderSync(
     queue.length = 0;
   }
   for (const { prior, patch, reopen } of updates) {
-    for (const change of edits.get(prior.id) ?? []) record(change, prior);
+    const expectedStatus = reopen ? "archived" : "published";
+    for (const change of edits.get(prior.id) ?? []) record(change, prior, expectedStatus);
     const reopenSql = reopen ? ",status='published',closed_at=NULL" : "";
     queue.push({ count: "refreshed", source: publicTenderSource(prior.slug).key, statement: db.prepare(`UPDATE rfp_posts
       SET title=?,deadline=?,summary=COALESCE(?,summary),scope=COALESCE(?,scope),
       region_id=COALESCE(?,region_id),updated_at=?${reopenSql} WHERE ${unchanged}`)
       .bind(patch.title, patch.deadline, patch.summary ?? null, patch.scope ?? null, patch.region_id ?? null,
-        timestamp, prior.id, prior.updated_at ?? null) });
+        timestamp, prior.id, prior.updated_at ?? null, expectedStatus) });
     if (queue.length >= 16) await flush();
   }
   for (const r of inserts) {
@@ -121,9 +122,9 @@ export async function writeD1TenderSync(
   }
   for (const r of archiveRows) {
     record({ rfpId: r.id, slug: r.slug, sourceKey: publicTenderSource(r.slug).key,
-      field: "status", oldValue: "published", newValue: "archived" }, r);
+      field: "status", oldValue: "published", newValue: "archived" }, r, "published");
     queue.push({ count: "archived", source: publicTenderSource(r.slug).key, statement: db.prepare(`UPDATE rfp_posts SET status='archived',closed_at=?,updated_at=?
-      WHERE ${unchanged}`).bind(timestamp, timestamp, r.id, r.updated_at ?? null) });
+      WHERE ${unchanged}`).bind(timestamp, timestamp, r.id, r.updated_at ?? null, "published") });
     if (queue.length >= 16) await flush();
   }
   await flush();

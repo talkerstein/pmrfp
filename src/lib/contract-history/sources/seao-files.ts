@@ -1,6 +1,6 @@
 /**
  * SEAO JSON files on Données Québec as listed on the dataset page on
- * 2026-10-16 (file name → resource id). The dataset page now answers
+ * 2026-10-16, with weekly links refreshed on 2026-12-01 (file name → resource id). The dataset page sometimes answers
  * scripted clients with a bot challenge (AWS WAF), which the importer never
  * tries to pass. When the live page can't be read, the importer uses this
  * list, so the monthly backfill (2021-03 → 2026-09) keeps working; newer
@@ -10,6 +10,13 @@
 export const SEAO_DATASET_ID = "d23b2e02-085d-43e5-9e6e-e1d558ebfdd5";
 
 export const SEAO_SAVED_FILES: readonly (readonly [name: string, resourceId: string])[] = [
+  ["hebdo_20261123_20261129.json", "c172ada8-b250-4be2-8cf2-a0c3686f9bb5"],
+  ["hebdo_20261116_20261122.json", "99716a50-368b-45fa-b7a2-36c4ca503b69"],
+  ["hebdo_20261109_20261115.json", "53b16aa1-6747-482b-b6e1-9c56387a1116"],
+  ["hebdo_20261102_20261108.json", "5d0672c8-8ac3-435d-8574-9c1fad141722"],
+  ["hebdo_20261026_20261101.json", "b3e87428-4678-440b-bf96-87ed8ca46bfc"],
+  ["hebdo_20261019_20261025.json", "f2dbf185-e6d2-4e86-a09a-3d135e183f52"],
+  ["hebdo_20261012_20261018.json", "7c3b4d4b-e548-40d3-87e3-1a71d2c9f9f6"],
   ["hebdo_20261005_20261011.json", "868890cd-7846-4ee5-a8ed-933294f8d346"],
   ["hebdo_20260928_20261004.json", "048e71e2-e17d-46bc-b5a6-096b00aa9ca0"],
   ["hebdo_20260921_20260927.json", "0c7d1bfd-da84-41fc-b714-56789d1b4d28"],
