@@ -50,6 +50,10 @@ export default async function PlatformWinnersPage({ params, searchParams }: { pa
           <div className="pf-mo">{fmt(t.eyebrow, { country: countryName })}</div>
           <h1 className="pf-h" style={{ fontSize: 64, lineHeight: 1, letterSpacing: -2.4 }}>{t.h1a} <span style={{ color: "var(--pf-mint)" }}>{t.h1b}</span></h1>
           <p className="pf-mu" style={{ margin: 0, fontSize: 18, maxWidth: 560 }}>{t.lead}</p>
+          <div className="pf-wrap" style={{ gap: 10 }}>
+            <Link href="/platform/buyers" className="pf-btn mint">{getT("platformBets").buyers.metaTitle}</Link>
+            <Link href="/platform/projects" className="pf-btn out-navy">{getT("platformBets").projects.metaTitle}</Link>
+          </div>
         </div>
         <div className="pf-winart">
           <i aria-hidden />
