@@ -4,6 +4,8 @@ import Link from "@/i18n/link";
 import { compactDollars } from "@/lib/data/fomo";
 import { awardTotals, listWinners, type Winner } from "@/lib/data/winners";
 import { PHOTOS } from "@/lib/photos";
+import { MemberWall } from "@/components/platform/member-wall";
+import { visitorCut } from "@/lib/platform/nav";
 import { platformContext } from "@/lib/platform/feed";
 import { getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -34,10 +36,11 @@ export default async function PlatformWinnersPage({ params, searchParams }: { pa
   const myTrades = new Set(categories.filter((c) => prefs?.picks.includes(c.slug)).map((c) => c.name));
   const myRegion = regions.find((r) => r.slug === prefs?.region)?.name ?? null;
   const view = sp.view === "mine" && myTrades.size ? "mine" : sp.view === "region" && myRegion ? "region" : "all";
-  const shown = all
+  const ranked = all
     .filter((w) => (view === "mine" ? w.categories.some((c) => myTrades.has(c)) : view === "region" ? w.regions.includes(myRegion as string) : true))
-    .sort((a, b) => b.totalValue - a.totalValue)
-    .slice(0, TOP);
+    .sort((a, b) => b.totalValue - a.totalValue);
+  const cut = visitorCut(ranked.length, TOP, !!ctx.session);
+  const shown = ranked.slice(0, cut.shown);
   const max = shown[0]?.totalValue ?? 0;
   const tab = (key: string, label: string) => (
     <Link key={key} href={key === "all" ? PATH : `${PATH}?view=${key}`} className={`pf-chip${view === key ? " on" : ""}`} aria-current={view === key ? "true" : undefined}>{label}</Link>
@@ -86,6 +89,7 @@ export default async function PlatformWinnersPage({ params, searchParams }: { pa
             <span className="c">{plural(w.awards.length, t.contracts, { n: formatNumber(w.awards.length, lang) })}</span>
           </Link>
         ))}
+        <MemberWall held={cut.held} />
         <span className="pf-mu" style={{ fontSize: 13, paddingTop: 8 }}>{t.note}</span>
       </section>
 

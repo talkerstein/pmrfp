@@ -13,12 +13,21 @@ import { useLanguageLinks } from "@/components/language-switcher";
 import { setMarket, useVisitorMarket } from "@/components/geo/use-visitor-market";
 import { localizePath, type Locale } from "@/i18n/config";
 import { useLocalePath, useT } from "@/i18n/provider";
-import { NAV_ICON_PATH, type NavIcon } from "@/lib/platform/nav";
+import { NAV_ICON_PATH, PLATFORM_HOME, type NavIcon } from "@/lib/platform/nav";
 
 export interface ChromeLink {
   href: string;
   label: string;
   icon?: NavIcon;
+  /** Members only: shown with a lock to a signed-out visitor. */
+  locked?: boolean;
+  /** A small label after the name, e.g. "Preview". */
+  tag?: string;
+}
+
+export interface ChromeGroup {
+  title?: string;
+  items: ChromeLink[];
 }
 
 export interface ChromeText {
@@ -95,7 +104,7 @@ export function PlatformHeader({ t, lang, menu, signedIn, accountLabel }: { t: C
   return (
     <>
       <header className="pf-bar">
-        <a href={L("/platform")} aria-label={t.home} className="pf-logo">
+        <a href={L(PLATFORM_HOME)} aria-label={t.home} className="pf-logo">
           <LogoMark />
           <span>pmrfp.com</span>
         </a>
@@ -133,17 +142,34 @@ export function PlatformHeader({ t, lang, menu, signedIn, accountLabel }: { t: C
   );
 }
 
-export function PlatformSideNav({ label, note, items, lang }: { label: string; note: string; items: ChromeLink[]; lang: Locale }) {
+const LOCK = "M6 11h12v9H6v-9zM8.5 11V8a3.5 3.5 0 0 1 7 0v3";
+
+export function PlatformSideNav({ label, note, groups, lang, lockedLabel, join }: { label: string; note: string; groups: ChromeGroup[]; lang: Locale; lockedLabel: string; join: { title: string; body: string; cta: string; href: string } | null }) {
   const cur = useCurrent();
   return (
     <nav aria-label={label} className="pf-side">
-      {items.map((n) => (
-        <a key={n.label} href={localizePath(n.href, lang)} aria-current={cur(n.href)}>
-          {n.icon && <PfIcon name={n.icon} />}
-          {n.label}
-        </a>
+      {groups.map((g, i) => (
+        <div key={g.title ?? i} className="pf-side-group">
+          {g.title && <div className="pf-side-title">{g.title}</div>}
+          {g.items.map((n) => (
+            <a key={n.label} href={localizePath(n.href, lang)} aria-current={n.locked ? undefined : cur(n.href)} className={n.locked ? "locked" : undefined}>
+              {n.icon && <PfIcon name={n.icon} />}
+              <span className="pf-grow">{n.label}{n.locked && <span className="pf-sr"> ({lockedLabel})</span>}</span>
+              {n.locked && <svg aria-hidden width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d={LOCK} /></svg>}
+              {n.tag && <span className="pf-tag">{n.tag}</span>}
+            </a>
+          ))}
+        </div>
       ))}
-      <div className="pf-side-note">{note}</div>
+      {join ? (
+        <div className="pf-side-join">
+          <strong>{join.title}</strong>
+          <span>{join.body}</span>
+          <a href={localizePath(join.href, lang)} className="pf-btn mint sm">{join.cta}</a>
+        </div>
+      ) : (
+        <div className="pf-side-note">{note}</div>
+      )}
     </nav>
   );
 }

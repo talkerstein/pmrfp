@@ -88,3 +88,45 @@ export const NAV_ICON_PATH: Record<NavIcon, string> = {
   doc: "M6 3h9l4 4v14H6V3zM14 3v5h5M9 13h7M9 17h7",
   chart: "M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6",
 };
+
+/**
+ * The rest of the platform, shown under the role menu for everyone so the
+ * site reads as one product. `soon` items are sample-data previews.
+ */
+export type MoreGroup = "market" | "business" | "soon";
+export type MoreKey = "buyers" | "projects" | "passport" | "shouldBid" | "advertise" | "feed" | "automations" | "ads";
+
+export interface MoreItem {
+  key: MoreKey;
+  href: string;
+  icon: NavIcon;
+}
+
+const more = (key: MoreKey, href: string, icon: NavIcon): MoreItem => ({ key, href, icon });
+
+export const PLATFORM_MORE: { group: MoreGroup; items: MoreItem[] }[] = [
+  { group: "market", items: [more("buyers", "/platform/buyers", "bldg"), more("projects", "/platform/projects", "chart")] },
+  { group: "business", items: [more("passport", "/platform/passport", "doc"), more("shouldBid", "/platform/should-bid", "compass"), more("advertise", "/platform/advertise", "cup")] },
+  { group: "soon", items: [more("feed", "/platform/feed", "chat"), more("automations", "/platform/automations", "grid"), more("ads", "/platform/ads", "chart")] },
+];
+
+/** Pages that need an account. A signed-out visitor sees them locked, and the link goes to sign-up. */
+export const MEMBER_ONLY = new Set([
+  "/platform/saved",
+  "/platform/compare",
+  "/platform/passport",
+  "/dashboard/company",
+  "/dashboard/following",
+  "/pm-dashboard/saved-vendors",
+]);
+
+export const SIGN_UP = "/sign-up";
+
+/** How many rows of a list a signed-out visitor sees before the sign-up wall. */
+export const VISITOR_ROWS = 5;
+
+/** Rows shown, and rows held back, for this viewer. Members get the page's own limit. */
+export function visitorCut(total: number, memberLimit: number, signedIn: boolean): { shown: number; held: number } {
+  const shown = Math.min(total, signedIn ? memberLimit : VISITOR_ROWS);
+  return { shown, held: signedIn ? 0 : total - shown };
+}

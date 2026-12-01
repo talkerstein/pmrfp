@@ -65,3 +65,10 @@ export async function openTenders(country: "CA" | "US", region?: string, q?: str
     return [];
   }
 }
+
+/** Quebec (SEAO) notices are published in French: on English and Spanish pages they go after the rest. Nothing is hidden. */
+export function frenchLast(rows: RfpListItem[], lang: string): RfpListItem[] {
+  if (lang === "fr") return rows;
+  const fr = (r: RfpListItem) => /-qca?-/.test(r.slug);
+  return [...rows.filter((r) => !fr(r)), ...rows.filter(fr)];
+}

@@ -4,14 +4,14 @@ import type { ReactNode } from "react";
 import { getSession } from "@/lib/access/access";
 import { listRfps } from "@/lib/data/rfps";
 import { isOpenListing } from "@/lib/data/site-counters";
-import { PLATFORM_NAV, PLATFORM_TABS, roleKind } from "@/lib/platform/nav";
+import { MEMBER_ONLY, PLATFORM_MORE, PLATFORM_NAV, PLATFORM_TABS, SIGN_UP, roleKind } from "@/lib/platform/nav";
 import { getVisitorMarket } from "@/lib/visitor-geo.server";
 import type { RfpListItem } from "@/lib/data/types";
 import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { fmt, formatDate } from "@/i18n/format";
 import { regionName, tradeName } from "@/i18n/terms";
-import { PlatformHeader, PlatformSideNav, PlatformTabBar, type ChromeLink } from "./platform-chrome";
+import { PlatformHeader, PlatformSideNav, PlatformTabBar, type ChromeGroup, type ChromeLink } from "./platform-chrome";
 
 /** Open tenders in the visitor's country, soonest closing first. Empty when the board can't be read. */
 export async function closingSoon(limit: number): Promise<RfpListItem[]> {
@@ -57,12 +57,21 @@ export async function PlatformShell({ lang, bare = false, children }: { lang: Lo
   const t = getDictionary(lang).platform;
   const [session, ticker] = await Promise.all([getSession().catch(() => null), closingSoon(6)]);
   const kind = roleKind(session?.profile?.primary_role ?? null);
-  const side: ChromeLink[] = PLATFORM_NAV[kind].map((n) => ({ href: n.href, icon: n.icon, label: t.nav[n.key] }));
+  const g = getDictionary(lang).platformGate.nav;
+  // A signed-out visitor sees the member pages in the menu, locked, and the link goes to sign-up.
+  const link = (href: string, icon: ChromeLink["icon"], label: string, tag?: string): ChromeLink =>
+    !session && MEMBER_ONLY.has(href) ? { href: SIGN_UP, icon, label, locked: true } : { href, icon, label, tag };
+  const side: ChromeGroup[] = [
+    { items: PLATFORM_NAV[kind].map((n) => link(n.href, n.icon, t.nav[n.key])) },
+    ...PLATFORM_MORE.map((m) => ({ title: g.groups[m.group], items: m.items.map((n) => link(n.href, n.icon, g[n.key], m.group === "soon" ? g.preview : undefined)) })),
+  ];
   const tabs: ChromeLink[] = PLATFORM_TABS.map((n) => ({ href: n.href, icon: n.icon, label: t.tabs[n.key as keyof typeof t.tabs] }));
   const menu: ChromeLink[] = [
     { href: "/platform/search", label: t.menu.findWork },
     { href: "/platform/directory", label: t.menu.hireTrades },
     { href: "/platform/winners", label: t.menu.winners },
+    { href: "/platform/buyers", label: g.buyers },
+    { href: "/platform/projects", label: g.projects },
     { href: "/platform/jobs", label: t.menu.jobs },
     { href: "/platform/forum", label: t.menu.forum },
     { href: "/platform/for-trades", label: t.menu.forTrades },
@@ -82,7 +91,7 @@ export async function PlatformShell({ lang, bare = false, children }: { lang: Lo
         <main>{children}</main>
       ) : (
         <div className="pf-frame">
-          <PlatformSideNav label={t.shell.platformNav} note={t.shell.freeNote} items={side} lang={lang} />
+          <PlatformSideNav label={t.shell.platformNav} note={t.shell.freeNote} groups={side} lang={lang} lockedLabel={g.locked} join={session ? null : { title: g.joinTitle, body: g.joinBody, cta: g.joinCta, href: SIGN_UP }} />
           <main className="pf-main">{children}</main>
         </div>
       )}

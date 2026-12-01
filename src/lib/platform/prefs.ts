@@ -90,3 +90,12 @@ export function splitMatches(openInCountry: RfpListItem[], inRegion: RfpListItem
   const taken = new Set(matches.map((r) => r.slug));
   return { matches, others: openInCountry.filter((r) => !taken.has(r.slug)) };
 }
+
+/** The feed role for a signed-in account, so a member is never asked what they are. */
+export function roleFromAccount(role: string | null | undefined): RoleId {
+  if (role === "trade") return "contractor";
+  if (role === "property_manager" || role === "public_buyer") return "pm";
+  if (role === "real_estate_agent") return "realestate";
+  if (role === "supplier") return "supplier";
+  return "exploring";
+}

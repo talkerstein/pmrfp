@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "@/i18n/link";
 import { loadBuyers } from "@/lib/buyers/load";
+import { MemberWall } from "@/components/platform/member-wall";
+import { visitorCut } from "@/lib/platform/nav";
 import { platformContext } from "@/lib/platform/feed";
 import { getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -22,10 +24,11 @@ export default async function PlatformBuyersPage({ params }: { params: Promise<o
   const t = getT("platformBets").buyers;
   const ctx = await platformContext();
   const pages = ctx.country === "CA" ? (await loadBuyers().catch(() => ({ pages: [] }))).pages : [];
-  const rows = pages
+  const ranked = pages
     .filter((p) => p.openBids.length > 0)
-    .sort((a, b) => b.openBids.length - a.openBids.length || b.awards.count - a.awards.count || a.buyer.name.localeCompare(b.buyer.name))
-    .slice(0, SHOWN);
+    .sort((a, b) => b.openBids.length - a.openBids.length || b.awards.count - a.awards.count || a.buyer.name.localeCompare(b.buyer.name));
+  const cut = visitorCut(ranked.length, SHOWN, !!ctx.session);
+  const rows = ranked.slice(0, cut.shown);
   return (
     <div className="pf-stack" style={{ gap: 18, maxWidth: 1160 }}>
       <div className="pf-mo">{t.eyebrow}</div>
@@ -49,6 +52,7 @@ export default async function PlatformBuyersPage({ params }: { params: Promise<o
               {p.awards.count > 0 && <span className="pf-mo" style={{ fontSize: 11 }}>{fmt(t.awards, { n: formatNumber(p.awards.count, lang) })}</span>}
             </Link>
           ))}
+          <MemberWall held={cut.held} />
         </div>
       )}
     </div>

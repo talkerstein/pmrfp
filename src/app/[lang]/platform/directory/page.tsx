@@ -4,6 +4,8 @@ import Link from "@/i18n/link";
 import { listVendors } from "@/lib/data/directory";
 import type { VendorListItem } from "@/lib/data/types";
 import { PHOTOS, tradePhoto } from "@/lib/photos";
+import { MemberWall } from "@/components/platform/member-wall";
+import { visitorCut } from "@/lib/platform/nav";
 import { platformContext } from "@/lib/platform/feed";
 import { getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -36,7 +38,9 @@ export default async function PlatformDirectoryPage({ params, searchParams }: { 
   const q = (sp.q ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
   const vendors: VendorListItem[] = await listVendors({ country, ...(trade ? { category: trade.slug } : {}), ...(region ? { region: region.slug } : {}), ...(q ? { q } : {}) }).catch(() => []);
   const featured = vendors.find((v) => v.featured);
-  const rest = vendors.filter((v) => v !== featured).slice(0, LIMIT);
+  const others = vendors.filter((v) => v !== featured);
+  const cut = visitorCut(others.length, LIMIT, !!ctx.session);
+  const rest = others.slice(0, cut.shown);
   const filtered = !!trade || !!region || q !== "";
 
   const tiles = TILE_SLUGS.map((s) => categories.find((c) => c.slug === s)).filter((c) => !!c);
@@ -126,7 +130,8 @@ export default async function PlatformDirectoryPage({ params, searchParams }: { 
             ))}
           </div>
         )}
-        {vendors.length > rest.length + (featured ? 1 : 0) && <Link href={liveHref} className="pf-btn out sm" style={{ alignSelf: "flex-start" }}>{fmt(t.more, { n: formatNumber(vendors.length, lang) })}</Link>}
+        <MemberWall held={cut.held} />
+        {ctx.session && vendors.length > rest.length + (featured ? 1 : 0) && <Link href={liveHref} className="pf-btn out sm" style={{ alignSelf: "flex-start" }}>{fmt(t.more, { n: formatNumber(vendors.length, lang) })}</Link>}
       </section>
 
       <section className="pf-mint pf-wrap" style={{ padding: 28, gap: 24 }}>
