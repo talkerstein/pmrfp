@@ -85,7 +85,10 @@ export async function writeD1TenderSync(
     }
     queue.forEach(({ count, source }, index) => {
       if (!count) return;
-      const changed = results[index + 1].meta.changes ?? 0;
+      // Every counted statement writes at most one row (by id or slug). D1
+      // takes meta.changes from sqlite3_total_changes(), which also counts the
+      // board-revision trigger's write, so raw counts came out doubled.
+      const changed = Math.min(1, results[index + 1].meta.changes ?? 0);
       counts[count] += changed;
       if (source && count !== "logged") {
         const own = progress.bySource[source] ??= { inserted: 0, refreshed: 0, archived: 0 };
