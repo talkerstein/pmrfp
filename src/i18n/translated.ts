@@ -48,6 +48,8 @@ const PAGES: RegExp[] = [
   /^\/permit-history$/,
   // Sign-in/sign-up flows: translated, but noindex, so never in the sitemap.
   /^\/(sign-in|sign-up|forgot-password|reset-password|check-email|onboarding)$/,
+  // Platform redesign preview: translated, noindex and behind PMRFP_PLATFORM_PREVIEW, so never in the sitemap.
+  /^\/platform(\/.*)?$/,
 ];
 
 // French and Spanish cover the same pages.
