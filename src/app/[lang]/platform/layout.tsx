@@ -32,7 +32,7 @@ export default async function PlatformLayout({ children, params }: { children: R
       {access === "admin" && (
         <div role="status" style={{ background: "#FFF1CC", color: "#6B3A00", padding: "8px 24px", fontSize: 14, fontWeight: 700 }}>
           Admin preview. Only signed-in admins can see these pages; everyone else gets a 404.{" "}
-          <Link href="/platform/emails" style={{ color: "inherit" }}>Email previews</Link> · <Link href="/platform/activity" style={{ color: "inherit" }}>Activity</Link>
+          <Link href="/platform/emails" style={{ color: "inherit" }}>Email previews</Link> · <Link href="/platform/activity" style={{ color: "inherit" }}>Activity</Link> · <Link href="/platform/feed" style={{ color: "inherit" }}>Feed demo</Link>
         </div>
       )}
       <PlatformShell lang={lang}>{children}</PlatformShell>
