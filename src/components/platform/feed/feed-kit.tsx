@@ -38,6 +38,11 @@ const ICON = {
   dollar: "M12 3v18M16 7.5C16 6 14.5 5 12 5S8 6 8 8s2 3 4 3.5 4 1.5 4 3.5-1.5 3-4 3-4-1-4-2.5",
   check: "M5 12l5 5 9-10",
   chev: "M9 5l7 7-7 7",
+  megaphone: "M4 10v4h3l8 5V5l-8 5H4zM18 9a4 4 0 0 1 0 6",
+  grid: "M4 4h7v7H4V4zM13 4h7v7h-7V4zM4 13h7v7H4v-7zM13 13h7v7h-7v-7z",
+  pin: "M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.800 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z",
+  news: "M4 5h13v14H6a2 2 0 0 1-2-2V5zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5",
+  chart: "M5 20V11M12 20V4M19 20v-6",
 } as const;
 export type FeedIcon = keyof typeof ICON;
 

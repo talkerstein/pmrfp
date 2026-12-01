@@ -1,6 +1,6 @@
 # Platform redesign: what the demo screens need to become real
 
-The screens under `/platform/feed` and `/platform/automations` run on sample data (`src/lib/platform/demo/`).
+The screens under `/platform/feed`, `/platform/automations` and most of `/platform/ads` run on sample data (`src/lib/platform/demo/`).
 Nothing is posted, sent, followed or stored. This lists what a real version
 needs, for Dev. No table below exists today, and none was created.
 
@@ -43,3 +43,23 @@ Nothing runs today. No automation is connected, no message is sent and no price 
 | Done for you | A decision on who does the setup, and a booking calendar |
 
 Decisions needed before any build: prices, the texting provider, the phone link, and who delivers "done for you".
+
+## Advertise with us (`/platform/ads/*`)
+
+Two formats are real today and link to the live pages: the trade-and-province
+sponsorship (`lib/sponsors`, shown at `/platform/advertise`) and the Featured
+plan (Stripe checkout). The rest are proposed and have no rate.
+
+| Feature | Needs |
+|---|---|
+| Boost a post, sponsored post, sponsored story | The social feed tables above, plus a campaigns table (creative, audience, dates, budget, status), a review step before an ad runs, and impression and tap counts per campaign |
+| Estimated reach | A count of members by role, region and building type. Shown only when the count is real |
+| Supplier card on jobs | A supplier-to-tender match by trade category, and a "quote requested" event |
+| Digest sponsor | One sponsor slot per digest send, per trade and province. The sponsor model already has email placements to build on |
+| Ad manager and results | The campaigns table and its counts. No tracking outside the site |
+| Ad billing | Stripe products per format and an invoice list |
+| Media kit | A media kit file, and published counts for trade companies and monthly visitors |
+
+Decisions needed before any build: the pricing model for boosts (the design
+says "you pay for the run, not per click"), rates for each format, and who
+reviews ads before they run.
