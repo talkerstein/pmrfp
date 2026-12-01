@@ -46,8 +46,8 @@ const SOURCES: Source[] = [
     // Quebec: six weekly OCDS files, newest release per tender, open calls only.
     key: "seao",
     minMatchesToArchive: 25,
-    // Weekly files roll off before awards reach the end of their reporting window.
-    archiveMissingBefore: (today, row) => publicTenderSource(row.slug).past ? seaoAwardCutoff(today) : null,
+    // Weekly files roll off before long-running calls close or awards age out.
+    archiveMissingBefore: (today, row) => publicTenderSource(row.slug).past ? seaoAwardCutoff(today) : today,
     // Same files, two outputs: open calls, and past contracts (who won,
     // for how much) from award releases.
     collect: async (today) =>

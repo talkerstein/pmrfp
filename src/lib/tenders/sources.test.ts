@@ -220,19 +220,20 @@ describe("archiving scope follows the corrected source", () => {
     expect(body).toMatchObject({ wouldInsert: 1, wouldArchive: 1, archiveSample: [{ slug: expired.slug }] });
   });
 
-  it("keeps recent SEAO awards after their weekly files roll off", async () => {
+  it("keeps recent awards and still-open SEAO notices after their weekly files roll off", async () => {
     const recentAward = row("recent-closure-qca-101", "https://seao/101#award");
     const expiredAward = { ...row("old-closure-qca-102", "https://seao/102#award"), deadline: "2026-05-01" };
-    const absentOpen = row("unlisted-work-qc-103", "https://seao/103");
+    const expiredNotice = row("unlisted-work-qc-103", "https://seao/103");
+    const futureNotice = { ...row("long-running-work-qc-105", "https://seao/105"), deadline: "2026-12-31" };
     const source: Source = {
       key: "seao",
       minMatchesToArchive: 1,
-      archiveMissingBefore: (today, listing) => publicTenderSource(listing.slug).past ? seaoAwardCutoff(today) : null,
+      archiveMissingBefore: (today, listing) => publicTenderSource(listing.slug).past ? seaoAwardCutoff(today) : today,
       collect: async () => [candidate("new-work-qc-104", "https://seao/104")],
     };
-    const { body } = await syncPublicSources(fakeDb([recentAward, expiredAward, absentOpen]), [source], {
+    const { body } = await syncPublicSources(fakeDb([recentAward, expiredAward, expiredNotice, futureNotice]), [source], {
       today: "2026-12-01", dry: true,
     });
-    expect(body).toMatchObject({ wouldArchive: 2, archiveSample: [{ slug: expiredAward.slug }, { slug: absentOpen.slug }] });
+    expect(body).toMatchObject({ wouldArchive: 2, archiveSample: [{ slug: expiredAward.slug }, { slug: expiredNotice.slug }] });
   });
 });
