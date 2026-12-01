@@ -37,6 +37,7 @@ export const V3_FALLBACK: V3Data = {
   ],
   closingCa: [],
   closingUs: [],
+  ticker: [],
   toast: [],
   alertTrade: "",
   alerts: [],

@@ -146,6 +146,7 @@ export const ADMIN_NAV = [
   { href: "/admin/intel", label: "Award Intelligence" },
   { href: "/admin/award-history", label: "Award History" },
   { href: "/admin/open-data", label: "Open Data" },
+  { href: "/admin/feed-health", label: "Feed Health" },
   { href: "/admin/canadabuys", label: "CanadaBuys Upload" },
   { href: "/admin/corrections", label: "Corrections" },
   { href: "/admin/buyer-sources", label: "Buyer Sources" },

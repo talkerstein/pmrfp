@@ -114,3 +114,17 @@ export function cutTitle(title: string, max: number): string {
 /** Public-works infrastructure — not work a building trade bids on. */
 export const CIVIL =
   /culvert|bridge|watermain|sewer|road (re)?construction|resurfacing|transit|pedestrian bridge|creek|trenchless|pipe lining|red light camera|highway|ditching|dredg|runway|student transportation|transportation of students|school bus|roadway|overpass|shoulder gravel|paving of roads|repairs to roads|\broute \d+|\btrunk \d+|\bbr\d{3,}/i;
+
+/** Placeholders some buyers publish in the "awarded to" field. */
+const JUNK = /^(no bids?|multiple bidders|info only|n\/?a|none|cancel+ed|various|tbd|not awarded)$/i;
+/** "Alain Roy" — two plain capitalized words… */
+const PERSON = /^[A-ZÀ-Ý][a-zà-ÿ'’-]+ [A-ZÀ-Ý][a-zà-ÿ'’-]+$/i;
+/** …unless one of them is a business word ("Dexter Construction", "Metro Roofing"). */
+const BUSINESS_WORD =
+  /\b(construction|constructors?|contracting|contractors?|roofing|paving|asphalt|concrete|electric\w*|mechanical|plumbing|heating|hvac|services?|cleaning|cleaners|janitorial|systems?|group|enterprises?|entreprises?|industries|solutions|maintenance|environmental|builders?|building|restoration|technolog\w*|elevators?|fenc\w*|floors?|flooring|landscap\w*|excavation|painting|painters|glass|glazing|doors?|windows?|security|fire|waste|management|supply|projects?|developments?|infrastructure|engineering|energy|power|drain\w*|masonry|steel|welding|demolition|abatement|excavating|lawn|snow)\b/i;
+
+export function isPublishableWinner(name: string): boolean {
+  const n = name.trim();
+  if (n.length < 3 || JUNK.test(n)) return false;
+  return !PERSON.test(n) || BUSINESS_WORD.test(n);
+}

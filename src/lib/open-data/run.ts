@@ -12,19 +12,19 @@
  * After a write the cached pages that show this data are revalidated by
  * tag ("open-data"), so they keep a 24 h cache and still update on a refresh.
  */
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { ARCGIS_CITIES, arcgisCity, collectArcgisCity } from "./arcgis-permits";
 import { collectCalgary } from "./calgary";
-import { recordRun, writeContractorActivity, writePermitLeads, writePlannedProcurements } from "./store";
+import { recordRun, writeContractorActivity, writePermitLeads, writePlannedProcurements, type ImportDb } from "./store";
 import { assertRunWithinEstimate } from "./size-budget";
 import { collectTorontoPipeline, TORONTO_PIPELINE_SOURCE } from "./toronto";
 import { CALGARY_SOURCE } from "./calgary";
 import { sourceByKey } from "./sources";
+import { countSourceRows, feedNote, recordFeedHealth, splitWritten, type FeedRun } from "@/lib/feeds/health";
 
 export interface JobCtx {
   today: string;
   /** null = dry run: fetch, parse, report, write nothing. */
-  db: SupabaseClient | null;
+  db: ImportDb | null;
   only?: string | null;
   limit?: number;
 }
@@ -95,17 +95,33 @@ export const jobsFor = (group: "weekly" | "monthly", only?: string | null): Job[
 /** Run jobs one after another; one failing never stops the rest. */
 export async function runJobs(jobs: Job[], ctx: JobCtx): Promise<{ reports: Record<string, unknown>[]; failed: number }> {
   const reports: Record<string, unknown>[] = [];
+  const health: FeedRun[] = [];
   let failed = 0;
   for (const job of jobs) {
     const started = Date.now();
+    const table = sourceByKey(job.key)?.estimates[0]?.table ?? "";
+    const before = ctx.db ? await countSourceRows(ctx.db, table, job.key) : null;
     try {
-      reports.push({ source: job.key, ...(await job.run(ctx)), ms: Date.now() - started });
+      const report = await job.run(ctx);
+      reports.push({ source: job.key, ...report, ms: Date.now() - started });
+      const result = report.written as { written?: number; pruned?: number; pruneSkipped?: string } | null | undefined;
+      if (ctx.db && result) {
+        const after = await countSourceRows(ctx.db, table, job.key);
+        health.push({
+          feed: job.key, job: `open-data/${job.group}`, country: "CA",
+          status: result.pruneSkipped ? "partial" : "ok", seen: Number(report.kept) || 0,
+          ...splitWritten(result.written ?? 0, before, after, result.pruned ?? 0), removed: result.pruned ?? 0,
+          note: result.pruneSkipped ?? null, ms: Date.now() - started,
+        });
+      }
     } catch (e) {
       failed++;
       const message = e instanceof Error ? e.message : String(e);
       await recordRun(ctx.db, { source: job.key, status: "error", read: 0, kept: 0, written: 0, note: message }).catch(() => undefined);
       reports.push({ source: job.key, error: message, ms: Date.now() - started });
+      health.push({ feed: job.key, job: `open-data/${job.group}`, country: "CA", status: "error", note: feedNote(e), ms: Date.now() - started });
     }
   }
+  if (ctx.db) await recordFeedHealth(ctx.db, health);
   return { reports, failed };
 }

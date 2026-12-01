@@ -24,6 +24,8 @@ import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 import { createServiceClient } from "@/lib/supabase/service";
 import { isServiceConfigured } from "@/lib/supabase/config";
+import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
+import { checkStagingRateLimit, stagingClientIp } from "@/lib/d1/staging-rate-limit";
 
 type BucketName =
   | "default" | "contact" | "referral" | "rfp-email" | "form-recipient" | "rfp-interest" | "checkout" | "save-rfp" | "auth" | "ai"
@@ -113,6 +115,7 @@ export interface RateLimitInfo {
   limit: number;
   remaining: number;
   reset: number; // ms epoch
+  unavailable?: boolean;
 }
 
 /**
@@ -123,7 +126,8 @@ export async function checkRateLimit(
   request: Request,
   bucket: BucketName = "default",
 ): Promise<RateLimitInfo | null> {
-  return checkRateLimitByIp(clientIp(request), bucket);
+  const ip = isVpsLiveCustomerAuth() && bucket === "rfp-email" ? stagingClientIp(request.headers) : clientIp(request);
+  return checkRateLimitByIp(ip ?? "unknown", bucket);
 }
 
 /** Public browsing must never add a Supabase counter query to every page. */
@@ -152,6 +156,13 @@ export async function checkRateLimitByIp(
   ip: string,
   bucket: BucketName = "default",
 ): Promise<RateLimitInfo | null> {
+  if (isVpsLiveCustomerAuth() && (bucket === "referral" || bucket === "rfp-email" || bucket === "form-recipient")) {
+    const decision = await checkStagingRateLimit(bucket, ip === "unknown" ? null : ip, true);
+    if (decision.status === 204) return null;
+    return { limit: BUCKETS[bucket].tokens, remaining: 0,
+      reset: Date.now() + 1000 * (decision.status === 429 ? decision.retry : 60),
+      unavailable: decision.status === 503 };
+  }
   const limiter = getLimiter(bucket);
   if (limiter) {
     const result = await limiter.limit(`${bucket}:${ip || "unknown"}`);
@@ -251,9 +262,9 @@ export function requestIp(request: Request): string {
 export function rateLimitResponse(info: RateLimitInfo): NextResponse {
   const retryAfterSec = Math.max(1, Math.ceil((info.reset - Date.now()) / 1000));
   return NextResponse.json(
-    { error: "Too many requests. Please slow down." },
+    { error: info.unavailable ? "Email protection is temporarily unavailable. Please try again." : "Too many requests. Please slow down." },
     {
-      status: 429,
+      status: info.unavailable ? 503 : 429,
       headers: {
         "Retry-After": String(retryAfterSec),
         "X-RateLimit-Limit": String(info.limit),

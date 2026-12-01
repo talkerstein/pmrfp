@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { publicTenderSource } from "./sources";
 import { toRfpInsert, type TenderInsert } from "./canadabuys";
 import { syncPublicSources, type Candidate, type ExistingRow, type Source } from "./sync";
+import { torontoAwardCutoff } from "./toronto";
+import { seaoAwardCutoff } from "./seao";
 
 const key = (slug: string) => publicTenderSource(slug).key;
 
@@ -109,6 +111,64 @@ describe("publicTenderSource: title words never claim the source", () => {
   });
 });
 
+describe("publicTenderSource: every -cb- reference the importer writes beats a title word", () => {
+  const TITLE_WORDS = ["qc", "qca", "tor", "tora", "yk", "ykc", "nsa"];
+  // "tender" is canadabuys.ts's last resort for a row with no reference or URL tail.
+  const REFS = ["cw2466670", "cb-650-24879168", "ws5846022405-doc5846123481", "mx-443841876264", "pw-hn-123-45678", "tender"];
+  const SLUGS = TITLE_WORDS.flatMap((word) =>
+    REFS.flatMap((ref) => [
+      `replacement-of-electric-boilers-mont-joli-${word}-cb-${ref}`,
+      `hvac-maintenance-${word}-region-building-12-cb-${ref}`,
+    ]),
+  );
+
+  it.each(SLUGS)("%s", (slug) => {
+    expect(publicTenderSource(slug)).toMatchObject({ key: "canadabuys", past: false, badge: "Public tender · Gov. of Canada" });
+  });
+
+  it("built by the real CanadaBuys slug builder for a row with no reference", () => {
+    const row = toRfpInsert(
+      {
+        "title-titre-eng": "Replacement of electric boilers - IML Mont-Joli, QC",
+        "referenceNumber-numeroReference": "",
+        "noticeURL-URLavis-eng": "https://canadabuys.canada.ca/en/tender-opportunities/tender-notice/",
+      },
+      "2026-10-12",
+    );
+    expect(row?.slug).toBe("replacement-of-electric-boilers-iml-mont-joli-qc-cb-tender");
+    expect(key(row!.slug)).toBe("canadabuys");
+  });
+});
+
+describe("publicTenderSource: hand-typed references stay with their importer", () => {
+  // Refs from the live feeds (2026-11-03). People type these, so a pattern
+  // stricter than FREE_REF would hand the row to the CanadaBuys fallback.
+  const HAND_TYPED: [slug: string, key: string][] = [
+    ["dvp-retaining-wall-rehabilitations-tor-3-77e-1100", "toronto"],
+    ["supply-and-delivery-of-ball-diamond-infield-mix-tor-3710106-0111", "toronto"],
+    ["fire-hall-roof-replacement-tor-notice9134187160", "toronto"],
+    ["lachine-qc-style-roof-tor-notice9134187160", "toronto"],
+    ["hvac-preventive-maintenance-tora-summary9117177362", "toronto-awards"],
+    ["sidewalk-repairs-various-locations-tora-no-18404", "toronto-awards"],
+    ["watermain-replacement-tora-2352559689-9118205038", "toronto-awards"],
+    ["standing-offer-snow-plowing-yk-rso-rfb-2026-10-5624", "yukon"],
+    ["equipment-rental-pre-qualification-ykc-3081-august-intake", "yukon-closed"],
+    ["equipment-rental-pre-qualification-ykc-march-2026-intake-3081", "yukon-closed"],
+    ["notice-of-intent-to-contract-ykc-acan", "yukon-closed"],
+    ["rfso-nsha-phone-sets-and-accessories-nsa-doc1246688422", "ns-awards"],
+    ["cape-forchu-lookoff-platform-nsa-capeforchulookoff", "ns-awards"],
+    ["nscc-akerley-campus-student-housing-resinous-flooring-nsa-ft2022-035-90373-38", "ns-awards"],
+    ["toiture-du-garage-municipal-qc-2513-23-ha01", "seao"],
+    ["entretien-des-generatrices-qc-op-egen-999-2026-2029", "seao"],
+    ["refection-de-la-toiture-qca-2026-1348a01-4001621", "seao"],
+    ["travaux-de-plomberie-qca-sa-260901-ry-2", "seao"],
+  ];
+
+  it.each(HAND_TYPED)("%s → %s", (slug, k) => {
+    expect(key(slug)).toBe(k);
+  });
+});
+
 describe("archiving scope follows the corrected source", () => {
   const MONT_JOLI = "replacement-of-electric-boilers-iml-mont-joli-qc-cb-cw2466670";
   const row = (slug: string, url: string): ExistingRow => ({ id: slug, slug, title: "t", region_id: null, source_url: url, status: "published", deadline: "2026-09-01", summary: "s" });
@@ -142,5 +202,38 @@ describe("archiving scope follows the corrected source", () => {
     const seao: Source = { key: "seao", minMatchesToArchive: 1, collect: async () => [candidate("travaux-qc-ao-1", "https://seao/1")] };
     const { body } = await syncPublicSources(db, [seao], { today: "2026-10-12", dry: true });
     expect(body).toMatchObject({ wouldArchive: 0 });
+  });
+
+  it("keeps Toronto awards absent from the fallback until their award dates age out", async () => {
+    const recent = row("current-split-award-tora-doc1", "https://toronto/1");
+    const atCutoff = { ...row("cutoff-award-tora-doc2", "https://toronto/2"), deadline: "2025-11-30" };
+    const expired = { ...row("expired-award-tora-doc3", "https://toronto/3"), deadline: "2025-11-29" };
+    const source: Source = {
+      key: "toronto-awards",
+      minMatchesToArchive: 1,
+      archiveMissingBefore: torontoAwardCutoff,
+      collect: async () => [candidate("new-award-tora-doc4", "https://toronto/4")],
+    };
+    const { body } = await syncPublicSources(fakeDb([recent, atCutoff, expired]), [source], {
+      today: "2026-11-30", dry: true,
+    });
+    expect(body).toMatchObject({ wouldInsert: 1, wouldArchive: 1, archiveSample: [{ slug: expired.slug }] });
+  });
+
+  it("keeps recent awards and still-open SEAO notices after their weekly files roll off", async () => {
+    const recentAward = row("recent-closure-qca-101", "https://seao/101#award");
+    const expiredAward = { ...row("old-closure-qca-102", "https://seao/102#award"), deadline: "2026-05-01" };
+    const expiredNotice = row("unlisted-work-qc-103", "https://seao/103");
+    const futureNotice = { ...row("long-running-work-qc-105", "https://seao/105"), deadline: "2026-12-31" };
+    const source: Source = {
+      key: "seao",
+      minMatchesToArchive: 1,
+      archiveMissingBefore: (today, listing) => publicTenderSource(listing.slug).past ? seaoAwardCutoff(today) : today,
+      collect: async () => [candidate("new-work-qc-104", "https://seao/104")],
+    };
+    const { body } = await syncPublicSources(fakeDb([recentAward, expiredAward, expiredNotice, futureNotice]), [source], {
+      today: "2026-12-01", dry: true,
+    });
+    expect(body).toMatchObject({ wouldArchive: 2, archiveSample: [{ slug: expiredAward.slug }, { slug: expiredNotice.slug }] });
   });
 });

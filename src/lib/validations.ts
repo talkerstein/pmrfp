@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { POLICY_NUMBER_MAX } from "@/lib/organizations/insurance";
 
 /** Zod schemas — single source of truth for client + server validation (§24). */
 
@@ -14,6 +15,8 @@ export const signUpSchema = z.object({
   company_website: z.string().max(0).optional(),
 });
 export type SignUpInput = z.infer<typeof signUpSchema>;
+export const nativeSignUpSchema = signUpSchema.extend({ role: z.enum([...signUpSchema.shape.role.options, "public_buyer"]) });
+export const signupProfileSchema = signUpSchema.pick({ fullName: true, role: true }).strict();
 
 export const signInSchema = z.object({
   email: z.string().email("Enter a valid email"),
@@ -48,6 +51,8 @@ export const companyProfileSchema = z.object({
   yearsInBusiness: z.coerce.number().int().min(0).max(200).optional(),
   employeeCountRange: z.string().optional(),
   insuranceStatus: z.string().optional(),
+  insurancePolicyNumber: z.string().trim().max(POLICY_NUMBER_MAX, "Keep the policy number under 80 characters").optional(),
+  removeInsuranceLine: z.boolean().optional(),
   wsibStatus: z.string().optional(),
   emergencyService: z.boolean().optional(),
   publicContactVisibility: z.enum(["show_contact", "request_intro", "hide_contact"]),

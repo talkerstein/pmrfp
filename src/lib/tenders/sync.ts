@@ -13,9 +13,14 @@
  * Never touches PM-posted RFPs — every query is scoped to public_source.
  */
 import { createServiceClient } from "@/lib/supabase/service";
+import { isServiceConfigured } from "@/lib/supabase/config";
+import type { D1Binding } from "@/lib/d1/contracts";
+import { vpsAppDatabase } from "@/lib/d1/http-binding";
 import { publicTenderSource } from "./sources";
 import type { TenderInsert } from "./canadabuys";
 import { diffListing, recordRfpChanges, withoutTitleFlood, type PendingChange } from "@/lib/rfp-detail/changes";
+import { feedNote, recordFeedHealth, type FeedRun } from "@/lib/feeds/health";
+import { newTenderProgress, readD1TenderSync, writeD1TenderSync, type TenderUpdate } from "./d1-sync";
 
 export interface Candidate {
   insert: TenderInsert;
@@ -27,8 +32,12 @@ export interface Source {
   key: string;
   /** Below this many matches, assume a bad download and don't archive. */
   minMatchesToArchive: number;
+  /** Keep missing listings inside this source's date window. */
+  archiveMissingBefore?: (today: string, listing: ExistingRow) => string | null;
   /** Region used when a candidate's slug doesn't exist yet. */
   fallbackRegion?: string;
+  /** Country for the feed-health report; defaults from fallbackRegion (US) or Canada. */
+  country?: "CA" | "US";
   /**
    * A closed-tender archive (real notices that have closed). Its rows share
    * official notice URLs with the open feed's old, archived rows, so it keeps
@@ -51,29 +60,65 @@ export interface Source {
 
 type Service = ReturnType<typeof createServiceClient>;
 
-export async function syncPublicSources(supabase: Service, sources: Source[], opts: { today: string; dry: boolean }) {
+export function tenderSyncDatabase(): Service | D1Binding | null {
+  if (process.env.PMRFP_VPS_CUSTOMER_ENGINE === "d1") return vpsAppDatabase();
+  return isServiceConfigured() ? createServiceClient() : null;
+}
+
+async function readSupabaseTenderSync(db: Service) {
+  const [{ data: cats }, { data: regions }, existing] = await Promise.all([
+    db.from("trade_categories").select("id,slug"),
+    db.from("regions").select("id,slug"),
+    allExistingPublic(db),
+  ]);
+  return [cats ?? [], regions ?? [], existing] as const;
+}
+
+export const sourceCountry = (src: Pick<Source, "country" | "fallbackRegion">): "CA" | "US" =>
+  src.country ?? (src.fallbackRegion?.startsWith("united-states") || src.fallbackRegion?.startsWith("us-") ? "US" : "CA");
+
+/** A feed the job knows but did not run (no permission yet, robots rule): reported as "skipped". */
+export interface OffFeed {
+  feed: string;
+  note: string;
+  country?: "CA" | "US";
+}
+
+export async function syncPublicSources(
+  db: Service | D1Binding, sources: Source[],
+  opts: { today: string; dry: boolean; job?: string; off?: readonly OffFeed[] },
+) {
   const { today, dry } = opts;
+  const job = opts.job ?? "public-tenders";
+  const started = Date.now();
+  const offRuns = (): FeedRun[] => (opts.off ?? []).map((o) => ({
+    feed: o.feed, job, country: o.country ?? "CA", status: "skipped", note: o.note,
+  }));
 
   // Fetch every source; a failed one is skipped (and its tenders untouched).
   const results = await Promise.all(
     sources.map(async (src) => {
       try {
-        return { src, candidates: await src.collect(today), ok: true as const };
+        return { src, candidates: await src.collect(today), ok: true as const, error: null };
       } catch (err) {
         console.error(`[public-tenders] ${src.key} fetch failed:`, err);
-        return { src, candidates: [] as Candidate[], ok: false as const };
+        return { src, candidates: [] as Candidate[], ok: false as const, error: feedNote(err) ?? "fetch failed" };
       }
     }),
   );
-  if (results.every((r) => !r.ok)) return { status: 502, body: { error: "all sources failed" } };
+  const fetchErrors = (): FeedRun[] => results.filter((r) => !r.ok).map((r) => ({
+    feed: r.src.key, job, country: sourceCountry(r.src), status: "error", note: `fetch failed: ${r.error}`,
+    ms: Date.now() - started,
+  }));
+  if (results.every((r) => !r.ok)) {
+    if (!dry) await recordFeedHealth(db, [...fetchErrors(), ...offRuns()]);
+    return { status: 502, body: { error: "all sources failed", failed: results.map((r) => r.src.key) } };
+  }
 
-  const [{ data: cats }, { data: regions }, existing] = await Promise.all([
-    supabase.from("trade_categories").select("id,slug"),
-    supabase.from("regions").select("id,slug"),
-    allExistingPublic(supabase),
-  ]);
-  const catId = new Map((cats ?? []).map((c: { id: string; slug: string }) => [c.slug, c.id]));
-  const regionId = new Map((regions ?? []).map((r: { id: string; slug: string }) => [r.slug, r.id]));
+  const native = "prepare" in db;
+  const [cats, regions, existing] = native ? await readD1TenderSync(db) : await readSupabaseTenderSync(db);
+  const catId = new Map(cats.map((c: { id: string; slug: string }) => [c.slug, c.id]));
+  const regionId = new Map(regions.map((r: { id: string; slug: string }) => [r.slug, r.id]));
   // Unknown slug (e.g. a region not created yet) → the source's country, not blank.
   const resolveRegion = (slug: string, fallback = "canada"): string | null =>
     regionId.get(slug) ?? regionId.get(fallback) ?? null;
@@ -89,7 +134,7 @@ export async function syncPublicSources(supabase: Service, sources: Source[], op
   const openSources = new Set<string>();
   // Per history source: the URLs it still lists (its own archive scope).
   const historySeen = new Map<string, Set<string>>();
-  const updates: { id: string; patch: Record<string, unknown>; changes: PendingChange[] }[] = [];
+  const updates: TenderUpdate[] = [];
   const matchedBySource = new Map<string, number>();
 
   for (const { src, candidates, ok } of results) {
@@ -127,7 +172,7 @@ export async function syncPublicSources(supabase: Service, sources: Source[], op
               { title: ins.title, deadline: ins.deadline ?? null },
             ).map((d) => ({ ...d, rfpId: prior.id, slug: prior.slug, sourceKey }));
             updates.push({
-              id: prior.id,
+              prior,
               changes,
               patch: {
                 title: ins.title,
@@ -140,6 +185,23 @@ export async function syncPublicSources(supabase: Service, sources: Source[], op
               },
             });
           }
+        } else if (shouldReopen(prior, byUrl.get(ins.source_url) ?? [], src, ins.deadline ?? null, today)) {
+          // Archived by an earlier run (a short download, a stale SEAO file
+          // list), yet the buyer still lists it as open: put it back on the
+          // board. Without this an archived tender never returned — on
+          // 2026-11-30 the live board showed 3 of SEAO's 243 open calls.
+          updates.push({
+            prior,
+            reopen: true,
+            changes: [{ rfpId: prior.id, slug: prior.slug, sourceKey: publicTenderSource(prior.slug).key,
+              field: "status", oldValue: "archived", newValue: "published" }],
+            patch: {
+              title: ins.title,
+              ...(src.enrich ? {} : { summary: ins.summary, scope: ins.scope }),
+              deadline: ins.deadline,
+              ...(region ? { region_id: region } : {}),
+            },
+          });
         }
         continue;
       }
@@ -166,15 +228,17 @@ export async function syncPublicSources(supabase: Service, sources: Source[], op
 
   // Archive per source: only sources that downloaded fine AND matched a sane
   // number of tenders may archive their own rows that left the open feed.
-  const archivable = new Set(
+  const archivable = new Map(
     results
       .filter((r) => r.ok && (matchedBySource.get(r.src.key) ?? 0) >= r.src.minMatchesToArchive)
-      .map((r) => r.src.key),
+      .map(({ src }) => [src.key, src.archiveMissingBefore]),
   );
   const archiveRows = existing
-    .filter((e) => e.status === "published" && archivable.has(publicTenderSource(e.slug).key))
     .filter((e) => {
       const key = publicTenderSource(e.slug).key;
+      if (e.status !== "published" || !archivable.has(key)) return false;
+      const cutoff = archivable.get(key)?.(today, e);
+      if (cutoff && (!e.deadline || e.deadline >= cutoff)) return false;
       const still = historySeen.get(key) ?? openSources;
       return !e.source_url || !still.has(e.source_url);
     });
@@ -192,6 +256,7 @@ export async function syncPublicSources(supabase: Service, sources: Source[], op
         failed,
         wouldInsert: toInsert.length,
         wouldRefresh: updates.length,
+        wouldReopen: updates.filter((u) => u.reopen).length,
         wouldLogChanges: withoutTitleFlood(updates.flatMap((u) => u.changes)).length,
         wouldArchive: toArchive.length,
         sample: toInsert.slice(0, 8).map((t) => ({ title: t.title, deadline: t.deadline, slug: t.slug })),
@@ -200,14 +265,51 @@ export async function syncPublicSources(supabase: Service, sources: Source[], op
     };
   }
 
+  if (native) {
+    const progress = newTenderProgress();
+    // One health row per source this run attempted, from what was actually written.
+    const health = (writeError: string | null): FeedRun[] => [
+      ...results.filter((r) => r.ok).map((r): FeedRun => {
+        const done = progress.bySource[r.src.key] ?? { inserted: 0, refreshed: 0, archived: 0 };
+        const seen = matchedBySource.get(r.src.key) ?? 0;
+        const heldBack = !archivable.has(r.src.key);
+        return {
+          feed: r.src.key, job, country: sourceCountry(r.src),
+          status: writeError ? "error" : heldBack ? "partial" : "ok",
+          seen, added: done.inserted, updated: done.refreshed, removed: done.archived,
+          note: writeError ? `write failed: ${writeError}` : heldBack
+            ? `${seen} rows, below the ${r.src.minMatchesToArchive} needed to trust the feed: nothing archived`
+            : null,
+          ms: Date.now() - started,
+        };
+      }),
+      ...fetchErrors(),
+      ...offRuns(),
+    ];
+    try {
+      await writeD1TenderSync(db, updates, toInsert, archiveRows, categoriesBySource,
+        withoutTitleFlood(updates.flatMap(update => update.changes)), progress);
+    } catch (err) {
+      // Batches already committed stay (each is atomic and every later run
+      // matches them by URL), nothing is deleted, and the next run resumes.
+      console.error("[public-tenders] D1 write failed:", err);
+      await recordFeedHealth(db, health(feedNote(err) ?? "write failed"));
+      return { status: 503, body: { error: "write failed", matched, failed, ...progress.totals } };
+    }
+    const recorded = await recordFeedHealth(db, health(null));
+    return { status: 200, body: { matched, failed, ...progress.totals, health: recorded } };
+  }
+  const supabase = db;
   let refreshed = 0;
   // Changes of rows whose update went through (a failed update changed nothing, so nothing to log).
   const updated: PendingChange[] = [];
   for (let i = 0; i < updates.length; i += 25) {
     const batch = updates.slice(i, i + 25);
     const res = await Promise.all(
-      batch.map(({ id, patch }) =>
-        supabase.from("rfp_posts").update(patch).eq("id", id).eq("source_type", "public_source"),
+      batch.map(({ prior, patch, reopen }) =>
+        supabase.from("rfp_posts")
+          .update(reopen ? { ...patch, status: "published", closed_at: null } : patch)
+          .eq("id", prior.id).eq("source_type", "public_source"),
       ),
     );
     res.forEach((r, k) => {
@@ -261,6 +363,25 @@ export async function syncPublicSources(supabase: Service, sources: Source[], op
 }
 
 /**
+ * Re-publish an archived row when its open feed lists the notice again and
+ * it is still open. Only the sync archives public tenders (admins publish or
+ * reject; buyers close their own RFPs as awarded/closed/expired), so this
+ * undoes only our own archiving. Never for history feeds, never past the
+ * closing date, never when another row for the same notice is published.
+ */
+export function shouldReopen(
+  prior: ExistingRow,
+  sameUrl: ExistingRow[],
+  src: Pick<Source, "history">,
+  deadline: string | null,
+  today: string,
+): boolean {
+  if (prior.status !== "archived" || src.history) return false;
+  if (!deadline || deadline < today) return false;
+  return !sameUrl.some((e) => e.status === "published");
+}
+
+/**
  * Which existing row a candidate is (or "skip"). Open feeds keep their
  * long-standing rule — any row with the same official URL — but ignore closed-
  * archive rows. A history source matches only its own rows, and skips a
@@ -290,6 +411,7 @@ export interface ExistingRow {
   source_url: string | null;
   status: string;
   deadline: string | null;
+  updated_at?: string;
 }
 
 /**

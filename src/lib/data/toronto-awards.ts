@@ -1,6 +1,10 @@
 import { unstable_cache } from "next/cache";
 import { isPublishableWinner, winnerKey } from "@/lib/data/winners";
 import { slugify } from "@/lib/tenders/shared";
+import { fetchTorontoBidSolicitations, type PublicSolicitation } from "@/lib/tenders/toronto-bids-api";
+import { vpsAppDatabase } from "@/lib/d1/http-binding";
+import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
+import { customerAppAuthority } from "../../../workers/d1-api/customer-signup";
 
 /**
  * City of Toronto awarded contracts (TOBids), from Toronto Open Data:
@@ -8,11 +12,10 @@ import { slugify } from "@/lib/tenders/shared";
  * award rows since 2012, refreshed daily, under the Open Government Licence –
  * Toronto. Every page that shows it must carry TORONTO_ATTRIBUTION.
  *
- * No database: the CSV is fetched and aggregated by supplier, then cached for a
- * day. The raw file is ~2 MB (over the data-cache item limit), so the cache
- * holds a compact supplier index plus ~27 detail shards (by slug initial).
- * If the fetch fails, list sections degrade to empty (getTorontoIndexSafe) and
- * supplier pages throw, so ISR keeps their last good copy — never a cached 404.
+ * The CSV is fetched and aggregated by supplier. The City's TOBids API
+ * supplies names if the CSV omits them. On production, D1 holds previously
+ * imported awards for use when neither source is available.
+ * Cache the compact index and detail shards rather than the raw download.
  *
  * Buyer names, emails and phone numbers in the file are City staff contacts:
  * deliberately dropped. Supplier names that look like a private individual are
@@ -20,6 +23,7 @@ import { slugify } from "@/lib/tenders/shared";
  */
 
 export const TORONTO_DATASET_URL = "https://open.toronto.ca/dataset/tobids-awarded-contracts/";
+export const TORONTO_NONCOMPETITIVE_DATASET_URL = "https://open.toronto.ca/dataset/tobids-non-competitive-contracts/";
 export const TORONTO_LICENCE_URL = "https://open.toronto.ca/open-data-licence/";
 export const TORONTO_ATTRIBUTION = "Contains information licensed under the Open Government Licence – Toronto.";
 const CSV_URL =
@@ -120,6 +124,45 @@ export function parseAmount(v: string | undefined): number | null {
   return Math.round(n * 100) / 100;
 }
 
+export interface AwardedSupplier {
+  supplier: string;
+  /** Raw amount text, e.g. "771,931.57" (parse with parseAmount). */
+  amount: string;
+  date: string | null;
+}
+
+/**
+ * The City's awards CSV no longer has a "Successful Supplier" column (seen
+ * 2026-11-29: all 7,851 rows). The "Award" cell now holds every winner as
+ * JSON text that is itself JSON-encoded:
+ *   "[{\"Award_Amount\": \"771,931.57\", \"Date_Awarded\": \"2012-10-04\", \"Successful_Bidder\": \"…\", …}]"
+ * Returns the winners, or null when the cell is not that format (the older
+ * CSV kept a plain amount here and the supplier in its own column).
+ */
+export function parseAwardCell(cell: string | undefined): AwardedSupplier[] | null {
+  const text = (cell ?? "").trim();
+  if (!text.startsWith("[") && !text.startsWith('"')) return null;
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+    if (typeof value === "string") value = JSON.parse(value);
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(value)) return null;
+  return value.flatMap((item): AwardedSupplier[] => {
+    if (!item || typeof item !== "object") return [];
+    const o = item as Record<string, unknown>;
+    const supplier = typeof o.Successful_Bidder === "string" ? o.Successful_Bidder.trim().replace(/\s+/g, " ") : "";
+    if (!supplier) return [];
+    // Recent rows often leave Award_Amount empty and give the contract value as Initial_Contract_Val.
+    const raw = [o.Award_Amount, o.Initial_Contract_Val].find((v) => v != null && String(v).trim() !== "");
+    const amount = raw == null ? "" : String(raw).replace(/\s*CAD\s*$/i, "").trim();
+    const date = [o.Date_Awarded, o.AwardedDate].find((d): d is string => typeof d === "string" && /^\d{4}-\d{2}-\d{2}/.test(d));
+    return [{ supplier, amount, date: date?.slice(0, 10) ?? null }];
+  });
+}
+
 export interface TorontoRow extends TorontoAward {
   supplier: string;
 }
@@ -143,23 +186,52 @@ export function rowsFromCsv(text: string): TorontoRow[] {
   const get = (r: string[], i: number) => (i >= 0 ? (r[i] ?? "").trim() : "");
   const out: TorontoRow[] = [];
   for (const r of body) {
-    const supplier = get(r, c.supplier).replace(/\s+/g, " ");
-    if (!supplier) continue;
-    const date = get(r, c.date);
+    const rawDate = get(r, c.date);
+    const date = /^\d{4}-\d{2}-\d{2}/.test(rawDate) ? rawDate.slice(0, 10) : null;
+    const named = get(r, c.supplier).replace(/\s+/g, " ");
+    // Old CSV: one supplier column + a plain amount. Current CSV: winners as JSON in "Award".
+    const winners = named
+      ? [{ supplier: named, amount: parseAmount(get(r, c.amount)), date }]
+      : (parseAwardCell(get(r, c.amount)) ?? []).map((w) => ({ supplier: w.supplier, amount: parseAmount(w.amount), date: date ?? w.date }));
+    if (!winners.length) continue;
     const wards = get(r, c.wards);
-    out.push({
-      supplier,
+    const shared = {
       doc: get(r, c.doc),
       type: get(r, c.type),
       category: get(r, c.category).replace(/&/g, "and").replace(/\s+/g, " "),
-      amount: parseAmount(get(r, c.amount)),
-      date: /^\d{4}-\d{2}-\d{2}/.test(date) ? date.slice(0, 10) : null,
       division: get(r, c.division),
       description: get(r, c.description).replace(/\s+/g, " "),
       wards: wards ? wards.split(",").filter((w) => /ward/i.test(w)).length : 0,
-    });
+    };
+    for (const w of winners) out.push({ ...shared, supplier: w.supplier, amount: w.amount, date: w.date });
   }
   return out;
+}
+
+export function rowsFromPublicSolicitations(solicitations: PublicSolicitation[]): TorontoRow[] {
+  const rows: TorontoRow[] = [];
+  for (const record of solicitations) {
+    const doc = record.Solicitation_Document_Number?.trim();
+    if (record.Status !== "Awarded" || !doc || !Array.isArray(record.Awarded_Suppliers)) continue;
+    for (const award of record.Awarded_Suppliers) {
+      const supplier = award.Successful_Bidder?.trim().replace(/\s+/g, " ");
+      if (!supplier || !isPublishableSupplier(supplier)) continue;
+      const date = [award.Date_Awarded, award.AwardedDate, record.Date_Awarded]
+        .find(value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value));
+      rows.push({
+        supplier,
+        doc,
+        type: record.Solicitation_Document_Type ?? "",
+        category: (record.High_Level_Category ?? "").replace(/&/g, "and").replace(/\s+/g, " "),
+        amount: parseAmount(award.Award_Amount == null ? undefined : String(award.Award_Amount).replace(/\s*CAD\s*$/i, "")),
+        date: date?.slice(0, 10) ?? null,
+        division: record.Client_Division?.[0] ?? "",
+        description: trim((record.Posting_Title || record.Solicitation_Document_Description || "").replace(/\s+/g, " ").trim()),
+        wards: record.Wards?.filter(ward => /ward/i.test(ward)).length ?? 0,
+      });
+    }
+  }
+  return rows;
 }
 
 /* ------------------------------------------------------------ normalisation */
@@ -303,6 +375,36 @@ export const shardOf = (slug: string) => (/^[a-z]/.test(slug) ? slug[0] : "0");
 let memo: { at: number; promise: Promise<TorontoSupplier[]> } | null = null;
 let rowsMemo: TorontoRow[] = [];
 
+async function readPublicSolicitations(): Promise<TorontoRow[]> {
+  const rows = rowsFromPublicSolicitations(await fetchTorontoBidSolicitations());
+  if (!rows.length) throw new Error("Toronto Bids API: no publishable supplier records");
+  return rows;
+}
+
+async function readArchivedAwards(nonCompetitiveOnly = false): Promise<TorontoRow[]> {
+  const { results } = await vpsAppDatabase().prepare(`SELECT source, source_key, board_ref,
+    winner_business_name, value, award_date, title, buyer
+    FROM award_history
+    WHERE source IN (?, 'ca-toronto-noncompetitive')
+      AND winner_is_individual=0 AND winner_business_name IS NOT NULL
+      AND ${customerAppAuthority}
+    ORDER BY award_date DESC, id`).bind(nonCompetitiveOnly ? 'ca-toronto-noncompetitive' : 'ca-toronto-awards').all<{
+    source: string; source_key: string; board_ref: string | null; winner_business_name: string;
+    value: string | null; award_date: string; title: string; buyer: string | null;
+  }>();
+  return results.map(row => ({
+    supplier: row.winner_business_name,
+    doc: row.board_ref ?? (row.source === "ca-toronto-awards" ? row.source_key.split("|")[0] : ""),
+    type: row.source === "ca-toronto-noncompetitive" ? "Non-competitive" : "Competitive",
+    category: "",
+    amount: parseAmount(row.value ?? undefined),
+    date: row.award_date,
+    division: row.buyer ?? "City of Toronto",
+    description: row.title,
+    wards: 0,
+  }));
+}
+
 /**
  * One download serves every shard/index miss within ten minutes.
  *
@@ -316,9 +418,25 @@ let rowsMemo: TorontoRow[] = [];
 async function loadAll(): Promise<{ rows: TorontoRow[]; suppliers: TorontoSupplier[] }> {
   if (!memo || Date.now() - memo.at > 10 * 60_000) {
     const promise = (async () => {
-      const res = await fetch(CSV_URL, { cache: "no-store", signal: AbortSignal.timeout(20_000) });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const rows = rowsFromCsv(await res.text());
+      let rows: TorontoRow[];
+      try {
+        const res = await fetch(CSV_URL, { cache: "no-store", signal: AbortSignal.timeout(12_000) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        rows = rowsFromCsv(await res.text());
+        if (!rows.length) throw new Error("Toronto award feed has no named supplier records");
+      } catch (error) {
+        if (!isVpsLiveCustomerAuth()) throw error;
+        try {
+          rows = await readPublicSolicitations();
+          // The archive currently also powers non-competitive supplier URLs.
+          // Keep those awards without double-counting competitive records.
+          const nonCompetitive = await readArchivedAwards(true).catch(() => []);
+          rows.push(...nonCompetitive);
+        } catch (upstreamError) {
+          console.warn("[toronto-awards] City Bids API unavailable:", upstreamError);
+          rows = rowsMemo.length ? rowsMemo : await readArchivedAwards();
+        }
+      }
       const suppliers = aggregateSuppliers(rows);
       if (!suppliers.length) throw new Error("no suppliers parsed (empty or changed file)");
       rowsMemo = rows;
@@ -336,19 +454,18 @@ async function loadAll(): Promise<{ rows: TorontoRow[]; suppliers: TorontoSuppli
 
 const DAY = 86_400;
 
-// v2: drops index/shard entries cached empty by the old swallow-and-return-[] loader.
 export const getTorontoIndex = unstable_cache(
   async (): Promise<TorontoIndex> => {
     const { rows, suppliers } = await loadAll();
     return buildIndex(rows, suppliers);
   },
-  ["toronto-awards-index-v2"],
+  ["toronto-awards-index-v4"],
   { revalidate: DAY, tags: ["toronto-awards"] },
 );
 
 const getShard = unstable_cache(
   async (shard: string): Promise<TorontoSupplier[]> => (await loadAll()).suppliers.filter((s) => shardOf(s.slug) === shard),
-  ["toronto-awards-shard-v2"],
+  ["toronto-awards-shard-v4"],
   { revalidate: DAY, tags: ["toronto-awards"] },
 );
 

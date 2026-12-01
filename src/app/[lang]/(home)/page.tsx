@@ -29,8 +29,8 @@ import { DigestSignupBlock } from "@/components/growth/digest-signup-block";
  * its own announcement bar, header and footer. Organization + WebSite JSON-LD
  * come from the root layout; canonical + hreflang from generateMetadata.
  */
-// The board refreshes daily from the public-tender feed.
-export const revalidate = 3600;
+// Production reads the current D1 board at request time.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -150,7 +150,7 @@ async function load(lang: Locale, t: V3Messages): Promise<{ data: V3Data; dataUs
   // design fallback: a block with no U.S. data is left empty (and hidden).
   const dataUs: V3Data = structuredClone(data);
   Object.assign(dataUs, {
-    open: 0, openPm: 0, openPublic: 0, closing7: 0, closingCa: [], closingUs: [], toast: [], alerts: [],
+    open: 0, openPm: 0, openPublic: 0, closing7: 0, closingCa: [], closingUs: [], ticker: [], toast: [], alerts: [],
     winners: { ...dataUs.winners, repeat: 0, contracts: 0, value: "", top: [], most: { name: "", n: 0 }, report: undefined },
     browse: { combos: [], newest: [] },
   });
@@ -219,6 +219,11 @@ async function load(lang: Locale, t: V3Messages): Promise<{ data: V3Data; dataUs
     // closingCa / closingUs both hold this country's cards (the component picks by market).
     if (closingSoon.length || !primary) data.closingCa = closingSoon.slice(0, 4).map(closingCard);
     data.closingUs = closingSoon.slice(0, 4).map(closingCard);
+    // The ticker under the hero: this country's next closers, English notices only.
+    data.ticker = closingSoon
+      .filter((r) => !isFrench(r))
+      .slice(0, 7)
+      .map((r) => ({ tag: tag(r), title: r.title, when: fmt(t.closing.closes, { date: short(r.deadline) }), href: `/rfps/${r.slug}` }));
 
     // Trade Pro example: the busiest trade's next three closers.
     const pool = closingSoon.filter((r) => !isFrench(r) && r.categories[0]);

@@ -23,6 +23,7 @@ export function OnboardingForm({
   preselectedRegions = [],
   preselectedCategories = [],
   defaultName,
+  personName,
   orgKind = "property_manager",
   award,
 }: {
@@ -36,6 +37,8 @@ export function OnboardingForm({
   preselectedCategories?: string[];
   /** Company name typed on the sign-up page. */
   defaultName?: string | null;
+  /** The person's name already on the account (Google, or a community-offer sign-up). */
+  personName?: string | null;
   /** Buyers only: which choice starts selected ("builder" = general contractor). */
   orgKind?: "property_manager" | "builder" | "landlord";
   /** Award notice a GC came from — their first package gets it prefilled. */
@@ -118,8 +121,14 @@ export function OnboardingForm({
         </fieldset>
       )}
 
-      {/* Only what the listing needs: the name, where, and (below) what you do. Everything else is optional and folds away. */}
+      {/* Only what the listing needs: who you are, the name, where, and (below) what you do. Everything else is optional and folds away. */}
       <div className="grid gap-4 sm:grid-cols-2">
+        <div className="sm:col-span-2">
+          <Field label={t.yourName} required>
+            <Input name="fullName" required autoComplete="name" maxLength={120} defaultValue={echoed("fullName") ?? personName ?? undefined} />
+          </Field>
+          <p className="mt-1 text-xs text-muted-foreground">{t.yourNameHint}</p>
+        </div>
         {landlord ? (
           <Field label={t.landlordName}><Input name="name" placeholder={t.landlordNamePlaceholder} defaultValue={echoed("name") ?? defaultName ?? undefined} /></Field>
         ) : (
@@ -150,6 +159,11 @@ export function OnboardingForm({
             required
             preselected={echo.length ? echoedAll("regions") : preselectedRegions}
           />
+          {/* The free weekly email, only for people who ask. Never pre-ticked (CASL): the tick is the consent, recorded with its wording version (lib/digest/member). It comes back ticked only when they ticked it themselves before "Edit my details". */}
+          <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-border p-3 text-sm" data-testid="weekly-email-opt-in">
+            <input type="checkbox" name="weekly_email" value="on" defaultChecked={echoed("weekly_email") === "on"} className="mt-0.5 size-4 rounded border-input" />
+            <span>{t.weeklyEmailLabel}</span>
+          </label>
         </>
       )}
 
