@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "@/i18n/link";
 import { SavePill } from "@/components/platform/save-pill";
+import { TrackedLink } from "@/components/platform/tracked-link";
+import { TrackListingView } from "@/components/track";
 import { compactDollars, daysUntil } from "@/lib/data/fomo";
 import { getRfpTeaser } from "@/lib/data/rfps";
 import { isOpenListing } from "@/lib/data/site-counters";
@@ -72,6 +74,8 @@ export default async function PlatformTenderPage({ params }: { params: Promise<{
 
   return (
     <div className="pf-stack" style={{ gap: 20, maxWidth: 1200 }}>
+      {/* Counts the view in rfp_views, the same counter the live tender page feeds. */}
+      <TrackListingView slug={rfp.slug} />
       <Link href={PLATFORM_HOME} style={{ fontWeight: 700 }}>{t.back}</Link>
       <div className="pf-cols" style={{ alignItems: "flex-start" }}>
         <div className="pf-main" style={{ flex: "999 1 560px", gap: 20 }}>
@@ -126,7 +130,7 @@ export default async function PlatformTenderPage({ params }: { params: Promise<{
                   </div>
                 ))}
               </div>
-              <Link href="/contract-winners" className="pf-railink" style={{ fontWeight: 700 }}>{t.exploreWinners}</Link>
+              <Link href="/platform/winners" className="pf-railink" style={{ fontWeight: 700 }}>{t.exploreWinners}</Link>
             </section>
           )}
         </div>
@@ -152,7 +156,7 @@ export default async function PlatformTenderPage({ params }: { params: Promise<{
               <div className="pf-mo" style={{ color: "var(--pf-lav)" }}>{t.proTag}</div>
               <strong className="pf-h md" style={{ lineHeight: 1.2 }}>{open && tone !== "later" ? t.proSoon : t.proTitle}</strong>
               <span className="pf-mu">{t.proBody}</span>
-              <Link href="/platform/trade-pro" className="pf-btn mint">{t.proCta}</Link>
+              <TrackedLink href="/platform/trade-pro" event="upgrade_clicked" props={{ from: "platform_tender" }} className="pf-btn mint">{t.proCta}</TrackedLink>
             </section>
           )}
 

@@ -200,7 +200,7 @@ export default async function PlatformHomePage({ params, searchParams }: { param
                       {[v.categories.slice(0, 3).map((c) => tradeName(c, lang)).join(", "), [v.city, v.province].filter(Boolean).join(", "), v.yearsInBusiness ? fmt(t.hire.years, { n: v.yearsInBusiness }) : null].filter(Boolean).join(" - ")}
                     </div>
                   </div>
-                  <Link href={`/directory/${v.slug}`} className="pf-btn out sm">{t.hire.view}</Link>
+                  <Link href={`/platform/company/${v.slug}`} className="pf-btn out sm">{t.hire.view}</Link>
                 </article>
               ))}
             </>
@@ -304,7 +304,7 @@ export default async function PlatformHomePage({ params, searchParams }: { param
                   <strong style={{ color: "var(--pf-green)" }}>{w.totalValue > 0 ? compactDollars(w.totalValue, lang) : "—"}</strong>
                 </div>
               ))}
-              <Link href="/contract-winners" className="pf-railink" style={{ fontWeight: 700 }}>{t.rail.winnersAll}</Link>
+              <Link href="/platform/winners" className="pf-railink" style={{ fontWeight: 700 }}>{t.rail.winnersAll}</Link>
             </section>
           )}
         </aside>

@@ -165,7 +165,7 @@ export default async function PlatformSearchPage({ params, searchParams }: { par
               <div className="pf-wrap" style={{ gap: 8 }}>
                 <Link href="/weekly-email" className="pf-btn">{t.empty.email}</Link>
                 {filtered && <Link href={href({ where: ALL_REGION, closing: 0, who: "all", q: "" })} className="pf-btn out">{fmt(t.empty.widen, { country: countryName })}</Link>}
-                <Link href="/contract-winners" className="pf-btn out">{t.empty.winners}</Link>
+                <Link href="/platform/winners" className="pf-btn out">{t.empty.winners}</Link>
               </div>
             </div>
           </div>

@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "@/i18n/link";
 import { Currency, Money, PriceLine } from "@/components/v3-pages/price";
-import { getSession } from "@/lib/access/access";
-import { signUpHrefForPlan } from "@/lib/billing/plan-intent";
+import { TrackedLink } from "@/components/platform/tracked-link";
+import { TrackOnMount } from "@/components/track";
+import { checkoutPath } from "@/lib/billing/checkout-flow";
 import { FOUNDING_PATH } from "@/lib/founding/config";
 import { PHOTOS } from "@/lib/photos";
 import { PLATFORM_HOME } from "@/lib/platform/nav";
@@ -24,8 +25,9 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 export default async function PlatformTradeProPage({ params }: { params: Promise<object> }) {
   const lang = await setLangFrom(params);
   const t = getT("platformCore").pro;
-  const session = await getSession().catch(() => null);
-  const start = session ? "/dashboard/billing" : signUpHrefForPlan("pro");
+  // /checkout decides the rest, exactly as on the live site: a guest goes to sign-up with the plan
+  // remembered (which also syncs the new account to the CRM), a member goes to Stripe Checkout.
+  const start = checkoutPath("pro", "annual");
   // The compare table quotes the limits the code enforces (lib/pricing/plan-matrix), so it cannot drift.
   const limits = { freePhotos: PROFILE_PHOTOS.free, paidPhotos: PROFILE_PHOTOS.paid, freeProjects: FREE_PROJECT_LIMIT };
   const photos = [
@@ -36,6 +38,7 @@ export default async function PlatformTradeProPage({ params }: { params: Promise
   ] as const;
   return (
     <div className="pf-stack" style={{ gap: 24, maxWidth: 1160 }}>
+      <TrackOnMount event="pricing_viewed" props={{ from: "platform_trade_pro" }} />
       <Link href={PLATFORM_HOME} style={{ fontWeight: 700 }}>{t.back}</Link>
       <div className="pf-stack" style={{ gap: 8, maxWidth: 820 }}>
         <div className="pf-mo">{t.eyebrow}</div>
@@ -70,7 +73,7 @@ export default async function PlatformTradeProPage({ params }: { params: Promise
             <span className="pf-mu" style={{ fontWeight: 700 }}><PriceLine tpl={t.perYear} cad={{}} lang={lang} w="6em" /></span>
           </div>
           <div className="pf-mu"><PriceLine tpl={t.planNote} cad={{ eq: Math.round(PRICING.proAnnual / 12), monthly: PRICING.proMonthly }} lang={lang} /></div>
-          <Link href={start} className="pf-btn mint" style={{ minHeight: 56, fontSize: 17 }}>{t.planCta}</Link>
+          <TrackedLink href={start} event="upgrade_clicked" props={{ from: "platform_trade_pro" }} className="pf-btn mint" style={{ minHeight: 56, fontSize: 17 }}>{t.planCta}</TrackedLink>
           <div className="pf-mu" style={{ fontSize: 13 }}>{t.planFine}</div>
         </div>
       </section>

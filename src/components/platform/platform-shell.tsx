@@ -60,22 +60,22 @@ export async function PlatformShell({ lang, bare = false, children }: { lang: Lo
   const side: ChromeLink[] = PLATFORM_NAV[kind].map((n) => ({ href: n.href, icon: n.icon, label: t.nav[n.key] }));
   const tabs: ChromeLink[] = PLATFORM_TABS.map((n) => ({ href: n.href, icon: n.icon, label: t.tabs[n.key as keyof typeof t.tabs] }));
   const menu: ChromeLink[] = [
-    { href: "/rfps", label: t.menu.findWork },
-    { href: "/directory", label: t.menu.hireTrades },
-    { href: "/contract-winners", label: t.menu.winners },
-    { href: "/jobs", label: t.menu.jobs },
-    { href: "/forum", label: t.menu.forum },
+    { href: "/platform/search", label: t.menu.findWork },
+    { href: "/platform/directory", label: t.menu.hireTrades },
+    { href: "/platform/winners", label: t.menu.winners },
+    { href: "/platform/jobs", label: t.menu.jobs },
+    { href: "/platform/forum", label: t.menu.forum },
     { href: "/for-trades", label: t.menu.forTrades },
     { href: "/for-property-managers", label: t.menu.forPms },
     { href: "/for/real-estate", label: t.menu.forRealEstate },
-    { href: "/pricing", label: t.menu.pricing },
-    { href: "/dashboard/saved-rfps", label: t.menu.saved },
-    { href: "/dashboard/settings", label: t.menu.account },
+    { href: "/platform/trade-pro", label: t.menu.pricing },
+    { href: "/platform/saved", label: t.menu.saved },
+    { href: "/platform/account", label: t.menu.account },
   ];
   return (
     <div className="pf">
       <div className="pf-top">
-        <PlatformHeader t={t.shell} lang={lang} menu={menu} signedIn={!!session} />
+        <PlatformHeader t={t.shell} lang={lang} menu={menu} signedIn={!!session} accountLabel={t.menu.account} />
       </div>
       <Ticker items={ticker} lang={lang} closesOn={t.shell.closesOn} />
       {bare ? (

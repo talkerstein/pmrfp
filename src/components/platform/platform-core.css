@@ -113,3 +113,77 @@
   .pf-dialog-photos { display: none; }
   .pf-badge-demo { transform: none; margin: 0 auto; }
 }
+
+/* ============================================================ discovery and daily use (PR 3) */
+/* directory and jobs search bar */
+.pf-dirsearch { display: flex; flex-wrap: wrap; gap: 8px; max-width: 820px; padding: 8px; border-radius: 20px; background: #fff; }
+.pf-dirsearch input, .pf-dirsearch select { flex: 2 1 220px; min-height: 48px; border: 0; border-radius: 14px; padding: 0 14px; background: transparent; color: var(--pf-card); font: inherit; }
+.pf-dirsearch select { flex: 1 1 160px; }
+.pf-dirsearch input + label + select, .pf-dirsearch select + label + select { border-left: 1px solid var(--pf-line); border-radius: 0; }
+.pf-dirsearch .pf-btn { padding: 0 24px; }
+.pf-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 16px; margin-top: -40px; padding: 0 16px; }
+.pf .pf-tiles a { display: block; position: relative; text-decoration: none; }
+.pf-tiles img { display: block; width: 100%; height: 190px; object-fit: cover; border-radius: 18px; border: 5px solid #fff; }
+.pf-tiles span { position: absolute; left: 14px; bottom: 14px; padding: 6px 12px; border-radius: 999px; background: var(--pf-card); color: #fff; font-family: var(--pf-fp); font-weight: 700; font-size: 15px; }
+.pf-cogrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 12px; }
+
+/* winners: a navy page inside the light frame */
+.pf-dark { background: var(--pf-navy); color: #fff; border-radius: 24px; padding: 40px 32px; }
+.pf-dark > section > .pf-stack > .pf-h, .pf-dark > section .pf-h { color: #fff; }
+.pf-dark .pf-mo { color: var(--pf-mint); }
+.pf-dark .pf-mu { color: var(--pf-lav); }
+.pf-dark .pf-light { background: #fff; color: var(--pf-card); border-radius: 24px; padding: 24px; }
+.pf-dark .pf-light .pf-h { color: var(--pf-indigo); }
+.pf-dark .pf-light .pf-mu { color: var(--pf-sub); }
+.pf-dark .pf-mint .pf-h { color: var(--pf-card); }
+.pf-winart { flex: 0 1 380px; height: 250px; position: relative; }
+.pf-winart i { position: absolute; left: 30px; top: 10px; width: 230px; height: 230px; border-radius: 50%; background: var(--pf-mint); }
+.pf-winart img { position: absolute; right: 0; top: 24px; width: 290px; height: 195px; object-fit: cover; border-radius: 18px; border: 6px solid #fff; transform: rotate(3deg); }
+.pf-stat { padding: 20px 24px; border-radius: 20px; background: var(--pf-card); border: 1px solid var(--pf-rule-navy); }
+.pf-stat .n { font-family: var(--pf-fp); font-weight: 700; font-size: 60px; line-height: 1; letter-spacing: -2px; color: var(--pf-mint); padding-bottom: 8px; }
+.pf-stat .n.outline { color: transparent; -webkit-text-stroke: 2px var(--pf-mint); }
+.pf .pf-winrow { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; min-height: 56px; padding: 6px 0; border-top: 1px solid var(--pf-line-soft); text-decoration: none; color: var(--pf-card); }
+.pf-winrow .bar { flex: 2 1 260px; height: 14px; border-radius: 7px; background: var(--pf-chip); }
+.pf-winrow .bar i { display: block; height: 14px; border-radius: 7px; background: var(--pf-card); }
+.pf-winrow .v { width: 76px; text-align: right; font-family: var(--pf-fp); font-size: 18px; }
+.pf-winrow .c { width: 110px; text-align: right; color: var(--pf-sub); }
+.pf-deep { padding: 16px 18px; border-radius: 18px; background: var(--pf-navy); }
+
+/* saved */
+.pf .pf-note { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--pf-rule-navy); text-decoration: none; color: #fff; }
+.pf-note i { width: 12px; height: 12px; flex: none; margin-top: 5px; border-radius: 50%; }
+
+/* forum */
+.pf-topics { flex: 1 1 200px; max-width: 240px; display: flex; flex-direction: column; gap: 4px; }
+.pf .pf-topics a { min-height: 44px; display: flex; align-items: center; padding: 0 14px; border-radius: 999px; text-decoration: none; font-weight: 700; color: var(--pf-card); }
+.pf .pf-topics a:hover { background: var(--pf-line-soft); }
+.pf .pf-topics a[aria-current="page"] { background: var(--pf-card); color: #fff; }
+.pf-avatar { width: 44px; height: 44px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--pf-fp); font-weight: 700; color: var(--pf-card); }
+
+/* company profile */
+.pf-logo-tile { width: 112px; height: 112px; flex: none; margin-top: -56px; border-radius: 24px; border: 6px solid #fff; box-shadow: 0 0 0 1px var(--pf-line); background: var(--pf-card); color: var(--pf-mint); display: flex; align-items: center; justify-content: center; overflow: hidden; font-family: var(--pf-fp); font-weight: 700; font-size: 48px; position: relative; }
+.pf-logo-tile img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.pf-projgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; }
+.pf .pf-projgrid a { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: var(--pf-card); }
+.pf-projgrid img { width: 100%; height: 130px; object-fit: cover; border-radius: 14px; }
+.pf .pf-todo { min-height: 48px; display: flex; align-items: center; padding: 0 14px; border-radius: 14px; background: var(--pf-card); border: 1px solid var(--pf-rule-navy); color: #fff; font-weight: 700; text-decoration: none; }
+
+/* the live sign-in form inside a platform card */
+.pf-dialog form { display: flex; flex-direction: column; gap: 12px; }
+
+@media (max-width: 899px) {
+  .pf-topics { max-width: none; flex-direction: row; flex-wrap: wrap; }
+  .pf-topics .pf-mo { width: 100%; }
+  .pf-dark { padding: 24px 16px; }
+  .pf-winart { display: none; }
+  .pf-stat .n { font-size: 44px; }
+  .pf-tiles { margin-top: 0; padding: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pf-tiles img { height: 130px; }
+  .pf-winrow .c { display: none; }
+}
+
+/* Big display headings step down on phones, whatever size the page set inline. */
+@media (max-width: 899px) {
+  .pf .pf-hero .pf-h, .pf .pf-dark > section:first-child .pf-h, .pf .pf-navy > .pf-stack > h1.pf-h { font-size: 36px !important; letter-spacing: -1.2px !important; line-height: 1.05 !important; }
+  .pf h1.pf-h { overflow-wrap: anywhere; }
+}

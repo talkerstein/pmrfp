@@ -30,47 +30,47 @@ export const PLATFORM_HOME = "/platform";
 
 const item = (key: NavKey, href: string, icon: NavIcon): NavItem => ({ key, href, icon });
 
-/** Side menu per side, in the design's order. Links point at the live pages until each is swapped. */
+/** Side menu per side, in the design's order. Links point at the redesigned page where one exists, otherwise at the live page. */
 export const PLATFORM_NAV: Record<RoleKind, NavItem[]> = {
   work: [
     item("discover", PLATFORM_HOME, "compass"),
-    item("findWork", "/rfps", "search"),
-    item("saved", "/dashboard/saved-rfps", "mark"),
-    item("winners", "/contract-winners", "cup"),
-    item("directory", "/directory", "users"),
-    item("jobs", "/jobs", "bag"),
-    item("forum", "/forum", "chat"),
+    item("findWork", "/platform/search", "search"),
+    item("saved", "/platform/saved", "mark"),
+    item("winners", "/platform/winners", "cup"),
+    item("directory", "/platform/directory", "users"),
+    item("jobs", "/platform/jobs", "bag"),
+    item("forum", "/platform/forum", "chat"),
     item("tools", "/resources", "grid"),
     item("company", "/dashboard/company", "bldg"),
   ],
   hire: [
     item("discover", PLATFORM_HOME, "compass"),
     item("postJob", "/pm-dashboard/rfps/new", "plus"),
-    item("findContractors", "/directory", "users"),
+    item("findContractors", "/platform/directory", "users"),
     item("myJobs", "/pm-dashboard/rfps", "bag"),
     item("savedVendors", "/pm-dashboard/saved-vendors", "mark"),
     item("vendorTools", "/vendor-insurance-tracker", "grid"),
-    item("forum", "/forum", "chat"),
+    item("forum", "/platform/forum", "chat"),
     item("company", "/dashboard/company", "bldg"),
   ],
   intel: [
     item("discover", PLATFORM_HOME, "compass"),
-    item("winners", "/contract-winners", "cup"),
-    item("openTenders", "/rfps", "doc"),
-    item("companies", "/directory", "users"),
+    item("winners", "/platform/winners", "cup"),
+    item("openTenders", "/platform/search", "doc"),
+    item("companies", "/platform/directory", "users"),
     item("reports", "/reports/contract-winners", "chart"),
     item("savedSearches", "/dashboard/following", "mark"),
-    item("forum", "/forum", "chat"),
+    item("forum", "/platform/forum", "chat"),
   ],
 };
 
 /** Phone tab bar: the same five for everyone (design: Find work, Trades, Post, Saved, Forum). */
 export const PLATFORM_TABS: NavItem[] = [
-  item("findWork", "/rfps", "search"),
-  item("directory", "/directory", "users"),
+  item("findWork", "/platform/search", "search"),
+  item("directory", "/platform/directory", "users"),
   item("postJob", "/pm-dashboard/rfps/new", "plus"),
-  item("saved", "/dashboard/saved-rfps", "mark"),
-  item("forum", "/forum", "chat"),
+  item("saved", "/platform/saved", "mark"),
+  item("forum", "/platform/forum", "chat"),
 ];
 
 /** Stroke paths (24 x 24) for the menu icons, from the design. */
