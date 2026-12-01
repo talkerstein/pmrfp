@@ -46,6 +46,9 @@ const STRONG_WORD = new RegExp(
   "\\b(?:" +
     [
       "construction", "constructors?", "contracting", "contractors?", "builders?", "building", "buildings", "homes?", "renovations?", "remodel\\w*",
+      // Added 2026-11-29 from 662 sampled Toronto BUILDER_NAME values ("Tailor Build", "Inline Design Build",
+      // "Avtech Designs", "Loop Studio"): no person's name in the sample carried these words.
+      "builds?", "design-build", "designs?", "designers?", "studios?",
       "roofing", "roofers?", "plumbing", "plumbers?", "heating", "cooling", "hvac", "mechanical", "electric", "electrical", "electricians?",
       "restoration", "concrete", "paving", "asphalt", "excavating", "excavation", "demolition", "framing", "drywall", "painting", "painters?",
       "flooring", "landscap\\w*", "paysag\\w*", "cleaning", "janitorial", "maintenance", "mechanics?",
@@ -63,6 +66,8 @@ const JUNK =
   /^(?:n\/?a|none|nil|unknown|tbd|tba|various|multiple|same|self|owner|owners|home ?owner|homeowners?|owner[ /-]?builder|owner contractor|applicant|the owner|to be determined|not (?:applicable|available|provided|required|listed)|no contractor|-+|\.+|\*+|\d+)$/i;
 
 const ADDRESS = /\b\d{1,6}\s+[A-Za-z0-9'.-]+\s+(?:st|street|ave|avenue|rd|road|dr|drive|blvd|boulevard|way|ct|court|cres|crescent|ln|lane|pl|place|hwy|highway|terrace|trail)\b/i;
+const PROPERTY_CO =
+  /^\d{1,6}\s+[A-Za-z0-9'.\- ]+?\s+(?:st|street|ave|avenue|rd|road|dr|drive|blvd|boulevard|way|ct|court|cres|crescent|ln|lane|pl|place|terrace|trail)\.?\s+(?:(?:jv|gp|lp)\s+)?(?:inc|incorporated|ltd|limited|corp|corporation)\.?$/i;
 const CONTACT = /@|\b\d{3}[-.\s)]\s?\d{3}[-.\s]\d{4}\b|\b[A-Z]\d[A-Z]\s?\d[A-Z]\d\b/;
 const DBA = /\s+(?:d\/?b\/?a|o\/a|a\/s|doing business as|operating as|faisant affaires sous(?: le nom de)?|trading as|t\/a)\s+/i;
 
@@ -93,6 +98,9 @@ export function businessOnly(raw) {
   const dba = name.split(DBA);
   if (dba.length > 1) name = tidy(dba[dba.length - 1]);
   if (!name || name.length < 3 || name.length > 160) return null;
+  // A company named after the property it owns ("782 Spadina Road Inc"): a corporation, not a
+  // street address appended to a person's name. Checked before the address rule rejects it.
+  if (!CONTACT.test(name) && PROPERTY_CO.test(name)) return tidyCase(name);
   if (JUNK.test(name) || CONTACT.test(name) || ADDRESS.test(name)) return null;
   const numbered = /^\d{5,}\s+[A-Za-z]/.test(name);
   if (LEGAL.test(name) || numbered || /\s&\s|\band sons?\b|\bet fils\b/i.test(name)) return tidyCase(name);

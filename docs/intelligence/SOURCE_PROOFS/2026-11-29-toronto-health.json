@@ -1,0 +1,88 @@
+{
+  "checkedAt": "2026-11-29T09:27:13.012Z",
+  "api": "https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action",
+  "sources": {
+    "toronto-permits-active": {
+      "label": "City of Toronto: Building Permits – Active Permits",
+      "resourceId": "6d0229af-bc54-46de-9c2b-26759b01dd05",
+      "license_id": "open-government-licence-toronto",
+      "refresh_rate": "Daily",
+      "package_last_refreshed": "2026-11-28 10:22:59.24725",
+      "resource_last_modified": null,
+      "datastore_active": true,
+      "rows": 195227,
+      "schema": {
+        "fields": 32,
+        "missing": [],
+        "added": [],
+        "fingerprint": 414
+      },
+      "max_application_date": "2026-11-26",
+      "statuses_sampled": 21,
+      "unseen_statuses": [
+        "Open",
+        "Agreement in Progress"
+      ],
+      "ok": true,
+      "ms": 5830
+    },
+    "toronto-permits-cleared": {
+      "label": "City of Toronto: Building Permits – Cleared Permits since 2017",
+      "resourceId": "a96c0ba4-3026-402b-b09d-5b1268b8f810",
+      "license_id": "open-government-licence-toronto",
+      "refresh_rate": "Daily",
+      "package_last_refreshed": "2026-11-28 11:16:25.841664",
+      "resource_last_modified": null,
+      "datastore_active": true,
+      "rows": 456049,
+      "schema": {
+        "fields": 32,
+        "missing": [],
+        "added": [],
+        "fingerprint": 414
+      },
+      "max_application_date": null,
+      "statuses_sampled": 8,
+      "unseen_statuses": [],
+      "ok": true,
+      "ms": 7500
+    },
+    "toronto-address-points": {
+      "label": "City of Toronto: Address Points (Municipal) – Toronto One Address Repository",
+      "resourceId": "0b3756af-9caf-4f0f-ac28-9c6617adede4",
+      "license_id": "open-government-licence-toronto",
+      "refresh_rate": "Daily",
+      "package_last_refreshed": "2026-11-27 11:40:02.51653",
+      "resource_last_modified": null,
+      "datastore_active": true,
+      "rows": 524976,
+      "schema": {
+        "fields": 38,
+        "missing": [],
+        "added": [],
+        "fingerprint": 522
+      },
+      "ok": true,
+      "ms": 1106
+    },
+    "toronto-dev-applications": {
+      "label": "City of Toronto: Development Applications",
+      "resourceId": "8907d8ed-c515-4ce9-b674-9f8c6eefcf0d",
+      "license_id": "open-government-licence-toronto",
+      "refresh_rate": "Daily",
+      "package_last_refreshed": "2026-11-29 07:25:38.575733",
+      "resource_last_modified": null,
+      "datastore_active": true,
+      "rows": 26713,
+      "schema": {
+        "fields": 25,
+        "missing": [],
+        "added": [],
+        "fingerprint": 329
+      },
+      "ok": true,
+      "ms": 1041
+    }
+  },
+  "schemaDrift": false
+}
