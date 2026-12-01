@@ -23,9 +23,9 @@ Canada first; US items stay separate. ✅ verified · 🟡 likely · ❓ unknown
 
 5. **Funding announcements → major projects (Canada).** The Government of Canada news API (canada.ca, OGL) and the Ontario and BC newsrooms announce infrastructure funding before tenders exist. 🟡 Each announcement gets matched to a `major_projects` row: an early-warning feed, which is the "construction intelligence" direction set in October.
 
-6. **Get the big permission-based feeds (free, need a written yes).** All three are drafts for Rishon to send.
+6. **Get the big permission-based feeds (free, need a written yes).** All three are drafts for Rishon to send. The CanadaBuys, SaskTenders and PEI drafts were written Nov 30: `briefs/outreach/2026-11-30-tender-permission-queue.json`, with the ranking in `TENDER-SOURCES-2026-11-30.md`.
    - **CanadaBuys** is the largest Canadian source. Its robots.txt bars bots, so it runs from manual uploads today. A one-paragraph request to PSPC/CanadaBuys for written permission would allow `CANADABUYS_DIRECT_FETCH=1`.
-   - **SaskTenders** never answered (asked Oct 9). Follow up once, or drop it.
+   - **SaskTenders** never answered (asked Oct 9). Follow up once, or drop it. Its importer is built; a yes adds about 40 listings.
    - **The municipal queue:** 62 unsent municipal permission drafts (Oct 15) and 12 portal drafts (Oct 9) are ready.
 
 7. **US awards that name the winner (US).** Washington L&I public works awards: about 1,217 in 60 days when measured Oct 6, the best new US award feed found. Next are Baton Rouge and Detroit. 🟡 Build them only after 1 to 3, so US work does not pull focus from Canada.

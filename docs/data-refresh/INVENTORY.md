@@ -95,7 +95,7 @@ What it shows:
 ## Found while checking (risks, not all fixed here)
 
 1. **SEAO behind a bot challenge.** If Québec's firewall blocks the dataset page, both SEAO importers fall back to a saved file list (newest week Oct 5 to 11, 2026). For tenders that was worse than silent: re-reading old weeks would make newer SEAO listings look "gone from the feed" and archive them.
-   - **Fixed in the follow-up PR.** The tender run now fails for SEAO and touches nothing when the page is unreadable and the saved list is more than 14 days old. Award history reports "partial" with the reason.
+   - **Fixed in PR 228 (merged Nov 30).** The tender run now fails for SEAO and touches nothing when the page is unreadable and the saved list is more than 14 days old. Award history reports "partial" with the reason.
    - ❓ Whether the VPS is blocked. From a home connection the page answered on Nov 29.
 2. **Tender imports do not clear page caches.** The D1 board picks up new rows through the board revision triggers (`deploy/vps/customer-board-revision.sql`). 🟡 Award-history pages refresh only in memory.
 3. **Toronto planned-procurements reader ignores CKAN's `success` flag.** An error page reads as zero rows. Zero rows delete nothing, and the new shrink guard covers a partial read. ✅ (test)
