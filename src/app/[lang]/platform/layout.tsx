@@ -19,7 +19,7 @@ import { setLangFrom } from "@/i18n/server";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function PlatformLayout({ children, params }: { children: React.ReactNode; params: Promise<object> }) {
-  // The session is only read when the switch is off, to let admins through.
+  // The session is only read when the preview has been switched off, to let admins through.
   const role = platformPreviewEnabled() ? null : ((await getSession().catch(() => null))?.profile.primary_role ?? null);
   const access = platformAccess(role);
   if (access === "hidden") notFound();

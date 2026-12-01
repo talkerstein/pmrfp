@@ -5,24 +5,23 @@ import { platformAccess, platformPreviewEnabled } from "@/lib/platform/preview";
 import platform from "@/i18n/messages/platform";
 
 describe("platform redesign foundation", () => {
-  it("stays dark unless the preview switch is exactly 'enabled'", () => {
-    expect(platformPreviewEnabled({})).toBe(false);
-    expect(platformPreviewEnabled({ PMRFP_PLATFORM_PREVIEW: "true" })).toBe(false);
-    expect(platformPreviewEnabled({ PMRFP_PLATFORM_PREVIEW: "1" })).toBe(false);
+  it("is an open preview unless the off switch is set to exactly 'disabled'", () => {
+    expect(platformPreviewEnabled({})).toBe(true);
     expect(platformPreviewEnabled({ PMRFP_PLATFORM_PREVIEW: "enabled" })).toBe(true);
+    expect(platformPreviewEnabled({ PMRFP_PLATFORM_PREVIEW: "off" })).toBe(true);
+    expect(platformPreviewEnabled({ PMRFP_PLATFORM_PREVIEW: "disabled" })).toBe(false);
   });
 
-  it("with the switch off, lets only signed-in admins in", () => {
-    expect(platformAccess(null, {})).toBe("hidden");
-    expect(platformAccess("trade", {})).toBe("hidden");
-    expect(platformAccess("property_manager", {})).toBe("hidden");
-    expect(platformAccess("visitor", {})).toBe("hidden");
-    expect(platformAccess("admin", {})).toBe("admin");
-    expect(platformAccess("super_admin", {})).toBe("admin");
-    // Switch on: open to everyone, and an admin gets no special banner.
-    expect(platformAccess(null, { PMRFP_PLATFORM_PREVIEW: "enabled" })).toBe("open");
-    expect(platformAccess("admin", { PMRFP_PLATFORM_PREVIEW: "enabled" })).toBe("open");
-    expect(platformAccess("admin", { PMRFP_PLATFORM_PREVIEW: "true" })).toBe("admin");
+  it("with the off switch set, lets only signed-in admins in", () => {
+    const off = { PMRFP_PLATFORM_PREVIEW: "disabled" };
+    expect(platformAccess(null, off)).toBe("hidden");
+    expect(platformAccess("trade", off)).toBe("hidden");
+    expect(platformAccess("property_manager", off)).toBe("hidden");
+    expect(platformAccess("admin", off)).toBe("admin");
+    expect(platformAccess("super_admin", off)).toBe("admin");
+    // Default: open to everyone, and an admin gets no special banner.
+    expect(platformAccess(null, {})).toBe("open");
+    expect(platformAccess("admin", {})).toBe("open");
   });
 
   it("colours the deadline tile from the days left: red at 2 or less, amber at 7 or less", () => {
