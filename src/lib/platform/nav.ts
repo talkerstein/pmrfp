@@ -26,7 +26,7 @@ export interface NavItem {
   icon: NavIcon;
 }
 
-export const PLATFORM_HOME = "/platform";
+export const PLATFORM_HOME = "/";
 
 const item = (key: NavKey, href: string, icon: NavIcon): NavItem => ({ key, href, icon });
 
