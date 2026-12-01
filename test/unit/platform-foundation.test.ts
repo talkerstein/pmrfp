@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { deadlineTone } from "@/lib/platform/deadline";
 import { NAV_ICON_PATH, PLATFORM_NAV, PLATFORM_TABS, roleKind } from "@/lib/platform/nav";
-import { platformPreviewEnabled } from "@/lib/platform/preview";
+import { platformAccess, platformPreviewEnabled } from "@/lib/platform/preview";
 import platform from "@/i18n/messages/platform";
 
 describe("platform redesign foundation", () => {
@@ -10,6 +10,19 @@ describe("platform redesign foundation", () => {
     expect(platformPreviewEnabled({ PMRFP_PLATFORM_PREVIEW: "true" })).toBe(false);
     expect(platformPreviewEnabled({ PMRFP_PLATFORM_PREVIEW: "1" })).toBe(false);
     expect(platformPreviewEnabled({ PMRFP_PLATFORM_PREVIEW: "enabled" })).toBe(true);
+  });
+
+  it("with the switch off, lets only signed-in admins in", () => {
+    expect(platformAccess(null, {})).toBe("hidden");
+    expect(platformAccess("trade", {})).toBe("hidden");
+    expect(platformAccess("property_manager", {})).toBe("hidden");
+    expect(platformAccess("visitor", {})).toBe("hidden");
+    expect(platformAccess("admin", {})).toBe("admin");
+    expect(platformAccess("super_admin", {})).toBe("admin");
+    // Switch on: open to everyone, and an admin gets no special banner.
+    expect(platformAccess(null, { PMRFP_PLATFORM_PREVIEW: "enabled" })).toBe("open");
+    expect(platformAccess("admin", { PMRFP_PLATFORM_PREVIEW: "enabled" })).toBe("open");
+    expect(platformAccess("admin", { PMRFP_PLATFORM_PREVIEW: "true" })).toBe("admin");
   });
 
   it("colours the deadline tile from the days left: red at 2 or less, amber at 7 or less", () => {
