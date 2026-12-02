@@ -1,6 +1,6 @@
 /** PMRFP admin operations for supplier ads. Callers must have passed requireAdsAdmin(). */
 import type { D1Binding } from "@/lib/d1/contracts";
-import { checkCreative, type CreativeInput } from "./advertiser";
+import { checkCreative, type CreativeInput, creativeFromRow } from "./advertiser";
 import { isPlacementId, PLACEMENTS } from "./placements";
 import { AdsError, all, audit, commit, first, insert, invalidateDelivery, newId, nowIso, W } from "./store";
 
@@ -8,6 +8,8 @@ export const REVIEW_REASONS = [
   "misleading_claim",
   "looks_like_bid",
   "destination_problem",
+  "image_problem",
+  "link_tag_problem",
   "wrong_trade_or_region",
   "missing_french",
   "not_a_supplier",
@@ -23,11 +25,12 @@ export async function reviewQueue(db: D1Binding) {
 
 export async function reviewCreative(db: D1Binding, adminId: string, campaignId: string, creativeId: string, decision: "approved" | "changes_requested", reasons: string[], note: string | null) {
   const row = await first<Record<string, string>>(db, `SELECT c.id, c.region_code, c.trade, c.inventory_key, c.targeting, a.display_name, a.approved_domain,
-      v.headline, v.body, v.cta_type, v.cta_label, v.destination_url, v.language, v.branch_id, v.review_status
+      v.headline, v.body, v.cta_type, v.cta_label, v.destination_url, v.language, v.branch_id, v.review_status,
+      v.image_asset_id, v.image_focal_x, v.image_focal_y, v.image_fit, v.image_alt, v.logo_asset_id, v.tracking_mode, v.link_tags
     FROM ad_campaigns c JOIN ad_advertisers a ON a.id = c.advertiser_id JOIN ad_creative_versions v ON v.id = ? AND v.campaign_id = c.id WHERE c.id = ?`, creativeId, campaignId);
   if (!row) throw new AdsError("not_found");
   if (row.review_status !== "pending_review") throw new AdsError("not_pending", "This version is not waiting for review.");
-  const creative: CreativeInput = { headline: row.headline, body: row.body, ctaType: row.cta_type as CreativeInput["ctaType"], ctaLabel: row.cta_label, destinationUrl: row.destination_url, language: row.language as "en", branchId: row.branch_id };
+  const creative: CreativeInput = creativeFromRow(row);
   if (decision === "approved") {
     const problems = checkCreative(creative, row.display_name, row.approved_domain, row.region_code);
     if (problems.length) throw new AdsError("creative_invalid", `Cannot approve: ${problems.map((p) => p.message).join(" ")}`);

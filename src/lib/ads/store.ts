@@ -87,11 +87,14 @@ export async function loadDelivery(db: D1Binding, now = Date.now()): Promise<Del
     all(db, `SELECT c.id, c.advertiser_id, a.display_name, a.status AS adv_status, c.country, c.region_code, c.trade, c.scope, c.inventory_key,
         c.delivery_paused, c.emergency_disabled, c.start_date, c.end_date, c.offer_expires_at, c.targeting_version,
         v.id AS v_id, v.version, v.headline, v.body, v.cta_type, v.cta_label, v.destination_url, v.language, v.review_status,
+        ia.id AS v_image, v.image_alt, ia.dominant AS v_dominant, la.id AS v_logo,
         b.id AS b_id, b.name AS b_name, b.region_code AS b_region, b.city AS b_city, b.markets, b.coverage_verified,
         r.id AS r_id, r.status AS r_status, r.paid_through
       FROM ad_campaigns c
       JOIN ad_advertisers a ON a.id = c.advertiser_id
       JOIN ad_creative_versions v ON v.id = c.approved_creative_version_id
+      LEFT JOIN ad_creative_assets ia ON ia.id = v.image_asset_id AND ia.advertiser_id = c.advertiser_id AND ia.status = 'ready'
+      LEFT JOIN ad_creative_assets la ON la.id = v.logo_asset_id AND la.advertiser_id = c.advertiser_id AND la.status = 'ready'
       LEFT JOIN ad_branches b ON b.id = v.branch_id
       LEFT JOIN ad_reservations r ON r.campaign_id = c.id AND r.status IN ('held','reserved','release_scheduled')
       WHERE c.config_status <> 'archived'`),
@@ -125,6 +128,7 @@ export async function loadDelivery(db: D1Binding, now = Date.now()): Promise<Del
       id: String(r.v_id), version: Number(r.version), headline: String(r.headline), body: String(r.body),
       ctaType: r.cta_type as "materials_quote", ctaLabel: String(r.cta_label), destinationUrl: String(r.destination_url),
       language: r.language as "en", reviewStatus: String(r.review_status),
+      imageAssetId: (r.v_image as string) ?? null, imageAlt: (r.image_alt as string) ?? null, imageDominant: (r.v_dominant as string) ?? null, logoAssetId: (r.v_logo as string) ?? null,
     },
     branch: r.b_id
       ? { id: String(r.b_id), name: String(r.b_name), regionCode: String(r.b_region), city: (r.b_city as string) ?? null, markets: parseJson<string[]>(r.markets, []), coverageVerified: Number(r.coverage_verified) === 1 }

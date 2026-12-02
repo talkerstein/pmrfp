@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getT, setLangFrom, getLang } from "@/i18n/server";
 import { AdCard } from "@/components/ads/ad-card";
-import { branchesOf, campaignDetail } from "@/lib/ads/advertiser";
+import { FRAME_TITLE, PlacementFrame } from "@/components/ads/placement-frame";
+import { branchesOf, campaignDetail, creativeFromRow } from "@/lib/ads/advertiser";
+import { assetOf } from "@/lib/ads/assets";
 import { requireMembership } from "@/lib/ads/auth";
 import { reconcileCheckout } from "@/lib/ads/checkout";
 import { adsDeliveryEnabled, adsEnvironment, paymentAdapter, planPrice, type AdPlan } from "@/lib/ads/config";
@@ -12,9 +14,11 @@ import { formatRate, money } from "@/lib/ads/metrics";
 import { P0_PLACEMENTS, PLACEMENTS } from "@/lib/ads/placements";
 import { previewAd } from "@/lib/ads/preview";
 import { campaignReport } from "@/lib/ads/report";
+import { adMedia } from "@/lib/ads/serve";
 import { dayIso } from "@/lib/ads/store";
 import { cancelAction, newVersionAction, pauseAction, payAction, simulatePaymentAction, submitReviewAction } from "../../actions";
-import { field, Notice, primaryBtn, quietBtn, Shell, Stat, StatusGrid } from "../../ui";
+import { type ComposerAsset, CreativeComposer } from "../../composer";
+import { Notice, primaryBtn, quietBtn, Shell, Stat, StatusGrid } from "../../ui";
 
 export const metadata: Metadata = { title: "Campaign · Supplier ads · PMRFP", robots: { index: false, follow: false } };
 
@@ -69,9 +73,16 @@ export default async function CampaignPage({ params, searchParams }: { params: P
   const report = await campaignReport(db, membership.advertiserId, id, env, { from, to: today });
   const canPay = !!approved && (!activeRes || str(activeRes.status) === "held");
   const testPeriod = sp.pay === "test" && sp.bp ? periods.find((p) => p.id === sp.bp && p.status === "awaiting_payment") : null;
+  const asset = async (assetId: unknown): Promise<ComposerAsset | null> => {
+    const a = assetId ? await assetOf(db, membership.advertiserId, String(assetId)) : null;
+    return a ? { id: a.id, url: `/api/ads/assets/${a.id}`, width: a.width, height: a.height, dominant: a.dominant } : null;
+  };
+  const shownImage = shown ? await asset(shown.image_asset_id) : null;
+  const edit = latest ? creativeFromRow(latest) : null;
+  const [editImage, editLogo] = edit ? await Promise.all([asset(edit.imageAssetId), asset(edit.logoAssetId)]) : [null, null];
 
   return (
-    <Shell title={str(c.name)} sub={<>{trade.charAt(0).toUpperCase() + trade.slice(1)} · {where} · {str(c.scope) === "national" ? "national fallback" : "exclusive in this province/state"} · <span className="font-mono text-xs">{str(c.inventory_key)}</span></>}>
+    <Shell wide title={str(c.name)} sub={<>{trade.charAt(0).toUpperCase() + trade.slice(1)} · {where} · {str(c.scope) === "national" ? "national fallback" : "exclusive in this province/state"} · <span className="font-mono text-xs">{str(c.inventory_key)}</span></>}>
       <Notice sp={sp} />
       {reconcileNote && <p role="status" className="mb-4 rounded-lg border border-teal-300 bg-teal-50 px-3 py-2 text-sm text-teal-900">{reconcileNote}</p>}
       <StatusGrid s={st} />
@@ -107,17 +118,20 @@ export default async function CampaignPage({ params, searchParams }: { params: P
       </section>
 
       {shown && (
-        <section className="mt-8">
-          <h2 className="font-semibold">Previews {approved ? "(approved version)" : `(version ${str(shown.version)}, not yet approved)`}</h2>
-          <p className="text-sm text-muted-foreground">How the ad looks in each placement. Previews are never counted or billed.</p>
-          <div className="mt-3 grid gap-4 md:grid-cols-3">
+        <section className="mt-10">
+          <h2 className="font-heading text-lg font-semibold tracking-[-0.01em] text-[#1B1D3A]">Previews {approved ? "(approved version)" : `(version ${str(shown.version)}, not yet approved)`}</h2>
+          <p className="text-sm text-[#4B4F6B]">Your ad in each place it can appear, at the real width. Previews are never counted or billed.</p>
+          <div className="mt-4 grid gap-5">
             {P0_PLACEMENTS.map((p) => {
-              const ad = previewAd({ campaignId: id, advertiserId: membership.advertiserId, creativeId: str(shown.id), supplierName: membership.displayName, branchName: (shown.branch_name as string) ?? null, headline: str(shown.headline), body: str(shown.body), ctaType: str(shown.cta_type), ctaLabel: str(shown.cta_label), why: `${trade} work in ${where}`, placement: p });
+              const ad = previewAd({
+                campaignId: id, advertiserId: membership.advertiserId, creativeId: str(shown.id), supplierName: membership.displayName, branchName: (shown.branch_name as string) ?? null,
+                headline: str(shown.headline), body: str(shown.body), ctaType: str(shown.cta_type), ctaLabel: str(shown.cta_label), why: `${trade} work in ${where}`, placement: p,
+                media: adMedia(str(shown.id), { imageAssetId: (shown.image_asset_id as string) || null, imageAlt: (shown.image_alt as string) ?? null, imageDominant: shownImage?.dominant ?? null, logoAssetId: (shown.logo_asset_id as string) || null, destinationUrl: str(shown.destination_url) }),
+              });
               return (
-                <div key={p}>
-                  <p className="mb-1 text-xs font-medium text-muted-foreground">{PLACEMENTS[p].label}</p>
-                  {ad && <AdCard ad={ad} text={text} lang={lang} />}
-                </div>
+                <PlacementFrame key={p} placement={p}>
+                  {ad ? <AdCard ad={ad} text={text} lang={lang} /> : <p className="text-sm text-[#4B4F6B]">Previews of the {FRAME_TITLE[p].title.toLowerCase()} need the ads signing secret.</p>}
+                </PlacementFrame>
               );
             })}
           </div>
@@ -155,21 +169,30 @@ export default async function CampaignPage({ params, searchParams }: { params: P
         </section>
       )}
 
-      <section className="mt-8">
-        <h2 className="font-semibold">Change the ad</h2>
-        <p className="text-sm text-muted-foreground">Any change creates a new version that PMRFP reviews. Your approved version keeps running meanwhile.</p>
-        <form action={newVersionAction} className="mt-3 grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-2">
-          <input type="hidden" name="campaignId" value={id} />
-          <label className="block text-sm font-medium sm:col-span-2">Headline<input name="headline" required maxLength={70} defaultValue={str(latest?.headline)} className={field} /></label>
-          <label className="block text-sm font-medium sm:col-span-2">Message<textarea name="body" required maxLength={180} rows={2} defaultValue={str(latest?.body)} className={field} /></label>
-          <label className="block text-sm font-medium">Main button<select name="ctaType" defaultValue={str(latest?.cta_type) || "materials_quote"} className={field}><option value="materials_quote">Request project pricing</option><option value="supplier_visit">Visit our website</option><option value="trade_account">Open a trade account</option></select></label>
-          <label className="block text-sm font-medium">Website link text<input name="ctaLabel" required maxLength={28} defaultValue={str(latest?.cta_label)} className={field} /></label>
-          <label className="block text-sm font-medium sm:col-span-2">Website link<input name="destinationUrl" required defaultValue={str(latest?.destination_url)} className={field} /></label>
-          <label className="block text-sm font-medium">Language<select name="language" defaultValue={str(latest?.language) || "en"} className={field}><option value="en">English</option><option value="fr">French</option><option value="es">Spanish</option></select></label>
-          <label className="block text-sm font-medium">Branch<select name="branchId" defaultValue={str(latest?.branch_id)} className={field}>{branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
-          <div><button className={quietBtn}>Save new version</button></div>
-        </form>
-      </section>
+      {edit && (
+        <section className="mt-12">
+          <h2 className="font-heading text-lg font-semibold tracking-[-0.01em] text-[#1B1D3A]">Change the ad</h2>
+          <p className="mb-5 text-sm text-[#4B4F6B]">Any change creates a new version that PMRFP reviews. Your approved version keeps running meanwhile.</p>
+          <CreativeComposer
+            action={newVersionAction}
+            hidden={{ campaignId: id }}
+            supplierName={membership.displayName}
+            approvedDomain={membership.approvedDomain}
+            branches={branches}
+            initial={{
+              headline: edit.headline, body: edit.body, ctaType: edit.ctaType, ctaLabel: edit.ctaLabel, destinationUrl: edit.destinationUrl, language: edit.language, branchId: edit.branchId,
+              image: editImage, focalX: edit.imageFocalX, focalY: edit.imageFocalY, fit: edit.imageFit, alt: edit.imageAlt ?? "", logo: editLogo, trackingMode: edit.trackingMode, linkTags: edit.linkTags,
+            }}
+            why={`${trade} work in ${where}`}
+            region={str(c.region_code) === "*" ? (country === "CA" ? "ON" : "NY") : str(c.region_code)}
+            trade={str(c.trade)}
+            cardText={text}
+            lang={lang}
+            submitLabel="Save new version"
+            submitNote="A saved version waits for your “Submit for review”. Ads must not look like tenders, claim PMRFP endorsement or promise results."
+          />
+        </section>
+      )}
 
       <section className="mt-8 grid gap-6 md:grid-cols-2">
         <div>

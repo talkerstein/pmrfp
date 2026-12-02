@@ -108,6 +108,25 @@ CREATE TABLE IF NOT EXISTS ad_campaigns (
 CREATE INDEX IF NOT EXISTS ad_campaigns_advertiser_idx ON ad_campaigns(advertiser_id);
 CREATE INDEX IF NOT EXISTS ad_campaigns_key_idx ON ad_campaigns(inventory_key);
 
+-- Creative images and logos uploaded by an advertiser. The file itself lives
+-- in object storage under ad-assets/<id> (a normalized WebP, EXIF stripped);
+-- this row is the ownership record. Crops for each aspect ratio are made from
+-- it on request (src/lib/ads/media.ts), so no per-ratio files are stored.
+CREATE TABLE IF NOT EXISTS ad_creative_assets (
+  id TEXT PRIMARY KEY NOT NULL,
+  advertiser_id TEXT NOT NULL REFERENCES ad_advertisers(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL CHECK (kind IN ('image','logo')),
+  sha256 TEXT NOT NULL CHECK (length(sha256) = 64),
+  width INTEGER NOT NULL CHECK (width BETWEEN 1 AND 4096),
+  height INTEGER NOT NULL CHECK (height BETWEEN 1 AND 4096),
+  bytes INTEGER NOT NULL CHECK (bytes BETWEEN 1 AND 8388608),
+  dominant TEXT NOT NULL DEFAULT '#f5f5fa' CHECK (dominant GLOB '#[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'),
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','ready')),
+  created_by TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ad_creative_assets_advertiser_idx ON ad_creative_assets(advertiser_id, created_at);
+
 -- Immutable creative versions: content columns can never change after insert.
 CREATE TABLE IF NOT EXISTS ad_creative_versions (
   id TEXT PRIMARY KEY NOT NULL,
@@ -120,7 +139,16 @@ CREATE TABLE IF NOT EXISTS ad_creative_versions (
   destination_url TEXT NOT NULL CHECK (length(destination_url) BETWEEN 9 AND 500),
   branch_id TEXT REFERENCES ad_branches(id) ON DELETE SET NULL,
   language TEXT NOT NULL DEFAULT 'en' CHECK (language IN ('en','fr','es')),
-  logo_url TEXT CHECK (logo_url IS NULL OR length(logo_url) <= 500),
+  logo_asset_id TEXT REFERENCES ad_creative_assets(id),
+  image_asset_id TEXT REFERENCES ad_creative_assets(id),
+  image_focal_x INTEGER NOT NULL DEFAULT 50 CHECK (image_focal_x BETWEEN 0 AND 100),
+  image_focal_y INTEGER NOT NULL DEFAULT 50 CHECK (image_focal_y BETWEEN 0 AND 100),
+  image_fit TEXT NOT NULL DEFAULT 'cover' CHECK (image_fit IN ('cover','contain')),
+  image_alt TEXT CHECK (image_alt IS NULL OR length(image_alt) <= 140),
+  -- 'pmrfp' = PMRFP adds utm_source=pmrfp etc.; 'own' = only the advertiser's own tags.
+  tracking_mode TEXT NOT NULL DEFAULT 'pmrfp' CHECK (tracking_mode IN ('pmrfp','own')),
+  -- [[key, value], ...] added to the link at click time (affiliate ids, sub-ids); see lib/ads/destination.ts.
+  link_tags TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(link_tags) AND json_type(link_tags) = 'array' AND json_array_length(link_tags) <= 10),
   claims TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(claims)),
   content_hash TEXT NOT NULL,
   review_status TEXT NOT NULL DEFAULT 'draft'
@@ -130,7 +158,8 @@ CREATE TABLE IF NOT EXISTS ad_creative_versions (
   UNIQUE (campaign_id, version)
 );
 CREATE TRIGGER IF NOT EXISTS ad_creative_versions_immutable
-BEFORE UPDATE OF campaign_id, version, headline, body, cta_type, cta_label, destination_url, branch_id, language, logo_url, claims, content_hash
+BEFORE UPDATE OF campaign_id, version, headline, body, cta_type, cta_label, destination_url, branch_id, language, logo_asset_id, image_asset_id,
+  image_focal_x, image_focal_y, image_fit, image_alt, tracking_mode, link_tags, claims, content_hash
 ON ad_creative_versions
 BEGIN SELECT RAISE(ABORT, 'ad_creative_versions content is immutable'); END;
 

@@ -18,6 +18,8 @@ import { inventoryKey, legacyOwners, nationalKey } from "./inventory";
 import { decisionStatement, healthStatement, loadDelivery, newId } from "./store";
 import { TAXONOMY_VERSION } from "./taxonomy";
 import { signDecision } from "./token";
+import { AD_RATIO_IDS, type AdRatio, mediaPath } from "./creative-shape";
+import { displayHost } from "./destination";
 
 export interface RenderableAd {
   token: string;
@@ -32,6 +34,33 @@ export interface RenderableAd {
   /** Public facts only: "Electrical work in Ontario". */
   why: string;
   preview: boolean;
+  /** Crops of the advertiser's picture, one per aspect ratio, all on PMRFP's own domain. */
+  image?: AdImage | null;
+  /** The advertiser's logo (PMRFP's own domain), or null for a lettered tile. */
+  logo?: string | null;
+  /** "example.com": where the website button goes. */
+  host?: string | null;
+}
+
+export interface AdImage {
+  src: Record<AdRatio, string>;
+  /** "" = decorative: the headline next to it says the same thing. */
+  alt: string;
+  /** Shown while the picture loads. */
+  background: string;
+  /** Live composer only: src is the uncropped upload and CSS does the crop. */
+  focal?: { x: number; y: number; fit: "cover" | "contain" };
+}
+
+/** Image fields for a stored creative version (served from /ads/media/<version>/...). */
+export function adMedia(versionId: string, c: { imageAssetId?: string | null; imageAlt?: string | null; imageDominant?: string | null; logoAssetId?: string | null; destinationUrl: string }) {
+  return {
+    image: c.imageAssetId
+      ? { src: Object.fromEntries(AD_RATIO_IDS.map((r) => [r, mediaPath(versionId, r)])) as Record<AdRatio, string>, alt: c.imageAlt ?? "", background: c.imageDominant ?? "#f5f5fa" }
+      : null,
+    logo: c.logoAssetId ? mediaPath(versionId, "logo") : null,
+    host: displayHost(c.destinationUrl),
+  };
 }
 
 export type ServeResult =
@@ -114,6 +143,7 @@ export async function serveAd(ctx: PublicAdContext): Promise<ServeResult> {
         token, decisionId: id, supplierName: decision.campaign.advertiserName, branchName: decision.campaign.branch?.name ?? null,
         headline: decision.creative.headline, body: decision.creative.body, ctaType: decision.creative.ctaType, ctaLabel: decision.creative.ctaLabel,
         placement: ctx.placement, why: whyLabel(ctx, decision.campaign.trade), preview: false,
+        ...adMedia(decision.creative.id, decision.creative),
       },
     };
   } catch (error) {

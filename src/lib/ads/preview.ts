@@ -18,6 +18,8 @@ export function previewAd(p: {
   ctaLabel: string;
   why: string;
   placement: PlacementId;
+  /** Image, logo and link host of the version (see adMedia). */
+  media?: Pick<RenderableAd, "image" | "logo" | "host">;
 }): RenderableAd | null {
   const secret = signingSecret();
   if (!secret) return null;
@@ -26,5 +28,6 @@ export function previewAd(p: {
   return {
     token, decisionId: "preview", supplierName: p.supplierName, branchName: p.branchName, headline: p.headline, body: p.body,
     ctaType: p.ctaType as RenderableAd["ctaType"], ctaLabel: p.ctaLabel, placement: p.placement, why: p.why, preview: true,
+    ...p.media,
   };
 }

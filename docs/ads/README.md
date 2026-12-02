@@ -80,9 +80,33 @@ which ad, counting honestly, and stopping anything at once.
 desktop screen: supplier writes the ad, PMRFP approves it, supplier reserves the spot, pays
 (test), the ad appears on a page, it is seen and clicked, a contractor sends a pricing
 request, the supplier marks it "quoted" and reports a sale, and the report and CSV
-show all of it. 81 automated tests cover the 12 hard cases (two buyers grabbing the
+show all of it. 98 automated tests cover the 12 hard cases (two buyers grabbing the
 same spot, a payment arriving late, bots, replayed clicks, one supplier peeking at
-another's data, and so on). All pass.
+another's data, and so on) plus pictures and link tags. All pass.
+
+**Pictures and links (design pass, 2 December 2026).** The supplier now builds the ad
+in one screen and watches it take shape in each place it can appear, on a desktop or
+phone width.
+
+- **One picture, every shape.** They upload one picture (JPEG, PNG, WebP or AVIF, up
+  to 8 MB) and a logo if they have one. PMRFP cuts it to each ad shape for them: wide
+  1.91:1 for the opportunity and trade pages, square for search results, and tall 4:5
+  for a future side rail. They drag a dot onto what matters (a product, a face) and
+  every shape keeps it in frame, or pick **Show whole picture** to fit it without
+  cropping. PMRFP re-saves every upload itself: no SVG, no animated GIF, no camera
+  location or other hidden data left in the file.
+- **Their own tracking.** They can add up to 10 tags to their link, for example an
+  affiliate or partner id (`aff=48213`) or a sub-id, and can fill in public facts
+  when someone clicks: `{region}`, `{trade}`, `{placement}`, `{campaign}`, `{lang}`
+  and `{click_id}` (a random id per ad view, so they can match sales to PMRFP's
+  report). By default PMRFP also adds its own `utm_` tags; they can switch to **Only
+  my own tags** to set those themselves. The screen shows the exact link a visitor
+  lands on.
+- **Still not allowed:** a link to anyone else's site (an affiliate network's
+  redirect link, for example), a tag that is itself a web address, or a tag name used
+  for redirects. That keeps PMRFP from becoming an open redirect.
+- PMRFP's reviewer sees the same previews, the picture's crop and the final link
+  before approving.
 
 **What it promises contractors.** Ads are chosen from the page they are on, never from
 their account, history or cookies. No advertiser scripts, no tracking pixels, no new
@@ -111,10 +135,14 @@ or press **Stop now** on one campaign, both in `/admin/ads`.
 
 | | |
 | --- | --- |
-| Ad on an opportunity page, desktop, "Why this ad?" open | ![](screenshots/desktop-ad-on-page.jpg) |
-| Same ad on a phone (trade and city page slot) | ![](screenshots/mobile-ad-on-page.jpg) |
+| Supplier's ad editor: picture uploaded, dot moved onto the red circle, each shape shown, live preview | ![](screenshots/desktop-ad-editor.jpg) |
+| PMRFP's review screen: previews, checks, crop and the final link | ![](screenshots/desktop-admin-review.jpg) |
+| The approved ad served on an opportunity page, desktop | ![](screenshots/desktop-ad-on-page.jpg) |
+| The same ad on a phone (wide crop on top) | ![](screenshots/mobile-ad-on-page.jpg) |
 | Supplier's report, desktop | ![](screenshots/desktop-report.jpg) |
 | Supplier's report, phone | ![](screenshots/mobile-report.jpg) |
+
+The picture in the first four is a made-up test image.
 
 The pages around the ad in the first two pictures are the local **sandbox**
 (`/ads/sandbox`), because the demo data has no open listings. The ad itself is served,
@@ -136,7 +164,10 @@ logged in `ad_decisions` with reason codes and versions and returned as a signed
 expiring token (`lib/ads/token.ts`). The browser shows the card and reports
 rendered/measurable/viewable signals (`components/ads/ad-observer.tsx`,
 `lib/ads/viewability.ts`) to `/api/ads/events`. Clicks go through `/ads/go/<token>`,
-which redirects to the inquiry form or to the supplier's approved domain with UTMs.
+which redirects to the inquiry form or to the supplier's approved domain with PMRFP's
+`utm_` tags or the supplier's own tags (`trackedUrl` in `lib/ads/destination.ts`).
+Uploaded pictures are normalized to WebP (`lib/ads/media.ts`) and cut to each aspect
+ratio on request at `/ads/media/<version>/<ratio>.webp`.
 Inquiries are stored first and then sent from an outbox (`lib/ads/inquiries.ts`).
 Billing runs on its own webhook (`/api/ads/billing/webhook`, `lib/ads/billing.ts`).
 If anything fails or loading the delivery data takes over 1.5 seconds, the slot shows
@@ -156,6 +187,9 @@ sponsor card or nothing).
 | Click redirect | `src/app/ads/go/[token]/route.ts`, `src/lib/ads/destination.ts` |
 | Inquiry form + outbox | `src/app/[lang]/(marketing)/ads/request/[token]/*`, `src/lib/ads/inquiries.ts`, `sendSupplierInquiryAlert` in `src/lib/email/send.ts` |
 | Supplier self-service | `src/app/[lang]/(marketing)/advertiser/*`, `src/lib/ads/advertiser.ts`, `auth.ts`, `preview.ts` |
+| Ad editor with live preview (client) | `src/app/[lang]/(marketing)/advertiser/composer.tsx`, `src/components/ads/placement-frame.tsx`, `src/components/ads/ad-card.tsx` |
+| Pictures: upload, storage, crops | `src/app/api/ads/assets/route.ts` (upload), `.../assets/[id]/route.ts` (owner's original), `src/app/ads/media/[version]/[file]/route.ts` (crops), `src/lib/ads/assets.ts`, `asset-store.ts`, `media.ts`, `creative-shape.ts` |
+| Link tags and macros | `src/lib/ads/destination.ts` (`checkLinkTags`, `trackedUrl`) |
 | Admin | `src/app/[lang]/admin/ads/*`, `src/lib/ads/admin.ts` |
 | States and payment | `src/lib/ads/lifecycle.ts`, `checkout.ts`, `billing.ts`, `stripe-events.ts`, `src/app/api/ads/billing/webhook/route.ts` |
 | Reports + CSV | `src/lib/ads/metrics.ts`, `report.ts`, `src/app/api/ads/reports/[campaign]/route.ts` |
@@ -165,18 +199,20 @@ sponsor card or nothing).
 | Placements wired in | `src/app/[lang]/(v3)/rfps/[slug]/page.tsx`, `src/app/[lang]/(v3)/rfps/page.tsx`, `src/app/[lang]/(marketing)/trades/[category]/[city]/page.tsx` |
 | Main billing writer change | `src/lib/stripe/d1-rehearsal.ts` acknowledges ad events without applying them |
 | Strings (en/fr/es) | `src/i18n/messages/supplierAds.ts` |
-| Tests | `test/unit/ads-matching.test.ts` (56), `test/d1-api/ads-flow.test.ts` (25) |
+| Tests | `test/unit/ads-matching.test.ts` (56), `test/d1-api/ads-flow.test.ts` (29), `test/unit/ads-creative.test.ts` (13) |
 
 ### Database (draft, not applied)
 
-`deploy/vps/supplier-ads.sql`: 20 new `ad_*` tables, additive only, no change to any
+`deploy/vps/supplier-ads.sql`: 21 new `ad_*` tables, additive only, no change to any
 existing table. Dev applies it by hand to the production app D1 database when launch is
 approved. Until then every read fails closed (no ad, no error). Rollback is in the
 file's header (drop the `ad_*` tables; export billing rows first if live money was
 taken). The same file builds the local node:sqlite database, so tests run the real SQL.
 
 Tables: advertisers, advertiser members (viewer / editor / billing / admin), branches,
-product mappings, placement flags, campaigns, creative versions, reviews, reservations
+product mappings, placement flags, campaigns, uploaded pictures (`ad_creative_assets`,
+the ownership record; the file itself is in object storage), creative versions (with
+picture, focal point, fit, tracking mode and link tags, all immutable), reviews, reservations
 (the exclusive hold, with a partial unique index so only one live owner per key),
 billing periods, webhook events, decisions, events, delivery health, daily metrics,
 inquiries, inquiry history, sales reports, outbox, audit log.
@@ -217,6 +253,9 @@ reason codes, `ALGORITHM_VERSION` and `TAXONOMY_VERSION`.
 | `PMRFP_ADS_INQUIRY_DELIVERY` | `email` sends pricing requests to suppliers, live only | test_log (records, sends nothing) |
 | `PMRFP_ADS_LOCAL_DB` | Local node:sqlite file | `.data/ads-local.sqlite` |
 | `PMRFP_ADS_SEED_SYNTHETIC` | `1` seeds two made-up suppliers into the local database | off |
+| `PMRFP_ADS_ASSET_STORE` | `local` or `r2`: where uploaded pictures are kept | `r2` in production, `local` elsewhere |
+| `PMRFP_ADS_ASSET_DIR` | Folder for `local` pictures | `.data/ad-assets` |
+| `PMRFP_PRIVATE_R2_GATEWAY_KEY` | Existing key of the private file gateway; pictures use the `/v1/ad-assets/<id>` namespace | existing |
 | `STRIPE_SECRET_KEY` | Existing key; ads use it only for checkout and webhooks | existing |
 | `CRON_SECRET` | Existing; protects the two job routes | existing |
 
@@ -280,6 +319,13 @@ Each (decision, kind) counts once, so remounts and replays cannot inflate.
 The supplier account is always taken from the signed-in user's membership row, never
 from an id in a form, URL or cookie. Every query filters by it.
 
+Pictures: the uploaded original (`/api/ads/assets/<id>`) is only for members of the
+supplier that uploaded it (any other account gets 404). A version can only use pictures
+its own supplier uploaded. The crops (`/ads/media/...`) are public only for the
+approved version while it is delivering; before that only the supplier's members and
+PMRFP admins can load them, and they are never cached publicly. Uploads must come from
+a PMRFP page (same-origin check) and need the editor role.
+
 ### Payments
 
 Test mode builds the amount on the server. Reserving starts a 35-minute hold; checkout
@@ -306,13 +352,21 @@ its pinned API version.
 ### Test results (2 December 2026)
 
 ```
-npx vitest run test/d1-api/ads-flow.test.ts test/unit/ads-matching.test.ts
-  → 2 files, 81 tests passed
+npx vitest run test/d1-api/ads-flow.test.ts test/unit/ads-matching.test.ts test/unit/ads-creative.test.ts
+  → 3 files, 98 tests passed (design pass, 2 December 2026)
 npx tsc --noEmit -p .            → no errors
 npx eslint <all ads files>       → no errors
-npx vitest run test/unit test/d1-api test/d1
+node scripts/check-db-grants.mjs → OK
+npx vitest run test/unit test/d1-api test/d1   (first build, before the design pass)
   → 3013 passed, 12 failed, 2 skipped
 ```
+
+The design pass was also run end to end in a browser at 1440 px and phone width:
+upload a test picture and logo, move the focal point, add `aff=pmrfp-{region}-{trade}`
+and `utm_source=partner` with **Only my own tags**, save, submit, approve, test
+payment, see the ad on the sandbox page, and follow its click. The click landed on
+`https://example.com/contractors?aff=pmrfp-ON-electrical&utm_source=partner`, and the
+wide crop was served publicly (200, WebP) only after approval and payment.
 
 The 12 failures are all in four Supabase capture-script tests
 (`test/d1-api/capture-extension`, `capture-renewal`, `capture-renewal-20261118`,
@@ -351,11 +405,19 @@ The 12 scenarios and where they are tested:
 - No frequency cap across pages (it would need a cookie, which this design rules out).
 - The VPS write path for the ads tables and the second Stripe webhook route through
   nginx need Dev to confirm.
+- Pictures in production need Dev to add the `/v1/ad-assets/<id>` namespace to the
+  private file gateway. Until then uploads there answer "not available" and nothing is
+  stored; ads without a picture still work.
+- No video, no animated pictures, no SVG. Crops are made on request and cached by the
+  browser for an hour; there is no CDN image cache yet.
+- Link tags only add to a link on the supplier's own approved domain. An affiliate
+  network's tracking link (a different domain that redirects) is refused on purpose.
 
 ### Launch checklist (for when you say go)
 
 1. Dev applies `deploy/vps/supplier-ads.sql` to the production app D1 database.
-2. Dev installs the two timers.
+2. Dev installs the two timers and adds the `/v1/ad-assets/<id>` namespace to the
+   private file gateway (for uploaded pictures).
 3. Set `PMRFP_ADS_SIGNING_SECRET` and `PMRFP_ADS_STRIPE_WEBHOOK_SECRET`; add the
    `/api/ads/billing/webhook` endpoint in Stripe (test mode first).
 4. Merge with `PMRFP_ADS_ENABLED` still unset; check `/admin/ads` loads.

@@ -12,7 +12,10 @@ import { beginCheckout, cancelAtPeriodEnd, simulateTestPayment } from "@/lib/ads
 import type { AdPlan } from "@/lib/ads/config";
 import type { AdCountry } from "@/lib/ads/geo";
 import { reportSale, setInquiryStatus } from "@/lib/ads/inquiries";
+import { clampPct } from "@/lib/ads/creative-shape";
+import { parseLinkTags } from "@/lib/ads/destination";
 import { AdsError } from "@/lib/ads/store";
+import { UUID } from "@/lib/d1/contracts";
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const L = (p: string) => localizePath(p, getLang());
@@ -32,6 +35,13 @@ async function origin() {
   return `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
 }
 
+const uuidOrNull = (v: string) => (UUID.test(v) ? v : null);
+
+/**
+ * The creative fields from the composer form. Ids are only shape-checked
+ * here; createCampaign and addCreativeVersion check that each asset belongs
+ * to the signed-in member's advertiser, never to an id the browser sent.
+ */
 function creativeFrom(f: FormData): CreativeInput {
   const cta = s(f, "ctaType");
   const lang = s(f, "language");
@@ -40,6 +50,14 @@ function creativeFrom(f: FormData): CreativeInput {
     ctaType: cta === "supplier_visit" || cta === "trade_account" ? cta : "materials_quote",
     language: lang === "fr" || lang === "es" ? lang : "en",
     branchId: s(f, "branchId") || null,
+    imageAssetId: uuidOrNull(s(f, "imageAssetId")),
+    imageFocalX: clampPct(Number(s(f, "imageFocalX") || 50)),
+    imageFocalY: clampPct(Number(s(f, "imageFocalY") || 50)),
+    imageFit: s(f, "imageFit") === "contain" ? "contain" : "cover",
+    imageAlt: s(f, "imageAlt") || null,
+    logoAssetId: uuidOrNull(s(f, "logoAssetId")),
+    trackingMode: s(f, "trackingMode") === "own" ? "own" : "pmrfp",
+    linkTags: parseLinkTags(String(f.get("linkTags") ?? "[]").slice(0, 8000)),
   };
 }
 

@@ -4,7 +4,10 @@
  * (draft → approval → hold → test payment → delivery → view/click → inquiry →
  * report) and verification scenarios 1, 5, 6, 7, 8, 9, 10, 11 and 12.
  */
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import sharp from "sharp";
 import { DatabaseSync } from "node:sqlite";
 import Stripe from "stripe";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -24,7 +27,8 @@ vi.mock("@/lib/ads/db", () => ({
   },
 }));
 vi.mock("@/lib/sponsors/data", () => ({ getSponsorSnapshot: async () => state.sponsors }));
-vi.mock("@/lib/ads/auth", () => ({ advertiserForRequest: async () => state.auth }));
+// mediaViewer: the test caller is never a member of the advertiser, so only public pictures load.
+vi.mock("@/lib/ads/auth", () => ({ advertiserForRequest: async () => state.auth, mediaViewer: async () => false }));
 vi.mock("next/server", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/server")>()),
   after: (fn: () => unknown) => {
@@ -34,7 +38,8 @@ vi.mock("next/server", async (importOriginal) => ({
 
 import type { D1Binding } from "@/lib/d1/contracts";
 import { reviewCreative } from "@/lib/ads/admin";
-import { campaignDetail, createAdvertiser, createCampaign, inquiriesOf, type Membership, membershipFor, setDeliveryPaused, submitForReview } from "@/lib/ads/advertiser";
+import { addCreativeVersion, campaignDetail, createAdvertiser, createCampaign, inquiriesOf, type Membership, membershipFor, setDeliveryPaused, submitForReview } from "@/lib/ads/advertiser";
+import { mediaForVersion, saveAsset } from "@/lib/ads/assets";
 import { applyPaymentEvent, attachCheckout, billingPeriods, startHold, sweepReservations } from "@/lib/ads/billing";
 import { cancelAtPeriodEnd, simulateTestPayment } from "@/lib/ads/checkout";
 import { signingSecret } from "@/lib/ads/config";
@@ -632,5 +637,137 @@ describe("scenario 12: pages keep working when the ad service fails", () => {
     await seeded(db);
     expect(await sweepReservations(db)).toEqual({ expiredHolds: 0, ended: 0, renewalMissing: 0, released: 0 });
     expect(await runRetention(db)).toEqual({ events: 0, decisions: 0, health: 0, webhooks: 0, outbox: 0, inquiriesRedacted: 0 });
+  });
+});
+
+describe("uploaded pictures and link tags", () => {
+  const memoryStore = () => {
+    const files = new Map<string, Buffer>();
+    return { kind: "local" as const, files, put: async (id: string, data: Buffer) => (files.set(id, data), true), get: async (id: string) => files.get(id) ?? null };
+  };
+  const picture = { data: Buffer.from("webp-bytes"), width: 1600, height: 900, dominant: "#a0b0c0" };
+  const creative = (over: Partial<Parameters<typeof addCreativeVersion>[4]> = {}) => ({
+    headline: "Panels, breakers and wire for Ontario jobs", body: "Contractor pricing on distribution gear. Same-week delivery in the GTA.",
+    ctaType: "supplier_visit" as const, ctaLabel: "Visit website", destinationUrl: "https://example.com/contractors", language: "en" as const, branchId: null, ...over,
+  });
+
+  it("a creative can use only its own advertiser's uploads, of the right kind", async () => {
+    const db = state.db as D1Binding;
+    const { campaignA, a, b, campaignB } = await seeded(db);
+    const store = memoryStore();
+    const mine = await saveAsset(db, a, SEED.a.userId, "image", picture, store);
+    const logo = await saveAsset(db, a, SEED.a.userId, "logo", { ...picture, width: 256, height: 256 }, store);
+    expect(store.files.has(mine.id)).toBe(true);
+    expect(await addCreativeVersion(db, a, campaignA, SEED.a.userId, creative({ imageAssetId: mine.id, logoAssetId: logo.id, imageFocalX: 20, imageFit: "contain", imageAlt: "Breaker panels" }))).toBe(2);
+    // Another supplier cannot point at A's picture, and a logo is not a picture.
+    await expect(addCreativeVersion(db, b, campaignB, SEED.b.userId, creative({ destinationUrl: "https://example.org/trade", imageAssetId: mine.id }))).rejects.toMatchObject({ code: "bad_input" });
+    await expect(addCreativeVersion(db, a, campaignA, SEED.a.userId, creative({ imageAssetId: logo.id }))).rejects.toMatchObject({ code: "bad_input" });
+    // A viewer cannot upload.
+    await expect(saveAsset(db, { ...a, role: "viewer" }, SEED.a.userId, "image", picture, store)).rejects.toMatchObject({ code: "forbidden" });
+    // A failed storage write leaves no usable asset behind.
+    await expect(saveAsset(db, a, SEED.a.userId, "image", picture, { ...store, put: async () => false })).rejects.toMatchObject({ code: "storage_unavailable" });
+    expect(await first<{ n: number }>(db, "SELECT COUNT(*) AS n FROM ad_creative_assets WHERE status = 'ready'")).toEqual({ n: 2 });
+  });
+
+  it("serves first-party crops; the picture is public only while the approved version delivers", async () => {
+    const db = state.db as D1Binding;
+    const { campaignA, a } = await seeded(db);
+    const store = memoryStore();
+    const img = await saveAsset(db, a, SEED.a.userId, "image", picture, store);
+    await addCreativeVersion(db, a, campaignA, SEED.a.userId, creative({ imageAssetId: img.id, imageFocalX: 10, imageFocalY: 90 }));
+    await submitForReview(db, a, campaignA, SEED.a.userId);
+    const version = await pendingCreative(db, campaignA);
+    expect(await mediaForVersion(db, version, true)).toMatchObject({ isPublic: false, focalX: 10, focalY: 90, fit: "cover", image: { id: img.id, dominant: "#a0b0c0" } });
+    await approve(db, campaignA);
+    const hold = await startHold(db, { advertiserId: a.advertiserId, campaignId: campaignA, actorId: "u", legacy: NO_LEGACY, environment: "test", provider: "test_adapter" });
+    await simulateTestPayment(db, a.advertiserId, hold.billingPeriodId);
+    expect((await mediaForVersion(db, version, true))?.isPublic).toBe(true);
+    expect((await mediaForVersion(db, version, false))?.isPublic).toBe(false);
+    const s = await serveAd(torontoPage());
+    if (s.kind !== "ad") throw new Error("expected an ad");
+    expect(s.ad.image?.src.landscape).toBe(`/ads/media/${version}/landscape.webp`);
+    expect(s.ad.image?.background).toBe("#a0b0c0");
+    expect(s.ad.logo).toBeNull();
+    expect(s.ad.host).toBe("example.com");
+    await db.prepare("UPDATE ad_campaigns SET emergency_disabled = 1").run();
+    expect((await mediaForVersion(db, version, true))?.isPublic).toBe(false);
+  });
+
+  it("a click lands on the supplier's own link with their tags, macros filled in", async () => {
+    const db = state.db as D1Binding;
+    const { campaignA, a } = await seeded(db);
+    await addCreativeVersion(db, a, campaignA, SEED.a.userId, creative({ trackingMode: "own", linkTags: [["aff", "pmrfp-{region}-{trade}"], ["sub", "{click_id}"], ["utm_source", "pmrfp-ads"]] }));
+    // Unsafe tags never get stored.
+    await expect(addCreativeVersion(db, a, campaignA, SEED.a.userId, creative({ linkTags: [["url", "https://evil.example"]] }))).rejects.toBeInstanceOf(AdsError);
+    await submitForReview(db, a, campaignA, SEED.a.userId);
+    await approve(db, campaignA);
+    const hold = await startHold(db, { advertiserId: a.advertiserId, campaignId: campaignA, actorId: "u", legacy: NO_LEGACY, environment: "test", provider: "test_adapter" });
+    await simulateTestPayment(db, a.advertiserId, hold.billingPeriodId);
+    const s = await serveAd(torontoPage());
+    if (s.kind !== "ad") throw new Error("expected an ad");
+    const click = await acceptClick(db, s.ad.token, "site", "fr", { userAgent: UA }, { secret: signingSecret()!, env: "test", origin: ORIGIN, now: Date.now() + 2_000 });
+    const u = new URL(click.location);
+    expect(u.origin + u.pathname).toBe("https://example.com/contractors");
+    expect(u.searchParams.get("aff")).toBe("pmrfp-ON-electrical");
+    expect(u.searchParams.get("sub")).toBe(s.ad.decisionId);
+    expect(u.searchParams.get("utm_source")).toBe("pmrfp-ads");
+    expect(u.searchParams.get("utm_campaign")).toBeNull();
+  });
+
+  it("the upload and picture routes refuse other sites, strangers and non-images", async () => {
+    const db = state.db as D1Binding;
+    const { campaignA, a } = await seeded(db);
+    vi.stubEnv("PMRFP_ADS_ASSET_DIR", mkdtempSync(join(tmpdir(), "ads-assets-")));
+    const upload = await import("@/app/api/ads/assets/route");
+    const original = await import("@/app/api/ads/assets/[id]/route");
+    const media = await import("@/app/ads/media/[version]/[file]/route");
+    const png = await sharp({ create: { width: 1400, height: 800, channels: 3, background: "#2a6f97" } }).png().toBuffer();
+    const post = (body: Buffer | string, site = "same-origin", kind = "image") => {
+      const f = new FormData();
+      f.set("file", new File([typeof body === "string" ? body : new Uint8Array(body)], "picture.png", { type: "image/png" }));
+      f.set("kind", kind);
+      return upload.POST(new Request("http://localhost/api/ads/assets", { method: "POST", body: f, headers: { "sec-fetch-site": site } }));
+    };
+    expect((await post(png, "cross-site")).status).toBe(403);
+    expect((await post(png)).status).toBe(404); // not signed in as an advertiser
+    state.auth = { db, membership: a, userId: SEED.a.userId };
+    expect((await post(png, "cross-site")).status).toBe(403);
+    expect((await post("<svg xmlns='http://www.w3.org/2000/svg'/>")).status).toBe(422);
+    const ok = await post(png);
+    expect(ok.status).toBe(201);
+    const asset = (await ok.json()) as { id: string; width: number; height: number; url: string };
+    expect(asset).toMatchObject({ width: 1400, height: 800, url: `/api/ads/assets/${asset.id}` });
+    const get = (id: string) => original.GET(new Request(`http://localhost/api/ads/assets/${id}`), { params: Promise.resolve({ id }) });
+    const mine = await get(asset.id);
+    expect(mine.status).toBe(200);
+    expect(mine.headers.get("cache-control")).toBe("private, no-store");
+    expect(mine.headers.get("content-type")).toBe("image/webp");
+    // The uncropped upload is only for its own advertiser.
+    state.auth = { db, membership: (await membershipFor(db, SEED.b.userId))!, userId: SEED.b.userId };
+    expect((await get(asset.id)).status).toBe(404);
+    state.auth = null;
+    expect((await get(asset.id)).status).toBe(404);
+
+    // Crops: hidden until the approved version delivers, then public and cacheable.
+    await addCreativeVersion(db, a, campaignA, SEED.a.userId, {
+      headline: "Panels, breakers and wire for Ontario jobs", body: "Contractor pricing on distribution gear.", ctaType: "supplier_visit", ctaLabel: "Visit website",
+      destinationUrl: "https://example.com/contractors", language: "en", branchId: null, imageAssetId: asset.id,
+    });
+    await submitForReview(db, a, campaignA, SEED.a.userId);
+    const version = await pendingCreative(db, campaignA);
+    const crop = (file: string) => media.GET(new Request(`http://localhost/ads/media/${version}/${file}`), { params: Promise.resolve({ version, file }) });
+    expect((await crop("landscape.webp")).status).toBe(404);
+    await approve(db, campaignA);
+    const hold = await startHold(db, { advertiserId: a.advertiserId, campaignId: campaignA, actorId: "u", legacy: NO_LEGACY, environment: "test", provider: "test_adapter" });
+    await simulateTestPayment(db, a.advertiserId, hold.billingPeriodId);
+    const wide = await crop("landscape.webp");
+    expect(wide.status).toBe(200);
+    expect(wide.headers.get("cache-control")).toMatch(/^public/);
+    expect(wide.headers.get("x-content-type-options")).toBe("nosniff");
+    const meta = await sharp(Buffer.from(await wide.arrayBuffer())).metadata();
+    expect([meta.width, meta.height, meta.format]).toEqual([1200, 628, "webp"]);
+    expect((await crop("logo.webp")).status).toBe(404); // no logo uploaded
+    expect((await crop("huge.webp")).status).toBe(404);
+    expect((await crop("../../etc/passwd")).status).toBe(404);
   });
 });

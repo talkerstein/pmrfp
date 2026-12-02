@@ -2,9 +2,7 @@ import type { ReactNode } from "react";
 import Link from "@/i18n/link";
 import type { StatusSummary } from "@/lib/ads/lifecycle";
 
-export const field = "mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600";
-export const primaryBtn = "rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-60";
-export const quietBtn = "rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium hover:bg-secondary";
+export { field, primaryBtn, quietBtn } from "./styles";
 
 export function Notice({ sp }: { sp: Record<string, string | undefined> }) {
   if (sp.error) return <p role="alert" className="mb-4 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-900">{sp.error}</p>;
@@ -12,15 +10,15 @@ export function Notice({ sp }: { sp: Record<string, string | undefined> }) {
   return null;
 }
 
-export function Shell({ title, children, sub }: { title: string; sub?: ReactNode; children: ReactNode }) {
+export function Shell({ title, children, sub, wide = false }: { title: string; sub?: ReactNode; children: ReactNode; wide?: boolean }) {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
+    <div className={`mx-auto px-4 py-8 ${wide ? "max-w-6xl" : "max-w-5xl"}`}>
       <nav className="mb-4 flex flex-wrap gap-4 text-sm">
         <Link href="/advertiser" className="font-semibold text-teal-700">Supplier ads</Link>
         <Link href="/advertiser/campaigns/new" className="text-muted-foreground hover:text-foreground">New campaign</Link>
         <Link href="/advertiser/inquiries" className="text-muted-foreground hover:text-foreground">Pricing requests</Link>
       </nav>
-      <h1 className="text-2xl font-semibold">{title}</h1>
+      <h1 className="text-balance font-heading text-2xl font-semibold tracking-[-0.02em] text-[#1B1D3A] sm:text-3xl">{title}</h1>
       {sub && <div className="mt-1 text-sm text-muted-foreground">{sub}</div>}
       <div className="mt-6">{children}</div>
     </div>

@@ -29,6 +29,10 @@ export interface DeliveryCreative {
   destinationUrl: string;
   language: "en" | "fr" | "es";
   reviewStatus: string;
+  imageAssetId?: string | null;
+  imageAlt?: string | null;
+  imageDominant?: string | null;
+  logoAssetId?: string | null;
 }
 
 export interface DeliveryBranch {

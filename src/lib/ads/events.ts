@@ -9,7 +9,7 @@
 import type { D1Binding } from "@/lib/d1/contracts";
 import { isNonHumanAgent } from "@/lib/bot-guard";
 import type { AdsEnvironment } from "./config";
-import { checkDestination, trackedUrl } from "./destination";
+import { checkDestination, parseLinkTags, trackedUrl } from "./destination";
 import { type EventKind, first, newId, recordEvent } from "./store";
 import { type DecisionClaims, verifyDecision } from "./token";
 
@@ -79,9 +79,9 @@ export async function acceptClick(db: D1Binding | null, token: string, to: strin
   const inquiry = new URL(`/${safeLang === "en" ? "" : `${safeLang}/`}ads/request/${token}`, opts.origin).toString();
   if (!db) return { location: to === "inquiry" ? inquiry : home, counted: false, reason: "unavailable" };
 
-  const row = await first<{ destination_url: string; approved_domain: string | null; emergency_disabled: number; status: string }>(
+  const row = await first<{ destination_url: string; tracking_mode: string; link_tags: string; trade: string; approved_domain: string | null; emergency_disabled: number; status: string }>(
     db,
-    `SELECT v.destination_url, a.approved_domain, c.emergency_disabled, a.status
+    `SELECT v.destination_url, v.tracking_mode, v.link_tags, c.trade, a.approved_domain, c.emergency_disabled, a.status
      FROM ad_creative_versions v JOIN ad_campaigns c ON c.id = v.campaign_id JOIN ad_advertisers a ON a.id = c.advertiser_id
      WHERE v.id = ? AND c.id = ? AND a.id = ?`,
     v.claims.v, v.claims.c, v.claims.a,
@@ -91,7 +91,10 @@ export async function acceptClick(db: D1Binding | null, token: string, to: strin
   let location = inquiry;
   if (to !== "inquiry") {
     if (checkDestination(row.destination_url, row.approved_domain).length) return { location: home, counted: false, reason: "destination_rejected" };
-    location = trackedUrl(row.destination_url, { campaignId: v.claims.c, placement: v.claims.p, medium: "display" });
+    location = trackedUrl(row.destination_url, {
+      campaignId: v.claims.c, placement: v.claims.p, medium: "display", mode: row.tracking_mode === "own" ? "own" : "pmrfp", tags: parseLinkTags(row.link_tags),
+      macros: { region: v.claims.r, trade: row.trade, lang: safeLang, click_id: v.claims.d },
+    });
   }
   if (v.claims.pv) return { location, counted: false, reason: "preview" };
   if (/prefetch|prerender/i.test(req.purpose ?? "")) return { location, counted: false, reason: "prefetch" };

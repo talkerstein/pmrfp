@@ -41,12 +41,26 @@ export async function requireAdsAdmin(): Promise<{ session: SessionContext; db: 
   return { session, db };
 }
 
-/** For route handlers (CSV export): null instead of a redirect. */
-export async function advertiserForRequest(): Promise<{ db: D1Binding; membership: Membership } | null> {
+/** For route handlers (CSV export, image upload): null instead of a redirect. */
+export async function advertiserForRequest(): Promise<{ db: D1Binding; membership: Membership; userId: string } | null> {
   if (!adsSelfServeEnabled()) return null;
   const session = isDemoMode() ? await requireRole(["supplier"]) : await getSession();
   const db = await adsDb();
   if (!session || !db) return null;
   const membership = await membershipFor(db, session.userId);
-  return membership ? { db, membership } : null;
+  return membership ? { db, membership, userId: session.userId } : null;
+}
+
+/**
+ * Who is asking for a creative image that is not public yet (a draft or an
+ * unapproved version): the advertiser's own members and PMRFP admins only.
+ * Demo mode (no auth backend, local only) can see everything.
+ */
+export async function mediaViewer(advertiserId: string, db: D1Binding): Promise<boolean> {
+  if (isDemoMode()) return true;
+  const session = await getSession();
+  if (!session) return false;
+  if (isAdminRole(session.profile.primary_role)) return true;
+  if (!adsSelfServeEnabled()) return false;
+  return (await membershipFor(db, session.userId))?.advertiserId === advertiserId;
 }
