@@ -1,9 +1,57 @@
 # Supplier advertising (built 2 December 2026)
 
-**Status (2 December 2026): held as a draft.** Nothing more is built or set up until
-real numbers show who sees these pages, by trade and province, and two outside
-suppliers say yes in writing to the public price (CAD 199 a month per trade and
-province, web only) after seeing those numbers. Decision point: Tuesday 22 December.
+**Status (2 December 2026): parked.** The board and a Codex red team held this until
+real numbers showed who sees these pages, by trade and province. Those numbers came
+back the same day (below) and are too small to sell: the busiest trade and province
+gets roughly 55 page views a month, so CAD 199 a month would cost a supplier about
+CAD 3.60 per view. No supplier is being asked. The code stays as a draft, switched off.
+
+**Reopen when** PMRFP's own counter shows one trade and province above about 2,000
+page views in 28 days (CAD 199 is then about 10 cents a view). That threshold is a
+rule of thumb, not a market rate.
+
+### Reach check (2 December 2026)
+
+Where an ad would show: a trade's page for a city or province (`/trades/<trade>/<place>`)
+and a single tender page (`/rfps/<tender>`). Canada only. Source: Google Analytics,
+4 Nov to 1 Dec 2026, which counts only visitors who accept the cookie banner.
+
+| Trade × province | Views in 28 days (GA) | Made up of |
+| --- | ---: | --- |
+| Cleaning / janitorial × Quebec | 11 | 7 trade-page views, 4 tender-page views |
+| General contracting × Quebec | 3 to 5 | 2 trade-page views, up to 3 tenders (my reading of the titles) |
+| Landscaping × Ontario | 5 | trade pages only |
+| HVAC × Ontario | 4 | trade pages only |
+| General contracting × Ontario | 3 | one tender |
+| Paving × Ontario | 3 | one tender |
+| Demolition × Quebec | 3 | one visitor |
+| Flooring × Quebec | 3 | 1 trade-page view, 2 tender-page views |
+| Every other trade × province | 2 or fewer | |
+
+The tender list page (`/rfps`, `/fr/rfps`) had 39 views, but its filters are not in the
+address, so they cannot be split by trade or province.
+
+**How big the real number is.** Google Analytics saw 386 page views on the whole site in
+those 28 days. PMRFP's own counter, which needs no cookie, saw 517 page views in the
+single week of 16 to 23 November (Canada 228, United States 289). So Google Analytics
+sees roughly one visitor in five, and the table above should be multiplied by about 5:
+the best spot is about 55 views a month. That multiplier compares different weeks, so
+it is rough. Microsoft Clarity sits behind the same cookie banner, so it would show the
+same one in five.
+
+**Exact numbers** need one read-only query on the live database, which only Dev can run:
+
+```sql
+SELECT path, sum(views) AS views
+FROM site_page_views
+WHERE country = 'CA' AND day >= date('now', '-28 day')
+  AND (path LIKE '%/trades/%' OR path LIKE '%/rfps/%')
+GROUP BY path ORDER BY views DESC;
+```
+
+**Also found:** the Monday numbers email to info@ last arrived on 23 November. Nothing
+came on 30 November, after the move off Vercel; it probably needs a timer on the new
+server.
 
 ## In plain English
 
@@ -41,7 +89,7 @@ their account, history or cookies. No advertiser scripts, no tracking pixels, no
 cookies. A supplier only gets a contractor's details when the contractor ticks the box
 to share them, and marketing email only if they tick a second, separate box.
 
-**What you decide before launch** (nothing here is decided yet):
+**What you decide before launch** (only the price is picked so far):
 
 1. **Price.** The board (2 December) picked one price story: the public CAD 199 a month
    per trade and province, web only, with a first month free offered by hand. The
