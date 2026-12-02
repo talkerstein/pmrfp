@@ -11,6 +11,9 @@ import { PageHeader, DemoBanner } from "@/components/dashboard/stat-card";
 import { StatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { ReviewRequestForm } from "@/components/projects/review-request-form";
+import { ReviewReplyForm } from "@/components/projects/review-reply-form";
+import { listOwnerReviews, type OwnerReviews } from "@/lib/reviews/owner";
+import { canReplyTo } from "@/lib/reviews/reply";
 import { CopyButton, ShareLinks, VisibilityControl } from "@/components/projects/portfolio-controls";
 import { SITE } from "@/lib/site";
 import { getLang, getT, setLangFrom } from "@/i18n/server";
@@ -51,9 +54,11 @@ export default async function ProjectsPage({
   const { published, submitted, saved, state } = await searchParams;
   const siteBase = (process.env.NEXT_PUBLIC_SITE_URL || SITE.url).replace(/\/$/, "");
 
-  const [projects, invites, ready, portfolio, links] = demo
-    ? ([[], [], false, false, []] as const)
-    : await Promise.all([listMyProjects(org.id), listMyInvites(org.id), projectsReady(), portfolioReady(), listShareLinks(org.id)]);
+  const noReviews: OwnerReviews = { reviews: [], canReply: false };
+  const [projects, invites, ready, portfolio, links, owned] = demo
+    ? ([[], [], false, false, [], noReviews] as const)
+    : await Promise.all([listMyProjects(org.id), listMyInvites(org.id), projectsReady(), portfolioReady(), listShareLinks(org.id),
+        listOwnerReviews({ ...session, organization: org })]);
 
   const activeCount = projects.filter((x) => x.status !== "rejected" && x.status !== "archived").length;
   const canAdd = canAddProject(paid, activeCount);
@@ -289,6 +294,40 @@ export default async function ProjectsPage({
             );
           })}
         </ul>
+      )}
+
+      {owned.reviews.length > 0 && (
+        <section aria-labelledby="replies-h" className="mt-8">
+          <h2 id="replies-h" className="text-base font-semibold">{t.repliesTitle}</h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">{owned.canReply ? t.repliesHint : t.repliesOwnerOnly}</p>
+          <ul className="mt-3 space-y-4">
+            {owned.reviews.map((r) => (
+              <li key={r.id} className="rounded-xl border border-border bg-card p-4 sm:p-5">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                  <span className="text-amber-500" role="img" aria-label={fmt(t.stars, { rating: r.rating })}>
+                    {"★".repeat(r.rating)}<span className="text-border">{"★".repeat(Math.max(0, 5 - r.rating))}</span>
+                  </span>
+                  <span className="font-semibold">{r.reviewerName}</span>
+                  {r.reviewerCompany && <span className="text-muted-foreground">{r.reviewerCompany}</span>}
+                  <span className="text-xs text-muted-foreground">{formatDate(r.createdAt, lang)}</span>
+                </div>
+                {r.projectTitle && <p className="mt-1 text-xs text-muted-foreground">{fmt(t.repliesFor, { project: r.projectTitle })}</p>}
+                <p className="mt-2 whitespace-pre-line text-sm">{r.body}</p>
+                {r.reply ? (
+                  <div className="mt-3 rounded-lg bg-secondary p-3 text-sm">
+                    <span className="font-medium">{t.yourReply}</span>
+                    {r.replyAt && <span className="text-xs text-muted-foreground"> · {fmt(t.repliedOn, { date: formatDate(r.replyAt, lang) })}</span>}
+                    <p className="mt-1 whitespace-pre-line">{r.reply}</p>
+                  </div>
+                ) : (
+                  owned.canReply && canReplyTo({ status: "published", reply: r.reply }) && (
+                    <ReviewReplyForm reviewId={r.id} reviewerName={r.reviewerName} />
+                  )
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {anyPublished && (

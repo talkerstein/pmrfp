@@ -1,12 +1,18 @@
 import { requireRole, isDemoMode, hasAnyPaidTier } from "@/lib/access/access";
 import { createClient } from "@/lib/supabase/server";
+import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
+import { readVpsCompanySelections } from "@/lib/d1/vps-company-profile";
 import { getCategories, getRegions, getPropertyTypes } from "@/lib/data/taxonomy";
 import { PageHeader } from "@/components/dashboard/stat-card";
+import { ListingStatusBanner } from "@/components/dashboard/listing-status-banner";
 import { CompanyProfileForm, type CompanyDefaults } from "@/components/forms/company-profile-form";
-import { getT, setLangFrom } from "@/i18n/server";
+import { ProfileShareCard, type ShareProject } from "@/components/dashboard/profile-share-card";
+import { listMyProjects, projectsReady } from "@/lib/projects/server";
+import { SITE } from "@/lib/site";
+import { hasLocale, localizePath } from "@/i18n/config";
+import { getLang, getT, setLangFrom } from "@/i18n/server";
 import type { Metadata } from "next";
 import { getDictionary } from "@/i18n/dictionaries";
-import { hasLocale } from "@/i18n/config";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -16,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 export default async function CompanyProfilePage({ params }: { params: Promise<object> }) {
   await setLangFrom(params);
   const t = getT("dash").company;
-  const session = await requireRole(["trade"]);
+  const session = await requireRole(["trade", "supplier"]);
   const [categories, regions, propertyTypes] = await Promise.all([
     getCategories(),
     getRegions(),
@@ -51,7 +57,16 @@ export default async function CompanyProfilePage({ params }: { params: Promise<o
     };
   }
 
-  if (!isDemoMode() && org) {
+  const native = isVpsLiveCustomerAuth();
+  let nativePaid = false;
+  if (native && org) {
+    const selections = await readVpsCompanySelections(session);
+    selectedCategories = selections.categories;
+    selectedRegions = selections.regions;
+    selectedPropertyTypes = selections.propertyTypes;
+    nativePaid = selections.paid;
+    defaults.insurancePolicyNumber = selections.insurancePolicyNumber;
+  } else if (!isDemoMode() && org) {
     const supabase = await createClient();
     const [cats, regs, props] = await Promise.all([
       supabase.from("organization_categories").select("trade_categories(slug)").eq("organization_id", org.id),
@@ -65,7 +80,18 @@ export default async function CompanyProfilePage({ params }: { params: Promise<o
 
   // Portfolio gallery: 1 photo free, up to PROFILE_PHOTOS.paid (12) on any
   // paid tier (pro/featured, and grandfathered SEO Listing subscribers).
-  const isPaid = await hasAnyPaidTier(org?.id ?? null);
+  const isPaid = native ? nativePaid : await hasAnyPaidTier(org?.id ?? null);
+
+  // Share kit: only once the profile is public, so the link and QR code work.
+  const shareable = org?.slug && org.profile_status === "approved" ? org : null;
+  let shareProjects: ShareProject[] = [];
+  let reviewsReady = false;
+  if (shareable && !isDemoMode()) {
+    const [mine, ready] = await Promise.all([listMyProjects(shareable.id).catch(() => []), projectsReady().catch(() => false)]);
+    shareProjects = mine.filter((p) => p.status === "published").map((p) => ({ id: p.id, title: p.title }));
+    reviewsReady = ready;
+  }
+  const siteBase = (process.env.NEXT_PUBLIC_SITE_URL || SITE.url).replace(/\/$/, "");
 
   return (
     <div>
@@ -73,6 +99,17 @@ export default async function CompanyProfilePage({ params }: { params: Promise<o
         title={t.title}
         description={t.description}
       />
+      {!isDemoMode() && <ListingStatusBanner status={session.organization?.profile_status} name={session.organization?.name} slug={session.organization?.slug} />}
+      {shareable && (
+        <ProfileShareCard
+          url={`${siteBase}${localizePath(`/directory/${shareable.slug}`, getLang())}`}
+          slug={shareable.slug}
+          companyName={shareable.name}
+          projects={shareProjects}
+          paid={session.hasTradeAccess}
+          reviewsReady={reviewsReady}
+        />
+      )}
       <CompanyProfileForm
         defaults={defaults}
         organizationId={session.organization?.id ?? null}
@@ -83,6 +120,7 @@ export default async function CompanyProfilePage({ params }: { params: Promise<o
         selectedRegions={selectedRegions}
         selectedPropertyTypes={selectedPropertyTypes}
         portfolioMaxPhotos={isPaid ? 12 : 1}
+        nativeMedia={native}
       />
     </div>
   );

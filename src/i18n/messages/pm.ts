@@ -32,6 +32,16 @@ const en = {
       cta: "Post an RFP",
       ctaGc: "Post a package",
     },
+    welcome: {
+      title: "You're in. Your account is ready.",
+      body: "Post your first job below, or start with one of the free tools.",
+      bodyGc: "Post your first sub-trade package below.",
+      bodyRealtor: "Start by saving the trades you trust, then send clients one link.",
+    },
+    tools: {
+      title: "Free tools in your account",
+      body: "No posting needed. Use them for the vendors and contracts you already have.",
+    },
   },
   rfps: {
     metaTitle: "My RFPs",
@@ -49,6 +59,8 @@ const en = {
     colInterests: "Interests",
     noDeadline: "Open",
     viewVendors: "View vendors",
+    postAgain: "Post again",
+    postAgainTitle: "Start a new RFP from this one. Dates are left blank.",
   },
   newRfp: {
     metaTitle: "Post an RFP",
@@ -60,6 +72,8 @@ const en = {
       "One package per trade. Matching local trades are emailed the same day it's published. Free for contractors. We review every package before it goes live.",
     /** Appended to the linked award's title: "Roof replacement — won by Acme". */
     gcWonBy: " — won by {winner}",
+    againDescription: "Copied from one of your earlier RFPs. Nothing is saved until you submit.",
+    againNotice: "Copied from \u201c{title}\u201d. The dates are blank: set a new deadline, check the details, then submit. The earlier RFP is not changed.",
   },
   interests: {
     metaTitle: "Interested Vendors",
@@ -140,6 +154,16 @@ const fr: typeof en = {
       cta: "Publier un appel d'offres",
       ctaGc: "Publier un lot",
     },
+    welcome: {
+      title: "C'est fait. Votre compte est prêt.",
+      body: "Publiez votre premier travail ci-dessous, ou commencez par un des outils gratuits.",
+      bodyGc: "Publiez votre premier lot de sous-traitance ci-dessous.",
+      bodyRealtor: "Commencez par sauvegarder les entrepreneurs de confiance, puis envoyez un seul lien à vos clients.",
+    },
+    tools: {
+      title: "Outils gratuits dans votre compte",
+      body: "Rien à publier. Servez-vous-en pour les fournisseurs et les contrats que vous avez déjà.",
+    },
   },
   rfps: {
     metaTitle: "Mes appels d'offres",
@@ -157,6 +181,8 @@ const fr: typeof en = {
     colInterests: "Intérêts reçus",
     noDeadline: "Sans date limite",
     viewVendors: "Voir les entrepreneurs",
+    postAgain: "Publier à nouveau",
+    postAgainTitle: "Commencer un nouvel appel d'offres à partir de celui-ci. Les dates restent vides.",
   },
   newRfp: {
     metaTitle: "Publier un appel d'offres",
@@ -168,6 +194,8 @@ const fr: typeof en = {
     gcDescription:
       "Un lot par corps de métier. Les entrepreneurs locaux correspondants reçoivent un courriel le jour même de sa publication. Gratuit pour les entrepreneurs. Nous vérifions chaque lot avant sa mise en ligne.",
     gcWonBy: " — remporté par {winner}",
+    againDescription: "Copié à partir d'un de vos appels d'offres précédents. Rien n'est enregistré avant que vous soumettiez.",
+    againNotice: "Copié à partir de « {title} ». Les dates sont vides : fixez une nouvelle date limite, vérifiez les détails, puis soumettez. L'appel d'offres précédent n'est pas modifié.",
   },
   interests: {
     metaTitle: "Entrepreneurs intéressés",
@@ -249,6 +277,16 @@ const es: typeof en = {
       cta: "Publicar una RFP",
       ctaGc: "Publicar un paquete",
     },
+    welcome: {
+      title: "Listo. Su cuenta está preparada.",
+      body: "Publique su primer trabajo abajo, o empiece con una de las herramientas gratuitas.",
+      bodyGc: "Publique su primer paquete de subcontratación abajo.",
+      bodyRealtor: "Empiece por guardar los contratistas de confianza y luego envíe un solo enlace a sus clientes.",
+    },
+    tools: {
+      title: "Herramientas gratuitas en su cuenta",
+      body: "No hace falta publicar nada. Úselas con los proveedores y contratos que ya tiene.",
+    },
   },
   rfps: {
     metaTitle: "Mis RFP",
@@ -266,6 +304,8 @@ const es: typeof en = {
     colInterests: "Intereses",
     noDeadline: "Abierta",
     viewVendors: "Ver contratistas",
+    postAgain: "Publicar de nuevo",
+    postAgainTitle: "Empezar una nueva solicitud a partir de esta. Las fechas quedan en blanco.",
   },
   newRfp: {
     metaTitle: "Publicar una RFP",
@@ -277,6 +317,8 @@ const es: typeof en = {
     gcDescription:
       "Un paquete por oficio. Los contratistas locales que coinciden reciben un correo el mismo día en que se publica. Gratis para contratistas. Revisamos cada paquete antes de que aparezca en línea.",
     gcWonBy: " — ganado por {winner}",
+    againDescription: "Copiado de una de sus solicitudes anteriores. No se guarda nada hasta que la envíe.",
+    againNotice: "Copiado de \u201c{title}\u201d. Las fechas están en blanco: fije una nueva fecha límite, revise los detalles y envíe. La solicitud anterior no cambia.",
   },
   interests: {
     metaTitle: "Contratistas interesados",

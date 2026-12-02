@@ -1,6 +1,4 @@
 import { NextResponse } from "next/server";
-import { createServiceClient } from "@/lib/supabase/service";
-import { isServiceConfigured } from "@/lib/supabase/config";
 import { fetchOpenTenders } from "@/lib/tenders/canadabuys";
 import { CANADABUYS_OFF_NOTE, allowedSources, canadabuysFetchAllowed } from "@/lib/tenders/canadabuys-access";
 import { openTendersSource, pastAwardsSource } from "@/lib/tenders/canadabuys-feeds";
@@ -9,12 +7,14 @@ import {
   classifyTorontoAward,
   fetchTorontoAwards,
   fetchTorontoSolicitations,
+  torontoAwardCutoff,
   torontoAwardToRfpInsert,
   torontoToRfpInsert,
 } from "@/lib/tenders/toronto";
 import { classifyNsAward, fetchNsAwards, nsAwardToRfpInsert } from "@/lib/tenders/nova-scotia";
 import { classifyYukon, fetchYukonOpenTenders, yukonToRfpInsert } from "@/lib/tenders/yukon";
-import { syncPublicSources, type Source } from "@/lib/tenders/sync";
+import { syncPublicSources, tenderSyncDatabase, type Source } from "@/lib/tenders/sync";
+import { publicTenderSource } from "@/lib/tenders/sources";
 import { CRON_CAP, CRON_DAYS, autoThreadsEnabled } from "@/lib/forum/auto-threads";
 import { runAutoThreads } from "@/lib/forum/auto-threads-server";
 import { fetchAwards } from "@/lib/tenders/awards";
@@ -23,6 +23,7 @@ import {
   classifySeaoAward,
   fetchSeaoReleases,
   regionForSeao,
+  seaoAwardCutoff,
   seaoAwardToRfpInsert,
   seaoToRfpInsert,
 } from "@/lib/tenders/seao";
@@ -45,10 +46,12 @@ const SOURCES: Source[] = [
     // Quebec: six weekly OCDS files, newest release per tender, open calls only.
     key: "seao",
     minMatchesToArchive: 25,
+    // Weekly files roll off before long-running calls close or awards age out.
+    archiveMissingBefore: (today, row) => publicTenderSource(row.slug).past ? seaoAwardCutoff(today) : today,
     // Same files, two outputs: open calls, and past contracts (who won,
     // for how much) from award releases.
     collect: async (today) =>
-      (await fetchSeaoReleases()).flatMap((r) => {
+      (await fetchSeaoReleases(today)).flatMap((r) => {
         const open = classifySeao(r, today);
         if (open.length) {
           const insert = seaoToRfpInsert(r, today);
@@ -63,6 +66,8 @@ const SOURCES: Source[] = [
     // Toronto past contracts (winner; value on a minority of rows).
     key: "toronto-awards",
     minMatchesToArchive: 10,
+    // The fallback omits split awards, which may already be on the board.
+    archiveMissingBefore: torontoAwardCutoff,
     collect: async (today) =>
       (await fetchTorontoAwards()).flatMap((row) => {
         const categories = classifyTorontoAward(row, today);
@@ -116,13 +121,16 @@ export async function GET(request: Request) {
   if (secret && request.headers.get("authorization") !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  if (!isServiceConfigured()) return NextResponse.json({ skipped: "no service client" });
+  const db = tenderSyncDatabase();
+  if (!db) return NextResponse.json({ skipped: "no service client" });
 
   const dry = new URL(request.url).searchParams.get("dry") === "1";
-  const db = createServiceClient();
-  const { status, body } = await syncPublicSources(db, allowedSources(SOURCES), {
+  const allowed = allowedSources(SOURCES);
+  const { status, body } = await syncPublicSources(db, allowed, {
     today: new Date().toISOString().slice(0, 10),
+    job: "public-tenders",
     dry,
+    off: SOURCES.filter((s) => !allowed.includes(s)).map((s) => ({ feed: s.key, note: CANADABUYS_OFF_NOTE })),
   });
   // New tenders/awards → one automatic "PMRFP Board" forum thread each
   // (idempotent; no-ops until the auto-threads migration is applied).
@@ -136,5 +144,7 @@ export async function GET(request: Request) {
       });
   }
   const canadabuys = canadabuysFetchAllowed() ? "on" : CANADABUYS_OFF_NOTE;
-  return NextResponse.json({ ...body, forum, canadabuys }, { status });
+  const forumFailed = "prepare" in db && autoThreadsEnabled() && status === 200 &&
+    (forum === "error" || (typeof forum === "object" && forum !== null && "ready" in forum && !forum.ready));
+  return NextResponse.json({ ...body, forum, canadabuys }, { status: forumFailed ? 503 : status });
 }

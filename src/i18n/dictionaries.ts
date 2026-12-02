@@ -24,6 +24,7 @@ import salesClient from "./messages/salesClient";
 import writer from "./messages/writer";
 import reportQuotes from "./messages/reportQuotes";
 import benchmarks from "./messages/benchmarks";
+import permitHistory from "./messages/permitHistory";
 import auth from "./messages/auth";
 import dash from "./messages/dash";
 import dashClient from "./messages/dashClient";
@@ -75,6 +76,17 @@ import certs from "./messages/certs";
 import certsClient from "./messages/certsClient";
 import contracts from "./messages/contracts";
 import contractsClient from "./messages/contractsClient";
+import platform from "./messages/platform";
+import platformCore from "./messages/platformCore";
+import platformDaily from "./messages/platformDaily";
+import platformPeople from "./messages/platformPeople";
+import platformAudience from "./messages/platformAudience";
+import platformMoney from "./messages/platformMoney";
+import platformBets from "./messages/platformBets";
+import platformFeed from "./messages/platformFeed";
+import platformAuto from "./messages/platformAuto";
+import platformAds from "./messages/platformAds";
+import platformGate from "./messages/platformGate";
 
 const NAMESPACES = {
   common,
@@ -94,6 +106,7 @@ const NAMESPACES = {
   writer,
   reportQuotes,
   benchmarks,
+  permitHistory,
   auth,
   dash,
   dashClient,
@@ -145,6 +158,17 @@ const NAMESPACES = {
   certsClient,
   contracts,
   contractsClient,
+  platform,
+  platformCore,
+  platformDaily,
+  platformPeople,
+  platformAudience,
+  platformMoney,
+  platformBets,
+  platformFeed,
+  platformAuto,
+  platformAds,
+  platformGate,
 };
 
 type Namespaces = typeof NAMESPACES;

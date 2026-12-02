@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { getVisitorGeo } from "@/lib/visitor-geo.server";
-import { visitorMarket, visitorRegionSlug } from "@/lib/visitor-geo";
+import { regionCountry, visitorMarket, visitorRegionSlug } from "@/lib/visitor-geo";
 import { OnboardingForm } from "@/components/forms/onboarding-form";
 import { RolePickerForm } from "@/components/forms/role-picker-form";
 import { requireUser } from "@/lib/access/access";
 import { getCategories, getRegions } from "@/lib/data/taxonomy";
 import { getSignupPrefs } from "@/lib/auth/signup-prefs";
-import { V3Shell } from "@/components/home-v3/shell";
+import "@/components/home-v3/home-v3.css";
+import { PlatformShell } from "@/components/platform/platform-shell";
 import { SignupTop } from "@/components/home-v3/signup-ui";
 import type { Locale } from "@/i18n/config";
 import { safeNextPath } from "@/lib/auth/next";
@@ -29,8 +30,11 @@ import { pendingJoinRequestFor } from "@/lib/dedupe/join";
 import { cancelJoinRequestAction } from "@/lib/dedupe/actions";
 import { fmt } from "@/i18n/format";
 import { createClient } from "@/lib/supabase/server";
+import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
+import { readVpsPendingJoin } from "@/lib/d1/vps-join-requests";
 import { BuyerClaimStep } from "@/components/towns/claim-step";
 import { BUYER_DASHBOARD_PATH } from "@/lib/towns/paths";
+import { parseBuyerKey } from "@/lib/towns/managed";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -40,13 +44,13 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 
 export default async function OnboardingPage({
   searchParams, params }: {
-  searchParams: Promise<{ next?: string; kind?: string; award?: string; role?: string; join_error?: string; claim?: string; q?: string; error?: string }>;
+  searchParams: Promise<{ next?: string; kind?: string; award?: string; role?: string; join_error?: string; claim?: string; q?: string; error?: string; regions?: string }>;
 } & { params: Promise<object> }) {
   const lang = await setLangFrom(params);
   const t = getT("auth").onboarding;
   const session = await requireUser();
   const role = session.profile.primary_role;
-  const { next: rawNext, kind, award: awardParam, role: roleParam, join_error: joinError, claim, q, error: claimError } = await searchParams;
+  const { next: rawNext, kind, award: awardParam, role: roleParam, join_error: joinError, claim, q, error: claimError, regions: regionsParam } = await searchParams;
   const next = safeNextPath(rawNext);
   // What the sign-up page said (?role=). Only a pre-selection: never saved as-is.
   const choice = parseRoleChoice(roleParam, kind);
@@ -70,9 +74,11 @@ export default async function OnboardingPage({
   // Asked to join an existing company (lib/dedupe/join): wait for approval,
   // or withdraw and create their own listing.
   const td = getT("dedupeClient");
-  const pendingJoin = !session.profile.onboarding_completed && isServiceConfigured()
-    ? await pendingJoinRequestFor(createServiceClient(), session.userId)
-    : null;
+  let pendingJoin = null;
+  if (!session.profile.onboarding_completed) {
+    if (isVpsLiveCustomerAuth()) pendingJoin = await readVpsPendingJoin(session.userId);
+    else if (isServiceConfigured()) pendingJoin = await pendingJoinRequestFor(createServiceClient(), session.userId);
+  }
   if (pendingJoin) {
     return (
       <Shell lang={lang} heading={td.pending.heading} intro={fmt(td.pending.body, { company: pendingJoin.companyName })}>
@@ -92,15 +98,17 @@ export default async function OnboardingPage({
     const tc = getT("towns").claim;
     const user = isSupabaseConfigured() ? (await (await createClient()).auth.getUser()).data.user : null;
     const metaClaim = typeof user?.user_metadata?.claim_buyer === "string" ? (user.user_metadata.claim_buyer as string) : null;
+    const target = next ? new URL(next, "https://pmrfp.com") : null;
+    const nextClaim = target?.pathname === "/onboarding" ? target.searchParams.get("claim") : null;
     return (
       <Shell lang={lang} heading={tc.heading} intro={tc.intro}>
         <BuyerClaimStep
           lang={lang}
-          claimKey={claim ?? (q ? null : metaClaim)}
+          claimKey={claim ?? (q ? null : parseBuyerKey(nextClaim) ? nextClaim : metaClaim)}
           q={q?.slice(0, 80) ?? null}
           error={claimError ?? null}
           email={user?.email ?? session.profile.email}
-          emailConfirmed={Boolean(user?.email_confirmed_at)}
+          emailConfirmed={isVpsLiveCustomerAuth() || Boolean(user?.email_confirmed_at)}
         />
       </Shell>
     );
@@ -111,11 +119,20 @@ export default async function OnboardingPage({
     await trackEvent(EVENT.ONBOARDING_STEP, { step: "form_viewed" }, { userId: session.userId, role });
   }
   const [categories, allRegions, geo, prefs] = await Promise.all([getCategories(), getRegions(), getVisitorGeo(), getSignupPrefs()]);
-  // Visitors in the U.S. see the U.S. regions first (the list is long and
-  // scrolls); everyone gets their own province/state ticked to start.
-  const us = visitorMarket(geo) === "US";
-  const isUsRegion = (r: { slug: string }) => r.slug === "united-states" || r.slug.startsWith("us-");
-  const regions = us ? [...allRegions.filter(isUsRegion), ...allRegions.filter((r) => !isUsRegion(r))] : allRegions;
+  // Country first, never mixed: the list shows the visitor's own country only.
+  // A company that works across the border opens the other country with one link
+  // (?regions=all), and anything already picked on the sign-up page stays listed.
+  const market = visitorMarket(geo);
+  void regionsParam;
+  const COUNTRY_ROWS = new Set(["canada", "usa", "us", "united-states"]);
+  // Country first: the form shows one country at a time, starting on the one the visitor is in.
+  const regions = allRegions.map((r) => ({
+    slug: r.slug,
+    name: r.name,
+    country: regionCountry(r),
+    province: r.province,
+    level: COUNTRY_ROWS.has(r.slug) ? ("country" as const) : !r.province || r.province === r.name ? ("province" as const) : ("city" as const),
+  }));
   const home = visitorRegionSlug(geo);
   // What they picked on the sign-up page wins; else their own province/state.
   const pickedRegions = prefs.regions.filter((slug) => regions.some((r) => r.slug === slug));
@@ -141,7 +158,9 @@ export default async function OnboardingPage({
             ? t.headings.landlord
             : role === "property_manager"
             ? t.headings.pm
-            : t.headings.done;
+            : role === "real_estate_agent"
+              ? t.headings.realtor
+              : t.headings.done;
 
   return (
     <Shell
@@ -154,7 +173,9 @@ export default async function OnboardingPage({
             ? t.intros.gc
             : isLandlord
               ? t.intros.landlord
-              : t.intros.buyer
+              : role === "real_estate_agent"
+                ? t.intros.realtor
+                : t.intros.buyer
       }
     >
       {joinErrorText && <p role="alert" className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{joinErrorText}</p>}
@@ -162,10 +183,12 @@ export default async function OnboardingPage({
         role={role}
         categories={categories}
         regions={regions}
+        market={market}
         next={next}
         preselectedRegions={preselectedRegions}
         preselectedCategories={preselectedCategories}
         defaultName={prefs.company}
+        personName={session.profile.full_name?.trim() || null}
         orgKind={isGc ? "builder" : isLandlord ? "landlord" : "property_manager"}
         award={award}
       />
@@ -177,7 +200,8 @@ export default async function OnboardingPage({
 function Shell({ lang, heading, intro, children }: { lang: Locale; heading: string; intro: string; children: React.ReactNode }) {
   const t = dict(lang).v3Pages.signup;
   return (
-    <V3Shell lang={lang}>
+    <div className="pmrfp-v3">
+      <PlatformShell lang={lang} bare>
       <div className="v3-su-main">
         <div className="v3-wrap" style={{ paddingTop: 28, paddingBottom: 96 }}>
           <div className="v3-su-card" style={{ maxWidth: 880, margin: "0 auto" }}>
@@ -192,6 +216,7 @@ function Shell({ lang, heading, intro, children }: { lang: Locale; heading: stri
           </div>
         </div>
       </div>
-    </V3Shell>
+      </PlatformShell>
+    </div>
   );
 }

@@ -36,7 +36,7 @@ interface OcdsParty {
   roles?: string[];
   address?: { locality?: string; region?: string };
 }
-interface OcdsTender {
+export interface OcdsTender {
   id?: string;
   title?: string;
   status?: string;
@@ -65,22 +65,24 @@ export interface OcdsRelease {
 // French trade vocabulary → PMRFP category slugs. Accents are stripped first.
 export const RULES_FR: [slug: string, pattern: RegExp][] = [
   ["snow-removal", /deneigement|enlevement de la neige|deglacage/],
-  ["cleaning-janitorial", /entretien menager|conciergerie|nettoyage|menage des|lavage de vitres/],
-  ["landscaping", /amenagement paysager|paysag|tonte|gazon|horticult|elagage|abattage d.arbres|entretien des terrains/],
-  ["hvac", /\bcvac\b|chauffage|ventilation|climatisation|refrigeration|chaudiere(?!-appalaches)|thermopompe|chauffe-eau|systeme mecanique|unites? (?:de|sur (?:le|les)) toits?/],
-  ["locksmith", /serrurerie|serrurier/],
+  ["cleaning-janitorial", /entretien menager|conciergerie|nettoyage|menage des|lavage de vitres|hygiene et salubrite/],
+  ["landscaping", /amenagement paysager|paysag|tonte|gazon|horticult|horticol|elagage|abattage d.arbres|entretien des terrains|espaces verts|plates-bandes/],
+  // Fan coils, hoods, air exchangers, chillers, cooling towers, cold rooms,
+  // steam and burners: building calls SEAO listed on 2026-11-30.
+  ["hvac", /\bcvac\b|\bcvca?\b|chauffage|ventil|climatisation|refrigeration|chaudiere(?!-appalaches)|thermopompe|chauffe-eau|systemes? mecaniques?|unites? (?:de|sur (?:le|les)) toits?|\bhottes?\b|echangeurs? d.air|traitement d.air|refroidi|tours? d.eau|eau refroidie|chambres? (?:froides?|congelees?)|calorifug|condensat|chaufferie|bruleurs?|deshumidif|depoussiereurs?/],
+  ["locksmith", /serrurerie|serrurier|serrures|\bcles\b|poignees/],
   // "Unités de toit" (rooftop units) is HVAC equipment, not roofing work.
   ["roofing", /toiture|(?<!unites? (?:de|sur (?:le|les)) )\btoits?\b|couverture/],
-  ["electrical", /electri|generatrice|panneau de distribution/],
-  ["lighting", /eclairage|luminaire/],
-  ["plumbing", /plomberie|sanitaire|drain/],
+  ["electrical", /electri|electrogene|generatrice|panneau de distribution|appel de garde|cloche d.appel|bornes? de recharge|filerie|reseau d.urgence|alimentation d.urgence|demarreurs|bus duct/],
+  ["lighting", /eclairage|luminaire|lampadaires|mise en lumiere/],
+  ["plumbing", /plomberie|sanitaire|drain|tuyauterie|fontaines? a boire|(?:installations?|systemes?) septiques?|eau domestique|trappe a graisse|gaz medicaux/],
   ["painting", /peinture/],
   ["pest-control", /extermination|parasit|vermine/],
-  ["elevator-services", /ascenseur|monte-charge|monte-personne/],
+  ["elevator-services", /ascenseur|monte-charge|monte-personne|escaliers? mecaniques|transports? verticaux/],
   ["fire-safety", /incendie|gicleur|protection contre le feu/],
   ["access-control", /controle d.acces/],
   ["cameras-surveillance", /camera|videosurveillance/],
-  ["security-systems", /alarme intrusion|systeme d.alarme|securite electronique/],
+  ["security-systems", /alarme intrusion|systemes? d.alarmes?|alarmes? surveillees?|securite electronique/],
   ["security-personnel", /gardiennage|agents? de securite|surveillance des lieux/],
   ["flooring", /revetement de sol|plancher|couvre-sol|tapis/],
   ["glass-and-windows", /fenetre|fenestration|vitrage|mur-rideau/],
@@ -91,8 +93,9 @@ export const RULES_FR: [slug: string, pattern: RegExp][] = [
   ["concrete-and-asphalt", /asphalt|pavage|beton|stationnement/],
   ["waste-removal", /matieres residuelles|dechets|collecte des/],
   ["garage-doors", /portes? de garage|portes? basculantes?|portes? sectionnelles?/],
+  ["fencing", /cloture|garde-corps/],
   ["general-contracting", /refection|renovation|reamenagement|entrepreneur general|agrandissement|mise aux normes|reparation du batiment|travaux de construction/],
-  ["property-maintenance", /entretien (general|preventif) des batiments|entretien des immeubles|entretien de batiment/],
+  ["property-maintenance", /entretien (general|preventif) des batiments|entretien des immeubles|entretien d.immeubles?|entretien de batiment/],
 ];
 
 // Not building-trade work: civil infrastructure, IT, professional services,
@@ -102,6 +105,63 @@ export const EXCLUDE_FR =
 
 export function fold(s: string): string {
   return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+/**
+ * A civic address in a folded title ("au 3798, rue laval", "1075, 18e rue",
+ * "959, 3e rue"): where the building is, not road work. Without this,
+ * EXCLUDE_FR's \brue\b and \broute dropped every call that gave an address.
+ * A civic number must come first, so "refection de la rue principale" (no
+ * number) and "du 3e rang" (an ordinal) are left alone.
+ */
+const ADDRESS_FR =
+  /\b\d{1,5},?\s+(?:\d{1,3}(?:e|er|re|eme|ieme)\s+)?(?:rue|route|boulevard|boul|avenue|av|chemin|ch|rang|montee|place|cote|promenade|autoroute|allee|croissant|terrasse)\b[^,;()/]*/g;
+
+/** The folded title with civic addresses removed. */
+export function seaoTitleText(title: string): string {
+  return fold(title).replace(ADDRESS_FR, " ").replace(/\s+/g, " ").trim();
+}
+
+/**
+ * Not building work, even under SEAO's "C01 - B\u00e2timents" code: Hydro-Qu\u00e9bec
+ * substations and power plants ("Mauricie / Poste La Trenche", "Nord-du-Qu\u00e9bec
+ * / Centrales La Grande"), lines, metro structures, streets (addresses are
+ * cut out first, so a "rue" left in the title is road work), IT cabling,
+ * civil engineering, labour, vehicles, rentals, supply-only purchases and
+ * design-only services.
+ */
+export const NOT_BUILDING_FR =
+  /\d ?kv\b|\/ (?:poste|centrales?)\b|poste abaisseur|poste de sectionnement|departs? de ligne|filtre harmonique|mesurage avance|network gateway|structure auxiliaire|\btunnel|genie civil|\bponts?\b|ponceau|\begout|aqueduc|\brues?\b|\broutes?\b|trottoirs?|\bcablage\b|informatique|logiciel|telecommunication|integrateur|main-d.oeuvre|journaliers|signaleurs|vehicule|camion|autobus|location de|fourniture de (?!.*installation)|achat de|acquisition de|services professionnels(?! et construction)|ingenieur|ingenierie|architectes?|services d.architecture|consultant|plans et devis|surveillance des travaux/;
+
+/**
+ * Water and wastewater plants, pumping stations and switchgear: process work
+ * when the title names no trade ("Construction d'une nouvelle usine d'eau
+ * potable"), but a trade call when it does ("R\u00e9fection des toitures \u2026 \u00e0
+ * l'usine d'\u00e9puration des eaux us\u00e9es" is a roof).
+ */
+export const PLANT_FR =
+  /usine d.eau|eau potable|eaux usees|station d.epuration|traitement des eaux|stations? de pompage|postes? de pompage|filiere solide|ouvrages d.assainissement|disjoncteurs?|transformateurs?\b/;
+
+/**
+ * PMRFP trade slugs (max 3) for a SEAO call's title, or [] when it isn't
+ * building-trade work.
+ *
+ * Works coded "C01 - B\u00e2timents" are building work by the buyer's own coding,
+ * so they skip the road and services words of EXCLUDE_FR (a "garage de
+ * voirie" is a building, "rez-de-chauss\u00e9e" a floor) and answer to
+ * NOT_BUILDING_FR instead; when the title names no trade ("Construction d'un
+ * garage municipal") they are general contracting unless PLANT_FR says it's
+ * a plant. Civic addresses are cut from every title first.
+ */
+export function seaoTitleTrades(t: OcdsTender): string[] {
+  const title = seaoTitleText(t.title ?? "");
+  if (!title) return [];
+  const codes = (t.items ?? []).map((i) => i.description ?? "").join(" ");
+  const building = t.mainProcurementCategory === "works" && /\bC01\b/.test(codes);
+  if (building ? NOT_BUILDING_FR.test(title) : EXCLUDE_FR.test(title)) return [];
+  const trades = RULES_FR.filter(([, p]) => p.test(title)).map(([slug]) => slug);
+  if (!trades.length && building && !PLANT_FR.test(title)) return ["general-contracting"];
+  return trades.slice(0, 3);
 }
 
 /** The newest release per tender (ocid) across all weekly files. */
@@ -125,9 +185,7 @@ export function classifySeao(r: OcdsRelease, today: string): string[] {
   if (t.mainProcurementCategory === "goods") return [];
   const codes = (t.items ?? []).map((i) => i.description ?? "").join(" ");
   if (/\bC02\b/.test(codes)) return []; // "Ouvrages de génie civil"
-  const title = fold(t.title ?? "");
-  if (!title || EXCLUDE_FR.test(title)) return [];
-  return RULES_FR.filter(([, p]) => p.test(title)).map(([slug]) => slug).slice(0, 3);
+  return seaoTitleTrades(t);
 }
 
 // PMRFP regions in Quebec; everything else is province-level "quebec".
@@ -188,6 +246,10 @@ export function seaoToRfpInsert(r: OcdsRelease, today: string): TenderInsert | n
  * alert and digest ignores them. */
 export const SEAO_AWARD_WINDOW_DAYS = 180;
 
+export function seaoAwardCutoff(today: string): string {
+  return new Date(Date.parse(`${today}T00:00:00Z`) - SEAO_AWARD_WINDOW_DAYS * 86_400_000).toISOString().slice(0, 10);
+}
+
 function firstAward(r: OcdsRelease): OcdsAward | null {
   return (r.awards ?? []).find((a) => a.suppliers?.[0]?.name && a.date) ?? null;
 }
@@ -202,12 +264,10 @@ export function classifySeaoAward(r: OcdsRelease, today: string): string[] {
   if (/\bC02\b/.test(codes)) return [];
   const award = firstAward(r);
   const awarded = (award?.date ?? "").slice(0, 10);
-  const cutoff = new Date(Date.parse(`${today}T00:00:00Z`) - SEAO_AWARD_WINDOW_DAYS * 86_400_000).toISOString().slice(0, 10);
+  const cutoff = seaoAwardCutoff(today);
   if (!award || !awarded || awarded > today || awarded < cutoff) return [];
   if ((award.value?.currency ?? "CAD") !== "CAD") return [];
-  const title = fold(t.title ?? "");
-  if (!title || EXCLUDE_FR.test(title)) return [];
-  return RULES_FR.filter(([, p]) => p.test(title)).map(([slug]) => slug).slice(0, 3);
+  return seaoTitleTrades(t);
 }
 
 export function seaoAwardToRfpInsert(r: OcdsRelease, _today?: string): TenderInsert | null {
@@ -290,6 +350,11 @@ export function newestWeekly(files: SeaoFile[], weeks = SEAO_WEEKS): string[] {
  * page can't be read. A bot challenge is never solved or worked around.
  */
 export async function seaoWeeklyUrls(weeks = SEAO_WEEKS): Promise<string[]> {
+  return (await seaoWeeklyFiles(weeks)).urls;
+}
+
+/** As seaoWeeklyUrls, plus whether the live page answered and the newest week's start (YYYYMMDD). */
+export async function seaoWeeklyFiles(weeks = SEAO_WEEKS): Promise<{ urls: string[]; livePage: boolean; newest: string | null }> {
   let live: SeaoFile[] = [];
   try {
     const res = await seaoGet(SEAO_DATASET_PAGE, "text/html");
@@ -298,16 +363,39 @@ export async function seaoWeeklyUrls(weeks = SEAO_WEEKS): Promise<string[]> {
     // Unreachable page: the saved list below.
   }
   const names = new Set(live.map((f) => f.name));
-  return newestWeekly([...live, ...savedSeaoFiles().filter((f) => !names.has(f.name))], weeks);
+  const files = [...live, ...savedSeaoFiles().filter((f) => !names.has(f.name))];
+  const newest = files.filter((f) => f.kind === "hebdo").map((f) => f.from).sort().at(-1) ?? null;
+  return { urls: newestWeekly(files, weeks), livePage: live.length > 0, newest };
+}
+
+/** Saved weekly files older than this can't stand in for the live list. */
+export const SEAO_SAVED_MAX_AGE_DAYS = 14;
+
+/**
+ * Throws when the dataset page could not be read and the saved list is too
+ * old to describe today's open tenders. Re-reading old weeks would make
+ * every newer SEAO listing look "gone from the feed" and archive it, so the
+ * run fails instead: nothing is refreshed or archived, and feed health
+ * records the reason.
+ */
+export function assertSeaoListFresh(list: { livePage: boolean; newest: string | null }, today: string): void {
+  if (list.livePage) return;
+  const newest = list.newest ? `${list.newest.slice(0, 4)}-${list.newest.slice(4, 6)}-${list.newest.slice(6, 8)}` : null;
+  const cutoff = new Date(Date.parse(`${today}T00:00:00Z`) - SEAO_SAVED_MAX_AGE_DAYS * 86_400_000).toISOString().slice(0, 10);
+  if (!newest || newest < cutoff) {
+    throw new Error(`SEAO dataset page unreadable (bot challenge or outage); the saved file list ends with the week of ${newest ?? "unknown"}, so nothing was refreshed or archived`);
+  }
 }
 
 /**
  * Reads the recent weekly files one at a time (each ~17 MB), 10 s apart,
  * and keeps only tender-bearing releases, so memory stays flat.
  */
-export async function fetchSeaoReleases(): Promise<OcdsRelease[]> {
+export async function fetchSeaoReleases(today = new Date().toISOString().slice(0, 10)): Promise<OcdsRelease[]> {
   const kept: OcdsRelease[] = [];
-  for (const url of await seaoWeeklyUrls()) {
+  const list = await seaoWeeklyFiles();
+  assertSeaoListFresh(list, today);
+  for (const url of list.urls) {
     const res = await seaoGet(url, "application/json");
     if (!res.ok) throw new Error(`SEAO weekly fetch failed: HTTP ${res.status}`);
     const { releases } = (await res.json()) as { releases: OcdsRelease[] };

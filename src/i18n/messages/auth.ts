@@ -139,6 +139,20 @@ const en = {
     continue: "Continue",
   },
   onboarding: {
+    steps: {
+      stepOf: "Step {n} of {total}",
+      strength: "Listing strength",
+      profileStrength: "Profile strength",
+      next: "Next",
+      back: "Back",
+      needName: "Add your name and your company name.",
+      cheers: ["Nice start.", "Good. Buyers search by trade.", "Now buyers nearby can find you. Last step."],
+      you: { title: "First, who are you?", sub: "A few short steps. You can change anything later." },
+      trades: { title: "What work do you do?", sub: "Tap every trade you want jobs for.", search: "Search trades", picked: "{n} picked", need: "Pick at least one trade." },
+      area: { title: "Where do you work?", sub: "Country first, then your provinces or states, then cities.", subBuyer: "Country first, then where your office is.", country: "Country", CA: "Canada", US: "United States", provinces: { CA: "Provinces and territories", US: "States" }, cities: "Cities", office: "Where is your office?", need: "Pick at least one area." },
+      boost: { title: "Get found more", sub: "Optional. Each detail helps people find you on Google and on PMRFP.", phoneWhy: "A number makes it easy for a buyer to call you.", descWhy: "One plain sentence. It shows on your listing." },
+    },
+    otherCountry: { CA: "Also work in Canada? Show Canadian provinces", US: "Also work in the United States? Show US states" },
     rolePickHeading: "How will you use PMRFP?",
     rolePickIntro: "Pick the one that fits. We'll set up the right account for you.",
     headings: {
@@ -147,6 +161,7 @@ const en = {
       gc: "Tell us about your company",
       landlord: "Tell us about your buildings",
       pm: "Tell us about your organization",
+      realtor: "Tell us about your brokerage",
       done: "You're all set",
     },
     intros: {
@@ -154,6 +169,7 @@ const en = {
       gc: "Just the basics — you can post your first sub-trade package right after.",
       landlord: "Just the basics — you can post your first repair or maintenance job right after.",
       buyer: "Just the basics — you can post an RFP right after.",
+      realtor: "Just the basics — you can build your trusted-trades page right after.",
     },
     browseReady: "You're all set to browse the vendor directory and RFP opportunities.",
     startBrowsing: "Start browsing",
@@ -164,6 +180,8 @@ const en = {
       landlord: { label: "Landlord / building owner", hint: "Post repair and maintenance jobs for buildings you own" },
     },
     companyName: "Company name",
+    yourName: "Your full name",
+    yourNameHint: "So we know who to talk to. It is not shown on your listing.",
     landlordName: "Company or ownership name (optional)",
     landlordNamePlaceholder: "Leave blank if you own as an individual",
     landlordDescriptionPlaceholder: "Your buildings in one sentence, e.g. \"Two 12-unit walk-ups in Hamilton\".",
@@ -186,6 +204,8 @@ const en = {
     moreDetails: "Add more details (optional)",
     websiteHint: "Your public listing links to this site. Optional, but it is how customers find you.",
     moreDetailsHint: "Phone, email, city, a short description and how buyers contact you. You can add all of this later.",
+    /** The weekly email tick box. Changing a word: bump MEMBER_CONSENT_VERSION in lib/digest/config.ts. */
+    weeklyEmailLabel: "Yes, send me the free weekly PMRFP email: open bids, major projects and recent awards for my trades in my province or state. I can unsubscribe at any time.",
   },
   /** The plain email notice (sign-up and onboarding) and the optional marketing box. Changing a word: bump the version in lib/consent/email.ts. */
   emailConsent: {
@@ -227,7 +247,7 @@ const en = {
     freeItems: [
       "A company profile in the trade directory",
       "A website badge that links to your profile",
-      "The weekly tender digest for your trade",
+      "A free weekly email of open bids in your trade, if you want it",
     ],
     upgrade:
       "Upgrade to Trade Pro any time for the full scope, documents and buyer contact, and an email the morning every match posts.",
@@ -266,6 +286,7 @@ const en = {
       under300: "Keep this under 300 characters",
       selectCategory: "Select at least one service category",
       selectRegion: "Select at least one service region",
+      nameInvalid: "Enter your name as you'd like us to address you",
     },
     /** Supabase Auth errors, matched by their English text. Anything else is shown as Supabase wrote it. */
     upstream: {
@@ -414,6 +435,20 @@ const fr: typeof en = {
     continue: "Continuer",
   },
   onboarding: {
+    steps: {
+      stepOf: "Étape {n} de {total}",
+      strength: "Force de la fiche",
+      profileStrength: "Force du profil",
+      next: "Suivant",
+      back: "Retour",
+      needName: "Ajoutez votre nom et le nom de votre entreprise.",
+      cheers: ["Bon début.", "Bien. Les acheteurs cherchent par métier.", "Les acheteurs près de vous peuvent maintenant vous trouver. Dernière étape."],
+      you: { title: "D'abord, qui êtes-vous?", sub: "Quelques courtes étapes. Vous pourrez tout modifier plus tard." },
+      trades: { title: "Quels travaux faites-vous?", sub: "Touchez chaque métier pour lequel vous voulez des contrats.", search: "Chercher un métier", picked: "{n} choisis", need: "Choisissez au moins un métier." },
+      area: { title: "Où travaillez-vous?", sub: "Le pays d'abord, puis vos provinces ou États, puis les villes.", subBuyer: "Le pays d'abord, puis l'endroit où se trouve votre bureau.", country: "Pays", CA: "Canada", US: "États-Unis", provinces: { CA: "Provinces et territoires", US: "États" }, cities: "Villes", office: "Où se trouve votre bureau?", need: "Choisissez au moins une région." },
+      boost: { title: "Faites-vous trouver davantage", sub: "Facultatif. Chaque détail aide les gens à vous trouver sur Google et sur PMRFP.", phoneWhy: "Un numéro permet à un acheteur de vous appeler facilement.", descWhy: "Une phrase simple. Elle paraît sur votre fiche." },
+    },
+    otherCountry: { CA: "Vous travaillez aussi au Canada? Afficher les provinces", US: "Vous travaillez aussi aux États-Unis? Afficher les États" },
     rolePickHeading: "Comment utiliserez-vous PMRFP?",
     rolePickIntro: "Choisissez ce qui vous correspond. Nous configurerons le bon compte pour vous.",
     headings: {
@@ -422,6 +457,7 @@ const fr: typeof en = {
       gc: "Parlez-nous de votre entreprise",
       landlord: "Parlez-nous de vos immeubles",
       pm: "Parlez-nous de votre organisation",
+      realtor: "Parlez-nous de votre agence immobilière",
       done: "Tout est prêt",
     },
     intros: {
@@ -429,6 +465,7 @@ const fr: typeof en = {
       gc: "L'essentiel seulement — vous pourrez publier votre premier lot de sous-traitance tout de suite après.",
       landlord: "Seulement l'essentiel — vous pourrez publier votre premier travail de réparation ou d'entretien tout de suite après.",
       buyer: "L'essentiel seulement — vous pourrez publier un appel d'offres tout de suite après.",
+      realtor: "L'essentiel seulement — vous pourrez créer votre page d'entrepreneurs de confiance tout de suite après.",
     },
     browseReady: "Tout est prêt pour parcourir le répertoire des entrepreneurs et les appels d'offres.",
     startBrowsing: "Commencer à explorer",
@@ -439,6 +476,8 @@ const fr: typeof en = {
       landlord: { label: "Propriétaire bailleur", hint: "Publiez les travaux de réparation et d'entretien de vos immeubles" },
     },
     companyName: "Nom de l'entreprise",
+    yourName: "Votre nom complet",
+    yourNameHint: "Pour savoir à qui parler. Il n'apparaît pas sur votre fiche.",
     landlordName: "Nom de l'entreprise ou de la société de gestion (facultatif)",
     landlordNamePlaceholder: "Laissez vide si vous êtes propriétaire à titre personnel",
     landlordDescriptionPlaceholder: "Vos immeubles en une phrase, p. ex. « Deux immeubles de 12 logements à Hamilton ».",
@@ -461,6 +500,7 @@ const fr: typeof en = {
     moreDetails: "Ajouter plus de détails (facultatif)",
     websiteHint: "Votre fiche publique renvoie vers ce site. Facultatif, mais c'est ainsi que les clients vous trouvent.",
     moreDetailsHint: "Téléphone, courriel, ville, courte description et façon dont les acheteurs vous joignent. Vous pourrez tout ajouter plus tard.",
+    weeklyEmailLabel: "Oui, envoyez-moi le courriel hebdomadaire gratuit de PMRFP : appels d'offres ouverts, grands projets et contrats octroyés récemment pour mes métiers dans ma province ou mon État. Je peux me désabonner en tout temps.",
   },
   /** The plain email notice (sign-up and onboarding) and the optional marketing box. Changing a word: bump the version in lib/consent/email.ts. */
   emailConsent: {
@@ -500,7 +540,7 @@ const fr: typeof en = {
     freeItems: [
       "Un profil d'entreprise dans le répertoire des entrepreneurs",
       "Un badge pour votre site web qui renvoie à votre profil",
-      "Le résumé hebdomadaire des appels d'offres de votre corps de métier",
+      "Un courriel hebdomadaire gratuit des appels d'offres ouverts de votre corps de métier, si vous le voulez",
     ],
     upgrade:
       "Passez à Trade Pro en tout temps pour obtenir la portée complète, les documents et les coordonnées de l'acheteur, ainsi qu'un courriel le matin même de chaque nouvel appel d'offres qui vous correspond.",
@@ -540,6 +580,7 @@ const fr: typeof en = {
       under300: "Limitez-vous à 300 caractères",
       selectCategory: "Sélectionnez au moins une catégorie de services",
       selectRegion: "Sélectionnez au moins une région desservie",
+      nameInvalid: "Entrez votre nom tel que vous souhaitez qu'on s'adresse à vous",
     },
     upstream: {
       invalidCredentials: "Courriel ou mot de passe invalide.",
@@ -687,6 +728,20 @@ const es: typeof en = {
     continue: "Continuar",
   },
   onboarding: {
+    steps: {
+      stepOf: "Paso {n} de {total}",
+      strength: "Fuerza de tu ficha",
+      profileStrength: "Fuerza del perfil",
+      next: "Siguiente",
+      back: "Atrás",
+      needName: "Añade tu nombre y el nombre de tu empresa.",
+      cheers: ["Buen comienzo.", "Bien. Los compradores buscan por oficio.", "Ahora los compradores cercanos pueden encontrarte. Último paso."],
+      you: { title: "Primero, ¿quién eres?", sub: "Unos pasos cortos. Puedes cambiar todo después." },
+      trades: { title: "¿Qué trabajos haces?", sub: "Toca cada oficio para el que quieres trabajos.", search: "Buscar oficios", picked: "{n} elegidos", need: "Elige al menos un oficio." },
+      area: { title: "¿Dónde trabajas?", sub: "Primero el país, luego tus provincias o estados, luego las ciudades.", subBuyer: "Primero el país, luego dónde está tu oficina.", country: "País", CA: "Canadá", US: "Estados Unidos", provinces: { CA: "Provincias y territorios", US: "Estados" }, cities: "Ciudades", office: "¿Dónde está tu oficina?", need: "Elige al menos una zona." },
+      boost: { title: "Haz que te encuentren más", sub: "Opcional. Cada detalle ayuda a que te encuentren en Google y en PMRFP.", phoneWhy: "Un número facilita que un comprador te llame.", descWhy: "Una frase sencilla. Aparece en tu ficha." },
+    },
+    otherCountry: { CA: "¿También trabajas en Canadá? Mostrar provincias", US: "¿También trabajas en Estados Unidos? Mostrar estados" },
     rolePickHeading: "¿Cómo usará PMRFP?",
     rolePickIntro: "Elija la opción que mejor le corresponda. Configuraremos la cuenta adecuada para usted.",
     headings: {
@@ -695,6 +750,7 @@ const es: typeof en = {
       gc: "Cuéntenos sobre su empresa",
       landlord: "Cuéntenos sobre sus edificios",
       pm: "Cuéntenos sobre su organización",
+      realtor: "Cuéntenos sobre su agencia inmobiliaria",
       done: "Todo listo",
     },
     intros: {
@@ -702,6 +758,7 @@ const es: typeof en = {
       gc: "Solo lo básico; podrá publicar su primer paquete de subcontratación justo después.",
       landlord: "Solo lo básico — puede publicar su primer trabajo de reparación o mantenimiento justo después.",
       buyer: "Solo lo básico; podrá publicar una RFP justo después.",
+      realtor: "Solo lo básico; podrá crear su página de contratistas de confianza justo después.",
     },
     browseReady: "Todo está listo para que explore el directorio de proveedores y las oportunidades de RFP.",
     startBrowsing: "Empezar a explorar",
@@ -712,6 +769,8 @@ const es: typeof en = {
       landlord: { label: "Propietario / dueño de edificios", hint: "Publique trabajos de reparación y mantenimiento para sus edificios" },
     },
     companyName: "Nombre de la empresa",
+    yourName: "Su nombre completo",
+    yourNameHint: "Para saber con quién hablar. No se muestra en su ficha.",
     landlordName: "Nombre de la empresa o sociedad propietaria (opcional)",
     landlordNamePlaceholder: "Déjelo en blanco si es propietario a título personal",
     landlordDescriptionPlaceholder: "Sus edificios en una frase, p. ej. \"Dos edificios de 12 unidades en Hamilton\".",
@@ -734,6 +793,7 @@ const es: typeof en = {
     moreDetails: "Agregar más detalles (opcional)",
     websiteHint: "Su ficha pública enlaza a este sitio. Opcional, pero así le encuentran los clientes.",
     moreDetailsHint: "Teléfono, correo, ciudad, una breve descripción y cómo pueden contactarle los compradores. Puede agregarlo todo después.",
+    weeklyEmailLabel: "Sí, envíenme el correo semanal gratuito de PMRFP: licitaciones abiertas, grandes proyectos y contratos adjudicados recientemente para mis oficios en mi provincia o estado. Puedo cancelar la suscripción en cualquier momento.",
   },
   /** The plain email notice (sign-up and onboarding) and the optional marketing box. Changing a word: bump the version in lib/consent/email.ts. */
   emailConsent: {
@@ -773,7 +833,7 @@ const es: typeof en = {
     freeItems: [
       "Un perfil de empresa en el directorio de contratistas",
       "Una insignia para su sitio web que enlaza a su perfil",
-      "El resumen semanal de licitaciones de su oficio",
+      "Un correo semanal gratuito con las licitaciones abiertas de su oficio, si lo desea",
     ],
     upgrade:
       "Pásese a Trade Pro cuando quiera para ver el alcance completo, los documentos y el contacto del comprador, y recibir un correo electrónico la misma mañana en que se publica cada oportunidad que coincide con su perfil.",
@@ -813,6 +873,7 @@ const es: typeof en = {
       under300: "Use menos de 300 caracteres",
       selectCategory: "Seleccione al menos una categoría de servicio",
       selectRegion: "Seleccione al menos una región de servicio",
+      nameInvalid: "Escriba su nombre como desea que nos dirijamos a usted",
     },
     upstream: {
       invalidCredentials: "Correo electrónico o contraseña no válidos.",

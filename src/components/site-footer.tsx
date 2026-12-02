@@ -20,6 +20,7 @@ const LINK_KEY: Record<string, FooterKey> = {
   "/services-for-trades": "services", "/refer-a-trade": "refer",
   "/inspection-report-to-quotes": "reportQuotes",
   "/bid-comparison": "bidCompare",
+  "/permit-history": "permits",
   "/about": "about", "/contact": "contact", "/terms": "terms", "/privacy": "privacy", "/disclaimer": "disclaimer", "/corrections": "corrections",
 };
 const COL_KEY = ["work", "who", "resources"] as const;

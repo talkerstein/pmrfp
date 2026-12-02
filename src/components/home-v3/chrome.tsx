@@ -9,7 +9,7 @@
  */
 import "./home-v3.css";
 import Image from "next/image";
-import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { isPmAudiencePath, rememberAudience } from "@/lib/audience/pm";
 import { VIEWS_COOKIE, readCookie } from "@/lib/growth/interruptions";
@@ -23,6 +23,7 @@ import { useLanguageLinks } from "@/components/language-switcher";
 import { V3AccountLink } from "./account-link";
 import { LanguageBanner } from "@/components/language-banner";
 
+import { inPlatformShell } from "@/lib/platform/real-pages";
 import { V3H, V3_MARK, type V3ChromeMessages, type V3Messages } from "./chrome-shared";
 
 /* ------------------------------------------------------------------ money */
@@ -119,6 +120,47 @@ function V3FootLang() {
 
 /* ------------------------------------------------------------------ header */
 
+/**
+ * A nav pulldown, grouped by what the visitor came to do: opens on hover or
+ * click on desktop. The mobile menu shows the same links as a plain labelled
+ * list, nothing to open. Links stay in the HTML either way, for crawlers.
+ */
+function V3NavGroup({ label, items }: { label: string; items: { href: string; label: string; hint: string; current?: "page" }[] }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+  return (
+    <div ref={box} className={`v3-navgrp${open ? " open" : ""}`}>
+      <button type="button" className="v3-navbtn" aria-expanded={open} data-active={items.some((i) => i.current) || undefined} onClick={() => setOpen((o) => !o)}>
+        {label}
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M2.5 4.5L6 8l3.5-3.5" /></svg>
+      </button>
+      <div className="v3-navmenu">
+        <div className="v3-navpanel">
+          <div className="v3-navhd">{label}</div>
+          {items.map((i) => (
+            <a key={i.href} href={i.href} aria-current={i.current}><b>{i.label}</b><span>{i.hint}</span></a>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function V3Header({
   t,
   lang,
@@ -168,11 +210,22 @@ export function V3Header({
           </a>
           <nav id="v3-nav" aria-label={t.nav.main} className={`v3-nav${menu ? " open" : ""}`}>
             <div className="v3-nav-links">
-              <a href={L(V3H.rfps)} aria-current={cur(V3H.rfps)}>{t.nav.rfps}</a>
+              <V3NavGroup
+                label={t.nav.findWork}
+                items={[
+                  { href: L(V3H.rfps), label: t.nav.rfps, hint: t.nav.rfpsHint, current: cur(V3H.rfps) },
+                  { href: L(V3H.winners), label: t.nav.winners, hint: t.nav.winnersHint, current: cur(V3H.winners) },
+                  { href: L("/permit-history"), label: t.nav.permits, hint: t.nav.permitsHint, current: cur("/permit-history") },
+                ]}
+              />
               {/* Property-manager side: the free RFP writer, no sign-up until "Post it free". */}
-              <a href={L(V3H.writer)} aria-current={cur(V3H.writer)}>{t.nav.writer}</a>
-              <a href={L(V3H.directory)} aria-current={cur(V3H.directory)}>{t.nav.directory}</a>
-              <a href={L(V3H.winners)} aria-current={cur(V3H.winners)}>{t.nav.winners}</a>
+              <V3NavGroup
+                label={t.nav.hireTrades}
+                items={[
+                  { href: L(V3H.writer), label: t.nav.writer, hint: t.nav.writerHint, current: cur(V3H.writer) },
+                  { href: L(V3H.directory), label: t.nav.directory, hint: t.nav.directoryHint, current: cur(V3H.directory) },
+                ]}
+              />
               <a href={L(V3H.jobs)} aria-current={cur(V3H.jobs)}>{t.nav.jobs}</a>
               <a href={L(V3H.forum)} aria-current={cur(V3H.forum)}>{t.nav.forum}</a>
               <a href={L(V3H.pricing)} aria-current={cur(V3H.pricing)}>{t.nav.pricing}</a>
@@ -234,7 +287,7 @@ export function V3Footer({ t, lang }: { t: V3ChromeMessages; lang: Locale }) {
   const cols = [
     [f.find, [[f.rfps, V3H.rfps], [f.directory, V3H.directory], [f.winners, V3H.winners], [f.gcHub, "/gc-hub"], [f.jobs, V3H.jobs], [f.marketplace, V3H.marketplace], [f.forum, V3H.forum]]],
     [f.who, [[f.trades, "/for-trades"], [f.pms, "/for-property-managers"], [f.writer, V3H.writer], [f.certs, "/vendor-insurance-tracker"], [f.contracts, "/contract-renewal-calendar"], [f.landlords, V3H.landlord], [f.condos, "/for/condo-boards"], [f.realEstate, V3H.forRealEstate], [f.suppliers, "/for/suppliers"], [f.builders, "/for/builders"], [f.agencies, "/for-agencies"]]],
-    [f.resources, [[f.monthlyReports, "/reports/contract-winners"], [f.contractsReport, "/reports/public-building-contracts"], [f.directories, "/resources/contractor-directories"], [f.bidCompare, "/bid-comparison"], [f.roster, "/after-hours-vendor-roster"]]],
+    [f.resources, [[f.monthlyReports, "/reports/contract-winners"], [f.contractsReport, "/reports/public-building-contracts"], [f.directories, "/resources/contractor-directories"], [f.bidCompare, "/bid-comparison"], [f.roster, "/after-hours-vendor-roster"], [f.permits, "/permit-history"]]],
     [f.company, [[f.about2, "/about"], [f.advertise, V3H.advertise], [f.spotlight, "/spotlight"], [f.contact, "/contact"], [f.terms, "/terms"], [f.privacy, "/privacy"], [f.corrections, "/corrections"], [f.forumRules, "/forum/rules"]]],
   ] as const;
   return (
@@ -263,6 +316,16 @@ export function V3Footer({ t, lang }: { t: V3ChromeMessages; lang: Locale }) {
 
 /** Page frame for template pages: skip link, chrome, one <main>. */
 export function V3Frame({ t, lang, foundingLeft, joinHref, children }: { t: V3ChromeMessages; lang: Locale; foundingLeft: number | null; joinHref?: string; children: ReactNode }) {
+  const path = usePathname() ?? "/";
+  // Pages already moved into the platform shell bring their own top bar, menu and <main> (see lib/platform/real-pages).
+  if (inPlatformShell(path)) {
+    return (
+      <div className="pmrfp-v3">
+        {children}
+        <V3Footer t={t} lang={lang} />
+      </div>
+    );
+  }
   return (
     <div className="pmrfp-v3">
       <a href="#main" className="v3-skip">{t.skip}</a>

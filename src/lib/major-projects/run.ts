@@ -1,3 +1,7 @@
+import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
+import { vpsAppDatabase } from "@/lib/d1/http-binding";
+import { revalidateTag } from "next/cache";
+import { MAJOR_PROJECTS_TAG } from "@/lib/supabase/public-cache";
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { isServiceConfigured } from "@/lib/supabase/config";
@@ -6,6 +10,7 @@ import { sourcesFor } from "./registry";
 import type { SourceGroup } from "./sources";
 import { refreshLinkGroups } from "./links";
 import { applySync, loadExisting, loadRegionLookup, planSummary, planSync } from "./sync";
+import { feedNote, recordFeedHealth, type FeedRun } from "@/lib/feeds/health";
 
 /**
  * One weekly major-projects import run (Vercel cron), shared by
@@ -31,15 +36,18 @@ export async function runMajorProjectImport(request: Request, group: SourceGroup
   const dry = params.get("dry") === "1";
   const only = params.get("source");
   const service = isServiceConfigured();
-  if (!service && !dry) return NextResponse.json({ skipped: "no service client" });
+  const d1 = isVpsLiveCustomerAuth();
+  if (!service && !d1 && !dry) return NextResponse.json({ skipped: "no service client" });
 
   const today = new Date().toISOString().slice(0, 10);
   const minValue = permitMinValue();
   const fundingMin = fundingMinValue();
-  const supabase = service ? createServiceClient() : null;
-  const regions = supabase ? await loadRegionLookup(supabase) : null;
+  const db = d1 ? vpsAppDatabase() : service ? createServiceClient() : null;
+  const regions = db ? await loadRegionLookup(db) : null;
   const sources = sourcesFor(group, only);
   const report: Record<string, unknown>[] = [];
+  const health: FeedRun[] = [];
+  const job = group === "core" ? "major-projects" : `major-projects/${group}`;
   let failed = 0;
 
   for (const source of sources) {
@@ -50,6 +58,7 @@ export async function runMajorProjectImport(request: Request, group: SourceGroup
     } catch (e) {
       failed++;
       report.push({ source: source.key, error: e instanceof Error ? e.message : String(e) });
+      health.push({ feed: source.key, job, country: "CA", status: "error", note: `fetch failed: ${feedNote(e)}`, ms: Date.now() - started });
       continue;
     }
     const entry: Record<string, unknown> = {
@@ -60,9 +69,9 @@ export async function runMajorProjectImport(request: Request, group: SourceGroup
       withValue: rows.filter((r) => r.estValueCad != null).length,
       ms: Date.now() - started,
     };
-    if (supabase && regions) {
+    if (db && regions) {
       try {
-        const existing = await loadExisting(supabase, source.key);
+        const existing = await loadExisting(db, source.key);
         const plan = planSync({
           source: source.key,
           incoming: rows,
@@ -73,10 +82,19 @@ export async function runMajorProjectImport(request: Request, group: SourceGroup
           provinceRegionId: regions.provinceRegionId,
         });
         Object.assign(entry, planSummary(plan));
-        if (!dry) await applySync(supabase, plan, today);
+        if (!dry) {
+          await applySync(db, plan, today);
+          health.push({
+            feed: source.key, job, country: "CA", status: plan.staleGuardTripped ? "partial" : "ok",
+            seen: rows.length, added: plan.inserts.length, updated: plan.updates.length, removed: plan.stale.length,
+            note: plan.staleGuardTripped ? "feed shrank by half or more: nothing marked stale" : null,
+            ms: Date.now() - started,
+          });
+        }
       } catch (e) {
         failed++;
         entry.error = e instanceof Error ? e.message : String(e);
+        if (!dry) health.push({ feed: source.key, job, country: "CA", status: "error", seen: rows.length, note: `write failed: ${feedNote(e)}`, ms: Date.now() - started });
       }
     }
     if (dry) entry.sample = rows.slice(0, 2).map((r) => ({ name: r.name, city: r.city, value: r.estValueCad, status: r.status, category: r.category }));
@@ -84,15 +102,18 @@ export async function runMajorProjectImport(request: Request, group: SourceGroup
   }
 
   let links: Record<string, unknown> | null = null;
-  if (supabase && !dry && failed < sources.length) {
+  if (db && !dry && failed < sources.length) {
     try {
-      links = await refreshLinkGroups(supabase);
+      links = await refreshLinkGroups(db);
     } catch (e) {
       links = { error: e instanceof Error ? e.message : String(e) };
     }
   }
 
-  return NextResponse.json({ dry, group: only ? null : group, today, minValue, fundingMin, sources: report, links }, { status: failed && failed === sources.length ? 500 : 200 });
+  if (d1 && !dry && failed < sources.length) revalidateTag(MAJOR_PROJECTS_TAG, "max");
+  const recorded = d1 && !dry ? await recordFeedHealth(db, health) : "skipped";
+
+  return NextResponse.json({ dry, group: only ? null : group, today, minValue, fundingMin, sources: report, links, health: recorded }, { status: failed && failed === sources.length ? 500 : 200 });
 }
 
 function countBy<T>(rows: readonly T[], key: (r: T) => string): Record<string, number> {
