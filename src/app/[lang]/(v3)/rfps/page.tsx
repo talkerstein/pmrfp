@@ -3,6 +3,8 @@ import Image from "next/image";
 import { ReferBanner } from "@/components/public/refer-banner";
 import { EmailCapture } from "@/components/public/email-capture";
 import { DigestBand } from "@/components/v3-pages/digest";
+import { AdSlot } from "@/components/ads/ad-slot";
+import { listContext } from "@/lib/ads/context";
 import { PriceLine } from "@/components/v3-pages/price";
 import { SubmitSelect } from "@/components/v3-pages/submit-select";
 import { listRfps, withPublicRfpPhotos } from "@/lib/data/rfps";
@@ -558,6 +560,23 @@ export default async function RfpsPage({
               <>
                 <div className="vp-rows">
                   {pageItems.slice(0, 5).map(row)}
+                  {/* Supplier ad after 5 organic results, only on a one-trade view (lib/ads, off unless PMRFP_ADS_ENABLED). */}
+                  {!showAwarded && pageItems.length > 5 && category && (
+                    <AdSlot
+                      className="v3-tw my-3"
+                      placement="opportunity_list_inline"
+                      context={listContext(
+                        {
+                          trade: category.slug,
+                          country: country === "us" || (country === "all" && market === "US") ? "US" : "CA",
+                          province: region ? (region.province ?? region.name) : null,
+                          organicCount: pageItems.length,
+                          subject: `list:${category.slug}:${region?.slug ?? "all"}:${pageNum}`,
+                        },
+                        { lang },
+                      )}
+                    />
+                  )}
                   <DigestBand
                     t={v.digest}
                     lang={lang}

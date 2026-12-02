@@ -99,3 +99,6 @@ mobile/ios/
 /workers/**/.dev.vars*
 
 /scripts/d1-auth/node_modules/
+
+# Local supplier-ads database (node:sqlite)
+.data/

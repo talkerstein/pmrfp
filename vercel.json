@@ -149,6 +149,14 @@
     {
       "path": "/api/cron/contract-renewals",
       "schedule": "18 13 * * *"
+    },
+    {
+      "path": "/api/cron/ads-maintenance",
+      "schedule": "*/15 * * * *"
+    },
+    {
+      "path": "/api/cron/ads-maintenance/retention",
+      "schedule": "25 9 * * *"
     }
   ]
 }

@@ -7,6 +7,8 @@ import { INTEL_PRODUCT, intelPriceInfo } from "@/lib/intel/pricing";
 import { intelStatusFromStripe } from "@/lib/entitlement/intel";
 import { SPOTLIGHT_PRODUCT, spotlightPrice } from "@/lib/spotlight/config";
 import { d1LegacySeoPrice, d1SubscriptionPlan } from "./d1-prices";
+import { SUPPLIER_AD_PRODUCT } from "@/lib/ads/config";
+import { isSupplierAdEvent } from "@/lib/ads/stripe-events";
 
 /** Sandbox Stripe events delivered through the fixture-only billing Worker. */
 export async function rehearseD1TradeCheckout(
@@ -34,6 +36,10 @@ export async function deliverD1Billing(
   try { event = stripe.webhooks.constructEvent(body, signature, env.STRIPE_WEBHOOK_SECRET); }
   catch { throw new D1ApiError(400, "invalid_signature"); }
   if (event.livemode !== live) throw new D1ApiError(400, "incorrect_stripe_mode");
+  // Supplier ads have their own endpoint (/api/ads/billing/webhook). If this
+  // endpoint also receives their events, acknowledge them untouched so they
+  // are neither applied twice nor retried forever as "unsupported".
+  if (isSupplierAdEvent(event)) return { received: true, applied: false, duplicate: false };
 
   if (live && event.type === "checkout.session.expired") {
     return writeBilling("/v1/billing/expired-checkout", { eventId: event.id }, env, fetcher);
@@ -134,6 +140,7 @@ export async function deliverD1Billing(
   if (!subscriptionId) throw new D1ApiError(400, "invalid_subscription_event");
 
   const sub = await stripe.subscriptions.retrieve(subscriptionId);
+  if (sub.metadata?.product === SUPPLIER_AD_PRODUCT) return { received: true, applied: false, duplicate: false };
   const item = sub.items.data[0];
   const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
   const organizationId = sub.metadata?.organization_id ?? "";

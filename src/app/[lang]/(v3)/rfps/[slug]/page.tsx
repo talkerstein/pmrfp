@@ -43,6 +43,8 @@ import { canonicalProvince } from "@/lib/data/price-benchmarks";
 import { WhoElseBidPanel } from "@/components/intel/who-else-bid";
 import { whoElseBidForBoardSlug } from "@/lib/bid-results/load";
 import { SponsorSlot } from "@/components/sponsors/sponsor-slot";
+import { AdSlot } from "@/components/ads/ad-slot";
+import { opportunityContext } from "@/lib/ads/context";
 import { getSponsorSnapshot } from "@/lib/sponsors/data";
 import { ListingMatches } from "@/components/public/listing-matches";
 import { BidAlertBox } from "@/components/growth/bid-alert-box";
@@ -782,6 +784,15 @@ export default async function RfpDetailPage({
               })}
               {teaser.photoUrls.length > 6 && <p className="more">{plural(teaser.photoUrls.length - 6, t.photos.more)}</p>}
             </div>
+          )}
+
+          {/* Supplier ad after the scope (lib/ads, off unless PMRFP_ADS_ENABLED). Public listing fields only. */}
+          {openListing && (
+            <AdSlot
+              className="v3-tw mt-8"
+              placement="opportunity_detail_supplier"
+              context={opportunityContext(teaser, { country: rfpMarket(teaser), lang, isAward })}
+            />
           )}
 
           {depthTop.length > 0 && <div className="v3-tw mt-8 flex flex-col gap-4" data-depth="top">{depthTop}</div>}

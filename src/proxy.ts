@@ -24,7 +24,7 @@ import { DEFAULT_LOCALE, LOCALE_COOKIE, hasLocale, isEnabledLocale, splitLocale,
 // (components/language-banner).
 
 // Routes outside app/[lang], and public files.
-const PASSTHROUGH = /^\/(api|embed|auth\/callback|go|app|_next)(\/|$)/;
+const PASSTHROUGH = /^\/(api|embed|auth\/callback|go|ads\/go|app|_next)(\/|$)/;
 const PUBLIC_FILE = /\.(?:js|mjs|css|map|json|txt|xml|webmanifest|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|mp4|webm|mp3|wav|pdf)$/i;
 // File-based metadata routes (/en/opengraph-image...) are requested by their internal URL.
 const METADATA_ROUTE = /\/(opengraph-image|twitter-image|icon|apple-icon)(?:[-/]|$)/;
