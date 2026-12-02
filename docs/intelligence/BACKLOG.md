@@ -25,3 +25,25 @@ Rank = value to a paying customer ÷ effort, with what blocks it. Evidence links
 - **Recall at n=100.** Run `bench --n=100` on a fresh seed, in both variants, before quoting a recall figure in sales copy.
 - `toronto.ts` `datastoreAll` (TOBids imports) reads a `success:false` answer as zero rows (verified in code 2026-11-29). An import on such a day would look like "no contracts". Move it to the strict client in `property-intel/toronto/ckan.ts`.
 - `check` samples 3,000 status rows. A full status census needs the 2000-2016 CSV, or many pages.
+
+## Project intelligence: next sources (ranked 2026-12-02)
+
+Ranked by value to a paying member ÷ effort. "Already fetched" means the tender board downloads it today, so the licence and access are settled. Statuses live in `src/lib/project-intel/sources/registry.ts`. Nothing below is collected into project intelligence yet.
+
+| # | Source | Why next | Blocked on | Size |
+|---|---|---|---|---|
+| 1 | **Ship the Toronto slice** (SQL + timer, then flip both sources to "integrated") | Built and tested; earns nothing until live | Dev (D1 tables, timer); Rishon (merge) | S |
+| 2 | **SEAO open contracting data** (Quebec, CC BY 4.0, catalogue-src-024) | Notices, awards and amendments in one feed, so the whole project lifecycle; already fetched weekly | An adapter (field map + French text facts) | M |
+| 3 | **Nova Scotia awards** (Socrata, catalogue-src-017) | Awards already feed the board; adds a second province's buyer history | An adapter | S |
+| 4 | **CanadaBuys notices, awards, contract history** (OGL-Canada, catalogue-src-001/002/003) | The largest Canadian source of federal work | Their robots rule allows only search engines, so files come by admin upload ("manual"); wire the existing upload into project intelligence | M |
+| 5 | **Toronto building permits as a collected source** (not only a live lookup) | Lets every project page show site permits without a paid lookup, and powers trade radar | Storage size decision (D1 via Dev) | M |
+| 6 | **Vancouver, Calgary, Edmonton building permits** (catalogue-src-218/221/223) | Open APIs (OpenDataSoft, Socrata); the same report shape as Toronto | A licence check for each city, then adapters | M each |
+| 7 | **Toronto Community Housing, TDSB, Infrastructure Ontario pipeline** (catalogue-src-056/063/078) | Large property owners with repeat work | Licence, robots and field-rights check; notice pages only, so likely "manual" | M |
+| 8 | **Ottawa, Mississauga, Brampton procurement and development applications** | GTA and Ottawa coverage | Licence, robots and terms check for each; the bids&tenders-hosted ones stay blocked | M each |
+| — | **Blocked, never fetched:** bids&tenders and the Ontario municipalities on it, MERX, Biddingo, Bonfire, BC Bid, Alberta Purchasing Connection, Ontario Tenders Portal | Their terms bar reuse | A written licence from the platform | — |
+
+### Project intelligence: small fixes noted
+
+- About 59 of 813 titles still read like a sentence. The board-title candidate skips `TITLE_NOISE`; route it through the same cleaner.
+- Comparable values use the City's category plus a trade overlap. Add same-division-only as a second view once there is more than one buyer.
+- Follow e-mails are not built. Follows store the last version seen; a daily digest sender goes through the drafts-only rule first.

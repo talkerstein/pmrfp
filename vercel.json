@@ -39,6 +39,10 @@
       "schedule": "45 12 * * *"
     },
     {
+      "path": "/api/cron/project-intel",
+      "schedule": "25 11,23 * * *"
+    },
+    {
       "path": "/api/cron/rfp-alerts",
       "schedule": "0 13 * * *"
     },
