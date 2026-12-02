@@ -19,8 +19,11 @@ const PREVIEW = 3;
  * and no question: the visitor says what they are once, by the door they
  * pick at sign-up. Every number comes from live data, and a zero is left out.
  */
-export function VisitorHome({ countryName, open, companies, winners }: { countryName: string; open: RfpListItem[]; companies: number; winners: number }) {
+const FORM_ROLES = ["trade", "property_manager", "real_estate_agent", "supplier", "general_contractor"] as const;
+
+export function VisitorHome({ countryName, open, companies, winners, regions }: { countryName: string; open: RfpListItem[]; companies: number; winners: number; regions: { slug: string; label: string }[] }) {
   const t = getT("platformGate").home;
+  const f = t.form;
   const lang = getLang();
   const L = (p: string) => localizePath(p, lang);
   const stats = ([[open.length, t.stats.open], [companies, t.stats.companies], [winners, t.stats.winners]] as const).filter(([n]) => n > 0);
@@ -36,17 +39,30 @@ export function VisitorHome({ countryName, open, companies, winners }: { country
           <div className="pf-mo">{fmt(t.eyebrow, { country: countryName })}</div>
           <h1 className="pf-h" style={{ fontSize: 46, lineHeight: 1.04, letterSpacing: -1.6 }}>{t.h1a} <span className="pf-hl">{t.h1b}</span></h1>
           <p className="pf-mu" style={{ margin: 0, fontSize: 18, maxWidth: 560 }}>{fmt(t.sub, { country: countryName })}</p>
-          <div className="pf-wrap" style={{ gap: 14, marginTop: 6 }}>
-            <a href={L(SIGN_UP)} className="pf-btn mint" style={{ minHeight: 54, fontSize: 17, padding: "0 26px" }}>{t.cta}</a>
-            <a href={L("/platform/sign-in")} className="pf-onnavy">{t.signIn}</a>
-          </div>
-          <span className="pf-mu" style={{ fontSize: 13 }}>{t.note}</span>
+          <a href={L("/platform/sign-in")} className="pf-onnavy">{t.signIn}</a>
         </div>
-        <div className="pf-heroart">
-          <i aria-hidden />
-          <Image src={PHOTOS.hvac.src} alt={PHOTOS.hvac.alt} width={136} height={114} className="a" priority />
-          <Image src={PHOTOS.roof.src} alt={PHOTOS.roof.alt} width={150} height={124} className="b" priority />
-        </div>
+        {/* A plain GET to the sign-up page: only the side and the area travel in the link, nothing personal. */}
+        <form action={L(SIGN_UP)} className="pf-vform">
+          <strong className="pf-h md" style={{ fontSize: 22, color: "var(--pf-card)" }}>{f.title}</strong>
+          <fieldset>
+            <legend>{f.role}</legend>
+            {FORM_ROLES.map((r, i) => (
+              <label key={r} className="pf-vopt">
+                <input type="radio" name="role" value={r} defaultChecked={i === 0} />
+                <span>{f.roles[r]}</span>
+              </label>
+            ))}
+          </fieldset>
+          <label className="pf-stack" style={{ gap: 6 }}>
+            <span className="pf-vlabel">{f.region}</span>
+            <select name="region" className="pf-input" defaultValue="">
+              <option value="">{fmt(f.all, { country: countryName })}</option>
+              {regions.map((r) => <option key={r.slug} value={r.slug}>{r.label}</option>)}
+            </select>
+          </label>
+          <button type="submit" className="pf-btn mint" style={{ minHeight: 54, fontSize: 17 }}>{f.submit}</button>
+          <span style={{ fontSize: 13, color: "var(--pf-meta)" }}>{f.note}</span>
+        </form>
         {stats.length > 1 && (
           <dl className="pf-vstats">
             {stats.map(([n, label]) => (

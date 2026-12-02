@@ -341,3 +341,20 @@
   .pf-wall-card { padding: 20px; }
 }
 .pf-side { max-height: calc(100vh - var(--pf-bar-h) - 40px); overflow-y: auto; scrollbar-width: thin; padding-bottom: 8px; }
+.pf-vform { flex: 0 1 380px; min-width: min(100%, 300px); display: flex; flex-direction: column; gap: 14px; padding: 24px; border-radius: 22px; background: #fff; color: var(--pf-card); box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28); }
+.pf-vform fieldset { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.pf-vform legend, .pf-vlabel { padding: 0; margin-bottom: 6px; font-family: var(--pf-fm); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pf-meta); }
+.pf-vlabel { margin-bottom: 0; }
+.pf-vopt { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 1.5px solid var(--pf-line); border-radius: 12px; font-weight: 700; cursor: pointer; }
+.pf-vopt:has(input:checked) { border-color: var(--pf-card); background: var(--pf-mint-soft); }
+.pf-vopt input { accent-color: var(--pf-card); width: 18px; height: 18px; margin: 0; }
+.pf-vform fieldset { display: grid; grid-template-columns: 1fr 1fr; }
+.pf-vform legend { grid-column: 1 / -1; }
+.pf-vopt { min-height: 42px; padding: 0 10px; font-size: 14px; line-height: 1.15; }
+.pf-vopt:first-of-type { grid-column: 1 / -1; }
+@media (max-width: 720px) {
+  .pf .pf-vhero h1.pf-h { font-size: 30px !important; }
+  .pf-vhero > .pf-stack > p { display: none; }
+  .pf-vhero { gap: 18px; }
+  .pf-vform { padding: 18px; gap: 12px; flex: 1 1 100%; }
+}
