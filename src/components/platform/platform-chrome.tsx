@@ -13,7 +13,7 @@ import { useLanguageLinks } from "@/components/language-switcher";
 import { setMarket, useVisitorMarket } from "@/components/geo/use-visitor-market";
 import { localizePath, type Locale } from "@/i18n/config";
 import { useLocalePath, useT } from "@/i18n/provider";
-import { NAV_ICON_PATH, PLATFORM_HOME, type NavIcon } from "@/lib/platform/nav";
+import { NAV_ICON_PATH, PLATFORM_HOME, SECTION_ROOTS, type NavIcon } from "@/lib/platform/nav";
 import { inPlatformShell, isFocusPage } from "@/lib/platform/real-pages";
 
 export interface ChromeLink {
@@ -84,7 +84,7 @@ function useCurrent() {
   const path = useLocalePath();
   return (href: string) => {
     const bare = href.split("?")[0];
-    return path === bare || (bare !== "/platform" && path.startsWith(`${bare}/`)) ? ("page" as const) : undefined;
+    return path === bare || (!SECTION_ROOTS.has(bare) && path.startsWith(`${bare}/`)) ? ("page" as const) : undefined;
   };
 }
 
@@ -193,7 +193,7 @@ export function CachedFrame({ top, side, tabs, children }: { top: ReactNode; sid
   );
 }
 
-export function PlatformSideNav({ label, note, groups: given, lang, lockedLabel, join: joinCard, probe = false }: { label: string; note: string; groups: ChromeGroup[]; lang: Locale; lockedLabel: string; join: { title: string; body: string; cta: string; href: string } | null; probe?: boolean }) {
+export function PlatformSideNav({ label, note, groups: given, lang, lockedLabel, join: joinCard, probe = false, foot }: { label: string; note: string; groups: ChromeGroup[]; lang: Locale; lockedLabel: string; join: { title: string; body: string; cta: string; href: string } | null; probe?: boolean; foot?: ReactNode }) {
   const cur = useCurrent();
   // On a cached page the menu arrives in its signed-out form; a member gets the real links back.
   const member = useSignedIn(false, probe);
@@ -220,9 +220,10 @@ export function PlatformSideNav({ label, note, groups: given, lang, lockedLabel,
           <span>{join.body}</span>
           <a href={localizePath(join.href, lang)} className="pf-btn mint sm">{join.cta}</a>
         </div>
-      ) : (
+      ) : note ? (
         <div className="pf-side-note">{note}</div>
-      )}
+      ) : null}
+      {foot}
     </nav>
   );
 }

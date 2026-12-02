@@ -1,0 +1,83 @@
+/*
+ * The dashboards inside the platform frame (components/dashboard/dashboard-shell).
+ * The pages themselves are built with the site's Tailwind kit; these rules give
+ * that kit the platform's type, radius and colour without rewriting each page.
+ * Unlayered on purpose: they sit above Tailwind's utility layer.
+ */
+
+/* The platform styles every link indigo. Dashboard links and link-buttons keep their own colours. */
+.pf.dash .dash-main a,
+.pf.dash .dash-main a:hover { color: revert-layer; }
+
+.pf.dash .dash-main { display: block; padding-bottom: 32px; }
+.pf.dash .pf-frame { max-width: 1480px; }
+.pf.dash .pf-side { flex-basis: 236px; }
+.pf.dash .pf-side .pf-tag { margin-left: auto; background: var(--pf-mint); color: var(--pf-card); font-family: var(--pf-fp); font-weight: 700; }
+
+/* Side menu foot: install card and sign out. */
+.pf.dash .dash-install { margin-top: 16px; }
+.dash-out { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--pf-line); }
+.dash-out button { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 12px; border: 0; border-radius: 14px; background: transparent; color: var(--pf-meta); font: inherit; font-weight: 700; cursor: pointer; }
+.dash-out button:hover { background: var(--pf-line-soft); color: var(--pf-card); }
+.dash-phone-only { display: none; }
+@media (max-width: 899px) {
+  .dash-phone-only { display: block; }
+  .dash-phone-out { margin-top: 32px; }
+  .dash-phone-out .dash-out { border-top: 0; padding-top: 0; }
+}
+
+/* Type: Poppins headings, no mono anywhere. */
+.pf.dash .dash-main h1 { font-family: var(--pf-fp); font-weight: 700; font-size: 30px; line-height: 1.12; letter-spacing: -0.8px; color: var(--pf-card); text-wrap: balance; }
+.pf.dash .dash-main h2 { font-family: var(--pf-fp); font-weight: 700; letter-spacing: -0.3px; color: var(--pf-card); }
+.pf.dash .dash-main h3 { font-family: var(--pf-fp); font-weight: 700; color: var(--pf-card); }
+.pf.dash .eyebrow { font-family: var(--pf-fp); font-weight: 700; font-size: 11.5px; letter-spacing: 0.08em; }
+.pf.dash .font-mono { font-family: var(--pf-fp); }
+@media (max-width: 640px) {
+  .pf.dash .dash-main h1 { font-size: 25px; letter-spacing: -0.6px; }
+}
+
+/* Cards: rounder, crisper edge, a little lift. */
+.pf.dash .dash-main .rounded-lg.border,
+.pf.dash .dash-main .rounded-xl.border,
+.pf.dash .dash-main .rounded-md.border.bg-card,
+.pf.dash .dash-main [data-slot="card"] {
+  border-radius: 18px;
+  border-color: var(--pf-line);
+  box-shadow: 0 1px 2px rgba(22, 24, 52, 0.04), 0 8px 24px rgba(22, 24, 52, 0.04);
+}
+.pf.dash .dash-main a > .rounded-lg.border:hover,
+.pf.dash .dash-main a.rounded-lg.border:hover,
+.pf.dash .dash-main a.rounded-xl.border:hover { border-color: var(--pf-card); }
+
+/* Buttons: bold labels. */
+.pf.dash .dash-main [data-slot="button"] { font-weight: 700; }
+
+/* Form fields: 44px targets, 16px text (no zoom on phones), rounded like set-up. */
+.pf.dash .dash-main [data-slot="input"],
+.pf.dash .dash-main [data-slot="select-trigger"],
+.pf.dash .dash-main select {
+  min-height: 44px;
+  border-radius: 12px;
+  border-color: var(--pf-line);
+  font-size: 16px;
+}
+.pf.dash .dash-main [data-slot="textarea"], .pf.dash .dash-main textarea { border-radius: 12px; border-color: var(--pf-line); font-size: 16px; }
+.pf.dash .dash-main [data-slot="input"]:focus-visible,
+.pf.dash .dash-main [data-slot="textarea"]:focus-visible,
+.pf.dash .dash-main select:focus-visible { outline: 3px solid var(--pf-mint); outline-offset: 1px; border-color: var(--pf-card); }
+
+/* Tables: quiet header, roomy rows. */
+.pf.dash .dash-main table thead th { font-family: var(--pf-fp); font-weight: 700; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--pf-meta); }
+.pf.dash .dash-main table tbody tr:hover { background: var(--pf-ground); }
+
+/* Tabs inside a page (shadcn Tabs): pill style. */
+.pf.dash .dash-main [data-slot="tabs-list"] { border-radius: 999px; padding: 4px; background: var(--pf-chip); }
+.pf.dash .dash-main [data-slot="tabs-trigger"] { border-radius: 999px; font-weight: 700; }
+.pf.dash .dash-main [data-slot="tabs-trigger"][data-state="active"],
+.pf.dash .dash-main [data-slot="tabs-trigger"][aria-selected="true"] { background: var(--pf-card); color: #fff; }
+
+/* Badges. */
+.pf.dash .dash-main [data-slot="badge"] { font-weight: 700; }
+
+/* The admin area has a long menu: keep it compact. */
+.pf.dash .pf-side a { min-height: 40px; }
