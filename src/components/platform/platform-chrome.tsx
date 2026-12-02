@@ -6,7 +6,7 @@
  * menu. Strings arrive as props from the server shell, so no client
  * namespace is needed.
  */
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { LogoMark } from "@/components/logo";
 import { useLanguageLinks } from "@/components/language-switcher";
@@ -22,6 +22,8 @@ export interface ChromeLink {
   icon?: NavIcon;
   /** Members only: shown with a lock to a signed-out visitor. */
   locked?: boolean;
+  /** Where a locked link goes once the viewer turns out to be signed in. */
+  memberHref?: string;
   /** A small label after the name, e.g. "Preview". */
   tag?: string;
 }
@@ -46,6 +48,28 @@ export interface ChromeText {
   openMenu: string;
   closeMenu: string;
   freeNote: string;
+}
+
+let mePromise: Promise<boolean> | null = null;
+
+/**
+ * Whether the viewer is signed in. Pages rendered per visit already know
+ * (`known`); cached pages ask /api/me once per page load (`probe`), so a
+ * member never sees the signed-out menu for longer than that request.
+ */
+function useSignedIn(known: boolean, probe: boolean): boolean {
+  const [member, setMember] = useState(false);
+  useEffect(() => {
+    if (known || !probe) return;
+    let live = true;
+    mePromise ??= fetch("/api/me", { credentials: "same-origin", cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { signedIn: false }))
+      .then((d: { signedIn?: boolean }) => d.signedIn === true)
+      .catch(() => false);
+    void mePromise.then((v) => { if (live && v) setMember(true); });
+    return () => { live = false; };
+  }, [known, probe]);
+  return known || member;
 }
 
 export function PfIcon({ name, size = 20 }: { name: NavIcon; size?: number }) {
@@ -96,7 +120,8 @@ function MarketSwitch({ label }: { label: string }) {
   );
 }
 
-export function PlatformHeader({ t, lang, menu, signedIn, accountLabel }: { t: ChromeText; lang: Locale; menu: ChromeLink[]; signedIn: boolean; accountLabel: string }) {
+export function PlatformHeader({ t, lang, menu, signedIn: known, accountLabel, probe = false }: { t: ChromeText; lang: Locale; menu: ChromeLink[]; signedIn: boolean; accountLabel: string; probe?: boolean }) {
+  const signedIn = useSignedIn(known, probe);
   // The phone menu is open only on the page it was opened on, so it closes on navigation.
   const path = useLocalePath();
   const [openAt, setOpenAt] = useState<string | null>(null);
@@ -168,8 +193,12 @@ export function CachedFrame({ top, side, tabs, children }: { top: ReactNode; sid
   );
 }
 
-export function PlatformSideNav({ label, note, groups, lang, lockedLabel, join }: { label: string; note: string; groups: ChromeGroup[]; lang: Locale; lockedLabel: string; join: { title: string; body: string; cta: string; href: string } | null }) {
+export function PlatformSideNav({ label, note, groups: given, lang, lockedLabel, join: joinCard, probe = false }: { label: string; note: string; groups: ChromeGroup[]; lang: Locale; lockedLabel: string; join: { title: string; body: string; cta: string; href: string } | null; probe?: boolean }) {
   const cur = useCurrent();
+  // On a cached page the menu arrives in its signed-out form; a member gets the real links back.
+  const member = useSignedIn(false, probe);
+  const groups = member ? given.map((g) => ({ ...g, items: g.items.map((n) => (n.locked && n.memberHref ? { ...n, href: n.memberHref, locked: false } : n)) })) : given;
+  const join = member ? null : joinCard;
   return (
     <nav aria-label={label} className="pf-side">
       {groups.map((g, i) => (

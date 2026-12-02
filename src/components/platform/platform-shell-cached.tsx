@@ -16,7 +16,7 @@ export function shellChrome(lang: Locale, kind: RoleKind, signedIn: boolean) {
   const g = getDictionary(lang).platformGate.nav;
   // A signed-out visitor sees the member pages in the menu, locked, and the link goes to sign-up.
   const link = (href: string, icon: ChromeLink["icon"], label: string, tag?: string): ChromeLink =>
-    !signedIn && MEMBER_ONLY.has(href) ? { href: SIGN_UP, icon, label, locked: true } : { href, icon, label, tag };
+    !signedIn && MEMBER_ONLY.has(href) ? { href: SIGN_UP, icon, label, locked: true, memberHref: href } : { href, icon, label, tag };
   const side: ChromeGroup[] = [
     { items: PLATFORM_NAV[kind].map((n) => link(n.href, n.icon, t.nav[n.key])) },
     ...PLATFORM_MORE.map((m) => ({ title: g.groups[m.group], items: m.items.map((n) => link(n.href, n.icon, g[n.key], m.group === "soon" ? g.preview : undefined)) })),
@@ -44,14 +44,15 @@ export function shellChrome(lang: Locale, kind: RoleKind, signedIn: boolean) {
 /**
  * The shell for pages that are built once and served to everyone. Nothing
  * about the visitor is read (no session, no country), so the page stays
- * cacheable: it shows the signed-out menu and no ticker.
+ * cacheable. The menu is built signed-out and the browser asks /api/me once to
+ * give a member their own menu back; there is no ticker.
  */
 export function CachedPlatformShell({ lang, children }: { lang: Locale; children: ReactNode }) {
   const { t, g, side, tabs, menu, join } = shellChrome(lang, "work", false);
   return (
     <CachedFrame
-      top={<PlatformHeader t={t.shell} lang={lang} menu={menu} signedIn={false} accountLabel={t.menu.account} />}
-      side={<PlatformSideNav label={t.shell.platformNav} note={t.shell.freeNote} groups={side} lang={lang} lockedLabel={g.locked} join={join} />}
+      top={<PlatformHeader t={t.shell} lang={lang} menu={menu} signedIn={false} accountLabel={t.menu.account} probe />}
+      side={<PlatformSideNav label={t.shell.platformNav} note={t.shell.freeNote} groups={side} lang={lang} lockedLabel={g.locked} join={join} probe />}
       tabs={<PlatformTabBar label={t.shell.mainNav} items={tabs} lang={lang} />}
     >
       {children}
