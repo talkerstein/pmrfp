@@ -57,6 +57,11 @@ export interface RfpPostDefaults {
   /** Re-tendering a service contract (lib/contracts): posting links the new RFP to it. */
   contractId?: string;
   retenderNotice?: string;
+  /** Carried over by "Post again" (lib/pm-jobs/post-again). */
+  contactName?: string;
+  contactEmail?: string;
+  contactPhone?: string;
+  contactVisibility?: string;
 }
 
 /** Same key the RFP Writer saves to (components/rfp-writer/wizard.tsx). */
@@ -220,16 +225,16 @@ export function RfpPostForm({
 
       <Section title={t.sections.contact}>
         <Field label={t.visibility} req>
-          <select name="contactVisibility" defaultValue="pmrfp_mediated" className="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm">
+          <select name="contactVisibility" defaultValue={defaults?.contactVisibility ?? "pmrfp_mediated"} className="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm">
             <option value="public_contact">{t.visibilityPublic}</option>
             <option value="pmrfp_mediated">{t.visibilityMediated}</option>
             <option value="anonymous_until_interest_approved">{t.visibilityAnonymous}</option>
           </select>
         </Field>
         <div className="grid gap-4 sm:grid-cols-3">
-          <Field label={t.contactName}><Input name="contactName" /></Field>
-          <Field label={t.contactEmail}><Input name="contactEmail" type="email" /></Field>
-          <Field label={t.contactPhone}><Input name="contactPhone" /></Field>
+          <Field label={t.contactName}><Input name="contactName" defaultValue={defaults?.contactName ?? ""} /></Field>
+          <Field label={t.contactEmail}><Input name="contactEmail" type="email" defaultValue={defaults?.contactEmail ?? ""} /></Field>
+          <Field label={t.contactPhone}><Input name="contactPhone" defaultValue={defaults?.contactPhone ?? ""} /></Field>
         </div>
       </Section>
 
