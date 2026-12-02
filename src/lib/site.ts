@@ -168,6 +168,7 @@ export const ADMIN_NAV = [
   { href: "/admin/blocked-domains", label: "Blocked Domains" },
   { href: "/admin/weekly-email", label: "Weekly Email" },
   { href: "/admin/lifecycle", label: "Lifecycle Emails" },
+  { href: "/admin/signup-recovery", label: "Sign-up Recovery" },
   { href: "/admin/forum", label: "Forum" },
   { href: "/admin/karma", label: "Reputation" },
   { href: "/admin/marketplace", label: "Marketplace" },

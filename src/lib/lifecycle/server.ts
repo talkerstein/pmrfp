@@ -517,6 +517,8 @@ export interface StalledSignup {
   province: string | null;
   /** Rescue emails recorded for them (sent / skipped / failed). */
   rescueSends: { step: StepId; status: string; sentAt: string }[];
+  /** Their latest tracked onboarding step (onboarding_steps.last_at). Null: none tracked. */
+  lastStepAt: string | null;
 }
 
 interface AuthInfo {
@@ -609,8 +611,8 @@ export async function loadStalled(
       (c, legacy) => legacy.from("lifecycle_sends").select("user_id,step,status,sent_at").in("user_id", c)),
     readByIds<{ user_id: string; lang: string | null; country: string | null }>(db, ids, `SELECT user_id,lang,country FROM signup_attribution WHERE user_id ${inList}`,
       (c, legacy) => legacy.from("signup_attribution").select("user_id,lang,country").in("user_id", c)),
-    readByIds<{ user_id: string; step: string; detail: string | null }>(db, ids, `SELECT user_id,step,detail FROM onboarding_steps WHERE user_id ${inList}`,
-      (c, legacy) => legacy.from("onboarding_steps").select("user_id,step,detail").in("user_id", c)),
+    readByIds<{ user_id: string; step: string; detail: string | null; last_at: string | null }>(db, ids, `SELECT user_id,step,detail,last_at FROM onboarding_steps WHERE user_id ${inList}`,
+      (c, legacy) => legacy.from("onboarding_steps").select("user_id,step,detail,last_at").in("user_id", c)),
     readByIds<{ email_key: string }>(db, emails, `SELECT email_key FROM email_suppressions WHERE email_key ${inList}`,
       (c, legacy) => legacy.from("email_suppressions").select("email_key").in("email_key", c)),
     readByIds<{ email_key: string; status: string; last_sent_at: string | null }>(db, emails, `SELECT email_key,status,last_sent_at FROM digest_subscribers WHERE email_key ${inList}`,
@@ -627,11 +629,14 @@ export async function loadStalled(
   const digestBy = new Map(digest.rows.map((d) => [d.email_key, d]));
   const stepsBy = new Map<string, Set<string>>();
   const errorBy = new Map<string, string>();
+  const lastStepBy = new Map<string, number>();
   // A missing onboarding_steps table (migration not run yet) = nothing tracked.
   for (const s of steps.error ? [] : steps.rows) {
     if (!stepsBy.has(s.user_id)) stepsBy.set(s.user_id, new Set());
     stepsBy.get(s.user_id)!.add(s.step);
     if (s.step === "form_error" && s.detail) errorBy.set(s.user_id, s.detail);
+    const at = s.last_at ? Date.parse(s.last_at) : NaN;
+    if (Number.isFinite(at) && at > (lastStepBy.get(s.user_id) ?? 0)) lastStepBy.set(s.user_id, at);
   }
   const sendsBy = new Map<string, { step: StepId; status: string; sentAt: string }[]>();
   for (const s of sends.rows) {
@@ -690,6 +695,7 @@ export async function loadStalled(
       orgKind: typeof meta.org_kind === "string" ? meta.org_kind : null,
       province,
       rescueSends: userSends.filter((s) => (RESCUE_STEPS as readonly string[]).includes(s.step)),
+      lastStepAt: lastStepBy.has(p.id) ? new Date(lastStepBy.get(p.id)!).toISOString() : null,
     });
   }
   return { stalled, error: null };
@@ -769,6 +775,8 @@ export interface StalledRow {
   stage: Stage;
   stageLabel: string;
   stageDetail: string | null;
+  /** When they last did anything in onboarding: the latest tracked step, else the email confirmation. Null: neither. */
+  stoppedAt: string | null;
   rescueSent: StepId[];
   /** What the rescue track would do now (dry). */
   next: string;
@@ -802,6 +810,7 @@ export async function listStalledSignups(now: Date = new Date()): Promise<{ rows
       stage: s.stage,
       stageLabel: STAGE_LABEL[s.stage],
       stageDetail: s.stageDetail,
+      stoppedAt: s.lastStepAt ?? s.confirmedAt,
       rescueSent: s.rescueSends.filter((x) => x.status === "sent").map((x) => x.step),
       next,
       manual: manualOutreach({ email: s.email, firstName: s.firstName, company: s.prefs.company, role: s.role }),
