@@ -6,7 +6,7 @@
 .v3p {
   --fp: var(--font-poppins), Poppins, sans-serif;
   --fl: var(--font-lato), Lato, system-ui, sans-serif;
-  --fm: var(--font-plex-mono), "IBM Plex Mono", monospace;
+  --fm: var(--font-poppins), Poppins, sans-serif;
   --ink: #1B1D3A; --navy: #282B59; --mint: #91F2CF; --sub: #4B4F6B; --rule: #E3E4EE; --line: #D5D7E6; --soft: #F5F5FA;
   display: block; outline: none; background: #FFFFFF; color: var(--ink); font-family: var(--fl); font-size: 16px; line-height: 1.5;
 }
