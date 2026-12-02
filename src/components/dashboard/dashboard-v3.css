@@ -81,3 +81,46 @@
 
 /* The admin area has a long menu: keep it compact. */
 .pf.dash .pf-side a { min-height: 40px; }
+
+/* ------------------------------------------------------------ dashboard home hero (dash-hero.tsx) */
+.dash-hero { position: relative; overflow: hidden; margin-bottom: 20px; padding: 28px; border-radius: 24px; background: var(--pf-navy); color: #fff; }
+.dash-hero::after { content: ""; position: absolute; right: -120px; top: -140px; width: 360px; height: 360px; border-radius: 50%; background: radial-gradient(circle, rgba(145, 242, 207, 0.22), transparent 65%); pointer-events: none; }
+.dash-hero-top { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px; }
+.dash-hero-copy { min-width: 0; flex: 1 1 380px; }
+.dash-hero-eyebrow { margin: 0 0 8px; font-family: var(--pf-fp); font-weight: 700; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pf-mint); }
+.pf.dash .dash-main .dash-hero h1 { margin: 0; color: #fff; font-size: 34px; letter-spacing: -1px; }
+.dash-hero-sub { margin: 8px 0 0; color: var(--pf-lav); max-width: 60ch; }
+.dash-hero-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.pf.dash .dash-main a.dash-hero-go { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 24px; border-radius: 999px; background: var(--pf-mint); color: var(--pf-card); font-weight: 700; font-size: 16px; text-decoration: none; box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35); transition: transform 0.12s ease, box-shadow 0.12s ease; }
+.pf.dash .dash-main a.dash-hero-go:hover { transform: translateY(-1px); color: var(--pf-card); }
+.pf.dash .dash-main a.dash-hero-go:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
+.pf.dash .dash-main a.dash-hero-alt { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.dash-hero-stats { position: relative; z-index: 1; margin: 22px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 10px; }
+.dash-stat { display: flex; flex-direction: column; gap: 4px; min-height: 96px; padding: 14px 16px; border-radius: 16px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--pf-rule-navy); text-decoration: none; animation: dash-rise 0.45s ease both; }
+.dash-stat:nth-child(2) { animation-delay: 0.06s; }
+.dash-stat:nth-child(3) { animation-delay: 0.12s; }
+.dash-stat:nth-child(4) { animation-delay: 0.18s; }
+.dash-stat:nth-child(5) { animation-delay: 0.24s; }
+.pf.dash .dash-main a.dash-stat:hover { background: rgba(145, 242, 207, 0.1); border-color: var(--pf-mint); }
+.dash-stat dt { margin: 0; font-family: var(--pf-fp); font-weight: 700; font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pf-lav); }
+.dash-stat dd { margin: 0; font-family: var(--pf-fp); font-weight: 700; font-size: 26px; line-height: 1.1; letter-spacing: -0.5px; color: var(--pf-mint); overflow-wrap: anywhere; }
+.dash-stat dd.h { font-family: var(--pf-fl); font-weight: 400; font-size: 13px; letter-spacing: 0; color: var(--pf-lav); }
+@keyframes dash-rise { from { transform: translateY(8px); } to { transform: none; } }
+@media (max-width: 640px) {
+  .dash-hero { padding: 20px 18px; border-radius: 20px; }
+  .pf.dash .dash-main .dash-hero h1 { font-size: 26px; letter-spacing: -0.7px; }
+  .dash-hero-acts, .pf.dash .dash-main a.dash-hero-go { width: 100%; justify-content: center; }
+  .dash-hero-stats { grid-template-columns: 1fr 1fr; }
+  .dash-stat { min-height: 84px; padding: 12px; }
+  .dash-stat dd { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { .dash-stat { animation: none; } }
+
+/* Sections under the hero. */
+.dash-section { margin: 24px 0; }
+.dash-section-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; }
+.pf.dash .dash-main .dash-section-head h2 { margin: 0; font-size: 20px; }
+.dash-section-head p { margin: 4px 0 0; font-size: 14px; color: var(--pf-meta); }
+.pf.dash .dash-main a.dash-section-all { font-weight: 700; color: var(--pf-indigo); text-decoration: none; }
+.pf.dash .dash-main a.dash-section-all:hover { text-decoration: underline; }
+.dash-opps { display: flex; flex-direction: column; gap: 10px; }

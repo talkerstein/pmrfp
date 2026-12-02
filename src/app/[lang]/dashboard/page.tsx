@@ -9,7 +9,9 @@ import { listRfps } from "@/lib/data/rfps";
 import { getCategories } from "@/lib/data/taxonomy";
 import { HUB_DAYS, filterWins, hubWins } from "@/lib/gc/hub";
 import { torontoToday } from "@/lib/data/monthly-winners-load";
-import { StatCard, PageHeader, DemoBanner } from "@/components/dashboard/stat-card";
+import { DemoBanner } from "@/components/dashboard/stat-card";
+import { DashHero, DashSection } from "@/components/dashboard/dash-hero";
+import { OpportunityCard } from "@/components/platform/opportunity-card";
 import { ActivateButton } from "@/components/dashboard/billing-actions";
 import { ListingStatusBanner } from "@/components/dashboard/listing-status-banner";
 import { ProfileCompletionCard } from "@/components/dashboard/profile-completion-card";
@@ -86,6 +88,12 @@ export default async function TradeDashboardHome({
   const ledgerSince = ledgerStart(session.trial?.status === "active" ? session.trial.startedAt : null);
   const ledger = !demo && session.hasTradeAccess ? await loadTrialUsage(session.userId, org?.id ?? null, ledgerSince) : null;
   const matchingRfps = rfps.filter((r) => r.status === "open").length;
+  // The three open tenders in this country that close next (today's date or later).
+  const today = new Date().toISOString().slice(0, 10);
+  const closing = rfps
+    .filter((r) => r.status === "open" && r.deadline && r.deadline.slice(0, 10) >= today)
+    .sort((a, b) => (a.deadline ?? "").localeCompare(b.deadline ?? ""))
+    .slice(0, 3);
   const activity = demo ? { saved: 0, interests: 0 } : isVpsLiveCustomerAuth() ? await Promise.all([
     loadSavedRfpTitles(session.userId).then(rows => rows.length).catch(() => null),
     countVpsTradeInterests(session).catch(() => null),
@@ -108,9 +116,24 @@ export default async function TradeDashboardHome({
   return (
     <div>
       {demo && <DemoBanner />}
-      <PageHeader
+      <DashHero
+        eyebrow={t.heroEyebrow}
         title={org?.name ? fmt(t.welcomeName, { name: org.name }) : t.welcome}
-        description={t.description}
+        sub={t.heroSub}
+        cta={{ href: "/dashboard/rfps", label: t.seeTenders }}
+        secondary={org?.profile_status === "approved" && org.slug ? { href: `/directory/${org.slug}`, label: t.viewListing } : undefined}
+        stats={[
+          { label: t.matching, value: formatNumber(matchingRfps, lang), hint: t.openOpps, href: "/dashboard/rfps" },
+          // Real counts or no tile: a number that never moves teaches people to stop looking.
+          ...(activity.saved != null ? [{ label: t.saved, value: formatNumber(activity.saved, lang), href: "/dashboard/saved-rfps" }] : []),
+          ...(activity.interests != null ? [{ label: t.interests, value: formatNumber(activity.interests, lang), href: "/dashboard/interests" }] : []),
+          {
+            label: t.subscription,
+            value: onTrial ? tl.label : session.hasTradeAccess ? "Pro" : t.free,
+            hint: onTrial ? plural(session.trial!.daysLeft, tl.active) : session.hasTradeAccess ? t.fullAccess : t.upgradeHint,
+            href: "/dashboard/billing",
+          },
+        ]}
       />
 
       {!demo && <ListingStatusBanner status={org?.profile_status} name={org?.name} slug={org?.slug} welcome={sp?.welcome === "1"} />}
@@ -137,20 +160,13 @@ export default async function TradeDashboardHome({
 
       {!demo && <ReputationCard orgId={org?.id} audience="trade" />}
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <StatCard
-          label={t.subscription}
-          value={onTrial ? tl.label : session.hasTradeAccess ? t.proActive : t.free}
-          hint={onTrial ? plural(session.trial!.daysLeft, tl.active) : session.hasTradeAccess ? t.fullAccess : t.upgradeHint}
-          href="/dashboard/billing"
-        />
-        <StatCard label={t.matching} value={matchingRfps} hint={t.openOpps} href="/dashboard/rfps" />
-        {/* Real counts or no card: a number that never moves teaches people to stop looking. */}
-        {activity.saved != null && <StatCard label={t.saved} value={activity.saved} href="/dashboard/saved-rfps" />}
-        {activity.interests != null && <StatCard label={t.interests} value={activity.interests} href="/dashboard/interests" />}
-        {/* Profile views are not counted anywhere yet, so the card only exists in the demo. */}
-        {demo && <StatCard label={t.views} value={42} hint={t.last30} />}
-      </div>
+      {closing.length > 0 && (
+        <DashSection title={t.closingTitle} sub={t.closingSub} all={{ href: "/dashboard/rfps", label: t.closingAll }}>
+          <div className="dash-opps">
+            {closing.map((r) => <OpportunityCard key={r.slug} item={r} />)}
+          </div>
+        </DashSection>
+      )}
 
       {recentWins.n > 0 && (
         <Link

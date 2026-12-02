@@ -1,12 +1,13 @@
 import { redirect } from "next/navigation";
 import Link from "@/i18n/link";
-import { FileText, ArrowRight, Users } from "lucide-react";
+import { ArrowRight, Users } from "lucide-react";
 import { requireRole, isDemoMode } from "@/lib/access/access";
 import { JoinRequestsCard } from "@/components/dashboard/join-requests-card";
 import { createClient } from "@/lib/supabase/server";
 import { vpsAppDatabase } from "@/lib/d1/http-binding";
 import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
-import { StatCard, PageHeader, DemoBanner } from "@/components/dashboard/stat-card";
+import { DemoBanner } from "@/components/dashboard/stat-card";
+import { DashHero } from "@/components/dashboard/dash-hero";
 import { buttonVariants } from "@/components/ui/button";
 import { gcFormPath } from "@/lib/gc/packages";
 import { getMyTrustedList } from "@/lib/trusted/data";
@@ -16,7 +17,7 @@ import type { Metadata } from "next";
 import { getLang, getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
 import { hasLocale, localizePath } from "@/i18n/config";
-import { plural } from "@/i18n/format";
+import { fmt, plural } from "@/i18n/format";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -38,6 +39,7 @@ export default async function PmDashboardHome({
   if (!demo && !session.profile.onboarding_completed && !session.organization) redirect(localizePath("/onboarding", getLang()));
   const sp = await searchParams;
   const nav = getT("dash").shell.nav;
+  const home = getT("dash").home;
   // General contractors share this dashboard; they post sub-trade packages.
   const gc = session.organization?.organization_type === "builder";
   const realtor = session.profile.primary_role === "real_estate_agent";
@@ -83,9 +85,18 @@ export default async function PmDashboardHome({
   return (
     <div>
       {demo && <DemoBanner />}
-      <PageHeader
-        title={gc ? t.titleGc : t.title}
-        description={gc ? t.descriptionGc : t.description}
+      <DashHero
+        eyebrow={gc ? t.titleGc : t.title}
+        title={session.organization?.name ? fmt(home.welcomeName, { name: session.organization.name }) : home.welcome}
+        sub={gc ? t.post.bodyGc : t.post.body}
+        cta={{ href: gc ? gcFormPath() : "/pm-dashboard/rfps/new", label: gc ? t.post.ctaGc : t.post.cta }}
+        secondary={{ href: "/directory", label: getT("platform").nav.findContractors }}
+        stats={[
+          { label: t.stats.active, value: activeRfps, href: "/pm-dashboard/rfps" },
+          { label: t.stats.pending, value: pendingReview, href: "/pm-dashboard/rfps" },
+          { label: t.stats.interested, value: interestedVendors, href: "/pm-dashboard/rfps" },
+          { label: t.stats.trusted, value: trusted?.trades.length ?? 0, href: "/pm-dashboard/saved-vendors" },
+        ]}
       />
 
       {!demo && sp?.welcome === "1" && (
@@ -96,13 +107,6 @@ export default async function PmDashboardHome({
       )}
 
       {!demo && <JoinRequestsCard session={session} back="/pm-dashboard" flash={sp?.join} />}
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label={t.stats.active} value={activeRfps} href="/pm-dashboard/rfps" />
-        <StatCard label={t.stats.pending} value={pendingReview} href="/pm-dashboard/rfps" />
-        <StatCard label={t.stats.interested} value={interestedVendors} href="/pm-dashboard/rfps" />
-        <StatCard label={t.stats.trusted} value={trusted?.trades.length ?? 0} href="/pm-dashboard/saved-vendors" />
-      </div>
 
       {!demo && <RecentUpdates userId={session.userId} types={POSTER_NOTICE_TYPES} />}
 
@@ -133,20 +137,6 @@ export default async function PmDashboardHome({
         </div>
       )}
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-teal-300 bg-teal-50/60 p-6">
-        <div className="flex items-start gap-3">
-          <span className="flex size-10 items-center justify-center rounded-md bg-teal-500 text-indigo">
-            <FileText className="size-5" />
-          </span>
-          <div>
-            <h2 className="text-base font-semibold">{gc ? t.post.titleGc : t.post.title}</h2>
-            <p className="mt-1 max-w-xl text-sm text-muted-foreground">{gc ? t.post.bodyGc : t.post.body}</p>
-          </div>
-        </div>
-        <Link href={gc ? gcFormPath() : "/pm-dashboard/rfps/new"} className={buttonVariants({ size: "lg" })}>
-          {gc ? t.post.ctaGc : t.post.cta} <ArrowRight className="size-4" />
-        </Link>
-      </div>
 
       {!gc && (
         <section className="mt-6 rounded-lg border border-border bg-card p-6">
