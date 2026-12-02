@@ -33,6 +33,20 @@ describe("platform shell on the live, indexed pages", () => {
     for (const p of ["/pricing", "/sign-up-later", "/rfps"]) expect(isFocusPage(p), p).toBe(false);
   });
 
+  it("gives a member their own menu back on cached pages: locked links keep their real address and the page asks once who is looking", () => {
+    const cached = readFileSync(join(process.cwd(), "src", "components", "platform", "platform-shell-cached.tsx"), "utf8");
+    expect(cached).toContain("locked: true, memberHref: href");
+    expect(cached.match(/ probe \/>/g)).toHaveLength(2);
+    const chrome = readFileSync(join(process.cwd(), "src", "components", "platform", "platform-chrome.tsx"), "utf8");
+    expect(chrome).toContain('fetch("/api/me"');
+    expect(chrome).toContain("href: n.memberHref, locked: false");
+    const me = readFileSync(join(process.cwd(), "src", "app", "api", "me", "route.ts"), "utf8");
+    expect(me).toContain("signedIn: !!(await getSession())");
+    expect(me).toContain("private, no-store");
+    // One boolean only: nothing about the account leaves the server.
+    expect(me).not.toMatch(/email|userId|profile|organization/);
+  });
+
   it("sends the menu and the phone tabs to the real addresses", () => {
     const hrefs = [...Object.values(PLATFORM_NAV).flat(), ...PLATFORM_TABS].map((n) => n.href);
     expect(hrefs).toContain("/rfps");
