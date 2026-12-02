@@ -1,14 +1,14 @@
-import Link from "@/i18n/link";
-import { AppTabBar } from "@/components/dashboard/app-tab-bar";
-import { SidebarNav } from "@/components/dashboard/sidebar-nav";
-import { Logo } from "@/components/logo";
+import "@/components/platform/platform.css";
+import "@/components/platform/platform-core.css";
+import "./dashboard-v3.css";
 import { InstallApp, type InstallAudience } from "@/components/pwa/install-app";
 import { signOutAction } from "@/lib/auth/actions";
 import { AccountCountrySync } from "@/components/geo/account-country-sync";
-import { SITE } from "@/lib/site";
+import { PlatformHeader, PlatformSideNav, PlatformTabBar, PfIcon, type ChromeGroup, type ChromeLink } from "@/components/platform/platform-chrome";
+import { DASH_ICONS } from "@/lib/platform/nav";
+import { pickTabs, tabLabel } from "@/lib/pwa/tabs";
 import { getDictionary, type Messages } from "@/i18n/dictionaries";
 import { getLang } from "@/i18n/server";
-import { fmt } from "@/i18n/format";
 
 type NavItem = { href: string; label: string; badge?: number };
 type Shell = Messages["dash"]["shell"];
@@ -61,11 +61,11 @@ function audienceFor(nav: readonly NavItem[]): InstallAudience {
 }
 
 /**
- * Shared authenticated shell: indigo sidebar + content area.
- * Used by the trade dashboard, PM dashboard, and admin (each passes its nav).
- * On phones the sidebar gives way to a bottom tab bar (AppTabBar), so the
- * dashboards feel like an installed app; the install card sits in the sidebar
- * on larger screens and above the content on phones.
+ * Every signed-in dashboard (trade, property manager, public buyer, admin) in
+ * the platform look: the site's own navy top bar, the side menu with the
+ * dashboard's pages and the public market under them, and on phones the
+ * bottom tab bar plus the full menu behind the top bar's menu button. One
+ * product from the home page to Billing, not a separate app.
  */
 export function DashboardShell({
   nav,
@@ -83,56 +83,80 @@ export function DashboardShell({
   children: React.ReactNode;
 }) {
   const audience = audienceFor(nav);
+  const admin = audience === "other" && !localized;
   // The admin area stays English; trade and PM dashboards follow the page language.
-  const lang = audience === "other" && !localized ? "en" : getLang();
-  const t = getDictionary(lang).dash.shell;
+  const lang = admin ? "en" : getLang();
+  const dict = getDictionary(lang);
+  const t = dict.dash.shell;
+  const p = dict.platform;
+  const g = dict.platformGate.nav;
   // English keeps the labels from src/lib/site.ts as they are.
   const items = lang === "en" ? nav : nav.map((item) => ({ ...item, label: NAV_KEY[item.href] ? t.nav[NAV_KEY[item.href]] : item.label }));
   const areaLabel = lang !== "en" && AREA_KEY[area] ? t.area[AREA_KEY[area]] : area;
-  const tabLabels: Record<string, string> = {};
-  if (lang !== "en") for (const [href, key] of Object.entries(TAB_KEY)) tabLabels[href] = t.tabs[key];
-  return (
-    <div className="flex min-h-screen bg-background">
-      <AccountCountrySync value={accountCountry} />
-      <aside className="hidden w-64 shrink-0 flex-col bg-sidebar p-4 md:flex print:hidden">
-        <Link href="/" className="mb-6 flex items-center px-2" aria-label={t.home}>
-          <Logo className="text-teal-300" />
-        </Link>
-        <div className="eyebrow mb-3 px-3 text-teal-300/60">{areaLabel}</div>
-        <SidebarNav items={items} />
-        <InstallApp variant="sidebar" audience={audience} className="mt-6" />
-      </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 items-center justify-between border-b border-border px-5 print:hidden">
-          <div className="eyebrow text-muted-foreground md:hidden">
-            {SITE.name} · {areaLabel}
-          </div>
-          <div className="ml-auto flex items-center gap-4 text-sm text-muted-foreground">
-            <Link href="/" className="hover:text-foreground">
-              {t.viewSite}
-            </Link>
-            <form action={signOutAction}>
-              <button type="submit" className="hover:text-foreground">
-                {t.signOut}
-              </button>
-            </form>
-          </div>
-        </header>
-        {/* Below md the bottom padding clears the fixed tab bar (4rem + the phone's home-indicator inset). */}
-        <main className="flex-1 p-5 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:p-8 sm:pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-8 print:p-0">
-          <div className="md:hidden print:hidden">
+  const mine: ChromeLink[] = items.map((n) => ({
+    href: n.href,
+    label: n.label,
+    icon: DASH_ICONS[n.href],
+    tag: n.badge ? String(n.badge) : undefined,
+  }));
+  // The public market sits under the dashboard pages, so the whole site is one menu.
+  const market: ChromeLink[] = admin
+    ? []
+    : [
+        { href: "/rfps", label: p.nav.findWork, icon: "search" },
+        { href: "/directory", label: p.nav.directory, icon: "users" },
+        { href: "/platform/winners", label: p.nav.winners, icon: "cup" },
+        { href: "/platform/forum", label: p.nav.forum, icon: "chat" },
+      ];
+  const groups: ChromeGroup[] = [{ title: areaLabel, items: mine }, ...(market.length ? [{ title: g.groups.market, items: market }] : [])];
+  const tabs: ChromeLink[] = pickTabs(items).map((n) => ({
+    href: n.href,
+    icon: DASH_ICONS[n.href] ?? "grid",
+    label: lang === "en" ? tabLabel(n) : TAB_KEY[n.href] ? t.tabs[TAB_KEY[n.href]] : tabLabel(n),
+  }));
+  // Phones: the top bar's menu button opens every dashboard page, then the market.
+  const menu: ChromeLink[] = [...mine, ...market];
+
+  const signOut = (
+    <form action={signOutAction} className="dash-out">
+      <button type="submit">
+        <PfIcon name="out" />
+        <span>{t.signOut}</span>
+      </button>
+    </form>
+  );
+
+  return (
+    <div className="pf dash">
+      <AccountCountrySync value={accountCountry} />
+      <div className="pf-top">
+        <PlatformHeader t={p.shell} lang={lang} menu={menu} signedIn accountLabel={p.menu.account} />
+      </div>
+      <div className="pf-frame">
+        <PlatformSideNav
+          label={areaLabel}
+          note=""
+          groups={groups}
+          lang={lang}
+          lockedLabel={g.locked}
+          join={null}
+          foot={
+            <>
+              <InstallApp variant="sidebar" audience={audience} className="dash-install" />
+              {signOut}
+            </>
+          }
+        />
+        <main id="main" className="pf-main dash-main">
+          <div className="dash-phone-only">
             <InstallApp variant="banner" audience={audience} className="mb-5" />
           </div>
           {children}
+          <div className="dash-phone-only dash-phone-out">{signOut}</div>
         </main>
       </div>
-
-      <AppTabBar
-        nav={items}
-        area={areaLabel}
-        labels={{ more: t.more, viewSite: t.viewSite, tabs: fmt(t.tabsAria, { area: areaLabel }), short: tabLabels }}
-      />
+      <PlatformTabBar label={t.tabsAria.replace("{area}", areaLabel)} items={tabs} lang={lang} />
     </div>
   );
 }

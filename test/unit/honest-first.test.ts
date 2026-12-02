@@ -147,11 +147,13 @@ describe("the trade dashboard shows real numbers or nothing", () => {
     expect(page).not.toMatch(/value=\{demo \? \d+ : 0\}/);
   });
 
-  it("saved and interests are counted from the same rows their pages list, and profile views only exist in the demo", () => {
+  it("saved and interests are counted from the same rows their pages list, and profile views are never shown", () => {
     expect(page).toMatch(/from\("saved_rfps"\)/);
     expect(page).toMatch(/from\("rfp_interests"\)/);
-    expect(page).toMatch(/activity\.saved != null && <StatCard/);
-    expect(page).toMatch(/activity\.interests != null && <StatCard/);
-    expect(page).toMatch(/\{demo && <StatCard label=\{t\.views\}/);
+    // A count we could not read is left out of the hero, never shown as 0.
+    expect(page).toMatch(/activity\.saved != null \? \[\{ label: t\.saved/);
+    expect(page).toMatch(/activity\.interests != null \? \[\{ label: t\.interests/);
+    // Profile views are not tracked: no views tile, not even a demo one.
+    expect(page).not.toMatch(/t\.views/);
   });
 });
