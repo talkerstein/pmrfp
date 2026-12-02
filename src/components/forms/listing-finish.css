@@ -1,0 +1,54 @@
+/* "Finish your listing" (dashboard/company/finish). Same navy and mint kit as company set-up (onboarding-steps.css). */
+.lf-page { --ob-navy: #1e2147; --ob-mint: #91f2cf; --ob-mint-soft: #e3fbf2; --ob-line: #d5dbe5; --ob-meta: #45536b; color: var(--ob-navy); max-width: 1040px; }
+.lf-head h1 { margin: 0; font-family: var(--font-poppins), Poppins, sans-serif; font-weight: 700; font-size: 30px; letter-spacing: -0.7px; line-height: 1.15; }
+.lf-head p { margin: 6px 0 18px; color: var(--ob-meta); }
+.lf { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 1024px) { .lf { grid-template-columns: minmax(0, 1fr) 320px; } }
+.lf-card { background: #fff; border: 1.5px solid var(--ob-line); border-radius: 22px; padding: 22px; box-shadow: 0 10px 30px rgba(22, 24, 52, 0.06); }
+.lf-dots { display: flex; gap: 5px; }
+.lf-dots i { flex: 1; height: 6px; border-radius: 3px; background: var(--ob-line); }
+.lf-dots i.done { background: var(--ob-navy); }
+.lf-dots i.on { background: var(--ob-mint); box-shadow: 0 0 0 2px var(--ob-navy) inset; }
+.lf input[type="file"] { min-height: 0; width: auto; border: 0; padding: 0; border-radius: 0; }
+.lf-why { margin: -6px 0 0; color: var(--ob-meta); max-width: 60ch; }
+.lf-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 4px; }
+.lf-nav .ob-go { display: inline-flex; align-items: center; gap: 8px; }
+.lf-nav .ob-back { display: inline-flex; align-items: center; }
+/* The listing as it stands. */
+.lf-prev { background: var(--ob-navy); color: #fff; border-radius: 22px; padding: 6px; }
+.lf-prev-tag { margin: 0; padding: 10px 14px; font-size: 12px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--ob-mint); }
+.lf-prev-body { background: #fff; color: var(--ob-navy); border-radius: 17px; padding: 16px; }
+.lf-prev-top { display: flex; align-items: center; gap: 12px; }
+.lf-prev-logo { width: 52px; height: 52px; flex: none; border-radius: 12px; border: 1.5px solid var(--ob-line); object-fit: contain; background: #fff; }
+.lf-prev-logo.empty { display: grid; place-items: center; border-style: dashed; font-family: var(--font-poppins), Poppins, sans-serif; font-weight: 700; font-size: 20px; color: var(--ob-meta); }
+.lf-prev-name { margin: 0; font-weight: 700; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lf-prev-place { margin: 0; font-size: 13px; color: var(--ob-meta); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lf-prev-desc { margin: 12px 0 0; font-size: 14px; line-height: 1.5; color: var(--ob-meta); overflow-wrap: anywhere; }
+.lf-prev-facts { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--ob-line); display: grid; gap: 6px; font-size: 13px; }
+.lf-prev-facts div { display: flex; justify-content: space-between; gap: 12px; }
+.lf-prev-facts dt { color: var(--ob-meta); }
+.lf-prev-facts dd { margin: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Nothing left, or a list of what is. */
+.lf-end { text-align: center; padding: 30px 22px; }
+.lf-end h2 { margin: 0; font-family: var(--font-poppins), Poppins, sans-serif; font-weight: 700; font-size: 26px; letter-spacing: -0.6px; }
+.lf-end > p { margin: 8px auto 0; color: var(--ob-meta); max-width: 52ch; }
+.lf-kicker { margin: 0 0 6px !important; font-size: 13px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; color: #0b6a47 !important; }
+.lf-badge { width: 72px; height: 72px; margin: 0 auto 14px; display: grid; place-items: center; border-radius: 50%; background: var(--ob-navy); color: var(--ob-mint); font-size: 34px; font-weight: 700; animation: lf-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.5) both; }
+@keyframes lf-pop { from { transform: scale(0.3); opacity: 0; } to { transform: none; opacity: 1; } }
+.lf-left { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.lf-left a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--ob-line); background: #fff; color: var(--ob-navy); font-weight: 700; font-size: 15px; text-decoration: none; }
+.lf-left a::before { content: "+"; margin-right: 6px; color: #0b6a47; }
+.lf-left a:hover { border-color: var(--ob-navy); }
+.lf-end-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 16px; margin-top: 22px; }
+.lf-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 26px; border-radius: 999px; font-weight: 700; font-size: 16px; text-decoration: none; background: var(--ob-navy); color: #fff; }
+.lf-pill.ghost { background: transparent; color: var(--ob-navy); border: 1.5px solid var(--ob-line); }
+.lf-pill:focus-visible, .lf-left a:focus-visible { outline: 3px solid var(--ob-mint); outline-offset: 2px; }
+@media (max-width: 640px) {
+  .lf-head h1 { font-size: 25px; }
+  .lf .lf-card, .lf-card { padding: 16px; border-radius: 18px; }
+  .lf-nav .ob-go { flex: 1; justify-content: center; }
+  .lf-pill { width: 100%; justify-content: center; }
+}
+/* The set-up form pads its foot for a pinned bar on phones; this one has none. */
+@media (max-width: 899px) { .lf .lf-card.ob { padding-bottom: 16px; } }
+@media (prefers-reduced-motion: reduce) { .lf-badge { animation: none; } }

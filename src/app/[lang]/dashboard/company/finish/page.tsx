@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Link from "@/i18n/link";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { isDemoMode, requireRole } from "@/lib/access/access";
-import { PageHeader } from "@/components/dashboard/stat-card";
 import { ListingStatusBanner } from "@/components/dashboard/listing-status-banner";
 import { ListingFinishStep } from "@/components/forms/listing-finish";
-import { buttonVariants } from "@/components/ui/button";
+import "@/components/forms/listing-finish.css";
 import { getLang, getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
 import { hasLocale, localizePath } from "@/i18n/config";
@@ -63,8 +62,11 @@ export default async function FinishListingPage({
   const live = org.profile_status === "approved" && org.slug;
 
   return (
-    <div>
-      <PageHeader title={t.title} description={t.description} />
+    <div className="lf-page">
+      <header className="lf-head">
+        <h1>{t.title}</h1>
+        <p>{t.description}</p>
+      </header>
       {!isDemoMode() && <ListingStatusBanner status={org.profile_status} name={org.name} slug={org.slug} welcome={sp.welcome === "1"} />}
       {step ? (
         <ListingFinishStep
@@ -87,36 +89,34 @@ export default async function FinishListingPage({
           }}
         />
       ) : (
-        <div className="rounded-xl border border-border bg-card p-6">
+        <div className="lf-card lf-end">
           {missing.length === 0 ? (
-            <div className="flex items-start gap-3">
-              <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" />
-              <div>
-                <h2 className="text-lg font-semibold">{t.doneTitle}</h2>
-                <p className="mt-1 text-sm text-muted-foreground">{t.doneBody}</p>
-              </div>
-            </div>
+            <>
+              <div className="lf-badge" aria-hidden="true">✓</div>
+              <p className="lf-kicker">{t.doneKicker}</p>
+              <h2>{t.doneTitle}</h2>
+              <p>{t.doneBody}</p>
+            </>
           ) : (
             <>
-              <h2 className="text-lg font-semibold">{plural(missing.length, t.leftTitle)}</h2>
-              <ul className="mt-3 space-y-1.5 text-sm">
+              <h2>{plural(missing.length, t.leftTitle)}</h2>
+              <p>{t.leftSub}</p>
+              <ul className="lf-left">
                 {missing.map((s) => (
                   <li key={s}>
-                    <Link href={finishHref(s)} className="font-medium text-teal-ink hover:underline">
-                      {items[s]}
-                    </Link>
+                    <Link href={finishHref(s)}>{items[s]}</Link>
                   </li>
                 ))}
               </ul>
             </>
           )}
-          <div className="mt-5 flex flex-wrap gap-3">
+          <div className="lf-end-actions">
             {live && (
-              <Link href={`/directory/${org.slug}`} className={buttonVariants({ variant: "accent" })}>
-                {t.viewListing} <ArrowRight className="size-4" />
+              <Link href={`/directory/${org.slug}`} className="lf-pill">
+                {t.viewListing} <ArrowRight className="size-4" aria-hidden />
               </Link>
             )}
-            <Link href="/dashboard" className={buttonVariants({ variant: "outline" })}>
+            <Link href="/dashboard" className={live ? "lf-pill ghost" : "lf-pill"}>
               {t.toDashboard}
             </Link>
           </div>
