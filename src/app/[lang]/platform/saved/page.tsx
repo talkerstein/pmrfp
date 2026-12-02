@@ -71,7 +71,7 @@ export default async function PlatformSavedPage({ params, searchParams }: { para
     return d === null ? card.noDate : d <= 0 ? card.today : d === 1 ? card.tomorrow : fmt(card.daysLeft, { n: d });
   };
   const notes = [
-    ...open.filter((r) => { const d = daysUntil(r.deadline); return d !== null && d <= 3; }).map((r) => ({ href: `/platform/tender/${r.slug}`, title: fmt(t.noteCloses, { when: left(r).toLowerCase() }), body: r.title, hot: true })),
+    ...open.filter((r) => { const d = daysUntil(r.deadline); return d !== null && d <= 3; }).map((r) => ({ href: `/rfps/${r.slug}`, title: fmt(t.noteCloses, { when: left(r).toLowerCase() }), body: r.title, hot: true })),
     ...(session.organization && session.organization.profile_completion_score < 100 ? [{ href: "/dashboard/company", title: t.noteProfile, body: t.noteProfileBody, hot: false }] : []),
     ...(!personalized ? [{ href: `${PLATFORM_HOME}?setup=${hasRole ? "tailor" : "role"}`, title: t.noteFeed, body: t.setFeed, hot: false }] : []),
   ];
@@ -100,7 +100,7 @@ export default async function PlatformSavedPage({ params, searchParams }: { para
             <div className="pf-card pf-stack" style={{ padding: 24, borderStyle: "dashed", borderColor: "var(--pf-field)", gap: 8 }}>
               <strong className="pf-h md" style={{ fontSize: 18 }}>{t.emptyTitle}</strong>
               <span className="pf-mu">{t.emptyBody}</span>
-              <Link href="/platform/search" className="pf-btn sm" style={{ alignSelf: "flex-start" }}>{t.browse}</Link>
+              <Link href="/rfps" className="pf-btn sm" style={{ alignSelf: "flex-start" }}>{t.browse}</Link>
             </div>
           )}
           {rows.map((r) => {
@@ -109,7 +109,7 @@ export default async function PlatformSavedPage({ params, searchParams }: { para
               <article key={r.slug} className="pf-opp" style={{ borderRadius: 18, ...(tone === "now" ? { border: "2px solid var(--pf-red)" } : {}) }}>
                 <DeadlineTile deadline={r.deadline} />
                 <div className="pf-opp-main">
-                  <Link href={`/platform/tender/${r.slug}`} className="pf-opp-title">{r.title}</Link>
+                  <Link href={`/rfps/${r.slug}`} className="pf-opp-title">{r.title}</Link>
                   <span className="pf-opp-meta">
                     {[r.categories[0] ? tradeName(r.categories[0], lang) : null, regionName(r.city ? `${r.city}${r.province ? `, ${r.province}` : ""}` : (r.regionName ?? r.province ?? ""), lang)].filter(Boolean).join(" - ")}
                     {" - "}<strong className={tone}>{left(r)}</strong>
@@ -144,7 +144,7 @@ export default async function PlatformSavedPage({ params, searchParams }: { para
               <strong className="pf-h md" style={{ fontSize: 18 }}>{t.vendorsTitle}</strong>
               <div className="pf-mu">{t.vendorsBody}</div>
             </div>
-            {hire ? <Link href="/pm-dashboard/saved-vendors" className="pf-btn sm">{t.vendorsOpen}</Link> : <Link href="/platform/directory" className="pf-btn sm">{t.vendorsBrowse}</Link>}
+            {hire ? <Link href="/pm-dashboard/saved-vendors" className="pf-btn sm">{t.vendorsOpen}</Link> : <Link href="/directory" className="pf-btn sm">{t.vendorsBrowse}</Link>}
           </div>
         </div>
 

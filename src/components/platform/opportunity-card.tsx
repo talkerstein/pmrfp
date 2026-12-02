@@ -25,8 +25,8 @@ export function OpportunityCard({ item, action }: { item: RfpListItem; action?: 
   const trade = item.categories[0] ? tradeName(item.categories[0], lang) : null;
   const src = item.sourceType === "public_source" ? publicTenderSource(item.slug) : null;
   const portal = src ? (sources[src.key]?.portal ?? src.portal).replace(/^(the|le|la|les|el|los|las) /i, "") : null;
-  // Inside the preview the card opens the redesigned tender page; this becomes /rfps/<slug> when that page is swapped in.
-  const href = `/platform/tender/${item.slug}`;
+  // The card opens the live tender page.
+  const href = `/rfps/${item.slug}`;
   return (
     <article className="pf-opp">
       <DeadlineTile deadline={item.deadline} />

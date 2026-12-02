@@ -108,7 +108,7 @@ export function PlatformHeader({ t, lang, menu, signedIn, accountLabel }: { t: C
           <LogoMark />
           <span>pmrfp.com</span>
         </a>
-        <form action={L("/platform/search")} role="search" className="pf-search">
+        <form action={L("/rfps")} role="search" className="pf-search">
           <label htmlFor="pf-q" className="pf-sr">{t.searchLabel}</label>
           <input id="pf-q" name="q" type="search" placeholder={t.searchPlaceholder} />
           <button type="submit" className="pf-btn">{t.search}</button>
@@ -119,7 +119,7 @@ export function PlatformHeader({ t, lang, menu, signedIn, accountLabel }: { t: C
         <div className="pf-bar-tools">
           {signedIn ? <a href={L("/platform/account")} className="pf-link">{accountLabel}</a> : <a href={L("/platform/sign-in")} className="pf-link">{t.signIn}</a>}
           {!signedIn && <a href={L("/sign-up")} className="pf-btn mint sm">{t.join}</a>}
-          <a href={L("/platform/search")} aria-label={t.search} className="pf-icon-btn"><PfIcon name="search" size={22} /></a>
+          <a href={L("/rfps")} aria-label={t.search} className="pf-icon-btn"><PfIcon name="search" size={22} /></a>
           <button type="button" className="pf-icon-btn" aria-label={open ? t.closeMenu : t.openMenu} aria-expanded={open} aria-controls="pf-menu" onClick={() => setOpenAt(open ? null : path)}>
             <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d={open ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16"} /></svg>
           </button>

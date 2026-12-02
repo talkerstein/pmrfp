@@ -23,6 +23,7 @@ import { useLanguageLinks } from "@/components/language-switcher";
 import { V3AccountLink } from "./account-link";
 import { LanguageBanner } from "@/components/language-banner";
 
+import { inPlatformShell } from "@/lib/platform/real-pages";
 import { V3H, V3_MARK, type V3ChromeMessages, type V3Messages } from "./chrome-shared";
 
 /* ------------------------------------------------------------------ money */
@@ -315,6 +316,16 @@ export function V3Footer({ t, lang }: { t: V3ChromeMessages; lang: Locale }) {
 
 /** Page frame for template pages: skip link, chrome, one <main>. */
 export function V3Frame({ t, lang, foundingLeft, joinHref, children }: { t: V3ChromeMessages; lang: Locale; foundingLeft: number | null; joinHref?: string; children: ReactNode }) {
+  const path = usePathname() ?? "/";
+  // Pages already moved into the platform shell bring their own top bar, menu and <main> (see lib/platform/real-pages).
+  if (inPlatformShell(path)) {
+    return (
+      <div className="pmrfp-v3">
+        {children}
+        <V3Footer t={t} lang={lang} />
+      </div>
+    );
+  }
   return (
     <div className="pmrfp-v3">
       <a href="#main" className="v3-skip">{t.skip}</a>

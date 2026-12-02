@@ -179,7 +179,7 @@ export default async function PlatformHomePage({ params, searchParams }: { param
 
               {!personalized && n > 0 && <h2 className="pf-h md">{fmt(t.openTitle, { country: countryName })}</h2>}
               {matches.slice(0, MATCH_LIMIT).map((r) => <OpportunityCard key={r.slug} item={r} action={action(r)} />)}
-              {n > MATCH_LIMIT && <Link href="/platform/search" className="pf-btn out sm" style={{ alignSelf: "flex-start" }}>{t.seeAll}</Link>}
+              {n > MATCH_LIMIT && <Link href="/rfps" className="pf-btn out sm" style={{ alignSelf: "flex-start" }}>{t.seeAll}</Link>}
 
               {!session?.hasTradeAccess && (
                 <article className="pf-card strong pf-wrap" style={{ gap: 16 }}>
@@ -196,7 +196,7 @@ export default async function PlatformHomePage({ params, searchParams }: { param
                 <div className="pf-stack" style={{ gap: 8 }}>
                   <h2 className="pf-h md" style={{ fontSize: 18, marginTop: 8 }}>{fmt(t.othersTitle, { country: countryName })}</h2>
                   {others.slice(0, OTHER_LIMIT).map((r) => <OpportunityCard key={r.slug} item={r} action={action(r)} />)}
-                  <Link href="/platform/search" className="pf-btn out sm" style={{ alignSelf: "flex-start" }}>{t.seeAll}</Link>
+                  <Link href="/rfps" className="pf-btn out sm" style={{ alignSelf: "flex-start" }}>{t.seeAll}</Link>
                 </div>
               )}
             </>
@@ -223,7 +223,7 @@ export default async function PlatformHomePage({ params, searchParams }: { param
                       {[v.categories.slice(0, 3).map((c) => tradeName(c, lang)).join(", "), [v.city, v.province].filter(Boolean).join(", "), v.yearsInBusiness ? fmt(t.hire.years, { n: v.yearsInBusiness }) : null].filter(Boolean).join(" - ")}
                     </div>
                   </div>
-                  <Link href={`/platform/company/${v.slug}`} className="pf-btn out sm">{t.hire.view}</Link>
+                  <Link href={`/directory/${v.slug}`} className="pf-btn out sm">{t.hire.view}</Link>
                 </article>
               ))}
             </>

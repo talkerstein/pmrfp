@@ -63,7 +63,7 @@ export default async function PlatformSupplierPage({ params }: { params: Promise
           {jobs.slice(0, LIMIT).map((r) => (
             <OpportunityCard key={r.slug} item={r} action={<Link href={`/platform/supplier/quote?job=${r.slug}`} className="pf-btn sm">{t.quote}</Link>} />
           ))}
-          {jobs.length > LIMIT && <Link href="/platform/search" className="pf-btn out sm" style={{ alignSelf: "flex-start" }}>{t.more}</Link>}
+          {jobs.length > LIMIT && <Link href="/rfps" className="pf-btn out sm" style={{ alignSelf: "flex-start" }}>{t.more}</Link>}
 
           <h2 className="pf-h md" style={{ fontSize: 22, marginTop: 12 }}>{t.quoteTitle}</h2>
           <div className="pf-card pf-wrap" style={{ borderRadius: 18, borderStyle: "dashed", gap: 12 }}>

@@ -67,8 +67,8 @@ export async function PlatformShell({ lang, bare = false, children }: { lang: Lo
   ];
   const tabs: ChromeLink[] = PLATFORM_TABS.map((n) => ({ href: n.href, icon: n.icon, label: t.tabs[n.key as keyof typeof t.tabs] }));
   const menu: ChromeLink[] = [
-    { href: "/platform/search", label: t.menu.findWork },
-    { href: "/platform/directory", label: t.menu.hireTrades },
+    { href: "/rfps", label: t.menu.findWork },
+    { href: "/directory", label: t.menu.hireTrades },
     { href: "/platform/winners", label: t.menu.winners },
     { href: "/platform/buyers", label: g.buyers },
     { href: "/platform/projects", label: g.projects },

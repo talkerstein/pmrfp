@@ -89,7 +89,7 @@ export default async function PlatformReportPage({ params, searchParams }: { par
                   <span className="pf-mu" style={{ fontSize: 14 }}>{[r.city, r.province].filter(Boolean).join(", ")}</span>
                 </span>
                 <span className={`pf-tag ${TONE[deadlineTone(d)]}`}>{d === null ? t.noDate : d <= 0 ? t.closesToday : plural(d, t.closesIn)}</span>
-                <Link href={`/platform/tender/${r.slug}`} style={{ color: "var(--pf-mint)", fontWeight: 700 }}>{t.open}</Link>
+                <Link href={`/rfps/${r.slug}`} style={{ color: "var(--pf-mint)", fontWeight: 700 }}>{t.open}</Link>
               </div>
             );
           })}
