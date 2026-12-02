@@ -1,5 +1,10 @@
 # Supplier advertising (built 2 December 2026)
 
+**Status (2 December 2026): held as a draft.** Nothing more is built or set up until
+real numbers show who sees these pages, by trade and province, and two outside
+suppliers say yes in writing to the public price (CAD 199 a month per trade and
+province, web only) after seeing those numbers. Decision point: Tuesday 22 December.
+
 ## In plain English
 
 **What it is.** A supplier (an electrical wholesaler, a plumbing supply house) buys the
@@ -38,8 +43,10 @@ to share them, and marketing email only if they tick a second, separate box.
 
 **What you decide before launch** (nothing here is decided yet):
 
-1. **Price.** CAD 149 for a 30-day pilot that does not renew, and CAD 299 a month, are
-   guesses to test, not decisions.
+1. **Price.** The board (2 December) picked one price story: the public CAD 199 a month
+   per trade and province, web only, with a first month free offered by hand. The
+   CAD 149 pilot and CAD 299 monthly built into the code are test defaults and would
+   be changed to match before any launch.
 2. **Sales tax.** Not calculated. GST/HST/QST needs a decision (Stripe Tax or another
    way) before taking real money.
 3. **Old sponsors.** The current sponsor cards keep running. Where an old sponsor owns
@@ -262,8 +269,8 @@ npx vitest run test/unit test/d1-api test/d1
 The 12 failures are all in four Supabase capture-script tests
 (`test/d1-api/capture-extension`, `capture-renewal`, `capture-renewal-20261118`,
 `incremental-capture`), failing with "Reviewed capture functions changed" and similar.
-This branch changes none of the files they test. They were not re-run on `master` in
-this session.
+This branch changes none of the files they test, and the same 12 fail with the same
+errors on `master` at 765decf (checked 2 December 2026).
 
 The 12 scenarios and where they are tested:
 
