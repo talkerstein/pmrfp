@@ -1,0 +1,217 @@
+{
+  "note": "The first ten tasks from ops/BLUEPRINT.md section 11. Definitions only: nothing here runs on its own. Baselines and targets stay null until measured. Checked by src/lib/ops/ops.test.ts.",
+  "tasks": [
+    {
+      "task_id": "P0-01",
+      "owner": "CTO-00",
+      "executor": "ENG-01",
+      "reviewers": ["CTO-00"],
+      "objective": "Map routes, services, database tables and scheduled jobs against the blueprint",
+      "evidence_refs": ["ops/AUDIT.md"],
+      "scope": { "environment": "local", "allowed_actions": ["read", "draft"] },
+      "dependencies": [],
+      "acceptance": ["Every blueprint capability is marked implemented, partial, missing or blocked with a file path"],
+      "metric": null,
+      "baseline": null,
+      "target": null,
+      "budget": { "max_runs": 2, "max_runtime_seconds": 1800 },
+      "approval_required_for": [],
+      "idempotency_key": "p0-01-inventory-v1",
+      "priority": 10
+    },
+    {
+      "task_id": "P0-02",
+      "owner": "CFO-00",
+      "executor": "FIN-03",
+      "reviewers": ["CFO-00"],
+      "objective": "Establish the real baseline for each metric in the dictionary, with the query that produced it",
+      "evidence_refs": ["ops/metrics/BASELINE.md"],
+      "scope": { "environment": "production", "allowed_actions": ["read", "draft"] },
+      "dependencies": [],
+      "acceptance": [
+        "Each metric has a reproducible read-only query or is marked unknown with the reason",
+        "No number is estimated"
+      ],
+      "metric": "weekly_active_businesses",
+      "baseline": null,
+      "target": null,
+      "budget": { "max_runs": 2, "max_runtime_seconds": 1800 },
+      "approval_required_for": [],
+      "idempotency_key": "p0-02-baseline-v1",
+      "priority": 10
+    },
+    {
+      "task_id": "P0-03",
+      "owner": "CXO-00",
+      "executor": "CX-01",
+      "reviewers": ["ENG-02"],
+      "objective": "Test first login and interrupted sign-up for each role and list the real blockers",
+      "evidence_refs": [],
+      "scope": { "environment": "local", "allowed_actions": ["read", "draft", "test"] },
+      "dependencies": ["P0-01"],
+      "acceptance": [
+        "A test case exists per supported role",
+        "Each blocker has steps to reproduce",
+        "Interrupted sign-up resume is tested"
+      ],
+      "metric": "essential_setup_rate_7d",
+      "baseline": null,
+      "target": null,
+      "budget": { "max_runs": 2, "max_runtime_seconds": 1800 },
+      "approval_required_for": ["production_deploy"],
+      "idempotency_key": "p0-03-first-login-v1",
+      "priority": 8
+    },
+    {
+      "task_id": "P0-04",
+      "owner": "CS-00",
+      "executor": "CS-01",
+      "reviewers": ["TR-04"],
+      "objective": "Build the internal list of recoverable members, sorted by what each one is missing",
+      "evidence_refs": [],
+      "scope": { "environment": "production", "allowed_actions": ["read", "draft"] },
+      "dependencies": ["P0-02"],
+      "acceptance": [
+        "Each record has a segment, the one missing step and a contact-permission flag",
+        "No message is sent"
+      ],
+      "metric": "recovered_account_rate",
+      "baseline": null,
+      "target": null,
+      "budget": { "max_runs": 2, "max_runtime_seconds": 1200 },
+      "approval_required_for": ["customer_message"],
+      "idempotency_key": "p0-04-recovery-queue-v1",
+      "priority": 9
+    },
+    {
+      "task_id": "P0-05",
+      "owner": "CIRO-00",
+      "executor": "DATA-04",
+      "reviewers": ["TR-01"],
+      "objective": "Audit business listings: duplicates, stale and unclaimed, with counts and examples",
+      "evidence_refs": [],
+      "scope": { "environment": "production", "allowed_actions": ["read", "draft"] },
+      "dependencies": ["P0-01"],
+      "acceptance": [
+        "Counts per category come from a saved query",
+        "Ambiguous duplicate pairs are listed for a person to review",
+        "No listing is changed or merged"
+      ],
+      "metric": "claimed_listing_rate",
+      "baseline": null,
+      "target": null,
+      "budget": { "max_runs": 2, "max_runtime_seconds": 1800 },
+      "approval_required_for": ["production_write", "delete"],
+      "idempotency_key": "p0-05-listing-hygiene-v1",
+      "priority": 7
+    },
+    {
+      "task_id": "P0-06",
+      "owner": "SALES-00",
+      "executor": "SALE-01",
+      "reviewers": ["SALE-05"],
+      "objective": "Prepare a short list of qualified GTA property managers with a draft concierge offer",
+      "evidence_refs": ["GROWTH.md"],
+      "scope": { "environment": "local", "allowed_actions": ["read", "draft"] },
+      "dependencies": [],
+      "acceptance": [
+        "Each account is checked against earlier outreach logs",
+        "Each has a reason for fit and a lawful contact path",
+        "The offer is a draft only"
+      ],
+      "metric": "activated_buyers",
+      "baseline": null,
+      "target": null,
+      "budget": { "max_runs": 2, "max_runtime_seconds": 1800 },
+      "approval_required_for": ["customer_message"],
+      "idempotency_key": "p0-06-buyer-pipeline-v1",
+      "priority": 9
+    },
+    {
+      "task_id": "P0-07",
+      "owner": "SALES-00",
+      "executor": "SALE-02",
+      "reviewers": ["CX-04"],
+      "objective": "Walk the done-for-you RFP path end to end on test data and list what stops a buyer",
+      "evidence_refs": [],
+      "scope": { "environment": "local", "allowed_actions": ["read", "draft", "test"] },
+      "dependencies": ["P0-06"],
+      "acceptance": [
+        "A test buyer goes from draft to reviewed publication",
+        "An invited vendor sees only what it is allowed to see",
+        "Each blocker has steps to reproduce"
+      ],
+      "metric": "private_rfps_published",
+      "baseline": null,
+      "target": null,
+      "budget": { "max_runs": 2, "max_runtime_seconds": 1800 },
+      "approval_required_for": ["publish", "customer_message"],
+      "idempotency_key": "p0-07-concierge-rfp-v1",
+      "priority": 8
+    },
+    {
+      "task_id": "P0-08",
+      "owner": "TRUST-00",
+      "executor": "TR-04",
+      "reviewers": ["TRUST-00"],
+      "objective": "Audit every way the system sends messages or uses outside data, and what gate each one has",
+      "evidence_refs": [],
+      "scope": { "environment": "local", "allowed_actions": ["read", "draft"] },
+      "dependencies": [],
+      "acceptance": [
+        "Each sender and data provider is listed with its consent, suppression and approval gate",
+        "Gaps are listed with file paths"
+      ],
+      "metric": null,
+      "baseline": null,
+      "target": null,
+      "budget": { "max_runs": 2, "max_runtime_seconds": 1800 },
+      "approval_required_for": [],
+      "idempotency_key": "p0-08-permission-audit-v1",
+      "priority": 8
+    },
+    {
+      "task_id": "P0-09",
+      "owner": "CTO-00",
+      "executor": "ENG-04",
+      "reviewers": ["ENG-03"],
+      "objective": "Prove the agent queue in dry run: replay, limits, blocked action and kill switch",
+      "evidence_refs": ["src/lib/ops/ops.test.ts"],
+      "scope": { "environment": "local", "allowed_actions": ["read", "draft", "test"] },
+      "dependencies": [],
+      "acceptance": [
+        "A repeated trigger does not repeat its effect",
+        "An unapproved action cannot run",
+        "The kill switch is tested"
+      ],
+      "metric": null,
+      "baseline": null,
+      "target": null,
+      "budget": { "max_runs": 2, "max_runtime_seconds": 900 },
+      "approval_required_for": ["production_deploy"],
+      "idempotency_key": "p0-09-queue-dry-run-v1",
+      "priority": 10
+    },
+    {
+      "task_id": "P0-10",
+      "owner": "CEO-00",
+      "executor": "CEO-00",
+      "reviewers": ["CFO-00"],
+      "objective": "Hold the first board review on real evidence and pick three outcomes for the week",
+      "evidence_refs": ["ops/AUDIT.md", "ops/metrics/BASELINE.md"],
+      "scope": { "environment": "local", "allowed_actions": ["read", "draft"] },
+      "dependencies": ["P0-01", "P0-02"],
+      "acceptance": [
+        "Three outcomes each have an owner and a measurable finish line",
+        "Every claim points to evidence or is marked unknown"
+      ],
+      "metric": "weekly_active_businesses",
+      "baseline": null,
+      "target": null,
+      "budget": { "max_runs": 1, "max_runtime_seconds": 1200 },
+      "approval_required_for": [],
+      "idempotency_key": "p0-10-first-board-review-v1",
+      "priority": 5
+    }
+  ]
+}
