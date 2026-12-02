@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { REAL_PAGES, inPlatformShell } from "@/lib/platform/real-pages";
+import { REAL_PAGES, inPlatformShell, isFocusPage } from "@/lib/platform/real-pages";
 import { PLATFORM_NAV, PLATFORM_TABS } from "@/lib/platform/nav";
 
 const APP = join(process.cwd(), "src", "app", "[lang]", "(v3)");
@@ -20,6 +20,17 @@ describe("platform shell on the live, indexed pages", () => {
     }
     const frame = readFileSync(join(process.cwd(), "src", "components", "home-v3", "chrome.tsx"), "utf8");
     expect(frame).toContain("if (inPlatformShell(path))");
+  });
+
+  it("wraps every other public template page in the cached shell, which reads nothing about the visitor", () => {
+    const layout = readFileSync(join(APP, "layout.tsx"), "utf8");
+    expect(layout).toContain("<CachedPlatformShell lang={lang}>");
+    expect(layout).toContain("<V3Footer");
+    for (const banned of ["getSession", "cookies(", "headers(", "getVisitorMarket"]) expect(layout).not.toContain(banned);
+    const shell = readFileSync(join(process.cwd(), "src", "components", "platform", "platform-shell-cached.tsx"), "utf8");
+    for (const banned of ["@/lib/access", "next/headers", "visitor-geo.server", "@/lib/data/rfps"]) expect(shell).not.toContain(banned);
+    for (const p of ["/sign-up", "/fr/sign-up", "/check-email", "/welcome/ejt"]) expect(isFocusPage(p), p).toBe(true);
+    for (const p of ["/pricing", "/sign-up-later", "/rfps"]) expect(isFocusPage(p), p).toBe(false);
   });
 
   it("sends the menu and the phone tabs to the real addresses", () => {

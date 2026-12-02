@@ -8,6 +8,18 @@ import { splitLocale } from "@/i18n/config";
  */
 export const REAL_PAGES = ["/rfps", "/directory"] as const;
 
+/** Sign-up and its follow-on pages: one job each, so no side menu. */
+export const FOCUS_PAGES = ["/sign-up", "/check-email", "/welcome"] as const;
+
+const under = (list: readonly string[], pathname: string) => {
+  const { path } = splitLocale(pathname);
+  return list.some((p) => path === p || path.startsWith(`${p}/`));
+};
+
+export function isFocusPage(pathname: string): boolean {
+  return under(FOCUS_PAGES, pathname);
+}
+
 export function inPlatformShell(pathname: string): boolean {
   const { path } = splitLocale(pathname);
   return REAL_PAGES.some((p) => path === p || path.startsWith(`${p}/`));

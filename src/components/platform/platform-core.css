@@ -363,3 +363,8 @@
 @media (max-width: 899px) {
   .pf .v3-sticky { bottom: 61px; }
 }
+
+/* Older page templates were laid out for the full window: give them the full width until there is room for the menu beside them. */
+@media (max-width: 1239px) {
+  .pmrfp-v3 .pf-side { display: none; }
+}

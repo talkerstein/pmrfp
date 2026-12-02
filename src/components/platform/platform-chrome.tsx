@@ -6,14 +6,15 @@
  * menu. Strings arrive as props from the server shell, so no client
  * namespace is needed.
  */
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { LogoMark } from "@/components/logo";
 import { useLanguageLinks } from "@/components/language-switcher";
 import { setMarket, useVisitorMarket } from "@/components/geo/use-visitor-market";
 import { localizePath, type Locale } from "@/i18n/config";
 import { useLocalePath, useT } from "@/i18n/provider";
 import { NAV_ICON_PATH, PLATFORM_HOME, type NavIcon } from "@/lib/platform/nav";
+import { inPlatformShell, isFocusPage } from "@/lib/platform/real-pages";
 
 export interface ChromeLink {
   href: string;
@@ -143,6 +144,29 @@ export function PlatformHeader({ t, lang, menu, signedIn, accountLabel }: { t: C
 }
 
 const LOCK = "M6 11h12v9H6v-9zM8.5 11V8a3.5 3.5 0 0 1 7 0v3";
+
+/**
+ * The shell around cached pages (the group layout). It steps aside on the
+ * sections that bring their own full shell, and drops the side menu on
+ * sign-up pages.
+ */
+export function CachedFrame({ top, side, tabs, children }: { top: ReactNode; side: ReactNode; tabs: ReactNode; children: ReactNode }) {
+  const path = usePathname() ?? "/";
+  if (inPlatformShell(path)) return <>{children}</>;
+  const focus = isFocusPage(path);
+  return (
+    <div className="pf">
+      <div className="pf-top">{top}</div>
+      {focus ? <main id="main">{children}</main> : (
+        <div className="pf-frame">
+          {side}
+          <main id="main" className="pf-main">{children}</main>
+        </div>
+      )}
+      {tabs}
+    </div>
+  );
+}
 
 export function PlatformSideNav({ label, note, groups, lang, lockedLabel, join }: { label: string; note: string; groups: ChromeGroup[]; lang: Locale; lockedLabel: string; join: { title: string; body: string; cta: string; href: string } | null }) {
   const cur = useCurrent();
