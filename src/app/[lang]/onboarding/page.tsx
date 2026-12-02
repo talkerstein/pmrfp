@@ -10,7 +10,6 @@ import { getCategories, getRegions } from "@/lib/data/taxonomy";
 import { getSignupPrefs } from "@/lib/auth/signup-prefs";
 import "@/components/home-v3/home-v3.css";
 import { PlatformShell } from "@/components/platform/platform-shell";
-import Link from "@/i18n/link";
 import { SignupTop } from "@/components/home-v3/signup-ui";
 import type { Locale } from "@/i18n/config";
 import { safeNextPath } from "@/lib/auth/next";
@@ -124,10 +123,16 @@ export default async function OnboardingPage({
   // A company that works across the border opens the other country with one link
   // (?regions=all), and anything already picked on the sign-up page stays listed.
   const market = visitorMarket(geo);
-  const own = allRegions.filter((r) => regionCountry(r) === market);
-  const other = allRegions.filter((r) => regionCountry(r) !== market);
-  const showAll = regionsParam === "all";
-  const regions = showAll ? [...own, ...other] : [...own, ...other.filter((r) => prefs.regions.includes(r.slug))];
+  void regionsParam;
+  const COUNTRY_ROWS = new Set(["canada", "usa", "us", "united-states"]);
+  // Country first: the form shows one country at a time, starting on the one the visitor is in.
+  const regions = allRegions.map((r) => ({
+    slug: r.slug,
+    name: r.name,
+    country: regionCountry(r),
+    province: r.province,
+    level: COUNTRY_ROWS.has(r.slug) ? ("country" as const) : !r.province || r.province === r.name ? ("province" as const) : ("city" as const),
+  }));
   const home = visitorRegionSlug(geo);
   // What they picked on the sign-up page wins; else their own province/state.
   const pickedRegions = prefs.regions.filter((slug) => regions.some((r) => r.slug === slug));
@@ -178,6 +183,7 @@ export default async function OnboardingPage({
         role={role}
         categories={categories}
         regions={regions}
+        market={market}
         next={next}
         preselectedRegions={preselectedRegions}
         preselectedCategories={preselectedCategories}
@@ -186,11 +192,6 @@ export default async function OnboardingPage({
         orgKind={isGc ? "builder" : isLandlord ? "landlord" : "property_manager"}
         award={award}
       />
-      {!showAll && other.length > 0 && (
-        <p className="mt-4 text-sm">
-          <Link href={`/onboarding?regions=all${next ? `&next=${encodeURIComponent(next)}` : ""}`} className="underline">{t.otherCountry[market === "US" ? "CA" : "US"]}</Link>
-        </p>
-      )}
     </Shell>
   );
 }

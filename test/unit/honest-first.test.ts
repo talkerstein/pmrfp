@@ -73,7 +73,7 @@ describe("the weekly email is a choice that really adds the member", () => {
   });
 
   it("the box is on the onboarding form for listings, starts unticked, and the action only acts on a tick", () => {
-    const form = read("src/components/forms/onboarding-form.tsx");
+    const form = read("src/components/forms/onboarding-steps.tsx");
     const box = form.slice(form.indexOf('name="weekly_email"') - 40, form.indexOf('name="weekly_email"') + 200);
     expect(box).toContain('type="checkbox"');
     // Ticked again only when they ticked it themselves before "Edit my details"; never on by default.

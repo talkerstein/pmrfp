@@ -1,0 +1,75 @@
+/* Company set-up steps (components/forms/onboarding-steps.tsx). Navy and mint, phone first. */
+.ob { --ob-navy: #1e2147; --ob-mint: #91f2cf; --ob-mint-soft: #e3fbf2; --ob-line: #d5dbe5; --ob-meta: #45536b; display: flex; flex-direction: column; gap: 18px; color: var(--ob-navy); }
+.ob [hidden] { display: none !important; }
+.ob-top { display: flex; flex-direction: column; gap: 8px; }
+.ob-dots { display: flex; gap: 6px; }
+.ob-dots i { flex: 1; height: 6px; border-radius: 3px; background: var(--ob-line); transition: background 0.3s ease; }
+.ob-dots i.done { background: var(--ob-navy); }
+.ob-dots i.on { background: var(--ob-mint); box-shadow: 0 0 0 2px var(--ob-navy) inset; }
+.ob-meta { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--ob-meta); font-weight: 700; }
+.ob-strength b { color: var(--ob-navy); font-size: 15px; font-variant-numeric: tabular-nums; }
+.ob-bar { height: 10px; border-radius: 5px; background: #eef1f6; overflow: hidden; }
+.ob-bar i { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, var(--ob-navy), #3a8f77 70%, var(--ob-mint)); transition: width 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.ob-cheer { margin: 2px 0 0; font-weight: 700; color: #0b4f33; animation: ob-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
+@keyframes ob-pop { from { opacity: 0; transform: translateY(6px) scale(0.96); } to { opacity: 1; transform: none; } }
+.ob-alert { margin: 0; padding: 10px 12px; border-radius: 12px; background: #fdecea; color: #b42318; font-weight: 700; font-size: 14px; }
+.ob-step { display: flex; flex-direction: column; gap: 14px; animation: ob-in 0.3s ease; }
+@keyframes ob-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+.ob-step h2 { margin: 0; font-family: var(--font-poppins), Poppins, sans-serif; font-weight: 700; font-size: 26px; letter-spacing: -0.6px; line-height: 1.15; }
+.ob-sub { margin: -6px 0 0; color: var(--ob-meta); }
+.ob-field { display: flex; flex-direction: column; gap: 6px; }
+.ob-flabel, .ob-label, .ob-kinds legend { font-weight: 700; font-size: 14px; padding: 0; }
+.ob-label { margin-top: 4px; }
+.ob-hint { font-size: 13px; color: var(--ob-meta); }
+.ob input:not([type="checkbox"]):not([type="radio"]), .ob select, .ob textarea { width: 100%; min-height: 50px; border: 1.5px solid var(--ob-line); border-radius: 14px; padding: 0 14px; background: #fff; color: var(--ob-navy); font: inherit; font-size: 16px; }
+.ob textarea { padding: 12px 14px; min-height: 84px; resize: vertical; }
+.ob input:focus, .ob select:focus, .ob textarea:focus { outline: 3px solid var(--ob-mint); outline-offset: 1px; border-color: var(--ob-navy); }
+.ob-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 14px; }
+.ob-row { display: flex; gap: 12px; align-items: center; }
+.ob-search { flex: 1; }
+.ob-count { flex: none; font-weight: 700; font-size: 14px; padding: 6px 12px; border-radius: 999px; background: var(--ob-mint-soft); color: #0b4f33; }
+.ob-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ob-chip { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--ob-line); background: #fff; color: var(--ob-navy); font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease; }
+.ob-chip:hover { border-color: var(--ob-navy); }
+.ob-chip:active { transform: scale(0.95); }
+.ob-chip[aria-pressed="true"] { background: var(--ob-navy); border-color: var(--ob-navy); color: var(--ob-mint); animation: ob-tap 0.25s ease; }
+.ob-chip[aria-pressed="true"]::before { content: "✓ "; }
+@keyframes ob-tap { 50% { transform: scale(1.07); } }
+.ob-seg { display: inline-flex; padding: 4px; border-radius: 999px; background: #eef1f6; align-self: flex-start; }
+.ob-seg button { min-height: 42px; padding: 0 20px; border: 0; border-radius: 999px; background: transparent; color: var(--ob-navy); font: inherit; font-weight: 700; cursor: pointer; }
+.ob-seg button[aria-pressed="true"] { background: var(--ob-navy); color: #fff; }
+.ob-kinds { margin: 0; padding: 0; border: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 8px; min-width: 0; }
+.ob-kinds legend { margin-bottom: 8px; }
+.ob-kind { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1.5px solid var(--ob-line); border-radius: 14px; cursor: pointer; }
+.ob-kind:has(input:checked) { border-color: var(--ob-navy); background: var(--ob-mint-soft); }
+.ob-kind input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--ob-navy); }
+.ob-kind span { display: flex; flex-direction: column; font-size: 13px; color: var(--ob-meta); }
+.ob-kind b { font-size: 15px; color: var(--ob-navy); }
+.ob-tick { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1.5px solid var(--ob-line); border-radius: 14px; font-size: 14px; cursor: pointer; }
+.ob-tick.plain { border: 0; padding: 0; }
+.ob-tick input { margin-top: 2px; width: 18px; height: 18px; flex: none; accent-color: var(--ob-navy); }
+.ob-notice { margin: 0; font-size: 13px; color: var(--ob-meta); }
+.ob-notice a { color: inherit; }
+.ob-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; position: sticky; bottom: 0; padding: 12px 0; background: linear-gradient(transparent, #fff 30%); }
+.ob-go { min-height: 54px; padding: 0 28px; border: 0; border-radius: 999px; background: var(--ob-navy); color: #fff; font: inherit; font-weight: 700; font-size: 17px; cursor: pointer; transition: transform 0.12s ease; }
+.ob-go:hover { transform: translateY(-1px); }
+.ob-go:disabled { opacity: 0.6; cursor: default; }
+.ob-back { min-height: 54px; padding: 0 8px; border: 0; background: transparent; color: var(--ob-meta); font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; }
+@media (max-width: 640px) {
+  .ob-step h2 { font-size: 23px; }
+  .ob-go { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ob-step, .ob-cheer, .ob-chip[aria-pressed="true"] { animation: none; }
+  .ob-bar i { transition: none; }
+}
+.ob-strength b { display: inline-block; animation: ob-bump 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.6); }
+@keyframes ob-bump { from { transform: scale(1.35); color: #0b7a4f; } to { transform: none; } }
+/* The phone tab bar is fixed at the bottom: keep the Next button above it. */
+@media (max-width: 899px) { .pf .ob-nav { bottom: 61px; } }
+@media (prefers-reduced-motion: reduce) { .ob-strength b { animation: none; } }
+/* Phone: Back and Next stay on screen, above the tab bar, however long the step is. */
+@media (max-width: 899px) {
+  .ob { padding-bottom: 84px; }
+  .pf .ob-nav, .ob-nav { position: fixed; left: 0; right: 0; bottom: 61px; z-index: 30; padding: 10px 16px; background: #fff; border-top: 1px solid var(--ob-line); box-shadow: 0 -6px 18px rgba(22, 24, 52, 0.08); }
+}

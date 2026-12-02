@@ -232,21 +232,38 @@ describe("onboarding asks only what it needs", () => {
     expect(normalizeWebsite("not a site")).toBe("not a site"); // left for the schema to refuse
   });
 
-  it("the company form keeps the name, province, trades and regions up front and folds the rest away", () => {
-    const form = read("src/components/forms/onboarding-form.tsx");
-    const folded = form.slice(form.indexOf("<details"), form.indexOf("</details>"));
-    for (const field of ['name="website"', 'name="phone"', 'name="email"', 'name="city"', 'name="shortDescription"', 'name="publicContactVisibility"']) {
-      expect(folded, field).toContain(field);
-    }
-    const upFront = form.slice(0, form.indexOf("<details"));
-    expect(upFront).toContain('name="name"');
-    expect(upFront).toContain('name="province"');
-    expect(upFront).toContain('name="categories"');
-    expect(upFront).toContain('name="regions"');
-    for (const field of ['name="phone"', 'name="email"', 'name="city"']) expect(upFront, field).not.toContain(field);
-    // The website sits up front for company listings (optional): the public listing links to it, so hiding it cost the backlink.
-    expect(upFront).toContain('name="website"');
-    expect(upFront).not.toMatch(/name="website"[^>]*required/);
+  it("the company form is short steps: name and website first, trades, then the area, with the optional details last", () => {
+    const form = read("src/components/forms/onboarding-steps.tsx");
+    const at = (needle: string) => {
+      const n = form.indexOf(needle);
+      expect(n, needle).toBeGreaterThan(-1);
+      return n;
+    };
+    const you = at('show("you")');
+    const trades = at('show("trades")');
+    const area = at('show("area")');
+    const boost = at('show("boost")');
+    expect(you).toBeLessThan(trades);
+    expect(trades).toBeLessThan(area);
+    expect(area).toBeLessThan(boost);
+    const between = (from: number, to: number) => form.slice(from, to);
+    // Step 1: who you are. The website sits here (optional): the public listing links to it.
+    for (const field of ['name="fullName"', 'name="name"', 'name="website"']) expect(between(you, trades), field).toContain(field);
+    expect(form).not.toMatch(/name="website"[^>]*required/);
+    // Step 3: country first, then province or state, then city.
+    const areaStep = between(area, boost);
+    expect(areaStep.indexOf("s.area.country")).toBeLessThan(areaStep.indexOf("s.area.provinces"));
+    expect(areaStep.indexOf("s.area.provinces")).toBeLessThan(areaStep.indexOf("s.area.cities"));
+    for (const field of ['name="province"', 'name="city"']) expect(areaStep, field).toContain(field);
+    // Last step: optional details, never asked up front.
+    const last = form.slice(boost);
+    for (const field of ['name="phone"', 'name="email"', 'name="shortDescription"', 'name="publicContactVisibility"']) expect(last, field).toContain(field);
+    for (const field of ['name="phone"', 'name="email"']) expect(between(you, area), field).not.toContain(field);
+    // Trades and regions still post under the same names.
+    expect(form).toContain('name="categories"');
+    expect(form).toContain('name="regions"');
+    // One form, one submit: nothing is required by the browser, each step checks its own gap.
+    expect(form).toContain("noValidate");
   });
 });
 
