@@ -39,9 +39,9 @@ export default async function TorontoSupplierPage({ params }: { params: Promise<
   const { slug } = await params;
   const s = await getTorontoSupplier(slug);
   if (!s) notFound();
-  const disclosed = s.awards.filter((a) => a.amount);
+  const disclosed = s.awards.filter((a) => a.lines.length);
   const average = disclosed.length ? s.total / s.count : null;
-  const largest = disclosed.reduce<number>((m, a) => Math.max(m, a.amount ?? 0), 0);
+  const largest = disclosed.reduce<number>((m, a) => Math.max(m, ...a.lines), 0);
 
   return (
     <>
@@ -88,7 +88,7 @@ export default async function TorontoSupplierPage({ params }: { params: Promise<
         <div className="min-w-0">
           <Eyebrow>Award history</Eyebrow>
           <h2 className="mt-3 text-2xl font-semibold tracking-tight">
-            {s.awards.length < s.count ? `The ${s.awards.length} most recent of ${s.count} records` : `Published awards to ${s.name}`}
+            {s.awards.length < s.count ? `The ${s.awards.length} most recent of ${s.count} awards` : `Published awards to ${s.name}`}
           </h2>
           <ol className="mt-6 space-y-3">
             {s.awards.map((a, i) => (
@@ -103,9 +103,22 @@ export default async function TorontoSupplierPage({ params }: { params: Promise<
                   <p className="mt-1.5 text-sm leading-relaxed text-foreground">{a.description || "No description published."}</p>
                   {a.category && <p className="mt-1 text-xs text-muted-foreground">{a.category}</p>}
                 </div>
-                <div className={cn("shrink-0 text-right text-lg font-extrabold tracking-tight", a.amount ? "text-indigo" : "text-muted-foreground")}>
-                  {a.amount ? money(a.amount) : "Not disclosed"}
-                </div>
+                {a.lines.length > 1 ? (
+                  // The City lists several amounts for this supplier on one award (lots or sites). Each is shown as
+                  // stated; they are not added into a figure the record doesn't give.
+                  <div className="shrink-0 text-right">
+                    <ul className="space-y-0.5 text-base font-bold tracking-tight text-indigo">
+                      {a.lines.map((n, j) => (
+                        <li key={j}>{money(n)}</li>
+                      ))}
+                    </ul>
+                    <p className="mt-1 text-xs text-muted-foreground">{a.lines.length} line items</p>
+                  </div>
+                ) : (
+                  <div className={cn("shrink-0 text-right text-lg font-extrabold tracking-tight", a.amount ? "text-indigo" : "text-muted-foreground")}>
+                    {a.amount ? money(a.amount) : "Not disclosed"}
+                  </div>
+                )}
               </li>
             ))}
           </ol>

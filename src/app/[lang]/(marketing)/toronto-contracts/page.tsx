@@ -57,7 +57,7 @@ export default async function TorontoContractsPage() {
           <dl className="mt-10 grid max-w-2xl grid-cols-3 gap-6">
             {[
               [idx.suppliers.length.toLocaleString("en-CA"), "suppliers"],
-              [idx.rows.toLocaleString("en-CA"), "award rows"],
+              [idx.rows.toLocaleString("en-CA"), "awards"],
               [idx.total ? compactDollars(idx.total) : "—", "awarded"],
             ].map(([v, k]) => (
               <div key={k}>

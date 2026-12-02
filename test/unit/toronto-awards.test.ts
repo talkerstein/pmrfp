@@ -121,3 +121,110 @@ describe("aggregateSuppliers", () => {
     expect(idx.suppliers[0]).not.toHaveProperty("awards");
   });
 });
+
+/**
+ * Dec 2, 2026: the supplier page for Triumph Roofing listed 13 award rows for
+ * 9 awards ($25.9M shown, $14.1M real). The City's CSV puts a document's whole
+ * winner list on every row and repeats the row once per winner, so a tender
+ * with three winners reached each of them three times. Fixture rows below
+ * are shaped like the City's real rows for those documents.
+ */
+describe("awards the City's CSV repeats", () => {
+  const CURRENT_HEADER =
+    "_id,Document Number,RFx (Solicitation) Type,High Level Category,Award,Award Authority Obtained Date,Division,Buyer Name,Buyer Email,Buyer Phone Number,Solicitation Document Description,Supplier Address,Wards";
+  const quote = (s: string) => `"${s.replace(/"/g, '""')}"`;
+  const cell = (winners: object[]) => quote(JSON.stringify(JSON.stringify(winners)));
+  const w = (name: string, amount: string, date: string) => ({
+    Award_Amount: amount, AwardedDate: null, Cancellation_Date: null, Date_Awarded: date, Initial_Contract_Val: null,
+    Successful_Bidder: name, city: "", country: "", postalCode: "", province: "", street: "",
+  });
+  /** One CSV row per winner, each carrying the full list, dated with that winner's own date (as the City's file does). */
+  const doc = (id: number, docNo: string, division: string, winners: ReturnType<typeof w>[], description = "") =>
+    winners.map(
+      (x, i) =>
+        `${id + i},${docNo},RFT,Construction Services,${cell(winners)},${x.Date_Awarded},${quote(division)},Buyer,b@toronto.ca,416,${quote(description)},,`,
+    );
+
+  const csv = [
+    CURRENT_HEADER,
+    ...doc(4393, "3903185060", "Facilities Design & Construction", [
+      w("Applewood Roofing & Sheet Metal Ltd.", "2059463.00", "2019-02-05"),
+      w("Applewood Roofing & Sheet Metal Ltd.", "991593.00", "2019-02-05"),
+      w("Triumph Roofing & Sheet Metal Inc.", "3643970.00", "2019-02-05"),
+    ]),
+    ...doc(5854, "Notice2352019", "Facilities Design & Construction", [
+      w("Brook Restoration Ltd.", "329800.00", "2020-01-20"),
+      w("Triumph Roofing & Sheet Metal Inc.", "2204722.00", "2020-01-20"),
+    ]),
+    ...doc(5114, "1292019000", "Facilities Design & Construction", [w("Triumph Roofing & Sheet Metal Inc", "260386.00", "2019-07-10")]),
+    // A roster with three suppliers qualified on different days: each keeps its own date.
+    ...doc(22, "4509693485", "Parks, Forestry & Recreation", [
+      w("Anacond Contracting Inc.", "$0.00", "2024-11-06"),
+      w("Canada Construction Limited", "0.00", "2024-11-07"),
+      w("South Central Inc. o/a SCI", "0.00", "2024-12-10"),
+    ], "This RFSQ is an invitation by the City to qualify a minimum of suppliers"),
+    // The same award entered twice in one list (second spelling, later date): one award, one amount.
+    ...doc(51, "4746117483", "Transportation Services", [
+      w("Martinway Contracting Ltd.", "$1,317,169.92 CAD", "2025-02-05"),
+      w("MARTINWAY CONTRACTING LTD", "1317169.92", "2025-03-13"),
+    ]),
+  ].join("\n");
+  const rows = rowsFromCsv(csv);
+  const suppliers = aggregateSuppliers(rows);
+  const bySlug = (slug: string) => suppliers.find((s) => s.slug === slug)!;
+
+  it("lists each of Triumph Roofing's awards once, with only stated amounts in the total", () => {
+    const triumph = bySlug("triumph-roofing-sheet-metal-inc");
+    expect(triumph.awards.map((a) => [a.doc, a.amount])).toEqual([
+      ["Notice2352019", 2_204_722],
+      ["1292019000", 260_386],
+      ["3903185060", 3_643_970],
+    ]);
+    expect(triumph.count).toBe(3);
+    expect(triumph.total).toBe(3_643_970 + 2_204_722 + 260_386);
+    expect(triumph.divisions).toEqual([{ name: "Facilities Design & Construction", count: 3, total: 6_109_078 }]);
+  });
+
+  it("keeps a supplier's different line amounts on one award without adding them into a new figure", () => {
+    const applewood = bySlug("applewood-roofing-sheet-metal-ltd");
+    expect(applewood.count).toBe(1);
+    expect(applewood.awards).toHaveLength(1);
+    expect(applewood.awards[0]).toMatchObject({ doc: "3903185060", amount: null, lines: [2_059_463, 991_593] });
+    expect(applewood.total).toBe(2_059_463 + 991_593);
+  });
+
+  it("gives each winner on a shared document its own award date", () => {
+    expect(bySlug("anacond-contracting-inc").awards.map((a) => a.date)).toEqual(["2024-11-06"]);
+    expect(bySlug("canada-construction-limited").awards.map((a) => a.date)).toEqual(["2024-11-07"]);
+    expect(bySlug("south-central-inc-o-a-sci").awards.map((a) => a.date)).toEqual(["2024-12-10"]);
+  });
+
+  it("collapses an award the City entered twice to one award on its first date", () => {
+    const martinway = bySlug("martinway-contracting-ltd");
+    expect(martinway.count).toBe(1);
+    expect(martinway.awards[0]).toMatchObject({ amount: 1_317_169.92, lines: [1_317_169.92], date: "2025-02-05" });
+    expect(martinway.total).toBe(1_317_170);
+  });
+
+  it("counts awards, not repeated rows, on the index", () => {
+    const idx = buildIndex(rows, suppliers);
+    // 3903185060: Applewood + Triumph · Notice2352019: Brook + Triumph · 1292019000: Triumph
+    // 4509693485: 3 suppliers · 4746117483: Martinway once
+    expect(idx.rows).toBe(9);
+    expect(idx.total).toBe(Math.round(2_059_463 + 991_593 + 3_643_970 + 329_800 + 2_204_722 + 260_386 + 1_317_169.92));
+    const keys = idx.recent.map((a) => `${a.doc}|${a.slug}`);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it("groups the same award from the City API and archive rows too", () => {
+    const line = { doc: "D-1", type: "RFQ", category: "", date: "2026-01-02", division: "Parks", description: "Fence repair", wards: 0 };
+    const merged = aggregateSuppliers([
+      { ...line, supplier: "Fence Co Ltd", amount: 5_000 },
+      { ...line, supplier: "FENCE CO LIMITED", amount: 5_000.4 },
+      { ...line, supplier: "Fence Co Ltd", amount: null, description: "" },
+    ]);
+    expect(merged).toHaveLength(1);
+    expect(merged[0]).toMatchObject({ count: 1, total: 5_000 });
+    expect(merged[0].awards[0]).toMatchObject({ amount: 5_000, lines: [5_000], description: "Fence repair" });
+  });
+});
