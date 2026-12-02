@@ -54,7 +54,7 @@ export default async function PlatformHomePage({ params, searchParams }: { param
       listVendors({ country }).then((v) => v.length).catch(() => 0),
       listWinners(country).catch(() => [] as Winner[]),
     ]);
-    return <VisitorHome countryName={t.country[country]} open={frenchLast(open, lang)} companies={companies} winners={winnerRows.length} />;
+    return <VisitorHome countryName={t.country[country]} open={frenchLast(open, lang)} companies={companies} winners={winnerRows.length} regions={regions.map((r) => ({ slug: r.slug, label: regionName(r.name, lang) }))} />;
   }
 
   // A member's side comes from their account, so the role question never opens on its own.
