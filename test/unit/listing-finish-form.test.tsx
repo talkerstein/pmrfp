@@ -81,8 +81,15 @@ describe("Finish your listing form", () => {
 
   it("offers the team sizes the directory uses", () => {
     show("team");
-    const options = screen.getAllByRole("option").map((o) => (o as HTMLOptionElement).value);
-    expect(options).toEqual(["", "1-10", "11-50", "51-200", "200+"]);
+    // Tap buttons, not a dropdown: tapping one picks it, tapping it again clears it (same as Skip).
+    const sizes = screen.getAllByRole("button").filter((b) => b.hasAttribute("aria-pressed"));
+    expect(sizes.map((b) => b.textContent)).toEqual(["1-10", "11-50", "51-200", "200+"]);
+    const field = document.querySelector<HTMLInputElement>('input[name="value"]')!;
+    expect(field.value).toBe("");
+    fireEvent.click(sizes[1]);
+    expect(field.value).toBe("11-50");
+    fireEvent.click(sizes[1]);
+    expect(field.value).toBe("");
   });
 
   it("uses the logo uploader for the logo step", () => {

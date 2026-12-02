@@ -25,6 +25,10 @@ const en = {
     leftTitle: { one: "{n} thing left when you're ready", other: "{n} things left when you're ready" },
     viewListing: "See your listing",
     toDashboard: "Go to your dashboard",
+    strength: "Listing strength",
+    cheers: { start: "Each answer makes you easier to find.", mid: "Good. You're past halfway.", last: "Last one. Then your listing is full strength." },
+    doneKicker: "Full strength",
+    leftSub: "Tap one to add it.",
     errors: {
       short: "Write a sentence or two: what you do, where, and for what kinds of property.",
       tooLong: "That's too long. Please shorten it.",
@@ -272,6 +276,10 @@ const fr: typeof en = {
     leftTitle: { one: "Il reste {n} élément, quand vous serez prêt", other: "Il reste {n} éléments, quand vous serez prêt" },
     viewListing: "Voir votre fiche",
     toDashboard: "Aller au tableau de bord",
+    strength: "Force de la fiche",
+    cheers: { start: "Chaque réponse vous rend plus facile à trouver.", mid: "Bien. Vous avez passé la moitié.", last: "C'est la dernière. Ensuite votre fiche est à pleine force." },
+    doneKicker: "Pleine force",
+    leftSub: "Touchez un élément pour l'ajouter.",
     errors: {
       short: "Écrivez une ou deux phrases : ce que vous faites, où et pour quels types d'immeubles.",
       tooLong: "C'est trop long. Veuillez raccourcir le texte.",
@@ -523,6 +531,10 @@ const es: typeof en = {
     leftTitle: { one: "Queda {n} dato, cuando esté listo", other: "Quedan {n} datos, cuando esté listo" },
     viewListing: "Ver su ficha",
     toDashboard: "Ir al panel",
+    strength: "Fuerza de tu ficha",
+    cheers: { start: "Cada respuesta hace más fácil encontrarte.", mid: "Bien. Ya pasaste la mitad.", last: "Es la última. Después tu ficha queda a toda fuerza." },
+    doneKicker: "A toda fuerza",
+    leftSub: "Toca uno para añadirlo.",
     errors: {
       short: "Escriba una o dos frases: qué hace, dónde y para qué tipos de propiedad.",
       tooLong: "Es demasiado largo. Acórtelo, por favor.",
