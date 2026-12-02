@@ -116,7 +116,7 @@ export default async function PlatformHomePage({ params, searchParams }: { param
   const doneCount = checklist.filter((k) => k.done).length;
 
   const tradeOptions: Option[] = categories.map((c) => ({ slug: c.slug, label: tradeName(c.name, lang) }));
-  const regionOptions: Option[] = [{ slug: ALL_REGION, label: fmt(t.allOf, { country: countryName }) }, ...regions.slice(0, 14).map((r) => ({ slug: r.slug, label: regionName(r.name, lang) }))];
+  const regionOptions: Option[] = [{ slug: ALL_REGION, label: fmt(t.allOf, { country: countryName }) }, ...regions.map((r) => ({ slug: r.slug, label: regionName(r.name, lang) }))];
   // Only when the member asks for it ("Pick trades and area", "Edit").
   const showJourney = setup === "role" || setup === "tailor";
 

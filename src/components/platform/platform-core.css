@@ -171,6 +171,21 @@
 /* the live sign-in form inside a platform card */
 .pf-dialog form { display: flex; flex-direction: column; gap: 12px; }
 
+/* Type-to-search picker (trades and area in the tailor step) */
+.pf-pick { display: flex; flex-direction: column; gap: 10px; }
+.pf-pick-input { min-height: 52px; width: 100%; border: 1.5px solid var(--pf-field); border-radius: 14px; padding: 0 16px; background: #fff; color: var(--pf-card); font: inherit; font-size: 16px; }
+.pf-pick-input::placeholder { color: var(--pf-meta); }
+.pf-pick-input:focus-visible { outline: 3px solid var(--pf-mint); outline-offset: 1px; border-color: var(--pf-indigo); }
+.pf-pick-input:disabled { background: var(--pf-chip); }
+.pf-pick-list { list-style: none; margin: 0; padding: 6px; border: 1.5px solid var(--pf-line); border-radius: 14px; background: #fff; box-shadow: 0 10px 30px rgba(15, 27, 45, 0.12); }
+.pf-pick-list[hidden] { display: none; }
+.pf-pick-list li { min-height: 44px; display: flex; align-items: center; padding: 0 12px; border-radius: 10px; font-weight: 700; color: var(--pf-card); cursor: pointer; }
+.pf-pick-list li[aria-selected="true"] { background: var(--pf-mint-soft); }
+.pf-pick-sel { cursor: default; gap: 4px; padding-right: 4px; }
+.pf-pick-sel button { width: 36px; height: 36px; flex: none; border: 0; border-radius: 50%; background: transparent; color: inherit; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.pf-pick-sel button:hover, .pf-pick-sel button:focus-visible { background: rgba(255, 255, 255, 0.18); }
+.pf-pick-cap { font-size: 13px; font-weight: 700; color: var(--pf-meta); }
+
 @media (max-width: 899px) {
   .pf-topics { max-width: none; flex-direction: row; flex-wrap: wrap; }
   .pf-topics .pf-mo { width: 100%; }
