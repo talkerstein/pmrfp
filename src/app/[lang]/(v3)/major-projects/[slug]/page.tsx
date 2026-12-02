@@ -211,7 +211,7 @@ export default async function MajorProjectPage({ params }: { params: Promise<{ s
           // The province × trade sponsor for this project's trades, below everything else.
           <SponsorSlot
             className="mt-8 max-w-md"
-            ctx={{ placement: "major_projects", market: "CA", province: p.province, categories: p.tradesNeeded, seed: p.slug }}
+            ctx={{ placement: "major_projects", market: "CA", province: p.province, categories: p.tradesNeeded, seed: p.slug, topics: [p.name, p.category] }}
           />
         )}
 
