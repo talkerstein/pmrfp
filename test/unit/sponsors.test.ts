@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { PLACEMENTS, SPONSORS, houseTurf, pickSponsor, sponsorDestination, sponsorHref, sponsorById, tradeSlug } from "@/lib/sponsors/registry";
 import { CA_PROVINCES } from "@/lib/geo";
@@ -98,5 +100,12 @@ describe("sponsor placement", () => {
     expect(dest.searchParams.get("utm_source")).toBe("pmrfp");
     expect(dest.searchParams.get("utm_campaign")).toBe("trade_page");
     expect(dest.searchParams.get("utm_content")).toBe("plumbing");
+  });
+
+  it("gives every switched-on house sponsor a logo file that exists", () => {
+    for (const s of SPONSORS.filter((x) => !x.off)) {
+      expect(s.logo, s.id).toMatch(/^\/logos\/[a-z0-9-]+\.png$/);
+      expect(existsSync(join(process.cwd(), "public", s.logo!)), s.id).toBe(true);
+    }
   });
 });

@@ -178,7 +178,7 @@ export const SPONSORS: Sponsor[] = [
   {
     id: "archimat",
     name: "Archimat",
-    logo: null,
+    logo: "/logos/archimat.png",
     url: "https://www.archimat.ca/pages/for-contractors",
     label: "Sponsored",
     markets: ["CA"],
@@ -201,7 +201,7 @@ export const SPONSORS: Sponsor[] = [
   {
     id: "kidicare",
     name: "Kidicare",
-    logo: null,
+    logo: "/logos/kidicare.png",
     url: "https://kidicare.ca/pages/wholesale",
     label: "Sponsored",
     markets: ["CA"],
