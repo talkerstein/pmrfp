@@ -99,3 +99,6 @@ mobile/ios/
 /workers/**/.dev.vars*
 
 /scripts/d1-auth/node_modules/
+
+# project intelligence local data (scripts/project-intel/collect-local.mjs)
+.intel/

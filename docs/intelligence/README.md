@@ -13,6 +13,7 @@ What this folder is: the verified, dated record behind PMRFP's property intellig
 | `BACKLOG.md` | Ranked next work, with the evidence for each item |
 | `OPERATIONS.md` | How to run the checks and benchmarks, what can break, what to watch |
 | `benchmarks/` | Benchmark outputs (JSON, one per run) |
+| `PROJECT-INTEL.md` | Project intelligence (2026-12-02): Toronto tenders + awards into project pages and the paid Ask; what is built, tested and waiting |
 
 ## The shipped slice (not deployed)
 
