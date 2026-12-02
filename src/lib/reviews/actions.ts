@@ -17,6 +17,9 @@ import { checkRateLimitByIp } from "@/lib/rate-limit";
 import { sendAdminNewReview } from "@/lib/email/send";
 import { karmaSyncAfter } from "@/lib/karma/sync";
 import { hashReviewToken, isWellFormedToken } from "@/lib/projects/tokens";
+import { getProjectSession } from "@/lib/projects/server";
+import { replyToReview } from "./owner";
+import type { ReplyFailure } from "./reply";
 
 async function ip(): Promise<string> {
   const h = await headers();
@@ -159,4 +162,17 @@ export async function moderateReviewAction(formData: FormData): Promise<void> {
   if (r?.case_studies?.slug) revalidatePath(`/case-studies/${r.case_studies.slug}`);
   revalidatePath("/admin/reviews");
   redirect("/admin/reviews");
+}
+
+export interface ReplyFormState {
+  error?: ReplyFailure;
+  done?: boolean;
+}
+
+/** Company owner or admin: answer one of the company's published reviews, once. */
+export async function replyToReviewAction(_prev: ReplyFormState, formData: FormData): Promise<ReplyFormState> {
+  const session = await getProjectSession();
+  if (!session) return { error: "signIn" };
+  const res = await replyToReview(session, { reviewId: formData.get("reviewId"), reply: formData.get("reply") });
+  return res.ok ? { done: true } : { error: res.error };
 }

@@ -1,5 +1,5 @@
 import Link from "@/i18n/link";
-import { Code2, Plus } from "lucide-react";
+import { Code2, CopyPlus, Plus } from "lucide-react";
 import { requireRole, isDemoMode } from "@/lib/access/access";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/dashboard/stat-card";
@@ -22,6 +22,7 @@ import { fmt, formatDate } from "@/i18n/format";
 import { isSchemaMissing } from "@/lib/projects/compat";
 import { vpsAppDatabase } from "@/lib/d1/http-binding";
 import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
+import { canPostAgain } from "@/lib/pm-jobs/post-again";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -37,6 +38,7 @@ interface PostRow {
   created_at: string;
   /** Why the admin didn't publish it (migration 20261021000020). */
   review_note?: string | null;
+  source_type?: string | null;
 }
 
 export default async function PmRfpsPage({
@@ -52,7 +54,7 @@ export default async function PmRfpsPage({
   let posts: PostRow[] = [];
   if (isVpsLiveCustomerAuth()) {
     const result = await vpsAppDatabase().prepare(`
-      SELECT id,title,slug,status,deadline,created_at,review_note FROM rfp_posts
+      SELECT id,title,slug,status,deadline,created_at,review_note,source_type FROM rfp_posts
       WHERE posted_by_user_id=? ORDER BY created_at DESC
     `).bind(session.userId).all<PostRow>();
     posts = result.results;
@@ -60,8 +62,8 @@ export default async function PmRfpsPage({
     const supabase = await createClient();
     const read = (cols: string) =>
       supabase.from("rfp_posts").select(cols).eq("posted_by_user_id", session.userId).order("created_at", { ascending: false });
-    const first = await read("id,title,slug,status,deadline,created_at,review_note");
-    const data = isSchemaMissing(first.error) ? (await read("id,title,slug,status,deadline,created_at")).data : first.data;
+    const first = await read("id,title,slug,status,deadline,created_at,review_note,source_type");
+    const data = isSchemaMissing(first.error) ? (await read("id,title,slug,status,deadline,created_at,source_type")).data : first.data;
     posts = (data as unknown as PostRow[] | null) ?? [];
   }
   const tj = getT("pmJobs").pmRfps;
@@ -123,12 +125,23 @@ export default async function PmRfpsPage({
                   </TableCell>
                   <TableCell className="text-muted-foreground">{p.deadline ? formatDate(p.deadline, lang) : t.noDeadline}</TableCell>
                   <TableCell className="text-right">
-                    <Link
-                      href={`/pm-dashboard/rfps/${p.id}/interests`}
-                      className="font-medium text-primary hover:underline"
-                    >
-                      {t.viewVendors}
-                    </Link>
+                    <span className="inline-flex flex-wrap items-center justify-end gap-x-4 gap-y-1">
+                      {canPostAgain(p) && (
+                        <Link
+                          href={`/pm-dashboard/rfps/new?again=${p.id}`}
+                          title={t.postAgainTitle}
+                          className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+                        >
+                          <CopyPlus className="size-3.5" /> {t.postAgain}
+                        </Link>
+                      )}
+                      <Link
+                        href={`/pm-dashboard/rfps/${p.id}/interests`}
+                        className="font-medium text-primary hover:underline"
+                      >
+                        {t.viewVendors}
+                      </Link>
+                    </span>
                   </TableCell>
                 </TableRow>
               ))}

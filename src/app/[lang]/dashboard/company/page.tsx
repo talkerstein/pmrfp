@@ -6,10 +6,13 @@ import { getCategories, getRegions, getPropertyTypes } from "@/lib/data/taxonomy
 import { PageHeader } from "@/components/dashboard/stat-card";
 import { ListingStatusBanner } from "@/components/dashboard/listing-status-banner";
 import { CompanyProfileForm, type CompanyDefaults } from "@/components/forms/company-profile-form";
-import { getT, setLangFrom } from "@/i18n/server";
+import { ProfileShareCard, type ShareProject } from "@/components/dashboard/profile-share-card";
+import { listMyProjects, projectsReady } from "@/lib/projects/server";
+import { SITE } from "@/lib/site";
+import { hasLocale, localizePath } from "@/i18n/config";
+import { getLang, getT, setLangFrom } from "@/i18n/server";
 import type { Metadata } from "next";
 import { getDictionary } from "@/i18n/dictionaries";
-import { hasLocale } from "@/i18n/config";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -79,6 +82,17 @@ export default async function CompanyProfilePage({ params }: { params: Promise<o
   // paid tier (pro/featured, and grandfathered SEO Listing subscribers).
   const isPaid = native ? nativePaid : await hasAnyPaidTier(org?.id ?? null);
 
+  // Share kit: only once the profile is public, so the link and QR code work.
+  const shareable = org?.slug && org.profile_status === "approved" ? org : null;
+  let shareProjects: ShareProject[] = [];
+  let reviewsReady = false;
+  if (shareable && !isDemoMode()) {
+    const [mine, ready] = await Promise.all([listMyProjects(shareable.id).catch(() => []), projectsReady().catch(() => false)]);
+    shareProjects = mine.filter((p) => p.status === "published").map((p) => ({ id: p.id, title: p.title }));
+    reviewsReady = ready;
+  }
+  const siteBase = (process.env.NEXT_PUBLIC_SITE_URL || SITE.url).replace(/\/$/, "");
+
   return (
     <div>
       <PageHeader
@@ -86,6 +100,16 @@ export default async function CompanyProfilePage({ params }: { params: Promise<o
         description={t.description}
       />
       {!isDemoMode() && <ListingStatusBanner status={session.organization?.profile_status} name={session.organization?.name} slug={session.organization?.slug} />}
+      {shareable && (
+        <ProfileShareCard
+          url={`${siteBase}${localizePath(`/directory/${shareable.slug}`, getLang())}`}
+          slug={shareable.slug}
+          companyName={shareable.name}
+          projects={shareProjects}
+          paid={session.hasTradeAccess}
+          reviewsReady={reviewsReady}
+        />
+      )}
       <CompanyProfileForm
         defaults={defaults}
         organizationId={session.organization?.id ?? null}

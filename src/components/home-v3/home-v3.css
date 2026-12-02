@@ -5,7 +5,7 @@
 .pmrfp-v3 {
   --fp: var(--font-poppins), Poppins, sans-serif;
   --fl: var(--font-lato), Lato, system-ui, sans-serif;
-  --fm: var(--font-plex-mono), "IBM Plex Mono", monospace;
+  --fm: var(--font-poppins), Poppins, sans-serif;
   --ink: #1B1D3A; --navy: #282B59; --mint: #91F2CF; --sub: #4B4F6B; --rule: #E3E4EE; --line: #D5D7E6;
   background: #FFFFFF; color: var(--ink); font-family: var(--fl); font-size: 16px; line-height: 1.5;
 }
@@ -185,13 +185,6 @@ button.v3-pill { font: inherit; font-weight: 700; border: 0; cursor: pointer; }
 .v3-how .no { flex-shrink: 0; width: 34px; height: 34px; border-radius: 999px; background: var(--mint); color: var(--ink); font-weight: 700; display: flex; align-items: center; justify-content: center; }
 .v3-how b { font-size: 18px; line-height: 1.3; color: var(--navy); }
 .v3-how p { margin: 2px 0 0; color: var(--sub); max-width: 46ch; }
-
-.v3-also { padding-top: 80px; padding-bottom: 16px; }
-.v3-also-grid { margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; }
-.v3-also-grid a { display: block; padding: 14px 0; border-top: 1px solid var(--rule); text-decoration: none; color: var(--sub); }
-.v3-also-grid b { display: block; font-size: 17px; line-height: 1.3; color: var(--navy); }
-.pmrfp-v3 .v3-also-grid a:hover { color: var(--sub); }
-.pmrfp-v3 .v3-also-grid a:hover b { text-decoration: underline; text-underline-offset: 3px; }
 
 .v3-trades { padding-top: 80px; }
 .v3-trades-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 48px; }
@@ -490,8 +483,6 @@ button.v3-pill { font: inherit; font-weight: 700; border: 0; cursor: pointer; }
 
   .v3-how { padding-top: 56px; }
   .v3-how-grid { margin-top: 20px; grid-template-columns: minmax(0, 1fr); gap: 36px; }
-  .v3-also { padding-top: 56px; padding-bottom: 0; }
-  .v3-also-grid { grid-template-columns: minmax(0, 1fr); }
 
 
 

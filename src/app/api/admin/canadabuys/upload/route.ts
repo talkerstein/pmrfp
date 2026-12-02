@@ -58,7 +58,7 @@ export async function POST(request: Request) {
 
   if (!native && !isServiceConfigured()) return NextResponse.json({ error: "Service client not configured" }, { status: 503 });
   try {
-    const { status, body: result } = await syncPublicSources(native ? vpsAppDatabase() : createServiceClient(), [source], { today, dry });
+    const { status, body: result } = await syncPublicSources(native ? vpsAppDatabase() : createServiceClient(), [source], { today, dry, job: "admin/canadabuys-upload" });
     if (!dry && status === 200) {
       await logAudit({
         actorUserId: session.userId,

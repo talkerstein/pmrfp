@@ -23,6 +23,7 @@ import { useLanguageLinks } from "@/components/language-switcher";
 import { V3AccountLink } from "./account-link";
 import { LanguageBanner } from "@/components/language-banner";
 
+import { inPlatformShell } from "@/lib/platform/real-pages";
 import { V3H, V3_MARK, type V3ChromeMessages, type V3Messages } from "./chrome-shared";
 
 /* ------------------------------------------------------------------ money */
@@ -214,6 +215,7 @@ export function V3Header({
                 items={[
                   { href: L(V3H.rfps), label: t.nav.rfps, hint: t.nav.rfpsHint, current: cur(V3H.rfps) },
                   { href: L(V3H.winners), label: t.nav.winners, hint: t.nav.winnersHint, current: cur(V3H.winners) },
+                  { href: L("/permit-history"), label: t.nav.permits, hint: t.nav.permitsHint, current: cur("/permit-history") },
                 ]}
               />
               {/* Property-manager side: the free RFP writer, no sign-up until "Post it free". */}
@@ -285,7 +287,7 @@ export function V3Footer({ t, lang }: { t: V3ChromeMessages; lang: Locale }) {
   const cols = [
     [f.find, [[f.rfps, V3H.rfps], [f.directory, V3H.directory], [f.winners, V3H.winners], [f.gcHub, "/gc-hub"], [f.jobs, V3H.jobs], [f.marketplace, V3H.marketplace], [f.forum, V3H.forum]]],
     [f.who, [[f.trades, "/for-trades"], [f.pms, "/for-property-managers"], [f.writer, V3H.writer], [f.certs, "/vendor-insurance-tracker"], [f.contracts, "/contract-renewal-calendar"], [f.landlords, V3H.landlord], [f.condos, "/for/condo-boards"], [f.realEstate, V3H.forRealEstate], [f.suppliers, "/for/suppliers"], [f.builders, "/for/builders"], [f.agencies, "/for-agencies"]]],
-    [f.resources, [[f.monthlyReports, "/reports/contract-winners"], [f.contractsReport, "/reports/public-building-contracts"], [f.directories, "/resources/contractor-directories"], [f.bidCompare, "/bid-comparison"], [f.roster, "/after-hours-vendor-roster"]]],
+    [f.resources, [[f.monthlyReports, "/reports/contract-winners"], [f.contractsReport, "/reports/public-building-contracts"], [f.directories, "/resources/contractor-directories"], [f.bidCompare, "/bid-comparison"], [f.roster, "/after-hours-vendor-roster"], [f.permits, "/permit-history"]]],
     [f.company, [[f.about2, "/about"], [f.advertise, V3H.advertise], [f.spotlight, "/spotlight"], [f.contact, "/contact"], [f.terms, "/terms"], [f.privacy, "/privacy"], [f.corrections, "/corrections"], [f.forumRules, "/forum/rules"]]],
   ] as const;
   return (
@@ -314,6 +316,16 @@ export function V3Footer({ t, lang }: { t: V3ChromeMessages; lang: Locale }) {
 
 /** Page frame for template pages: skip link, chrome, one <main>. */
 export function V3Frame({ t, lang, foundingLeft, joinHref, children }: { t: V3ChromeMessages; lang: Locale; foundingLeft: number | null; joinHref?: string; children: ReactNode }) {
+  const path = usePathname() ?? "/";
+  // Pages already moved into the platform shell bring their own top bar, menu and <main> (see lib/platform/real-pages).
+  if (inPlatformShell(path)) {
+    return (
+      <div className="pmrfp-v3">
+        {children}
+        <V3Footer t={t} lang={lang} />
+      </div>
+    );
+  }
   return (
     <div className="pmrfp-v3">
       <a href="#main" className="v3-skip">{t.skip}</a>

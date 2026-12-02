@@ -1,0 +1,77 @@
+{
+  "created": "2026-11-30",
+  "template": "briefs/outreach/2026-10-08-buyer-permission-email.md (portal-operator variant); same voice as 2026-10-09-canada-permission-queue.json",
+  "rules": [
+    "Drafts only. Do not send without Rishon's explicit go-ahead for each one.",
+    "From info@pmrfp.com, signed R. Talkar.",
+    "Dedupe checked 2026-11-30 in the info@pmrfp.com Sent folder and inbox: PEI Procurement Services never emailed (the 2026-10-09 draft was not sent); SaskTenders emailed 2026-10-09, no reply; Charlottetown emailed 2026-10-09 and 2026-10-28, no reply (no third ask, so not drafted here); CanadaBuys and Donnees Quebec never emailed.",
+    "notices@pmrfp.com must exist before sending the PEI draft (Hostinger alias to info@). If it doesn't, drop that sentence.",
+    "Log every yes with reply text and date in briefs/outreach/buyer-permissions.csv; log every no in do-not-list.csv.",
+    "A yes from SaskTenders turns on an importer that is already built: set SASKTENDERS_ENABLED=1 on the server (Dev)."
+  ],
+  "count": 4,
+  "emails": [
+    {
+      "id": "perm-2026-11-30-01",
+      "status": "SENT 2026-11-30 9:04 PM ET from info@pmrfp.com on Rishon's go-ahead; waiting on their reply",
+      "priority": 1,
+      "buyer": "Saskatchewan Ministry of SaskBuilds and Procurement (SaskTenders), follow-up",
+      "province": "SK",
+      "kind": "follow-up to the 2026-10-09 ask (Sent uid 345, subject \"Free extra distribution for facilities notices on SaskTenders\")",
+      "tenders_url": "https://www.sasktenders.ca/Search?status=All",
+      "from": "info@pmrfp.com",
+      "to": "PMDStrategy@gov.sk.ca",
+      "in_reply_to": "<1791558187404458718.1791558187@pmrfp.com>",
+      "contact_verified_at": "Same address as the 2026-10-09 ask (briefs/outreach/2026-10-09-portal-permission-queue.json, perm-2026-10-09-04); it did not bounce.",
+      "why_asking": "The SaskTenders importer is built and tested but switched off until they agree. On 2026-10-15 SaskTenders listed 242 open notices, 42 of them construction or facilities work (briefs/strategy/feed-map/municipal-2026-10-15.csv). A yes adds about 40 Canadian listings at once.",
+      "subject": "Re: Free extra distribution for facilities notices on SaskTenders",
+      "body": "Hello SaskBuilds and Procurement team,\n\nA short follow-up to my October 9 note about listing the facilities and construction notices posted on SaskTenders on PMRFP (pmrfp.com), a free board where commercial contractors look for building and maintenance work.\n\nWe would show the notice title, closing date, the posting organization and a link back to the official notice on SaskTenders. Bidders would still register and submit through SaskTenders. We'd read the public list once a day, identified as \"PMRFP tender indexer\", and remove anything on request.\n\nWe haven't listed anything from SaskTenders and won't without your OK. If it's acceptable, a one-line reply is enough. If someone else decides this, I'd be grateful for their name.\n\nThank you,\n\nR. Talkar\nPMRFP · pmrfp.com · info@pmrfp.com\nTalkerstein Consulting Group, 5050 Dufferin St., Toronto, ON M3H 5T5\nIf you'd rather not hear from us again, reply \"unsubscribe\"."
+    },
+    {
+      "id": "perm-2026-11-30-02",
+      "status": "draft — NOT SENT (needs Rishon's go-ahead)",
+      "priority": 2,
+      "buyer": "Government of Prince Edward Island — Procurement Services",
+      "province": "PE",
+      "kind": "first ask (replaces the unsent draft perm-ca-2026-10-09-03)",
+      "tenders_url": "https://www.princeedwardisland.ca/en/tenders",
+      "from": "info@pmrfp.com",
+      "to": "procurementservices@gov.pe.ca",
+      "contact_verified_at": "PEI's Suppliers Guide to Procurement (authoringweb.gpei.ca/sites/default/files/publications/suppliers_guide_to_procurement.pdf) and the 'Instructions - Bid Submission Email' publication, as in the October draft. VERIFY before sending: princeedwardisland.ca is behind a Radware browser check, so the address was not read from the live page.",
+      "why_asking": "Provincial notices (departments, Health PEI, PEI Housing, and towns that post through the PEI system) are on princeedwardisland.ca behind a bot wall and on the CanadaBuys website, which bars bots. They are not in the CanadaBuys open-data file, which holds federal notices only. The Nov 30 research counted 10 open construction notices (🟡, see briefs/strategy/feed-map/canada-hunt-2026-11-30.csv). The realistic route is email: PEI copies notices@pmrfp.com on the notices it already sends.",
+      "subject": "Free extra distribution for PEI facilities tenders",
+      "body": "Hello Procurement Services team,\n\nPMRFP (pmrfp.com) is a free board where commercial roofing, HVAC, electrical, plumbing, janitorial, landscaping, snow and general contractors in Canada look for building and maintenance work.\n\nWe'd like to list the Province's public facilities and construction tenders on PMRFP, at no cost to you or to bidders, to reach more Island and Atlantic contractors.\n\nWhat we would show: the tender title, a short summary, closing date, your procurement contact and a link back to the official notice. Your site stays the official source. We don't copy documents, bidders submit to you as usual, and we update or remove any listing on request.\n\nYour tender pages use a browser check that blocks automated tools, and we don't get around it. The simplest way, if you're willing, is to copy notices@pmrfp.com on the tender notices you already send out. If you'd prefer, you can point us to a feed we may use, or tell us we may read the list once a day.\n\nThank you,\n\nR. Talkar\nPMRFP · pmrfp.com · info@pmrfp.com\nTalkerstein Consulting Group, 5050 Dufferin St., Toronto, ON M3H 5T5\nIf you'd rather not hear from us again, reply \"unsubscribe\"."
+    },
+    {
+      "id": "perm-2026-11-30-03",
+      "status": "draft — NOT SENT (needs Rishon's go-ahead; address still to find)",
+      "priority": 3,
+      "buyer": "Public Services and Procurement Canada — CanadaBuys",
+      "province": "federal",
+      "kind": "first ask",
+      "tenders_url": "https://open.canada.ca/data/en/dataset/6abd20d4-7a1c-4b38-baa2-9525d0bb2fd2",
+      "from": "info@pmrfp.com",
+      "to": null,
+      "to_find": "The open.canada.ca record for 'CanadaBuys tender notices' (6abd20d4-7a1c-4b38-baa2-9525d0bb2fd2) lists no contact. A person should open canadabuys.canada.ca > Contact us in a browser and use the general CanadaBuys support address or form there. Never read that site with a script: its robots.txt bars every bot except Google's and Bing's.",
+      "contact_verified_at": null,
+      "why_asking": "The open tender notice CSV is published under the Open Government Licence – Canada, but it sits on canadabuys.canada.ca, whose robots.txt says 'User-agent: * / Disallow: /'. So PMRFP only uses it through manual uploads at /admin/canadabuys (code gate CANADABUYS_DIRECT_FETCH stays off). A yes would let the daily import run by itself. The second question is the only lawful route to the provincial notices (PEI and others) that appear on the website but not in the file.",
+      "subject": "Permission for one daily download of the CanadaBuys open tender notice file",
+      "body": "Hello CanadaBuys team,\n\nPMRFP (pmrfp.com) is a free board where commercial roofing, HVAC, electrical, plumbing, janitorial, landscaping, snow and general contractors in Canada look for building and maintenance work.\n\nThe \"CanadaBuys tender notices\" dataset on open.canada.ca is published under the Open Government Licence – Canada and links to the open tender notice CSV on canadabuys.canada.ca. We'd like to list the facilities and construction notices from that file on PMRFP: title, closing date, buying organization and a link back to the official notice. CanadaBuys stays the official source and bidders submit through CanadaBuys as usual.\n\nThe robots.txt on canadabuys.canada.ca asks automated tools to stay off the whole site, so today we only use the file when a person downloads it by hand. Two questions:\n\n1. May our indexer, identified as \"PMRFP tender indexer\", download only the open-data CSV once a day? If you'd rather we use another address for the file, we will.\n\n2. Provincial and municipal notices posted through CanadaBuys (Prince Edward Island's, for example) appear on the website but not in the open-data file. Is there a file or feed that includes them that we may use?\n\nA short reply is enough. Thank you,\n\nR. Talkar\nPMRFP · pmrfp.com · info@pmrfp.com\nTalkerstein Consulting Group, 5050 Dufferin St., Toronto, ON M3H 5T5\nIf you'd rather not hear from us again, reply \"unsubscribe\"."
+    },
+    {
+      "id": "perm-2026-11-30-04",
+      "status": "HOLD — send only if the SEAO feed_health row on pmrfp.com/admin/feed-health shows 'failed' with \"dataset page unreadable\" on 2 or more days after Dev turns the imports on (needs Rishon's go-ahead then)",
+      "priority": 4,
+      "buyer": "Secrétariat du Conseil du trésor du Québec — pilotage SEAO (Données Québec dataset 'Système électronique d'appel d'offres (SEAO)')",
+      "province": "QC",
+      "kind": "access question (we already use this open data under CC BY 4.0)",
+      "tenders_url": "https://www.donneesquebec.ca/recherche/dataset/systeme-electronique-dappel-doffres-seao",
+      "from": "info@pmrfp.com",
+      "to": "pilotageseao@sct.gouv.qc.ca",
+      "contact_verified_at": "Contact address shown on the Données Québec dataset page, read 2026-11-30.",
+      "why_asking": "SEAO is PMRFP's biggest Canadian source (487 of 1,447 open calls kept on 2026-11-30 after this PR). The importer lists the weekly files from the dataset page, because robots.txt bars the CKAN API. On the evening of 2026-11-30 that page answered our Node fetch with an HTTP 202 browser check (curl still got 200; the file downloads were never challenged). If it keeps happening on the server, SEAO stops refreshing (PR 228 makes that a failed run that changes nothing).",
+      "subject": "Accès automatisé à la liste des fichiers hebdomadaires SEAO sur Données Québec",
+      "body": "Bonjour,\n\nPMRFP (pmrfp.com) est un tableau gratuit où des entrepreneurs en toiture, CVAC, électricité, plomberie, entretien ménager et autres corps de métier trouvent des appels d'offres de bâtiment. Nous y affichons les appels d'offres ouverts du SEAO à partir des fichiers hebdomadaires OCDS publiés sur Données Québec, sous licence CC BY 4.0, avec l'attribution et un lien vers chaque avis officiel.\n\nNotre outil lit la page du jeu de données une fois par jour, identifié comme « PMRFP tender indexer », en respectant le délai d'exploration de votre robots.txt, pour trouver les nouveaux fichiers. Depuis peu, cette page répond aux requêtes automatisées par une vérification de navigateur, alors que les fichiers eux-mêmes se téléchargent normalement.\n\nExiste-t-il une adresse stable que nous pouvons lire automatiquement pour obtenir la liste des fichiers hebdomadaires ? Comme votre robots.txt exclut l'API, nous ne l'utilisons pas sans votre accord.\n\nMerci,\n\nR. Talkar\nPMRFP · pmrfp.com · info@pmrfp.com\nTalkerstein Consulting Group, 5050 Dufferin St., Toronto (Ontario) M3H 5T5\nSi vous préférez ne plus recevoir de messages de notre part, répondez « désabonnement »."
+    }
+  ]
+}

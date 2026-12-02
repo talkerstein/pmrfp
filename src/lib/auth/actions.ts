@@ -27,6 +27,8 @@ import {
   nativeSignUpSchema,
 } from "@/lib/validations";
 import { sendAdminListingRejected, sendAdminNewSignup, sendWelcomeEmail } from "@/lib/email/send";
+import { queueLeadAlert } from "@/lib/registration/notify";
+import { personNameSchema } from "@/lib/registration/person-name";
 import { screenOrganization, recordOrgRisk } from "@/lib/spam/server";
 import { statusFromRisk } from "@/lib/spam/org-risk";
 import { lifecycleEnabled } from "@/lib/lifecycle/config";
@@ -342,7 +344,8 @@ export async function signUpAction(_prev: ActionState, formData: FormData): Prom
   }
   // No welcome email here: it goes out once onboarding completes.
   await trackEvent(EVENT.SIGNUP_COMPLETED, { role: parsed.data.role, hasNext: !!next, gc: isGc, landlord: isLandlord, method: "password" }, { userId: newUserId });
-  await sendAdminNewSignup({ email: parsed.data.email, name: parsed.data.fullName, role: parsed.data.role, method: "email", gc: isGc, landlord: isLandlord });
+  // A repeat sign-up with a known email (Supabase's placeholder user) is not a new registration.
+  if (newUserId) await sendAdminNewSignup({ email: parsed.data.email, name: parsed.data.fullName, role: parsed.data.role, method: "email", gc: isGc, landlord: isLandlord, userId: newUserId });
   // Fire-and-forget GHL sync; no-ops if GHL_API_KEY unset.
   await syncPmrfpUserToGhl({
     email: parsed.data.email,
@@ -713,7 +716,7 @@ export async function chooseRoleAction(_prev: ActionState, formData: FormData): 
   await trackEvent(EVENT.SIGNUP_COMPLETED, { role: pick.role, hasNext: !!next, gc: pick.builder, landlord: pick.orgKind === "landlord", method: "google" }, { userId: user.id });
   // The callback already wrote the row (lib/attribution/record); this adds the role.
   await recordSignupAttribution({ userId: user.id, method: "google", role: pick.role, lang, signedUpAt: user.created_at });
-  await sendAdminNewSignup({ email: session.profile.email, name: session.profile.full_name, role: pick.role, method: "google", gc: pick.builder, landlord: pick.orgKind === "landlord" });
+  await sendAdminNewSignup({ email: session.profile.email, name: session.profile.full_name, role: pick.role, method: "google", gc: pick.builder, landlord: pick.orgKind === "landlord", userId: user.id });
   await syncPmrfpUserToGhl({
     email: session.profile.email,
     fullName: session.profile.full_name,
@@ -752,7 +755,7 @@ export async function completeOnboardingAction(_prev: ActionState, formData: For
   const browsing = intent === "browsing" || role === "visitor" || role === "talent";
   if (native && browsing) {
     const result = await submitNativeOnboarding(formData, lang, { browsing, company: null, buyerKind: null, acknowledged: [] });
-    if (result) return result;
+    if (!("alreadyComplete" in result)) return result;
     redirect(localizePath(next ?? "/directory", lang));
   }
   if (browsing) {
@@ -778,8 +781,23 @@ export async function completeOnboardingAction(_prev: ActionState, formData: For
   const isLandlord = buyerKind === "landlord";
   const rawName = formData.get("name")?.toString().trim() ?? "";
 
+  // The person behind the account (lib/registration/person-name). Asked here
+  // because the sign-up page asks for email + trade only. A form opened before
+  // this field existed sends none: carry on, and the lead shows the name as missing.
+  let fullName: string | null = null;
+  if (formData.has("fullName")) {
+    const person = personNameSchema.safeParse(formData.get("fullName"));
+    if (!person.success) {
+      await recordOnboardingStep(session.userId, "form_error", "fullName");
+      await trackEvent(EVENT.ONBOARDING_STEP, { step: "form_error", field: "fullName" }, { userId: session.userId, role });
+      return { error: translated("validation", person.error.issues[0]?.message, lang, m.completeRequired) };
+    }
+    fullName = person.data;
+  }
+  const personName = fullName ?? session.profile.full_name;
+
   const parsed = companyProfileSchema.safeParse({
-    name: isLandlord && !rawName ? session.profile.full_name?.trim() || "Individual owner" : formData.get("name"),
+    name: isLandlord && !rawName ? personName?.trim() || "Individual owner" : formData.get("name"),
     website: normalizeWebsite(formData.get("website")),
     phone: formData.get("phone") ?? "",
     // Left blank (the box looks optional): the account's own address, not "Enter a valid email".
@@ -806,13 +824,17 @@ export async function completeOnboardingAction(_prev: ActionState, formData: For
   if (native) {
     const result = await submitNativeOnboarding(formData, lang, {
       browsing, buyerKind, acknowledged,
+      ...(fullName ? { fullName } : {}),
       company: {
         name: data.name, website: data.website, phone: data.phone, email: data.email,
         city: data.city, province: data.province, shortDescription: data.shortDescription,
         publicContactVisibility: data.publicContactVisibility, categories, regions,
       },
     });
-    if (result) return result;
+    if (!("alreadyComplete" in result)) return result;
+    // Only the request that moved the account to "set up" sends the lead email,
+    // after the response so a slow mail server never holds up their next page.
+    if (!result.alreadyComplete) queueLeadAlert(session.userId);
     const onward = next ?? (isBuilder ? gcFormPath(parseAwardRef(formData.get("award")?.toString())) :
       isListing ? "/dashboard/company/finish?welcome=1" : "/pm-dashboard?welcome=1");
     redirect(localizePath(onward, lang));
@@ -959,7 +981,7 @@ export async function completeOnboardingAction(_prev: ActionState, formData: For
     }
   }
 
-  await admin.from("users_profile").update({ onboarding_completed: true }).eq("id", session.userId);
+  await admin.from("users_profile").update({ onboarding_completed: true, ...(fullName ? { full_name: fullName } : {}) }).eq("id", session.userId);
   await recordSignupAttribution({ userId: session.userId, orgId: org.id, role, lang });
   await recordOnboardingConsent(session.userId, formData, lang);
   await linkDigestSubscriber(session.userId, session.profile.email);
@@ -973,7 +995,7 @@ export async function completeOnboardingAction(_prev: ActionState, formData: For
   // Trade companies get the lifecycle sequence's Day 0 welcome instead when
   // it's on (lib/lifecycle), so nobody gets two welcomes.
   if (listingStatus !== "rejected" && !(orgType === "trade_company" && lifecycleEnabled())) await sendWelcomeEmail(session.profile.email, {
-    name: session.profile.full_name,
+    name: personName,
     kind: isBuilder ? "general_contractor" : isLandlord ? "landlord" : isSupplier ? "supplier" : isListing ? "trade" : "property_manager",
     companyName: data.name,
     profileSlug: isListing ? slug : null,
@@ -984,9 +1006,12 @@ export async function completeOnboardingAction(_prev: ActionState, formData: For
   });
 
   // Sync the freshly-onboarded user to GHL with the org fields filled in.
+  // The admin's one lead email for this account (lib/registration/notify).
+  if (!session.profile.onboarding_completed) queueLeadAlert(session.userId);
+
   await syncPmrfpUserToGhl({
     email: session.profile.email,
-    fullName: session.profile.full_name,
+    fullName: personName,
     role,
     orgId: org?.id ?? null,
     orgSlug: slug,
@@ -1004,7 +1029,12 @@ export async function completeOnboardingAction(_prev: ActionState, formData: For
   redirect(localizePath(isListing ? "/dashboard/company/finish?welcome=1" : "/pm-dashboard?welcome=1", lang));
 }
 
-async function submitNativeOnboarding(formData: FormData, lang: Locale, body: object): Promise<ActionState | null> {
+/**
+ * Native onboarding (workers/d1-api/customer-onboarding). `alreadyComplete`
+ * is false only for the one request that set the account up, which is what
+ * makes the lead email go out once.
+ */
+async function submitNativeOnboarding(formData: FormData, lang: Locale, body: object): Promise<ActionState | { alreadyComplete: boolean }> {
   const m = messages(lang);
   const limit = await checkStagingRateLimit("api-write", stagingClientIp(await headers()));
   if (limit.status !== 204) return { error: limit.status === 429 ? m.rateLimit : m.orgFailed };
@@ -1014,9 +1044,9 @@ async function submitNativeOnboarding(formData: FormData, lang: Locale, body: ob
       ...body, lang, marketing: marketingTicked(formData.get("marketing")), weeklyEmail: weeklyEmailTicked(formData.get("weekly_email")),
     });
     if (!response.ok) return { error: response.status === 400 ? m.completeRequired : m.orgFailed };
-    const data = await response.json() as { ok?: boolean; duplicates?: DuplicateCompanyView[] };
+    const data = await response.json() as { ok?: boolean; alreadyComplete?: boolean; duplicates?: DuplicateCompanyView[] };
     if (data.duplicates?.length) return { duplicates: data.duplicates, echo: formEcho(formData) };
-    return data.ok === true ? null : { error: m.orgFailed };
+    return data.ok === true ? { alreadyComplete: data.alreadyComplete !== false } : { error: m.orgFailed };
   } catch {
     return { error: m.orgFailed };
   }

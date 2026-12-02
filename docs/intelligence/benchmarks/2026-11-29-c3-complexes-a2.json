@@ -1,0 +1,369 @@
+{
+  "label": "c3-complexes-a2",
+  "seed": 3,
+  "n": 20,
+  "ranAt": "2026-11-29T09:26:34.304Z",
+  "metrics": {
+    "samples": 20,
+    "range_parse_ok": 1,
+    "range_resolved_to_point": 1,
+    "inside_resolved_own_point": 0.2,
+    "inside_suggested_complex": 0.8,
+    "inside_covered": 1,
+    "inside_errors": 0
+  },
+  "rows": [
+    {
+      "i": 0,
+      "point": "30-36 Malley Rd",
+      "class": "Land Entrance",
+      "rangeQuery": "30-36 Malley Rd",
+      "rangeParse": "ok",
+      "rangeResolution": "resolved",
+      "rangeResolvedToPoint": true,
+      "rangePermits": 0,
+      "insideQuery": "32 Malley Rd",
+      "insideResolution": "not_found",
+      "insideSuggested": true,
+      "within": [
+        "30-36 Malley Rd"
+      ],
+      "msA": 107,
+      "msB": 247
+    },
+    {
+      "i": 1,
+      "point": "35-45 Midwest Rd",
+      "class": "Structure",
+      "rangeQuery": "35-45 Midwest Rd",
+      "rangeParse": "ok",
+      "rangeResolution": "resolved",
+      "rangeResolvedToPoint": true,
+      "rangePermits": 1,
+      "insideQuery": "39 Midwest Rd",
+      "insideResolution": "not_found",
+      "insideSuggested": true,
+      "within": [
+        "35-45 Midwest Rd"
+      ],
+      "msA": 90,
+      "msB": 189
+    },
+    {
+      "i": 2,
+      "point": "41-75 Four Winds Dr",
+      "class": "Land",
+      "rangeQuery": "41-75 Four Winds Dr",
+      "rangeParse": "ok",
+      "rangeResolution": "resolved",
+      "rangeResolvedToPoint": true,
+      "rangePermits": 8,
+      "insideQuery": "57 Four Winds Dr",
+      "insideResolution": "not_found",
+      "insideSuggested": true,
+      "within": [
+        "41-75 Four Winds Dr"
+      ],
+      "msA": 78,
+      "msB": 157
+    },
+    {
+      "i": 3,
+      "point": "4278-4294 Weston Rd",
+      "class": "Land",
+      "rangeQuery": "4278-4294 Weston Rd",
+      "rangeParse": "ok",
+      "rangeResolution": "resolved",
+      "rangeResolvedToPoint": true,
+      "rangePermits": 0,
+      "insideQuery": "4286 Weston Rd",
+      "insideResolution": "not_found",
+      "insideSuggested": true,
+      "within": [
+        "4278-4294 Weston Rd"
+      ],
+      "msA": 61,
+      "msB": 23
+    },
+    {
+      "i": 4,
+      "point": "1630-1632 Midland Ave",
+      "class": "Land",
+      "rangeQuery": "1630-1632 Midland Ave",
+      "rangeParse": "ok",
+      "rangeResolution": "resolved",
+      "rangeResolvedToPoint": true,
+      "rangePermits": 1,
+      "insideQuery": "1632 Midland Ave",
+      "insideResolution": "not_found",
+      "insideSuggested": true,
+      "within": [
+        "1630-1632 Midland Ave"
+      ],
+      "msA": 67,
+      "msB": 260
+    },
+    {
+      "i": 5,
+      "point": "50-60 Eglinton Ave W",
+      "class": "Land",
+      "rangeQuery": "50-60 Eglinton Ave W",
+      "rangeParse": "ok",
+      "rangeResolution": "resolved",
+      "rangeResolvedToPoint": true,
+      "rangePermits": 7,
+      "insideQuery": "54 Eglinton Ave W",
+      "insideResolution": "not_found",
+      "insideSuggested": true,
+      "within": [
+        "50-60 Eglinton Ave W"
+      ],
+      "msA": 75,
+      "msB": 999
+    },
+    {
+      "i": 6,
+      "point": "232-234 Woodsworth Rd",
+      "class": "Land",
+      "rangeQuery": "232-234 Woodsworth Rd",
+      "rangeParse": "ok",
+      "rangeResolution": "resolved",
+      "rangeResolvedToPoint": true,
+      "rangePermits": 0,
+      "insideQuery": "234 Woodsworth Rd",
+      "insideResolution": "not_found",
+      "insideSuggested": true,
+      "within": [
+        "232-234 Woodsworth Rd"
+      ],
+      "msA": 99,
+      "msB": 202
+    },
+    {
+      "i": 7,
+      "point": "236-238 Woodsworth Rd",
+      "class": "Land",
+      "rangeQuery": "236-238 Woodsworth Rd",
+      "rangeParse": "ok",
+      "rangeResolution": "resolved",
+      "rangeResolvedToPoint": true,
+      "rangePermits": 0,
+      "insideQuery": "238 Woodsworth Rd",
+      "insideResolution": "not_found",
+      "insideSuggested": true,
+      "within": [
+        "236-238 Woodsworth Rd"
+      ],
+      "msA": 71,
+      "msB": 147
+    },
+    {
+      "i": 8,
+      "point": "240-242 Woodsworth Rd",
+      "class": "Land",
+      "rangeQuery": "240-242 Woodsworth Rd",
+      "rangeParse": "ok",
+      "rangeResolution": "resolved",
+      "rangeResolvedToPoint": true,
+      "rangePermits": 0,
+      "insideQuery": "242 Woodsworth Rd",
+      "insideResolution": "resolved",
+      "insideSuggested": false,
+      "within": [],
+      "msA": 70,
+      "msB": 69
+    },
+    {
+      "i": 9,
+      "point": "252-254 Woodsworth Rd",
+      "class": "Land",
+      "rangeQuery": "252-254 Woodsworth Rd",
+      "rangeParse": "ok",
+      "rangeResolution": "resolved",
+      "rangeResolvedToPoint": true,
+      "rangePermits": 0,
+      "insideQuery": "254 Woodsworth Rd",
+      "insideResolution": "resolved",
+      "insideSuggested": false,
+      "within": [],
+      "msA": 46,
+      "msB": 44
+    },
+    {
+      "i": 10,
+      "point": "256-258 Woodsworth Rd",
+      "class": "Land",
+      "rangeQuery": "256-258 Woodsworth Rd",
+      "rangeParse": "ok",
+      "rangeResolution": "resolved",
+      "rangeResolvedToPoint": true,
+      "rangePermits": 0,
+      "insideQuery": "258 Woodsworth Rd",
+      "insideResolution": "not_found",
+      "insideSuggested": true,
+      "within": [
+        "256-258 Woodsworth Rd"
+      ],
+      "msA": 41,
+      "msB": 170
+    },
+    {
+      "i": 11,
+      "point": "311-313 Woodsworth Rd",
+      "class": "Land",
+      "rangeQuery": "311-313 Woodsworth Rd",
+      "rangeParse": "ok",
+      "rangeResolution": "resolved",
+      "rangeResolvedToPoint": true,
+      "rangePermits": 0,
+      "insideQuery": "313 Woodsworth Rd",
+      "insideResolution": "resolved",
+      "insideSuggested": false,
+      "within": [],
+      "msA": 90,
+      "msB": 52
+    },
+    {
+      "i": 12,
+      "point": "121-127 Victoria Park Ave",
+      "class": "Land",
+      "rangeQuery": "121-127 Victoria Park Ave",
+      "rangeParse": "ok",
+      "rangeResolution": "resolved",
+      "rangeResolvedToPoint": true,
+      "rangePermits": 7,
+      "insideQuery": "123 Victoria Park Ave",
+      "insideResolution": "not_found",
+      "insideSuggested": true,
+      "within": [
+        "121-127 Victoria Park Ave"
+      ],
+      "msA": 64,
+      "msB": 341
+    },
+    {
+      "i": 13,
+      "point": "358-360 Oakwood Ave",
+      "class": "Land",
+      "rangeQuery": "358-360 Oakwood Ave",
+      "rangeParse": "ok",
+      "rangeResolution": "resolved",
+      "rangeResolvedToPoint": true,
+      "rangePermits": 0,
+      "insideQuery": "360 Oakwood Ave",
+      "insideResolution": "not_found",
+      "insideSuggested": true,
+      "within": [
+        "358-360 Oakwood Ave"
+      ],
+      "msA": 110,
+      "msB": 272
+    },
+    {
+      "i": 14,
+      "point": "316-318 Glenholme Ave",
+      "class": "Land",
+      "rangeQuery": "316-318 Glenholme Ave",
+      "rangeParse": "ok",
+      "rangeResolution": "resolved",
+      "rangeResolvedToPoint": true,
+      "rangePermits": 0,
+      "insideQuery": "318 Glenholme Ave",
+      "insideResolution": "not_found",
+      "insideSuggested": true,
+      "within": [
+        "316-318 Glenholme Ave"
+      ],
+      "msA": 60,
+      "msB": 193
+    },
+    {
+      "i": 15,
+      "point": "27-29 Glenhurst Ave",
+      "class": "Land",
+      "rangeQuery": "27-29 Glenhurst Ave",
+      "rangeParse": "ok",
+      "rangeResolution": "resolved",
+      "rangeResolvedToPoint": true,
+      "rangePermits": 0,
+      "insideQuery": "29 Glenhurst Ave",
+      "insideResolution": "not_found",
+      "insideSuggested": true,
+      "within": [
+        "27-29 Glenhurst Ave"
+      ],
+      "msA": 63,
+      "msB": 115
+    },
+    {
+      "i": 16,
+      "point": "226-228 Oakwood Ave",
+      "class": "Land",
+      "rangeQuery": "226-228 Oakwood Ave",
+      "rangeParse": "ok",
+      "rangeResolution": "resolved",
+      "rangeResolvedToPoint": true,
+      "rangePermits": 4,
+      "insideQuery": "228 Oakwood Ave",
+      "insideResolution": "not_found",
+      "insideSuggested": true,
+      "within": [
+        "226-228 Oakwood Ave"
+      ],
+      "msA": 61,
+      "msB": 212
+    },
+    {
+      "i": 17,
+      "point": "5649-5651 Yonge St",
+      "class": "Land",
+      "rangeQuery": "5649-5651 Yonge St",
+      "rangeParse": "ok",
+      "rangeResolution": "resolved",
+      "rangeResolvedToPoint": true,
+      "rangePermits": 4,
+      "insideQuery": "5651 Yonge St",
+      "insideResolution": "not_found",
+      "insideSuggested": true,
+      "within": [
+        "5649-5651 Yonge St"
+      ],
+      "msA": 66,
+      "msB": 33
+    },
+    {
+      "i": 18,
+      "point": "6020-6022 Yonge St",
+      "class": "Land",
+      "rangeQuery": "6020-6022 Yonge St",
+      "rangeParse": "ok",
+      "rangeResolution": "resolved",
+      "rangeResolvedToPoint": true,
+      "rangePermits": 3,
+      "insideQuery": "6022 Yonge St",
+      "insideResolution": "resolved",
+      "insideSuggested": false,
+      "within": [],
+      "msA": 61,
+      "msB": 44
+    },
+    {
+      "i": 19,
+      "point": "555-573 Alness St",
+      "class": "Land",
+      "rangeQuery": "555-573 Alness St",
+      "rangeParse": "ok",
+      "rangeResolution": "resolved",
+      "rangeResolvedToPoint": true,
+      "rangePermits": 0,
+      "insideQuery": "563 Alness St",
+      "insideResolution": "not_found",
+      "insideSuggested": true,
+      "within": [
+        "555-573 Alness St"
+      ],
+      "msA": 44,
+      "msB": 341
+    }
+  ]
+}

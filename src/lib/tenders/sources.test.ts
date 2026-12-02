@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { publicTenderSource } from "./sources";
 import { toRfpInsert, type TenderInsert } from "./canadabuys";
 import { syncPublicSources, type Candidate, type ExistingRow, type Source } from "./sync";
+import { torontoAwardCutoff } from "./toronto";
+import { seaoAwardCutoff } from "./seao";
 
 const key = (slug: string) => publicTenderSource(slug).key;
 
@@ -200,5 +202,38 @@ describe("archiving scope follows the corrected source", () => {
     const seao: Source = { key: "seao", minMatchesToArchive: 1, collect: async () => [candidate("travaux-qc-ao-1", "https://seao/1")] };
     const { body } = await syncPublicSources(db, [seao], { today: "2026-10-12", dry: true });
     expect(body).toMatchObject({ wouldArchive: 0 });
+  });
+
+  it("keeps Toronto awards absent from the fallback until their award dates age out", async () => {
+    const recent = row("current-split-award-tora-doc1", "https://toronto/1");
+    const atCutoff = { ...row("cutoff-award-tora-doc2", "https://toronto/2"), deadline: "2025-11-30" };
+    const expired = { ...row("expired-award-tora-doc3", "https://toronto/3"), deadline: "2025-11-29" };
+    const source: Source = {
+      key: "toronto-awards",
+      minMatchesToArchive: 1,
+      archiveMissingBefore: torontoAwardCutoff,
+      collect: async () => [candidate("new-award-tora-doc4", "https://toronto/4")],
+    };
+    const { body } = await syncPublicSources(fakeDb([recent, atCutoff, expired]), [source], {
+      today: "2026-11-30", dry: true,
+    });
+    expect(body).toMatchObject({ wouldInsert: 1, wouldArchive: 1, archiveSample: [{ slug: expired.slug }] });
+  });
+
+  it("keeps recent awards and still-open SEAO notices after their weekly files roll off", async () => {
+    const recentAward = row("recent-closure-qca-101", "https://seao/101#award");
+    const expiredAward = { ...row("old-closure-qca-102", "https://seao/102#award"), deadline: "2026-05-01" };
+    const expiredNotice = row("unlisted-work-qc-103", "https://seao/103");
+    const futureNotice = { ...row("long-running-work-qc-105", "https://seao/105"), deadline: "2026-12-31" };
+    const source: Source = {
+      key: "seao",
+      minMatchesToArchive: 1,
+      archiveMissingBefore: (today, listing) => publicTenderSource(listing.slug).past ? seaoAwardCutoff(today) : today,
+      collect: async () => [candidate("new-work-qc-104", "https://seao/104")],
+    };
+    const { body } = await syncPublicSources(fakeDb([recentAward, expiredAward, expiredNotice, futureNotice]), [source], {
+      today: "2026-12-01", dry: true,
+    });
+    expect(body).toMatchObject({ wouldArchive: 2, archiveSample: [{ slug: expiredAward.slug }, { slug: expiredNotice.slug }] });
   });
 });

@@ -125,8 +125,16 @@ export async function GET(request: Request) {
 
   const registry = "prepare" in db ? await loadD1PermissionRegistry(db) : (await loadPermissionRegistry(db)).registry;
   const city = citySyncSources(registry);
-  const { status, body } = await syncPublicSources(db, [...activeSources(), ...city.sources], {
+  const active = activeSources();
+  const off = [
+    ...SOURCES.filter((s) => !active.includes(s))
+      .map((s) => ({ feed: s.key, note: "off until the buyer grants permission (SASKTENDERS_ENABLED=1)" })),
+    ...city.skipped.map((c) => ({ feed: c.key, note: `off: ${c.reason}` })),
+  ];
+  const { status, body } = await syncPublicSources(db, [...active, ...city.sources], {
     today: new Date().toISOString().slice(0, 10),
+    job: "canada-local-tenders",
+    off,
     dry: new URL(request.url).searchParams.get("dry") === "1",
   });
   return NextResponse.json({ ...body, citySources: { running: city.sources.map((s) => s.key), skipped: city.skipped } }, { status });

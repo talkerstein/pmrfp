@@ -8,6 +8,7 @@ import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
 import { vpsDatabase } from "@/lib/d1/http-binding";
 import { isVpsNativeAccountSignup } from "@/lib/d1/staging-config";
 import { provisionVpsGoogleProfile } from "./vps-google-provision";
+import { validPersonName } from "@/lib/registration/person-name";
 import { nativeAuthAuthority } from "../../../workers/d1-api/customer-password-reset";
 import { isServiceConfigured } from "@/lib/supabase/config";
 
@@ -95,13 +96,14 @@ async function verifyGoogleSignIn(code: string, state: NonNullable<ReturnType<ty
   const payload = ticket.getPayload();
   const email = verifiedGoogleEmail(payload, state.nonce);
   const rehearsalEmail = process.env.PMRFP_GOOGLE_OAUTH_REHEARSAL_EMAIL;
-  return !payload || !email || (rehearsalEmail && email !== rehearsalEmail) ? null : { email, subject: payload.sub };
+  // Google's display name only pre-fills onboarding, where the person confirms or changes it.
+  return !payload || !email || (rehearsalEmail && email !== rehearsalEmail) ? null : { email, subject: payload.sub, name: validPersonName(payload.name) };
 }
 
 export async function finishGoogleSignIn(code: string, state: NonNullable<ReturnType<typeof readGoogleState>>) {
   const identity = await verifyGoogleSignIn(code, state);
   if (!identity) return null;
-  const { email, subject } = identity;
+  const { email, subject, name } = identity;
   if (googleDashboardBridgeEnabled()) {
     return { dashboardEmail: email } as const;
   }
@@ -110,7 +112,7 @@ export async function finishGoogleSignIn(code: string, state: NonNullable<Return
   if (rehearsalEmail) return existing ? { nativeEmail: existing } as const : null;
   if (existing || state.signup) {
     const provisioned = await provisionVpsGoogleProfile(vpsDatabase("auth"), vpsDatabase("app"), {
-      email, subject, lang: state.lang, allowCreate: Boolean(state.signup && !existing),
+      email, subject, name, lang: state.lang, allowCreate: Boolean(state.signup && !existing),
     });
     const nativeEmail = existing ?? provisioned;
     return nativeEmail ? { nativeEmail } as const : null;

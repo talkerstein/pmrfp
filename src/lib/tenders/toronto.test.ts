@@ -1,5 +1,28 @@
-import { describe, expect, it } from "vitest";
-import { classifyToronto, torontoLead, torontoTitle, torontoToRfpInsert, type TorontoRow } from "./toronto";
+import { describe, expect, it, vi } from "vitest";
+import { classifyToronto, classifyTorontoAward, fetchTorontoAwards, torontoAwardToRfpInsert, torontoLead, torontoTitle, torontoToRfpInsert, type TorontoRow } from "./toronto";
+
+it("falls back to Toronto's award API when the CSV drops supplier names", async () => {
+  const winner = { Successful_Bidder: "Fixture Roofing Inc.", Award_Amount: "$250,000.00 CAD", Date_Awarded: "2026-10-15" };
+  const listing = { id: "single", Status: "Awarded", Solicitation_Document_Number: "8100000001",
+    Solicitation_Document_Description: "Roof replacement and roofing repairs at city facilities",
+    High_Level_Category: "Construction Services", Awarded_Suppliers: [winner] };
+  const fetcher = vi.fn().mockResolvedValueOnce(new Response("Document Number,Award\n8100000001,250000"))
+    .mockResolvedValueOnce(Response.json({ "@odata.count": 3, value: [
+      listing,
+      { ...listing, id: "person", Solicitation_Document_Number: "8100000002", Awarded_Suppliers: [{ ...winner, Successful_Bidder: "Mr. John Smith" }] },
+      { ...listing, id: "split", Solicitation_Document_Number: "8100000003", Awarded_Suppliers: [winner, winner] },
+    ] }));
+  vi.stubGlobal("fetch", fetcher);
+  try {
+    const rows = await fetchTorontoAwards();
+    expect(rows).toHaveLength(1);
+    expect(classifyTorontoAward(rows[0], "2026-11-30")).toContain("roofing");
+    expect(torontoAwardToRfpInsert(rows[0])?.summary).toContain("Fixture Roofing Inc. — $250,000 CAD");
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
 
 const TODAY = "2026-10-18";
 

@@ -3,8 +3,14 @@ import { join } from "node:path";
 
 const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const routePattern = /^\/api\/cron\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/;
-const container = process.env.PMRFP_CRON_CONTAINER ?? "pmrfp-vps-app-1";
-const port = process.env.PMRFP_CRON_PORT ?? "4320";
+// No defaults: the old defaults (pmrfp-vps-app-1, port 4320) are the retired
+// rehearsal app. The production app listens on 4323 (canonical-native-auth
+// compose); take the container name from `docker ps` on the VPS.
+const container = process.env.PMRFP_CRON_CONTAINER;
+const port = process.env.PMRFP_CRON_PORT;
+if (!container || !port) {
+  throw new Error("Set PMRFP_CRON_CONTAINER (the live app container from `docker ps`) and PMRFP_CRON_PORT (4323 for production)");
+}
 if (!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(container) || !/^\d{1,5}$/.test(port) || Number(port) < 1 || Number(port) > 65535) {
   throw new Error("Invalid VPS cron container or port");
 }
@@ -44,7 +50,9 @@ fetch("http://127.0.0.1:${port}" + process.argv[1], {
   const result = response.ok && response.headers.get("content-type")?.includes("application/json")
     ? await response.json() : null;
   if (result === null) await response.body?.cancel();
-  console.log("PMRFP cron HTTP " + response.status);
+  const summary = result && Object.fromEntries(["failed", "inserted", "refreshed", "archived", "health", "skipped", "error"]
+    .filter(key => key in result).map(key => [key, result[key]]));
+  console.log("PMRFP cron HTTP " + response.status + (summary ? " " + JSON.stringify(summary).slice(0, 400) : ""));
   const missingBackend = result?.skipped === "no service client" || result?.skipped === "no supabase";
   if (missingBackend) console.error("PMRFP cron backend unavailable");
   process.exitCode = response.ok && !missingBackend ? 0 : 1;

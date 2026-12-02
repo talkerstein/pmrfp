@@ -2,7 +2,8 @@ import type { RfpListItem } from "@/lib/data/types";
 import { listRfps } from "@/lib/data/rfps";
 import { isPastContract, parseAward } from "@/lib/data/fomo";
 import { publicTenderSource } from "@/lib/tenders/sources";
-import { slugify } from "@/lib/tenders/shared";
+import { isPublishableWinner, slugify } from "@/lib/tenders/shared";
+export { isPublishableWinner };
 
 /**
  * Contract-winner pages — built from the real public award notices already on
@@ -35,13 +36,6 @@ export interface Winner {
   attributions: string[];
 }
 
-/** Placeholders some buyers publish in the "awarded to" field. */
-const JUNK = /^(no bids?|multiple bidders|info only|n\/?a|none|cancel+ed|various|tbd|not awarded)$/i;
-/** "Alain Roy" — two plain capitalized words… */
-const PERSON = /^[A-ZÀ-Ý][a-zà-ÿ'’-]+ [A-ZÀ-Ý][a-zà-ÿ'’-]+$/i;
-/** …unless one of them is a business word ("Dexter Construction", "Metro Roofing"). */
-const BUSINESS_WORD =
-  /\b(construction|constructors?|contracting|contractors?|roofing|paving|asphalt|concrete|electric\w*|mechanical|plumbing|heating|hvac|services?|cleaning|cleaners|janitorial|systems?|group|enterprises?|entreprises?|industries|solutions|maintenance|environmental|builders?|building|restoration|technolog\w*|elevators?|fenc\w*|floors?|flooring|landscap\w*|excavation|painting|painters|glass|glazing|doors?|windows?|security|fire|waste|management|supply|projects?|developments?|infrastructure|engineering|energy|power|drain\w*|masonry|steel|welding|demolition|abatement|excavating|lawn|snow)\b/i;
 const LEGAL_SUFFIX = /\b(inc|ltd|limited|ltée|ltee|corp|corporation|co|company|llc|lp|ulc|incorporated)\b/g;
 
 /** Grouping key: "DEXTER CONSTRUCTION CO. LTD." ≡ "Dexter Construction Company Ltd". */
@@ -54,12 +48,6 @@ export function winnerKey(name: string): string {
     .replace(LEGAL_SUFFIX, " ")
     .replace(/[^a-z0-9&]+/g, " ")
     .trim();
-}
-
-export function isPublishableWinner(name: string): boolean {
-  const n = name.trim();
-  if (n.length < 3 || JUNK.test(n)) return false;
-  return !PERSON.test(n) || BUSINESS_WORD.test(n);
 }
 
 /** Prefer a mixed-case spelling ("Metro Roofing Ltd.") over SHOUTING, then the most common. */

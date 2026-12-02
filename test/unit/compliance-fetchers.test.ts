@@ -74,13 +74,15 @@ describe("CanadaBuys: no bot download unless the flag is on (robots.txt: User-ag
 
 describe("SEAO / Données Québec: no CKAN /api/, crawl delay respected", () => {
   it("lists weekly files from the dataset page, never the API", async () => {
-    const id = "868890cd-7846-4ee5-a8ed-933294f8d346";
-    const html = `<a href="https://www.donneesquebec.ca/recherche/dataset/d23b2e02-085d-43e5-9e6e-e1d558ebfdd5/resource/${id}/download/hebdo_20261012_20261018.json">x</a>`;
+    const [savedLatest] = newestWeekly(savedSeaoFiles(), 1);
+    const liveUrl = savedLatest.replace(/\/resource\/[^/]+/, "/resource/00000000-0000-4000-8000-000000000000");
+    const html = `<a href="${liveUrl}">x</a>`;
     fetchMock.mockResolvedValue(new Response(html, { status: 200 }));
     const urls = await seaoWeeklyUrls(3);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0][0]).toBe(SEAO_DATASET_PAGE);
-    expect(urls[0]).toMatch(/\/download\/hebdo_20261012_20261018\.json$/);
+    expect(urls[0]).toBe(liveUrl);
+    expect(urls).not.toContain(savedLatest);
     for (const u of urls) {
       expect(u).not.toMatch(/\/api\//);
       expect(u).not.toContain("?");
