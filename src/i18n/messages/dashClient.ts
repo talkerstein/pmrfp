@@ -213,6 +213,21 @@ const en = {
     emailPlaceholder: "client@company.com",
     ask: "Ask for a review",
   },
+  reviewReply: {
+    label: "Reply to {name}",
+    placeholder: "Thank them, or answer what they raised. Keep it short and polite.",
+    once: "You can reply once, and it can't be edited after. Read it over before you post.",
+    post: "Post reply",
+    posting: "Posting…",
+    left: "{n} characters left.",
+    errors: {
+      empty: "Write your reply first.",
+      long: "That's too long. Keep it under 1,000 characters.",
+      signIn: "Sign in to your company account first.",
+      unavailable: "This review can't be answered. It may already have a reply, or your account can't reply for this company.",
+      failed: "Couldn't save your reply. Try again in a minute.",
+    },
+  },
   print: "Print or save as PDF",
 };
 
@@ -430,6 +445,21 @@ const fr: typeof en = {
     emailPlaceholder: "client@entreprise.com",
     ask: "Demander un avis",
   },
+  reviewReply: {
+    label: "Répondre à {name}",
+    placeholder: "Remerciez-le, ou répondez à ce qu'il a soulevé. Restez bref et poli.",
+    once: "Vous pouvez répondre une seule fois, sans modification possible ensuite. Relisez avant de publier.",
+    post: "Publier la réponse",
+    posting: "Publication…",
+    left: "{n} caractères restants.",
+    errors: {
+      empty: "Écrivez d'abord votre réponse.",
+      long: "C'est trop long. Restez sous 1 000 caractères.",
+      signIn: "Connectez-vous d'abord au compte de votre entreprise.",
+      unavailable: "Impossible de répondre à cet avis. Il a peut-être déjà une réponse, ou votre compte ne peut pas répondre pour cette entreprise.",
+      failed: "Impossible d'enregistrer votre réponse. Réessayez dans une minute.",
+    },
+  },
   print: "Imprimer ou enregistrer en PDF",
 };
 
@@ -643,6 +673,21 @@ const es: typeof en = {
     clientEmail: "Correo electrónico del cliente",
     emailPlaceholder: "cliente@empresa.com",
     ask: "Pedir una reseña",
+  },
+  reviewReply: {
+    label: "Responder a {name}",
+    placeholder: "Agradézcale, o responda a lo que planteó. Sea breve y cortés.",
+    once: "Puede responder una sola vez y no se puede editar después. Léala antes de publicar.",
+    post: "Publicar respuesta",
+    posting: "Publicando…",
+    left: "{n} caracteres restantes.",
+    errors: {
+      empty: "Escriba primero su respuesta.",
+      long: "Es demasiado larga. Manténgala por debajo de 1,000 caracteres.",
+      signIn: "Inicie sesión primero en la cuenta de su empresa.",
+      unavailable: "No se puede responder a esta reseña. Quizá ya tiene una respuesta, o su cuenta no puede responder por esta empresa.",
+      failed: "No se pudo guardar su respuesta. Inténtelo de nuevo en un minuto.",
+    },
   },
   print: "Imprimir o guardar como PDF",
 };
