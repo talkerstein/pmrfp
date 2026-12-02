@@ -139,6 +139,7 @@ const en = {
     continue: "Continue",
   },
   onboarding: {
+    otherCountry: { CA: "Also work in Canada? Show Canadian provinces", US: "Also work in the United States? Show US states" },
     rolePickHeading: "How will you use PMRFP?",
     rolePickIntro: "Pick the one that fits. We'll set up the right account for you.",
     headings: {
@@ -421,6 +422,7 @@ const fr: typeof en = {
     continue: "Continuer",
   },
   onboarding: {
+    otherCountry: { CA: "Vous travaillez aussi au Canada? Afficher les provinces", US: "Vous travaillez aussi aux États-Unis? Afficher les États" },
     rolePickHeading: "Comment utiliserez-vous PMRFP?",
     rolePickIntro: "Choisissez ce qui vous correspond. Nous configurerons le bon compte pour vous.",
     headings: {
@@ -700,6 +702,7 @@ const es: typeof en = {
     continue: "Continuar",
   },
   onboarding: {
+    otherCountry: { CA: "¿También trabajas en Canadá? Mostrar provincias", US: "¿También trabajas en Estados Unidos? Mostrar estados" },
     rolePickHeading: "¿Cómo usará PMRFP?",
     rolePickIntro: "Elija la opción que mejor le corresponda. Configuraremos la cuenta adecuada para usted.",
     headings: {

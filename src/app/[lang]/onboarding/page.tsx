@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { getVisitorGeo } from "@/lib/visitor-geo.server";
-import { visitorMarket, visitorRegionSlug } from "@/lib/visitor-geo";
+import { regionCountry, visitorMarket, visitorRegionSlug } from "@/lib/visitor-geo";
 import { OnboardingForm } from "@/components/forms/onboarding-form";
 import { RolePickerForm } from "@/components/forms/role-picker-form";
 import { requireUser } from "@/lib/access/access";
 import { getCategories, getRegions } from "@/lib/data/taxonomy";
 import { getSignupPrefs } from "@/lib/auth/signup-prefs";
-import { V3Shell } from "@/components/home-v3/shell";
+import "@/components/home-v3/home-v3.css";
+import { PlatformShell } from "@/components/platform/platform-shell";
+import Link from "@/i18n/link";
 import { SignupTop } from "@/components/home-v3/signup-ui";
 import type { Locale } from "@/i18n/config";
 import { safeNextPath } from "@/lib/auth/next";
@@ -43,13 +45,13 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 
 export default async function OnboardingPage({
   searchParams, params }: {
-  searchParams: Promise<{ next?: string; kind?: string; award?: string; role?: string; join_error?: string; claim?: string; q?: string; error?: string }>;
+  searchParams: Promise<{ next?: string; kind?: string; award?: string; role?: string; join_error?: string; claim?: string; q?: string; error?: string; regions?: string }>;
 } & { params: Promise<object> }) {
   const lang = await setLangFrom(params);
   const t = getT("auth").onboarding;
   const session = await requireUser();
   const role = session.profile.primary_role;
-  const { next: rawNext, kind, award: awardParam, role: roleParam, join_error: joinError, claim, q, error: claimError } = await searchParams;
+  const { next: rawNext, kind, award: awardParam, role: roleParam, join_error: joinError, claim, q, error: claimError, regions: regionsParam } = await searchParams;
   const next = safeNextPath(rawNext);
   // What the sign-up page said (?role=). Only a pre-selection: never saved as-is.
   const choice = parseRoleChoice(roleParam, kind);
@@ -118,11 +120,14 @@ export default async function OnboardingPage({
     await trackEvent(EVENT.ONBOARDING_STEP, { step: "form_viewed" }, { userId: session.userId, role });
   }
   const [categories, allRegions, geo, prefs] = await Promise.all([getCategories(), getRegions(), getVisitorGeo(), getSignupPrefs()]);
-  // Visitors in the U.S. see the U.S. regions first (the list is long and
-  // scrolls); everyone gets their own province/state ticked to start.
-  const us = visitorMarket(geo) === "US";
-  const isUsRegion = (r: { slug: string }) => r.slug === "united-states" || r.slug.startsWith("us-");
-  const regions = us ? [...allRegions.filter(isUsRegion), ...allRegions.filter((r) => !isUsRegion(r))] : allRegions;
+  // Country first, never mixed: the list shows the visitor's own country only.
+  // A company that works across the border opens the other country with one link
+  // (?regions=all), and anything already picked on the sign-up page stays listed.
+  const market = visitorMarket(geo);
+  const own = allRegions.filter((r) => regionCountry(r) === market);
+  const other = allRegions.filter((r) => regionCountry(r) !== market);
+  const showAll = regionsParam === "all";
+  const regions = showAll ? [...own, ...other] : [...own, ...other.filter((r) => prefs.regions.includes(r.slug))];
   const home = visitorRegionSlug(geo);
   // What they picked on the sign-up page wins; else their own province/state.
   const pickedRegions = prefs.regions.filter((slug) => regions.some((r) => r.slug === slug));
@@ -181,6 +186,11 @@ export default async function OnboardingPage({
         orgKind={isGc ? "builder" : isLandlord ? "landlord" : "property_manager"}
         award={award}
       />
+      {!showAll && other.length > 0 && (
+        <p className="mt-4 text-sm">
+          <Link href={`/onboarding?regions=all${next ? `&next=${encodeURIComponent(next)}` : ""}`} className="underline">{t.otherCountry[market === "US" ? "CA" : "US"]}</Link>
+        </p>
+      )}
     </Shell>
   );
 }
@@ -189,7 +199,8 @@ export default async function OnboardingPage({
 function Shell({ lang, heading, intro, children }: { lang: Locale; heading: string; intro: string; children: React.ReactNode }) {
   const t = dict(lang).v3Pages.signup;
   return (
-    <V3Shell lang={lang}>
+    <div className="pmrfp-v3">
+      <PlatformShell lang={lang} bare>
       <div className="v3-su-main">
         <div className="v3-wrap" style={{ paddingTop: 28, paddingBottom: 96 }}>
           <div className="v3-su-card" style={{ maxWidth: 880, margin: "0 auto" }}>
@@ -204,6 +215,7 @@ function Shell({ lang, heading, intro, children }: { lang: Locale; heading: stri
           </div>
         </div>
       </div>
-    </V3Shell>
+      </PlatformShell>
+    </div>
   );
 }
