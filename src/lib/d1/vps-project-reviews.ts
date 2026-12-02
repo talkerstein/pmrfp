@@ -4,6 +4,7 @@ import type { ProjectSession } from "@/lib/projects/server";
 import { hashReviewToken, isWellFormedToken } from "@/lib/projects/tokens";
 import { nativeProjectHero, nativeStoredProjectPhotos } from "@/lib/projects/photos";
 import type { InviteLookup } from "@/lib/reviews/invite";
+import type { OwnerReview } from "@/lib/reviews/reply";
 import { vpsAppDatabase } from "./http-binding";
 import { vpsProjectActiveMember, vpsProjectAuthority } from "./vps-project-uploads";
 import type { D1Binding } from "./contracts";
@@ -73,4 +74,34 @@ export async function submitVpsProjectReview(token:string,input:{
       .bind(randomUUID(),input.name,input.company || null,input.rating,input.body,Number(input.showBuilding),Number(input.referenceOk),hash),
   ]);
   return claim.meta.changes===1 ? insert.results[0] as {project_context:string;company:string} : null;
+}
+
+/** Published reviews of the signed-in member's own company, newest first, for the dashboard. */
+export async function listVpsOwnerReviews(organizationId: string, userId: string, db: D1Binding = vpsAppDatabase()): Promise<OwnerReview[]> {
+  const { results } = await db.prepare(`SELECT r.id,r.reviewer_name AS reviewerName,r.reviewer_company AS reviewerCompany,r.rating,r.body,
+      coalesce((SELECT title FROM case_studies c WHERE c.id=r.case_study_id AND c.organization_id=r.organization_id),r.project_context) AS projectTitle,
+      r.reply,r.reply_at AS replyAt,r.created_at AS createdAt
+    FROM vendor_reviews r WHERE r.organization_id=? AND r.status='published' AND ${vpsProjectAuthority} AND ${vpsProjectActiveMember}
+    ORDER BY r.created_at DESC,r.id LIMIT 200`).bind(organizationId, organizationId, userId).all<OwnerReview>();
+  return results;
+}
+
+/**
+ * Save the company's one reply to a published review. The single statement
+ * is the whole rule: the review belongs to this company, is published, has
+ * no reply yet, and the writer is an active owner or admin of the company.
+ * Returns the slugs to refresh, or null when nothing was written.
+ */
+export async function saveVpsReviewReply(input: { reviewId: string; organizationId: string; userId: string; reply: string; now: string },
+  db: D1Binding = vpsAppDatabase()) {
+  return db.prepare(`UPDATE vendor_reviews SET reply=?,reply_at=?
+    WHERE id=? AND organization_id=? AND status='published' AND (reply IS NULL OR trim(reply)='') AND ${vpsProjectAuthority}
+      AND EXISTS (SELECT 1 FROM organization_members m JOIN users_profile u ON u.id=m.user_id
+        JOIN organizations o ON o.id=m.organization_id
+        WHERE m.organization_id=vendor_reviews.organization_id AND m.user_id=? AND m.role IN ('owner','admin')
+          AND u.status='active' AND o.status<>'suspended')
+    RETURNING (SELECT slug FROM organizations WHERE id=organization_id) AS organizationSlug,
+      (SELECT slug FROM case_studies WHERE id=case_study_id) AS projectSlug`)
+    .bind(input.reply, input.now, input.reviewId, input.organizationId, input.userId)
+    .first<{ organizationSlug: string | null; projectSlug: string | null }>();
 }
