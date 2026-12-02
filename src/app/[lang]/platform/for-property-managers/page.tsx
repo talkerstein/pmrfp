@@ -37,7 +37,7 @@ export default async function PlatformForPmsPage({ params }: { params: Promise<o
           <p className="pf-mu" style={{ margin: 0, fontSize: 19, maxWidth: 560 }}>{t.lead}</p>
           <div className="pf-wrap">
             <Link href={post} className="pf-btn mint" style={{ minHeight: 52 }}>{t.ctaPost}</Link>
-            <Link href="/platform/directory" className="pf-btn out-navy" style={{ minHeight: 52 }}>{t.ctaBrowse}</Link>
+            <Link href="/directory" className="pf-btn out-navy" style={{ minHeight: 52 }}>{t.ctaBrowse}</Link>
           </div>
           <div className="pf-mo" style={{ color: "var(--pf-lav)" }}>{t.note}</div>
         </div>
@@ -74,7 +74,7 @@ export default async function PlatformForPmsPage({ params }: { params: Promise<o
           <h2 className="pf-h" style={{ fontSize: 40, letterSpacing: -1.4 }}>{t.vet.h2a} <span className="pf-hl">{t.vet.h2b}</span></h2>
           <p className="pf-mu" style={{ margin: 0 }}>{t.vet.body}</p>
           <span>- {fmt(t.vet.p1, { trades: formatNumber(trades, lang) })}</span><span>- {t.vet.p2}</span><span>- {t.vet.p3}</span>
-          <Link href="/platform/directory" className="pf-btn" style={{ alignSelf: "flex-start" }}>{t.vet.cta}</Link>
+          <Link href="/directory" className="pf-btn" style={{ alignSelf: "flex-start" }}>{t.vet.cta}</Link>
         </div>
       </section>
 

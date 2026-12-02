@@ -358,3 +358,8 @@
   .pf-vhero { gap: 18px; }
   .pf-vform { padding: 18px; gap: 12px; flex: 1 1 100%; }
 }
+
+/* Live pages inside the shell (lib/platform/real-pages): their own sticky action bar sits above the phone tab bar. */
+@media (max-width: 899px) {
+  .pf .v3-sticky { bottom: 61px; }
+}

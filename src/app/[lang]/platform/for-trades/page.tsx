@@ -98,7 +98,7 @@ export default async function PlatformForTradesPage({ params }: { params: Promis
           <h2 className="pf-h" style={{ fontSize: 40, letterSpacing: -1.4 }}>{t.port.h2a} <span className="pf-hl">{t.port.h2b}</span></h2>
           <p className="pf-mu" style={{ margin: 0 }}>{t.port.body}</p>
           <span>- {fmt(t.port.p1, { free: FREE_PROJECT_LIMIT })}</span><span>- {t.port.p2}</span>
-          <Link href="/platform/directory" className="pf-btn" style={{ alignSelf: "flex-start" }}>{t.port.cta}</Link>
+          <Link href="/directory" className="pf-btn" style={{ alignSelf: "flex-start" }}>{t.port.cta}</Link>
         </div>
       </section>
 

@@ -36,7 +36,7 @@ function TenderCard({ t, r }: { t: FeedT; r: RfpListItem }) {
         <span className={`pf-tag ${TONE[deadlineTone(d)]}`} style={d !== null && d > 7 ? { color: "#fff", borderColor: "#5D60A6" } : undefined}>{d === null ? t.tenders.noDate : d <= 0 ? t.tenders.today : plural(d, t.tenders.left)}</span>
         <span className="pf-tag green">{t.home.source}</span>
       </div>
-      <Link href={`/platform/tender/${r.slug}`} className="pf-btn mint">{t.home.openTender}</Link>
+      <Link href={`/rfps/${r.slug}`} className="pf-btn mint">{t.home.openTender}</Link>
     </article>
   );
 }
@@ -96,7 +96,7 @@ export function FeedHome({ t, tenders }: ScreenProps) {
             <>
               <strong>{first.title}</strong>
               <span className="fd-mu">{[first.categories[0], first.city ?? first.province].filter(Boolean).join(" - ")}</span>
-              <Link href={`/platform/tender/${first.slug}`} className="pf-btn mint sm" style={{ alignSelf: "flex-start" }}>{t.home.openTender}</Link>
+              <Link href={`/rfps/${first.slug}`} className="pf-btn mint sm" style={{ alignSelf: "flex-start" }}>{t.home.openTender}</Link>
             </>
           ) : <span className="fd-mu">{t.home.noTender}</span>}
         </div>
@@ -113,7 +113,7 @@ export function FeedHome({ t, tenders }: ScreenProps) {
 function Explore({ t }: ScreenProps) {
   return (
     <Frame t={t} title={t.explore.metaTitle} on="explore">
-      <Link href="/platform/search" className="fd-fld" style={{ textDecoration: "none" }}><Ic name="search" size={18} />{t.explore.search}</Link>
+      <Link href="/rfps" className="fd-fld" style={{ textDecoration: "none" }}><Ic name="search" size={18} />{t.explore.search}</Link>
       <DemoChips items={t.explore.chips} label={t.explore.metaTitle} />
       <Link href="/platform/feed/trade" className="fd-chip" style={{ alignSelf: "flex-start" }}>{t.trade.top}</Link>
       <Grid3 photos={FEED_GRID} href="/platform/feed/post" />
@@ -338,7 +338,7 @@ function Trade({ t }: ScreenProps) {
         <span className="pf-mo" style={{ color: "var(--pf-mint)", fontSize: 11 }}>{x.eyebrow}</span>
         <h2 className="pf-h" style={{ fontSize: 30, color: "#fff" }}>{x.h1a} <span className="pf-hl">{x.h1b}</span></h2>
         <span className="fd-mu" style={{ fontSize: 15 }}>{x.sub}</span>
-        <div className="fd-r"><DemoToggle off={t.act.follow} on={t.act.following} className="pf-btn mint" onClassName="pf-btn out-navy" /><Link href="/platform/search" className="pf-btn out-navy">{x.open}</Link></div>
+        <div className="fd-r"><DemoToggle off={t.act.follow} on={t.act.following} className="pf-btn mint" onClassName="pf-btn out-navy" /><Link href="/rfps" className="pf-btn out-navy">{x.open}</Link></div>
       </div>
       <Tabs items={x.tabs} label={x.metaTitle} />
       <Grid3 photos={FEED_GRID} href="/platform/feed/post" />
@@ -353,7 +353,7 @@ function Activity({ t, tenders }: ScreenProps) {
     <Tile key="0" icon="doc" bg={TINT.coral} />, <Av key="1" letter="P" bg={TINT.lilac} />, <Tile key="2" icon="bolt" bg={TINT.mint} />,
     <Av key="3" letter="G" bg={TINT.amber} />, <Tile key="4" icon="star" bg={TINT.amber} />, <Tile key="5" icon="shield" bg={TINT.amber} />,
   ];
-  const hrefs = [real ? `/platform/tender/${real.slug}` : "/platform/saved", "/platform/feed/thread", undefined, undefined, "/platform/feed/award", "/platform/passport"];
+  const hrefs = [real ? `/rfps/${real.slug}` : "/platform/saved", "/platform/feed/thread", undefined, undefined, "/platform/feed/award", "/platform/passport"];
   const row = (i: number) => (
     <Row key={i} href={hrefs[i]} lead={leads[i]} title={a.rows[i].t} sub={i === 0 ? real?.title : a.rows[i].d || undefined} right={i === 3 ? <DemoToggle off={t.act.follow} on={t.act.following} /> : undefined} />
   );

@@ -23,16 +23,16 @@ export default async function PlatformShouldBidPage({ params, searchParams }: { 
   const t = getT("platformBets").shouldBid;
   const slug = (await searchParams).tender;
   const rfp = slug && /^[a-z0-9-]{1,200}$/.test(slug) ? await getRfpTeaser(slug).catch(() => null) : null;
-  const tenderPath = rfp ? `/platform/tender/${rfp.slug}` : "/platform/search";
+  const tenderPath = rfp ? `/rfps/${rfp.slug}` : "/rfps";
   return (
     <div className="pf-stack" style={{ gap: 12, maxWidth: 1160 }}>
       <div className="pf-wrap" style={{ justifyContent: "space-between", gap: 12 }}>
-        {rfp ? <Link href={`/platform/tender/${rfp.slug}`} style={{ fontWeight: 700 }}>{t.back}</Link> : <span />}
+        {rfp ? <Link href={`/rfps/${rfp.slug}`} style={{ fontWeight: 700 }}>{t.back}</Link> : <span />}
         <span className="pf-tag amber">{t.tag}</span>
       </div>
       <div className="pf-mo">{rfp ? [rfp.title, ...rfp.categories.slice(0, 1)].join(" - ") : t.eyebrowNone}</div>
       <h1 className="pf-h" style={{ fontSize: 48, letterSpacing: -1.8, lineHeight: 1 }}>{t.h1a} <span className="pf-hl" style={{ borderRadius: 12, padding: "0 10px" }}>{t.h1b}</span></h1>
-      <ShouldBid t={t} tenderHref={localizePath(tenderPath, lang)} searchHref={localizePath("/platform/search", lang)} />
+      <ShouldBid t={t} tenderHref={localizePath(tenderPath, lang)} searchHref={localizePath("/rfps", lang)} />
     </div>
   );
 }

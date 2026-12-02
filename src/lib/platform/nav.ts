@@ -34,10 +34,10 @@ const item = (key: NavKey, href: string, icon: NavIcon): NavItem => ({ key, href
 export const PLATFORM_NAV: Record<RoleKind, NavItem[]> = {
   work: [
     item("discover", PLATFORM_HOME, "compass"),
-    item("findWork", "/platform/search", "search"),
+    item("findWork", "/rfps", "search"),
     item("saved", "/platform/saved", "mark"),
     item("winners", "/platform/winners", "cup"),
-    item("directory", "/platform/directory", "users"),
+    item("directory", "/directory", "users"),
     item("jobs", "/platform/jobs", "bag"),
     item("forum", "/platform/forum", "chat"),
     item("tools", "/platform/tools", "grid"),
@@ -46,7 +46,7 @@ export const PLATFORM_NAV: Record<RoleKind, NavItem[]> = {
   hire: [
     item("discover", PLATFORM_HOME, "compass"),
     item("postJob", "/platform/post-job", "plus"),
-    item("findContractors", "/platform/directory", "users"),
+    item("findContractors", "/directory", "users"),
     item("myJobs", "/platform/compare", "bag"),
     item("savedVendors", "/pm-dashboard/saved-vendors", "mark"),
     item("vendorTools", "/platform/tools", "grid"),
@@ -56,8 +56,8 @@ export const PLATFORM_NAV: Record<RoleKind, NavItem[]> = {
   intel: [
     item("discover", PLATFORM_HOME, "compass"),
     item("winners", "/platform/winners", "cup"),
-    item("openTenders", "/platform/search", "doc"),
-    item("companies", "/platform/directory", "users"),
+    item("openTenders", "/rfps", "doc"),
+    item("companies", "/directory", "users"),
     item("reports", "/reports/contract-winners", "chart"),
     item("savedSearches", "/dashboard/following", "mark"),
     item("forum", "/platform/forum", "chat"),
@@ -66,8 +66,8 @@ export const PLATFORM_NAV: Record<RoleKind, NavItem[]> = {
 
 /** Phone tab bar: the same five for everyone (design: Find work, Trades, Post, Saved, Forum). */
 export const PLATFORM_TABS: NavItem[] = [
-  item("findWork", "/platform/search", "search"),
-  item("directory", "/platform/directory", "users"),
+  item("findWork", "/rfps", "search"),
+  item("directory", "/directory", "users"),
   item("postJob", "/platform/post-job", "plus"),
   item("saved", "/platform/saved", "mark"),
   item("forum", "/platform/forum", "chat"),

@@ -78,7 +78,7 @@ export default async function PlatformBuyerPage({ params }: { params: Promise<{ 
               {p.openBids.slice(0, 8).map((b) => (
                 <div key={b.slug} className="pf-lrow">
                   <span className="pf-grow">
-                    <Link href={`/platform/tender/${b.slug}`} style={{ fontWeight: 700 }}>{b.title}</Link>
+                    <Link href={`/rfps/${b.slug}`} style={{ fontWeight: 700 }}>{b.title}</Link>
                     <br />
                     <span className="pf-mu" style={{ fontSize: 14 }}>{b.deadline ? fmt(t.closes, { date: formatDate(at(b.deadline), lang, { month: "short", day: "numeric" }) }) : t.noDate}</span>
                   </span>
