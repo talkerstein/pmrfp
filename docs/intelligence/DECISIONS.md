@@ -94,3 +94,36 @@ The brief says $25 CAD/mo; Trade Pro is live at $29/mo and $249/yr (`src/lib/sit
 - **Barrie:** licence PDF unread; active permits only; the applications layer has no address. Not usable for history.
 - **Brampton:** the live layer returned 0 rows at about 03:30 ET on 2026-11-29, while Esri's cache showed 224,392. Re-test in daytime before relying on it.
 - **Norfolk (US):** right-of-way permits, not building permits.
+
+## 2026-12-02 · Project intelligence: first slice = Toronto solicitations + awards
+
+**Call.** Collect the City of Toronto's open solicitations and its awarded contracts (OGL-Toronto, CKAN API) into a project store, and build one project page and the paid Ask on top. Reuse the live permit and planning lookups from the permit-history build for site checks.
+
+**Why.**
+- Both datasets are openly licensed, API-served and already trusted by the tender board.
+- The awards give real buyer history and comparable values, so the page has something to say beyond the notice.
+- It needs no new platform terms and no scraping.
+
+**Would change it.** If production shows the City API drops pages or changes fields more often than the drift check can handle.
+
+## 2026-12-02 · Answers are built from records, not free text
+
+**Call.** Ask answers are composed deterministically from the project's records and the member's profile. Then a verifier rejects any company name, date, dollar figure or evidence key not in the records, any win probability, and any "pursue" after the deadline. A failed answer is never shown.
+
+**Why.** The brief forbids invented budgets, buyers, competitors and probabilities. A check that runs every time is stronger than an instruction to a model.
+
+**Would change it.** A model can be added later for wording only, behind the same verifier.
+
+## 2026-12-02 · Research units, proposed allowance, no price change
+
+**Call.** 1 unit for a normal question, 2 with a live site check, 0 for cached, unanswerable, clarifying or failed answers. 20 a month on paid plans and 5 on a trial (Rishon, 2026-12-02; proposed was 40 and 10). Prices and existing plans are unchanged.
+
+**Why.** It bounds the cost of live lookups and gives a usage number to price against later. Charging nothing for "the public record doesn't say" keeps the honest answer free.
+
+**Would change it.** Real usage after a month: members hitting the cap often, or never using it.
+
+## 2026-12-02 · Generated answers never become source facts
+
+**Call.** Answers live in `intel_answers`, scoped to the asking organization. They are never written back into records, projects or links, and are never shown to another company. The cache key includes the organization.
+
+**Why.** It is required by the brief, and it prevents one member's strategy from leaking into another's answer.

@@ -24,6 +24,7 @@ import salesClient from "./messages/salesClient";
 import writer from "./messages/writer";
 import benchmarks from "./messages/benchmarks";
 import permitHistory from "./messages/permitHistory";
+import projectIntel from "./messages/projectIntel";
 import auth from "./messages/auth";
 import dash from "./messages/dash";
 import dashClient from "./messages/dashClient";
@@ -107,6 +108,7 @@ const NAMESPACES = {
   writer,
   benchmarks,
   permitHistory,
+  projectIntel,
   auth,
   dash,
   dashClient,
