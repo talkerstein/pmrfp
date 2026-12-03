@@ -601,7 +601,7 @@ const es: typeof en = {
     forgotPassword: "Restablezca su contraseña",
     resetPassword: "Elija una nueva contraseña",
     onboarding: "Configure su cuenta",
-    signUpEmail: "Confirma tu correo para terminar tu registro",
+    signUpEmail: "Confirme su correo para terminar su registro",
     signUp: {
       tradeTitle: "Únase a PMRFP como contratista fundador: es gratis",
       gcTitle: "Publique gratis sus paquetes de subcontratación",

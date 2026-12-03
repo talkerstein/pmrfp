@@ -24,7 +24,7 @@ describe("account email subject and link text", () => {
   it("sign-up uses its own email wording; sign-in and reset keep theirs", () => {
     expect(authEmailLabel("signup", "en")).toBe("Confirm your email to finish signing up");
     expect(authEmailLabel("signup", "fr")).toBe("Confirmez votre courriel pour terminer votre inscription");
-    expect(authEmailLabel("signup", "es")).toBe("Confirma tu correo para terminar tu registro");
+    expect(authEmailLabel("signup", "es")).toBe("Confirme su correo para terminar su registro");
     for (const lang of LOCALES) {
       expect(authEmailLabel("signin", lang)).toBe(auth[lang].meta.signIn);
       expect(authEmailLabel("reset", lang)).toBe(auth[lang].meta.resetPassword);
