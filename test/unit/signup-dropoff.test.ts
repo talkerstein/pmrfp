@@ -5,7 +5,7 @@ import { CLIENT_EVENTS, SITE_EVENTS, isClientEvent, isSiteEvent } from "@/lib/tr
 import { parseBeacon } from "@/lib/tracking/beacon";
 import { upgradeIntent } from "@/lib/tracking/intent";
 import { SIGNUP_INTENT_TTL_S, intentFromParams, parseIntent, serializeIntent, withRememberedIntent } from "@/lib/auth/signup-intent";
-import { checkoutFailureMessage, checkoutPath, decideCheckout, parseCheckoutAsk, upgradeInterval, type CheckoutWho } from "@/lib/billing/checkout-flow";
+import { checkoutFailureMessage, checkoutPath, decideCheckout, parseCheckoutAsk, signedInSignUpRedirect, upgradeInterval, type CheckoutWho } from "@/lib/billing/checkout-flow";
 import { RESEND_COOLDOWN_S, RESEND_MAX, afterResend, countdownLabel, resendStatus } from "@/lib/auth/resend";
 import { mailProviderFor } from "@/lib/auth/mail-provider";
 import { callbackCredential, isFreshConfirmation } from "@/lib/auth/callback";
@@ -161,6 +161,19 @@ describe("an upgrade link resumes checkout", () => {
     expect(decideCheckout(ask, { ...ready, stripeConfigured: false })).toMatchObject({ why: "unavailable", to: expect.stringContaining("checkout=unavailable") });
     expect(decideCheckout(null, ready)).toMatchObject({ to: "/dashboard/billing", why: "bad_plan" });
     expect(decideCheckout(null, { ...ready, signedIn: false })).toMatchObject({ to: "/pricing", why: "bad_plan" });
+  });
+
+  it("a signed-in visitor who opens /sign-up with a plan goes to /checkout, not a second sign-up form", () => {
+    expect(signedInSignUpRedirect(parseCheckoutAsk("pro", "annual"), true)).toBe("/checkout?plan=pro&interval=annual");
+    expect(signedInSignUpRedirect(parseCheckoutAsk("featured", "monthly"), true)).toBe("/checkout?plan=featured&interval=annual");
+    expect(signedInSignUpRedirect(parseCheckoutAsk("pro", "annual"), false)).toBeNull();
+    expect(signedInSignUpRedirect(parseCheckoutAsk(undefined, undefined), true)).toBeNull();
+    // /checkout sends a signed-out visitor back to /sign-up with the plan, where this returns null: no loop.
+    const back = decideCheckout(parseCheckoutAsk("pro", "annual"), { ...ready, signedIn: false });
+    expect(back.go === "redirect" && back.to).toBe("/sign-up?role=trade&plan=pro&interval=annual");
+    const src = read("src/app/[lang]/(v3)/sign-up/page.tsx");
+    expect(src).toContain("signedInSignUpRedirect(linkAsk");
+    expect(src).toContain("parseCheckoutAsk(query.plan, query.interval)");
   });
 
   it("counts as an upgrade click, and asks for monthly only when a monthly price exists", () => {
