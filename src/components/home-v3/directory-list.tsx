@@ -48,6 +48,8 @@ export interface DLLink { href: string; label: string }
 export interface DLProps {
   lang: Locale;
   type: ListType;
+  /** Where the search and filter forms submit, when the list is not LIST_PATH[type] (e.g. /toronto-contracts). */
+  action?: string;
   t: ListCopy;
   eyebrow: string;
   h1: string;
@@ -188,7 +190,7 @@ export function DirectoryList(p: DLProps) {
 
             <div className="v3-dl-bar">
               {p.search && (
-                <form method="get" action={L(LIST_PATH[p.type])} className="v3-dl-search" role="search">
+                <form method="get" action={L(p.action ?? LIST_PATH[p.type])} className="v3-dl-search" role="search">
                   {Object.entries(p.search.keep).map(([k, v]) => (v ? <input key={k} type="hidden" name={k} value={v} /> : null))}
                   <label>
                     <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#282B59" strokeWidth="2.5" aria-hidden><circle cx="8.5" cy="8.5" r="5.5" /><path d="M13 13l5 5" /></svg>
@@ -220,7 +222,7 @@ export function DirectoryList(p: DLProps) {
         <section className="v3-dl-filters" aria-label={t.filtersLabel}>
           <div className="v3-wrap v3-dl-filters-in">
             {p.filters.length > 0 && (
-              <form method="get" action={L(LIST_PATH[p.type])} className="v3-dl-form">
+              <form method="get" action={L(p.action ?? LIST_PATH[p.type])} className="v3-dl-form">
                 {Object.entries(p.filterKeep ?? {}).map(([k, v]) => (v ? <input key={k} type="hidden" name={k} value={v} /> : null))}
                 {p.filters.map((f) => (
                   <label key={f.name} className="v3-dl-sel">
