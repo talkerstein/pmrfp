@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 /**
@@ -17,17 +17,28 @@ import { join, resolve } from "node:path";
  */
 const APP = resolve(__dirname, "../../src/app/[lang]");
 
-const LIVE_DATA_PAGES = [
-  "(marketing)/ontario/page.tsx",
-  "(marketing)/alberta/page.tsx",
-  "(marketing)/toronto-contracts/page.tsx",
-  "(marketing)/toronto-contracts/[slug]/page.tsx",
-  "(marketing)/trades/[category]/[city]/page.tsx",
+/** Routes under /[lang]; the page may sit in any route group ((marketing), (v3) …). */
+const LIVE_DATA_ROUTES = [
+  "ontario",
+  "alberta",
+  "toronto-contracts",
+  "toronto-contracts/[slug]",
+  "trades/[category]/[city]",
 ];
 
+/** The route's one page file, in whichever route group holds it. */
+function pageFile(route: string): string {
+  const groups = readdirSync(APP, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && /^\(.+\)$/.test(d.name))
+    .map((d) => join(APP, d.name));
+  const hits = [APP, ...groups].map((dir) => join(dir, route, "page.tsx")).filter((f) => existsSync(f));
+  expect(hits, `exactly one page file for /${route}`).toHaveLength(1);
+  return hits[0];
+}
+
 describe("live-data pages render per request on the VPS", () => {
-  it.each(LIVE_DATA_PAGES)("%s is force-dynamic and sets no revalidate", (page) => {
-    const src = readFileSync(join(APP, page), "utf8");
+  it.each(LIVE_DATA_ROUTES)("/%s is force-dynamic and sets no revalidate", (route) => {
+    const src = readFileSync(pageFile(route), "utf8");
     expect(src).toMatch(/^export const dynamic = "force-dynamic";$/m);
     expect(src).not.toMatch(/^export const revalidate\b/m);
     expect(src).not.toMatch(/^export (async )?function generateStaticParams\b/m);
