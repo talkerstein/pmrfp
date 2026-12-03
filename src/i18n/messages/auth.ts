@@ -12,6 +12,8 @@ const en = {
     forgotPassword: "Reset your password",
     resetPassword: "Set a new password",
     onboarding: "Set up your account",
+    /** Subject and link text of the sign-up confirmation email (signUp below is an object). */
+    signUpEmail: "Confirm your email to finish signing up",
     signUp: {
       tradeTitle: "Join PMRFP as a founding trade — free",
       gcTitle: "Post your sub-trade packages free",
@@ -305,6 +307,7 @@ const fr: typeof en = {
     forgotPassword: "Réinitialiser votre mot de passe",
     resetPassword: "Choisir un nouveau mot de passe",
     onboarding: "Configurer votre compte",
+    signUpEmail: "Confirmez votre courriel pour terminer votre inscription",
     signUp: {
       tradeTitle: "Joignez-vous à PMRFP comme entrepreneur fondateur — c'est gratuit",
       gcTitle: "Publiez gratuitement vos lots de sous-traitance",
@@ -598,6 +601,7 @@ const es: typeof en = {
     forgotPassword: "Restablezca su contraseña",
     resetPassword: "Elija una nueva contraseña",
     onboarding: "Configure su cuenta",
+    signUpEmail: "Confirma tu correo para terminar tu registro",
     signUp: {
       tradeTitle: "Únase a PMRFP como contratista fundador: es gratis",
       gcTitle: "Publique gratis sus paquetes de subcontratación",

@@ -56,6 +56,7 @@ import { isMissingRelation, orderedPair } from "@/lib/dedupe/review";
 import type { MatchReason } from "@/lib/dedupe/company";
 import { logAudit } from "@/lib/audit";
 import { getDictionary } from "@/i18n/dictionaries";
+import { authEmailLabel, type AccountEmailKind } from "@/lib/auth/account-email-label";
 
 async function authIp(): Promise<string> {
   const h = await headers();
@@ -160,7 +161,7 @@ function slugify(s: string): string {
 }
 
 async function sendNativeAccountLink(
-  kind: "signup" | "reset" | "signin", email: string, token: string, lang: Locale, next?: string | null,
+  kind: AccountEmailKind, email: string, token: string, lang: Locale, next?: string | null,
 ) {
   const { sendHostingerMail } = await import("@/lib/email/smtp");
   const origin = new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "");
@@ -176,8 +177,7 @@ async function sendNativeAccountLink(
     if (next) url.searchParams.set("next", next);
   }
   url.hash = token;
-  const auth = getDictionary(lang).auth;
-  const label = kind === "signin" ? auth.meta.signIn : kind === "signup" ? auth.meta.signUp : auth.meta.resetPassword;
+  const label: string = authEmailLabel(kind, lang);
   await sendHostingerMail({
     to: email,
     subject: "PMRFP · " + label,
