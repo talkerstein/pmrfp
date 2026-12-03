@@ -1,22 +1,21 @@
 import type { Metadata } from "next";
-import Link from "@/i18n/link";
-import { ArrowRight, Landmark, MapPin, Trophy } from "lucide-react";
-import { Container, Eyebrow } from "@/components/container";
-import { RfpCard } from "@/components/public/rfp-card";
+import { SH2, SimplePage } from "@/components/v3/simple";
 import { TorontoAttribution } from "@/components/public/toronto-attribution";
-import { buttonVariants } from "@/components/ui/button";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { JsonLd, breadcrumbSchema, faqSchema } from "@/lib/seo/jsonld";
 import { getProvinceHub, type ProvinceDef, type ProvinceHubData } from "@/lib/data/province-hub";
-import { withPublicRfpPhotos } from "@/lib/data/rfps";
 import { getTorontoIndexSafe, type TorontoIndex } from "@/lib/data/toronto-awards";
 import { compactDollars } from "@/lib/data/fomo";
 import { signUpHrefForPlan } from "@/lib/billing/plan-intent";
 import { PRICING, SITE } from "@/lib/site";
-import { cn } from "@/lib/utils";
+import { getLang } from "@/i18n/server";
+import { localizePath } from "@/i18n/config";
 
 const day = (d: string | null) =>
   d ? new Date(`${d.slice(0, 10)}T12:00:00Z`).toLocaleDateString("en-CA", { year: "numeric", month: "short", day: "numeric" }) : "—";
+const n = (x: number) => x.toLocaleString("en-CA");
+
+/** Open RFPs listed on the hub; the rest are one click away on the board. */
+const OPEN_SHOWN = 9;
 
 async function load(def: ProvinceDef): Promise<{ hub: ProvinceHubData; toronto: TorontoIndex | null }> {
   const [hub, toronto] = await Promise.all([
@@ -78,12 +77,20 @@ function faqs(def: ProvinceDef, hub: ProvinceHubData, toronto: TorontoIndex | nu
   return qa;
 }
 
+/**
+ * Province / state hub (/ontario, /alberta) on the simple-page template of the
+ * new site: facts, open RFPs, trades, places, recent awards, repeat winners,
+ * buyers and an FAQ. Every number is computed from the live board.
+ */
 export async function ProvinceHub({ def }: { def: ProvinceDef }) {
+  const lang = getLang();
+  const L = (path: string) => localizePath(path, lang);
   const { hub, toronto } = await load(def);
-  // Photos only for the nine cards shown.
-  const openCards = await withPublicRfpPhotos(hub.open.slice(0, 9)).catch(() => hub.open.slice(0, 9));
   const qa = faqs(def, hub, toronto);
   const torontoTop = toronto?.suppliers.filter((s) => s.indexable).slice(0, 8) ?? [];
+  const torontoRecent = toronto?.recent.slice(0, 8) ?? [];
+  const boardHref = `/rfps?region=${def.slug}`;
+  let no = 0;
 
   return (
     <>
@@ -95,223 +102,256 @@ export async function ProvinceHub({ def }: { def: ProvinceDef }) {
         ])}
       />
       <JsonLd data={faqSchema(qa)} />
-
-      <section className="grid-tex relative overflow-hidden bg-indigo text-white [--grid-color:rgba(145,242,207,0.07)]">
-        <Container className="relative z-10 py-16">
-          <span className="eyebrow flex items-center gap-2 text-teal-300">
-            <MapPin className="size-3.5" /> {def.name}, {def.country}
-          </span>
-          <h1 className="mt-4 max-w-4xl text-balance text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
-            {provinceTitle(def)}
-          </h1>
-          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-indigo-100/75">
-            Open tenders and property-manager RFPs across {def.name}, who has been winning the work, and the buyers putting it out.
-            Updated daily.
-          </p>
-          <dl className="mt-10 grid max-w-3xl grid-cols-2 gap-6 sm:grid-cols-4">
-            {[
-              [String(hub.open.length), "open now"],
-              [String(hub.past.length), "past awards"],
-              [String(hub.places.length), "cities & regions"],
-              [String(hub.buyers.length), "public buyers"],
-            ].map(([v, k]) => (
-              <div key={k}>
-                <dd className="text-3xl font-extrabold text-white sm:text-4xl">{v}</dd>
-                <dt className="mt-1 font-mono text-[11px] uppercase tracking-widest text-teal-300">{k}</dt>
-              </div>
-            ))}
-          </dl>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href={`/rfps?region=${def.slug}`} className={buttonVariants({ variant: "accent", size: "lg" })}>
-              Browse {def.name} RFPs <ArrowRight className="size-4" />
-            </Link>
-            <Link href={signUpHrefForPlan("pro", "monthly")} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "border-white/30 bg-transparent text-white hover:bg-white/10")}>
-              Get {def.name} alerts (${PRICING.proMonthly}/mo)
-            </Link>
-          </div>
-        </Container>
-      </section>
-
-      <Container className="space-y-16 py-14">
-        {/* Open RFPs */}
-        <section>
-          <Eyebrow>Open now</Eyebrow>
-          <h2 className="mt-3 text-2xl font-semibold tracking-tight">
-            {hub.open.length ? `${hub.open.length} open ${def.name} RFPs and tenders` : `No open ${def.name} tenders this minute`}
-          </h2>
-          {hub.open.length > 0 ? (
-            <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {openCards.map((r) => <RfpCard key={r.slug} rfp={r} locked />)}
-            </div>
-          ) : (
-            <p className="mt-3 text-muted-foreground">New tenders import daily. Set an alert to hear about the next one first.</p>
-          )}
-          {hub.open.length > 9 && (
-            <Link href={`/rfps?region=${def.slug}`} className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-teal-700 hover:underline">
-              See all {hub.open.length} <ArrowRight className="size-3.5" />
-            </Link>
-          )}
-        </section>
-
-        {/* Trades + places */}
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
-          {hub.trades.length > 0 && (
-            <section>
-              <Eyebrow>Top trades in {def.name}</Eyebrow>
-              <ul className="mt-4 divide-y divide-border rounded-xl border border-border bg-card">
-                {hub.trades.map((t) => (
-                  <li key={t.slug}>
-                    <Link href={t.href} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-teal-50/60">
-                      <span className="font-medium">{t.name}</span>
-                      <span className="text-sm text-muted-foreground">
-                        {t.open} open · {t.total} total
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-          {hub.places.length > 0 && (
-            <section>
-              <Eyebrow>Cities & regions</Eyebrow>
-              <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {hub.places.slice(0, 30).map((p) => (
-                  <li key={p.slug}>
-                    <Link href={`/regions/${p.slug}`} className="flex items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm hover:border-teal-300">
-                      <span className="truncate">{p.name}</span>
-                      {p.open > 0 && <span className="shrink-0 text-xs font-semibold text-teal-700">{p.open} open</span>}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+      <SimplePage
+        lang={lang}
+        current={null}
+        group="company"
+        crumbs={[{ label: "Regions", href: "/regions" }]}
+        tabs={false}
+        aside={false}
+        title={provinceTitle(def)}
+        lead={`Open tenders and property-manager RFPs across ${def.name}, ${def.country}: who has been winning the work, and the buyers putting it out. Updated daily.`}
+        heroImage={def.heroImage ? { src: def.heroImage, alt: "" } : null}
+      >
+        <div className="s-facts">
+          <div><div className="k">Open now</div><div className="v" data-stat="open">{n(hub.open.length)}</div></div>
+          <div><div className="k">Past awards</div><div className="v">{n(hub.past.length)}</div></div>
+          <div><div className="k">Public buyers</div><div className="v">{n(hub.buyers.length)}</div></div>
+        </div>
+        <div className="g-acts">
+          <a href={L(boardHref)} className="btn mint lg">Browse {def.name} RFPs</a>
+          <a href={L(signUpHrefForPlan("pro", "monthly"))}>Get {def.name} alerts (${PRICING.proMonthly}/mo) →</a>
         </div>
 
-        {hub.tradeCity.length > 0 && (
-          <section>
-            <Eyebrow>Trade × city pages</Eyebrow>
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {hub.tradeCity.map((c) => (
-                <li key={c.href}>
-                  <Link href={c.href} className="inline-block rounded-full border border-border bg-card px-3 py-1 text-sm hover:border-teal-300">
-                    {c.trade} in {c.place} <span className="text-muted-foreground">· {c.count}</span>
-                  </Link>
+        <SH2 no={++no} id="open">
+          {hub.open.length ? `${n(hub.open.length)} open ${def.name} RFPs and tenders` : `No open ${def.name} tenders this minute`}
+        </SH2>
+        {hub.open.length > 0 ? (
+          <ul className="s-table" data-list="open">
+            {hub.open.slice(0, OPEN_SHOWN).map((r) => (
+              <li key={r.slug}>
+                <span className="code" aria-hidden>{r.deadline ? Number(r.deadline.slice(8, 10)) : "—"}</span>
+                <span>
+                  <a className="nm" href={L(`/rfps/${r.slug}`)}>{r.title}</a>
+                  {(r.city || r.regionName || r.categories[0]) && (
+                    <span className="wt">{[r.city ?? r.regionName, r.categories[0]].filter(Boolean).join(" · ")}</span>
+                  )}
+                  <span className="lic">{r.deadline ? `Closes ${day(r.deadline)}` : "No closing date published"}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="muted">New tenders import daily. Set an alert to hear about the next one first.</p>
+        )}
+        {hub.open.length > OPEN_SHOWN && (
+          <p className="small"><a href={L(boardHref)}>See all {n(hub.open.length)} →</a></p>
+        )}
+
+        {hub.trades.length > 0 && (
+          <>
+            <SH2 no={++no} id="trades">Top trades in {def.name}</SH2>
+            <div className="s-dtw">
+              <table className="s-dt" data-list="trades">
+                <thead>
+                  <tr>
+                    <th scope="col">Trade</th>
+                    <th scope="col" className="r">Open</th>
+                    <th scope="col" className="r">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {hub.trades.map((t) => (
+                    <tr key={t.slug}>
+                      <td><a href={L(t.href)}>{t.name}</a></td>
+                      <td className="r">{n(t.open)}</td>
+                      <td className="r">{n(t.total)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+
+        {hub.places.length > 0 && (
+          <>
+            <SH2 no={++no} id="places">{n(hub.places.length)} cities & regions</SH2>
+            <ul className="s-chips" data-list="places">
+              {hub.places.slice(0, 30).map((p) => (
+                <li key={p.slug}>
+                  <a href={L(`/regions/${p.slug}`)}>
+                    {p.name}
+                    {p.open > 0 && <span className="c on">{n(p.open)} open</span>}
+                  </a>
                 </li>
               ))}
             </ul>
-          </section>
+          </>
         )}
 
-        {/* Awards */}
-        {(hub.awards.length > 0 || (toronto && toronto.recent.length > 0)) && (
-          <section>
-            <Eyebrow><Trophy className="size-3.5" /> Recent awards</Eyebrow>
-            <h2 className="mt-3 text-2xl font-semibold tracking-tight">Who won {def.name} work lately</h2>
-            <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-2">
-              {toronto && toronto.recent.length > 0 && (
-                <div>
-                  <h3 className="font-semibold">City of Toronto</h3>
-                  <ul className="mt-3 space-y-3">
-                    {toronto.recent.slice(0, 8).map((a, i) => (
-                      <li key={`${a.doc}-${i}`} className="rounded-xl border border-border bg-card p-4">
-                        <div className="flex items-start justify-between gap-3">
-                          <Link href={`/toronto-contracts/${a.slug}`} className="font-medium hover:text-teal-700">{a.supplier}</Link>
-                          <span className="shrink-0 font-semibold text-indigo">{a.amount ? compactDollars(a.amount) : "—"}</span>
-                        </div>
-                        <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{a.description}</p>
-                        <p className="mt-1 text-xs text-muted-foreground">{a.division} · {day(a.date)}</p>
-                      </li>
-                    ))}
-                  </ul>
-                  <Link href="/toronto-contracts" className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-teal-700 hover:underline">
-                    All {toronto.suppliers.length.toLocaleString("en-CA")} Toronto suppliers <ArrowRight className="size-3.5" />
-                  </Link>
+        {hub.tradeCity.length > 0 && (
+          <>
+            <SH2 no={++no} id="trade-city">Trade × city pages</SH2>
+            <ul className="s-chips" data-list="trade-city">
+              {hub.tradeCity.map((c) => (
+                <li key={c.href}>
+                  <a href={L(c.href)}>
+                    {c.trade} in {c.place}
+                    <span className="c">{n(c.count)}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+
+        {(hub.awards.length > 0 || torontoRecent.length > 0) && (
+          <>
+            <SH2 no={++no} id="awards">Who won {def.name} work lately</SH2>
+            {torontoRecent.length > 0 && (
+              <>
+                <SH2 sm>City of Toronto</SH2>
+                <div className="s-dtw">
+                  <table className="s-dt" data-list="toronto-awards">
+                    <thead>
+                      <tr>
+                        <th scope="col">Supplier</th>
+                        <th scope="col" className="r">Value</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {torontoRecent.map((a, i) => (
+                        <tr key={`${a.doc}-${i}`}>
+                          <td>
+                            <a href={L(`/toronto-contracts/${a.slug}`)}>{a.supplier}</a>
+                            <span className="sub">{[a.description, a.division, day(a.date)].filter(Boolean).join(" · ")}</span>
+                          </td>
+                          <td className="r">{a.amount ? compactDollars(a.amount) : "—"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
-              )}
-              {hub.awards.length > 0 && (
-                <div>
-                  <h3 className="font-semibold">Public award notices on {SITE.name}</h3>
-                  <ul className="mt-3 space-y-3">
-                    {hub.awards.map((a) => (
-                      <li key={a.slug} className="rounded-xl border border-border bg-card p-4">
-                        <div className="flex items-start justify-between gap-3">
-                          <span className="font-medium">{a.winner}</span>
-                          <span className="shrink-0 font-semibold text-indigo">{a.amount ? compactDollars(a.amount) : "—"}</span>
-                        </div>
-                        <Link href={`/rfps/${a.slug}`} className="mt-1 line-clamp-2 block text-sm text-muted-foreground hover:text-teal-700">{a.title}</Link>
-                        <p className="mt-1 text-xs text-muted-foreground">{day(a.date)}</p>
-                      </li>
-                    ))}
-                  </ul>
+                {toronto && (
+                  <p className="small"><a href={L("/toronto-contracts")}>All {n(toronto.suppliers.length)} Toronto suppliers →</a></p>
+                )}
+              </>
+            )}
+            {hub.awards.length > 0 && (
+              <>
+                <SH2 sm>Public award notices on {SITE.name}</SH2>
+                <div className="s-dtw">
+                  <table className="s-dt" data-list="awards">
+                    <thead>
+                      <tr>
+                        <th scope="col">Winner</th>
+                        <th scope="col" className="r">Value</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {hub.awards.map((a) => (
+                        <tr key={a.slug}>
+                          <td>
+                            {a.winner}
+                            <span className="sub">
+                              <a href={L(`/rfps/${a.slug}`)}>{a.title}</a> · {day(a.date)}
+                            </span>
+                          </td>
+                          <td className="r">{a.amount ? compactDollars(a.amount) : "—"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
-              )}
+              </>
+            )}
+          </>
+        )}
+
+        {(hub.winners.length > 0 || torontoTop.length > 0) && (
+          <>
+            <SH2 no={++no} id="winners">Repeat winners</SH2>
+            <div className="s-dtw">
+              <table className="s-dt" data-list="winners">
+                <thead>
+                  <tr>
+                    <th scope="col">Company</th>
+                    <th scope="col" className="r">Wins</th>
+                    <th scope="col" className="r">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {hub.winners.map((w) => (
+                    <tr key={`w-${w.slug}`}>
+                      <td><a href={L(`/contract-winners/${w.slug}`)}>{w.name}</a></td>
+                      <td className="r">{n(w.count)}</td>
+                      <td className="r">{w.total ? compactDollars(w.total) : "—"}</td>
+                    </tr>
+                  ))}
+                  {torontoTop.map((s) => (
+                    <tr key={`t-${s.slug}`}>
+                      <td>
+                        <a href={L(`/toronto-contracts/${s.slug}`)}>{s.name}</a>
+                        <span className="sub">City of Toronto</span>
+                      </td>
+                      <td className="r">{n(s.count)}</td>
+                      <td className="r">{compactDollars(s.total)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          </section>
+          </>
         )}
 
-        {/* Winners + buyers */}
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
-          {(hub.winners.length > 0 || torontoTop.length > 0) && (
-            <section>
-              <Eyebrow>Repeat winners</Eyebrow>
-              <ul className="mt-4 divide-y divide-border rounded-xl border border-border bg-card">
-                {hub.winners.map((w) => (
-                  <li key={`w-${w.slug}`}>
-                    <Link href={`/contract-winners/${w.slug}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-teal-50/60">
-                      <span className="truncate font-medium">{w.name}</span>
-                      <span className="shrink-0 text-sm text-muted-foreground">{w.count} wins{w.total ? ` · ${compactDollars(w.total)}` : ""}</span>
-                    </Link>
-                  </li>
-                ))}
-                {torontoTop.map((s) => (
-                  <li key={`t-${s.slug}`}>
-                    <Link href={`/toronto-contracts/${s.slug}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-teal-50/60">
-                      <span className="truncate font-medium">{s.name} <span className="text-xs text-muted-foreground">(Toronto)</span></span>
-                      <span className="shrink-0 text-sm text-muted-foreground">{s.count} wins · {compactDollars(s.total)}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-          {hub.buyers.length > 0 && (
-            <section>
-              <Eyebrow><Landmark className="size-3.5" /> Buyers tendering in {def.name}</Eyebrow>
-              <ul className="mt-4 divide-y divide-border rounded-xl border border-border bg-card">
-                {hub.buyers.map((b) => (
-                  <li key={b.name} className="flex items-center justify-between gap-3 px-4 py-3">
-                    <span className="min-w-0">{b.name}</span>
-                    <span className="shrink-0 text-sm text-muted-foreground">{b.count} listing{b.count === 1 ? "" : "s"}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-        </div>
+        {hub.buyers.length > 0 && (
+          <>
+            <SH2 no={++no} id="buyers">Buyers tendering in {def.name}</SH2>
+            <div className="s-dtw">
+              <table className="s-dt" data-list="buyers">
+                <thead>
+                  <tr>
+                    <th scope="col">Buyer</th>
+                    <th scope="col" className="r">Listings</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {hub.buyers.map((b) => (
+                    <tr key={b.name}>
+                      <td>{b.name}</td>
+                      <td className="r">{n(b.count)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
 
-        {/* FAQ */}
-        <section className="max-w-3xl">
-          <Eyebrow>FAQ</Eyebrow>
-          <h2 className="mt-3 text-2xl font-semibold tracking-tight">{def.name} tenders, answered</h2>
-          <Accordion className="mt-4">
-            {qa.map((f, i) => (
-              <AccordionItem key={i} value={`q${i}`}>
-                <AccordionTrigger className="text-left">{f.q}</AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">{f.a}</AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-        </section>
+        <SH2 no={++no} id="faq">{def.name} tenders, answered</SH2>
+        {qa.map((f) => (
+          <div key={f.q} className="s-block">
+            <h3>{f.q}</h3>
+            <p>{f.a}</p>
+          </div>
+        ))}
 
-        <div className="space-y-3 border-t border-border pt-6">
-          <p className="text-sm font-medium">
-            {SITE.name} is an independent service, not affiliated with the {def.government}.
-          </p>
-          {toronto && toronto.rows > 0 && <TorontoAttribution />}
+        <p className="small muted" style={{ marginTop: 32 }}>
+          {SITE.name} is an independent service, not affiliated with the {def.government}.
+        </p>
+        {toronto && toronto.rows > 0 && (
+          <div className="v3-tw" style={{ marginTop: 12 }}>
+            <TorontoAttribution />
+          </div>
+        )}
+
+        <div className="s-links">
+          <a href={L("/regions")}>All regions →</a>
+          <a href={L("/contract-winners")}>Contract winners →</a>
+          {def.torontoAwards && <a href={L("/toronto-contracts")}>City of Toronto awards →</a>}
         </div>
-      </Container>
+      </SimplePage>
     </>
   );
 }
