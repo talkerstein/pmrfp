@@ -11,7 +11,7 @@ import { finishCustomerSignup, readCustomerSignupPreferences, requestCustomerSig
 import { chooseCustomerRole, completeCustomerOnboarding, customerRolePick } from "./customer-onboarding";
 import { readCustomerSession } from "./customer-session";
 import { handleNativeProjectPhoto, type SandboxBucket } from "./project-photos";
-import { changeStagingSavedRfp, listStagingSavedRfps } from "./saved-rfps";
+import { changeSavedRfp, changeStagingSavedRfp, listSavedRfps, listStagingSavedRfps } from "./saved-rfps";
 
 interface Env extends D1BillingPrices {
   MODE: string;
@@ -21,6 +21,7 @@ interface Env extends D1BillingPrices {
   AUTH_DB: D1Binding;
   STRIPE_BILLING_GATEWAY_SECRET?: string;
   APP_DB: D1Binding;
+  SAVED_RFPS_STORAGE?: "app";
   PRIVATE_PROJECT_PHOTOS?: SandboxBucket;
 }
 
@@ -150,11 +151,17 @@ export async function handleCustomerAuth(request: Request, env: Env): Promise<Re
       }
       if (savedRfps) {
         const timestamp = new Date(now).toISOString();
+        const appStorage = native && env.SAVED_RFPS_STORAGE === "app";
         if (method === "POST") {
-          await changeStagingSavedRfp(env.APP_DB, env.AUTH_DB, session.user.id, parseSaveInput(input), timestamp);
+          const bookmark = parseSaveInput(input);
+          if (appStorage) await changeSavedRfp(env.APP_DB, session.user.id, bookmark, timestamp);
+          else await changeStagingSavedRfp(env.APP_DB, env.AUTH_DB, session.user.id, bookmark, timestamp);
           return Response.json({ ok: true }, { headers });
         }
-        return Response.json({ items: await listStagingSavedRfps(env.APP_DB, env.AUTH_DB, session.user.id, timestamp) }, { headers });
+        const items = appStorage
+          ? await listSavedRfps(env.APP_DB, session.user.id, timestamp)
+          : await listStagingSavedRfps(env.APP_DB, env.AUTH_DB, session.user.id, timestamp);
+        return Response.json({ items }, { headers });
       }
       return Response.json(await readCustomerSession(env.APP_DB, session.user.id, new Date(now)), { headers });
     }

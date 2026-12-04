@@ -972,8 +972,10 @@ it("verifies a native password signup and can finish it after an application-pro
     app.exec(readFileSync("deploy/vps/customer-app-authority.sql","utf8"));
     const origin = "https://signup-fixture.test";
     const gateway = "account-signup-gateway-fixture-only";
+    auth.exec("DROP TABLE IF EXISTS _staging_saved_rfps");
     const env = {
       PMRFP_VPS_CUSTOMER_ENGINE: "d1",
+      PMRFP_VPS_LIVE_AUTH: "enabled",
       PMRFP_CUSTOMER_AUTH_ORIGIN: origin,
       PMRFP_CUSTOMER_AUTH_GATEWAY_SECRET: gateway,
       PMRFP_CUSTOMER_AUTH_SESSION_SECRET: "account-signup-cookie-fixture-only",
@@ -1108,6 +1110,19 @@ it("verifies a native password signup and can finish it after an application-pro
     expect(app.prepare("SELECT role FROM organization_members").get()?.role).toBe("owner");
     expect(app.prepare("SELECT category_id FROM organization_categories").get()?.category_id).toBe("roof");
     expect(app.prepare("SELECT region_id FROM organization_regions").get()?.region_id).toBe("tor");
+    app.exec("INSERT INTO rfp_posts(id,title,slug,status,keep_alive_token) VALUES('saved-test-tender','Published tender','published-tender','published','saved-fixture-only')");
+    const saved = (body?: object) => callVpsCustomer(new Request(origin + "/v1/saved-rfps", {
+      method: body ? "POST" : "GET",
+      headers: { "x-pmrfp-auth-gateway": gateway, cookie,
+        ...(body ? { origin, "content-type": "application/json" } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    }), env, fetcher);
+    expect((await saved({ rfpSlug: "published-tender", action: "save" })).status).toBe(200);
+    expect((await saved({ rfpSlug: "published-tender", action: "save" })).status).toBe(200);
+    expect(app.prepare("SELECT user_id,rfp_id FROM saved_rfps").all()).toEqual([{ user_id: stored?.id, rfp_id: "saved-test-tender" }]);
+    expect(await (await saved()).json()).toMatchObject({ items: [{ slug: "published-tender" }] });
+    expect((await saved({ rfpSlug: "published-tender", action: "unsave" })).status).toBe(200);
+    expect(await (await saved()).json()).toEqual({ items: [] });
     expect(app.prepare("SELECT onboarding_completed FROM users_profile").get()?.onboarding_completed).toBe(1);
     expect(app.prepare("SELECT count(*) AS n FROM duplicate_reviews").get()?.n).toBe(1);
 
