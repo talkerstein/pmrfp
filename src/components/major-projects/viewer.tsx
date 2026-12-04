@@ -206,6 +206,7 @@ export function ViewerCta({
   plansLabel,
   className,
   plansClassName,
+  trialsOpen,
 }: {
   slug: string;
   source: string;
@@ -218,10 +219,16 @@ export function ViewerCta({
   plansLabel: string;
   className?: string;
   plansClassName?: string;
+  /**
+   * Whether the free trial can start today (lib/entitlement/server trialsOpen).
+   * When it can't, a signed-out visitor is offered Trade Pro at `href`, never a
+   * trial the pricing page says isn't open.
+   */
+  trialsOpen?: boolean;
 }) {
   const lang = useLang();
   const offer = useViewer(slug)?.offer;
-  const mode = offer?.mode ?? "signup_trial";
+  const mode = offer?.mode ?? (trialsOpen === false ? "paid" : "signup_trial");
   const track = { "data-track": "trial_cta_clicked", "data-source": source } as const;
   return (
     <span className="inline-flex flex-wrap items-center gap-3" data-gate={mode}>

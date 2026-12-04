@@ -70,3 +70,25 @@ export function isTranslatedPath(path: string, lang: Locale): boolean {
 export function translationsOf(path: string): Locale[] {
   return ENABLED_LOCALES.filter((l) => l !== "en" && isTranslatedPath(path, l));
 }
+
+/**
+ * Translated pages whose main text is source data that stays in English (a
+ * major project's own name and description). The /fr and /es copies stay
+ * readable from the language switcher, but for search they are copies of the
+ * English page, not pages of their own: they canonicalize to English, carry
+ * no hreflang (alternatesFor) and stay out of the sitemap. Thousands of
+ * near-identical copies told Google the site is thin. Take a pattern out of
+ * here when its data is translated too.
+ */
+const ENGLISH_DATA: RegExp[] = [/^\/major-projects\/[^/]+$/];
+
+/** Whether `path`'s French and Spanish copies are for readers only (see ENGLISH_DATA). */
+export function hasEnglishOnlyData(path: string): boolean {
+  const bare = (path.split(/[?#]/)[0] || "/").replace(/(.)\/+$/, "$1");
+  return ENGLISH_DATA.some((re) => re.test(bare));
+}
+
+/** Languages (besides English) Google should see as their own page: the sitemap's and hreflang's rule. */
+export function indexedTranslationsOf(path: string): Locale[] {
+  return hasEnglishOnlyData(path) ? [] : translationsOf(path);
+}

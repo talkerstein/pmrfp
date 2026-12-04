@@ -24,6 +24,8 @@ const LIVE_DATA_ROUTES = [
   "toronto-contracts",
   "toronto-contracts/[slug]",
   "trades/[category]/[city]",
+  // Showed "0 awarded contracts" on production Dec 4, 2026 (empty build copy).
+  "reports/public-building-contracts",
 ];
 
 /** The route's one page file, in whichever route group holds it. */

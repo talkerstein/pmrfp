@@ -118,7 +118,7 @@ export function VisitorHome({ countryName, open, companies, winners, regions }: 
         <h2 className="pf-h" style={{ flex: "1 1 360px", fontSize: 30, lineHeight: 1.12, letterSpacing: -1 }}>{t.finalTitle}</h2>
         <div className="pf-stack" style={{ gap: 8, alignItems: "flex-start" }}>
           <a href={L(SIGN_UP)} className="pf-btn mint" style={{ minHeight: 54, fontSize: 17, padding: "0 26px" }}>{t.cta}</a>
-          <Link href="/platform/trade-pro" className="pf-onnavy">{t.proLink}</Link>
+          <Link href="/pricing" className="pf-onnavy">{t.proLink}</Link>
         </div>
       </section>
     </div>
