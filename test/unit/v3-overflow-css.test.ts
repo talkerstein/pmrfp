@@ -46,4 +46,12 @@ describe("v3 buttons never force a page wider than the screen", () => {
     // and made /pricing 285px too wide on phones.
     expect(decls(css("v3-pages/v3-pages.css"), ".vp-table-scroll")["position"]).toBe("relative");
   });
+
+  it("\"Finish your listing\" leaves the logo uploader's hidden file input at 1px", () => {
+    // A rule on every file input gave the hidden (.sr-only) one width: auto, and the
+    // page after company set-up came out 32px wider than a phone (seen on pmrfp.com, Dec 3).
+    const s = css("forms/listing-finish.css");
+    expect(decls(s, '.lf input[type="file"]')).toEqual({});
+    expect(decls(s, '.lf input[type="file"]:not(.sr-only)')["width"]).toBe("auto");
+  });
 });
