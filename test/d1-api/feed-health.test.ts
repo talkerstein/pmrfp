@@ -287,6 +287,34 @@ describe("replace-style open-data feeds on D1", () => {
 });
 
 describe("VPS timer generator", () => {
+  it("logs restricted delivery and feed summaries and fails the service when an HTTP 200 hides a source failure", () => {
+    const dir = mkdtempSync(join(tmpdir(), "pmrfp-cron-report-"));
+    try {
+      const out = join(dir, "units");
+      const env = { ...process.env, PMRFP_CRON_CONTAINER: "pmrfp-live-1", PMRFP_CRON_PORT: "4323", CRON_SECRET: "fixture" };
+      const dry = spawnSync(process.execPath, ["deploy/vps/render-cron-units.mjs", out, "/api/cron/rfp-alerts"], { env, encoding: "utf8" });
+      expect(dry.status).toBe(0);
+      const service = readFileSync(join(out, "pmrfp-cron-rfp-alerts.service"), "utf8");
+      expect(service).toContain("Restart=on-failure");
+      const line = service.split("\n").find(line => line.startsWith("ExecStart=")) ?? "";
+      const runner = JSON.parse(line.slice(line.indexOf("node -e ") + "node -e ".length, -"/api/cron/rfp-alerts".length).trim());
+      const invoke = (status: number, body: object) => spawnSync(process.execPath, [
+        "-e", `global.fetch = async () => Response.json(${JSON.stringify(body)}, {status:${status}}); ${runner}`,
+        "/api/cron/rfp-alerts",
+      ], { env, encoding: "utf8" });
+      const partial = invoke(200, { failed: ["ns-awards", "private@example.test"], inserted: 4 });
+      expect(partial.status).toBe(1);
+      expect(partial.stdout).toContain('"failedSources":["ns-awards"]');
+      expect(partial.stdout).not.toContain("private@example.test");
+      const deliveryFailure = invoke(503, { sent: 2, failedDeliveries: 1, releasedReceipts: 1 });
+      expect(deliveryFailure.status).toBe(1);
+      expect(deliveryFailure.stdout).toContain('"failedDeliveries":1');
+      expect(invoke(200, { sent: 2, failedDeliveries: 0 }).status).toBe(0);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("refuses to render without the live container and port, and renders only the routes asked for", () => {
     const script = "deploy/vps/render-cron-units.mjs";
     const env = { ...process.env, PMRFP_CRON_CONTAINER: "", PMRFP_CRON_PORT: "" };

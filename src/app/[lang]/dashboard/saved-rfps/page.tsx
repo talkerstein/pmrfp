@@ -2,7 +2,7 @@ import { isCustomerD1Staging, isIsolatedD1Staging, stagingListingSlug } from "@/
 import { SaveButton } from "@/components/dashboard/save-button";
 import Link from "@/i18n/link";
 import { requireRole, isDemoMode } from "@/lib/access/access";
-import { loadSavedRfpTitles } from "@/lib/d1/saved-page";
+import { loadSavedRfps } from "@/lib/d1/saved-page";
 import { PageHeader } from "@/components/dashboard/stat-card";
 import { EmptyState } from "@/components/public/empty-state";
 import { buttonVariants } from "@/components/ui/button";
@@ -23,7 +23,7 @@ export default async function SavedRfpsPage({ params }: { params: Promise<object
   const session = await requireRole(["trade", "supplier"]);
 
   const staging = isIsolatedD1Staging();
-  const saved = isDemoMode() && !staging ? [] : await loadSavedRfpTitles(session.userId);
+  const saved = isDemoMode() && !staging ? [] : await loadSavedRfps(session.userId).catch(() => null);
 
   return (
     <div>
@@ -36,10 +36,12 @@ export default async function SavedRfpsPage({ params }: { params: Promise<object
         <div className="mb-4 rounded-lg border bg-card p-4">
           <h2 className="mb-2 font-semibold">Synthetic native-login listing</h2>
           <p className="mb-2 text-sm text-muted-foreground">Save or remove this test listing, then refresh to verify the result.</p>
-          <SaveButton rfpSlug={stagingListingSlug} initialSaved={saved.some(row => row.slug === stagingListingSlug)} />
+          <SaveButton rfpSlug={stagingListingSlug} initialSaved={saved?.some(row => row.slug === stagingListingSlug)} />
         </div>
       )}
-      {saved.length === 0 ? (
+      {saved === null ? (
+        <p role="status">{getT("platformDaily").saved.unavailable}</p>
+      ) : saved.length === 0 ? (
         <EmptyState
           title={t.emptyTitle}
           description={t.emptyBody}
@@ -50,7 +52,12 @@ export default async function SavedRfpsPage({ params }: { params: Promise<object
         </EmptyState>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {saved.map((r) => (
+          {saved.map((r) => r.status && r.status !== "published" ? (
+            <article key={r.slug} className="rounded-lg border border-border bg-card p-5">
+              <h3 className="mb-2 text-base font-semibold leading-snug">{r.title}</h3>
+              <SaveButton rfpId={r.rfpId} initialSaved removeOnly />
+            </article>
+          ) : (
             <Link
               key={r.slug}
               href={`/rfps/${r.slug}`}

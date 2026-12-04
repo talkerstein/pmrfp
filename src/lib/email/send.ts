@@ -369,6 +369,7 @@ export async function sendSavedRfpAlerts(
     subject: string;
     items: { kind: "closing" | "status"; title: string; slug: string; status: string; deadline: string | null }[];
     unsubscribeUrl: string | null;
+    smtpOnly?: boolean;
   },
 ): Promise<void> {
   const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -385,8 +386,9 @@ export async function sendSavedRfpAlerts(
       i.kind === "closing"
         ? `Closes ${i.deadline ? fmt(i.deadline) : "soon"}`
         : STATUS[i.status] ?? `Status: ${i.status}`;
+    const href = params.smtpOnly && i.kind === "status" ? "/platform/saved?show=closed" : `/rfps/${i.slug}`;
     return (
-      `<li style="margin:0 0 14px;line-height:22px"><a href="${BASE}/rfps/${i.slug}" style="color:#282B59;font-weight:600;font-size:15px">${esc(i.title)}</a>` +
+      `<li style="margin:0 0 14px;line-height:22px"><a href="${BASE}${href}" style="color:#282B59;font-weight:600;font-size:15px">${esc(i.title)}</a>` +
       `<br><span style="color:#0C7A5A;font-size:12px;text-transform:uppercase;letter-spacing:.04em">${esc(meta)}</span></li>`
     );
   };
@@ -419,7 +421,7 @@ export async function sendSavedRfpAlerts(
           "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
         }
       : undefined,
-    { utm: "saved-alerts" },
+    { utm: "saved-alerts", smtpOnly: params.smtpOnly },
   );
 }
 

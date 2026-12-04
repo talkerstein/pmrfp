@@ -47,15 +47,24 @@ fetch("http://127.0.0.1:${port}" + process.argv[1], {
   redirect: "error",
   signal: AbortSignal.timeout(600000),
 }).then(async response => {
-  const result = response.ok && response.headers.get("content-type")?.includes("application/json")
-    ? await response.json() : null;
-  if (result === null) await response.body?.cancel();
-  const summary = result && Object.fromEntries(["failed", "inserted", "refreshed", "archived", "health", "skipped", "error"]
-    .filter(key => key in result).map(key => [key, result[key]]));
+  const result = response.headers.get("content-type")?.includes("application/json")
+    ? await response.json().catch(() => null) : null;
+  if (!response.bodyUsed) await response.body?.cancel();
+  const summary = result && Object.fromEntries(
+    ["sent", "failedDeliveries", "releasedReceipts", "rfpsNotified", "candidates", "inserted", "refreshed", "archived", "failed", "signups"]
+      .filter(key => Number.isSafeInteger(result[key])).map(key => [key, result[key]]));
+  if (summary && typeof result.sent === "boolean") summary.sent = result.sent;
+  if (summary && Array.isArray(result.failed)) {
+    summary.failedSources = result.failed.filter(key => typeof key === "string" && /^[a-z0-9-]{1,60}$/.test(key));
+    summary.failedSourceCount = result.failed.length;
+  }
+  if (summary && ["recorded", "skipped", "unavailable"].includes(result.health)) summary.health = result.health;
   console.log("PMRFP cron HTTP " + response.status + (summary ? " " + JSON.stringify(summary).slice(0, 400) : ""));
   const missingBackend = result?.skipped === "no service client" || result?.skipped === "no supabase";
   if (missingBackend) console.error("PMRFP cron backend unavailable");
-  process.exitCode = response.ok && !missingBackend ? 0 : 1;
+  const reportedFailure = (summary?.failedSourceCount ?? 0) > 0 || (summary?.failedDeliveries ?? 0) > 0 ||
+    (summary?.failed ?? 0) > 0 || result?.health === "unavailable";
+  process.exitCode = response.ok && !missingBackend && !reportedFailure ? 0 : 1;
 }).catch(() => {
   console.error("PMRFP cron request failed");
   process.exitCode = 1;
@@ -71,15 +80,16 @@ for (const job of crons) {
   if (requested.size && !requested.has(job.path)) continue;
   const name = "pmrfp-cron-" + job.path.slice("/api/cron/".length).replaceAll("/", "-");
   if (units.has(name)) throw new Error("Duplicate systemd unit name: " + name);
+  const delivery = job.path === "/api/cron/rfp-alerts" || job.path === "/api/cron/saved-rfp-alerts";
   units.set(name, {
     service: `[Unit]
 Description=Run PMRFP job ${job.path}
-After=docker.service
+After=docker.service${delivery ? "\nStartLimitIntervalSec=1h\nStartLimitBurst=3" : ""}
 
 [Service]
 Type=oneshot
 ExecStart=/usr/bin/docker exec ${container} node -e ${JSON.stringify(run)} ${job.path}
-TimeoutStartSec=660
+TimeoutStartSec=660${delivery ? "\nRestart=on-failure\nRestartSec=5min" : ""}
 `,
     timer: `[Unit]
 Description=Schedule PMRFP job ${job.path}

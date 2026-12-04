@@ -1110,7 +1110,7 @@ it("verifies a native password signup and can finish it after an application-pro
     expect(app.prepare("SELECT role FROM organization_members").get()?.role).toBe("owner");
     expect(app.prepare("SELECT category_id FROM organization_categories").get()?.category_id).toBe("roof");
     expect(app.prepare("SELECT region_id FROM organization_regions").get()?.region_id).toBe("tor");
-    app.exec("INSERT INTO rfp_posts(id,title,slug,status,keep_alive_token) VALUES('saved-test-tender','Published tender','published-tender','published','saved-fixture-only')");
+    app.exec("INSERT INTO rfp_posts(id,title,slug,status,keep_alive_token) VALUES('b91b7c26-3f35-4328-b2bb-397eff208cb0','Published tender','published-tender','published','saved-fixture-only')");
     const saved = (body?: object) => callVpsCustomer(new Request(origin + "/v1/saved-rfps", {
       method: body ? "POST" : "GET",
       headers: { "x-pmrfp-auth-gateway": gateway, cookie,
@@ -1119,9 +1119,14 @@ it("verifies a native password signup and can finish it after an application-pro
     }), env, fetcher);
     expect((await saved({ rfpSlug: "published-tender", action: "save" })).status).toBe(200);
     expect((await saved({ rfpSlug: "published-tender", action: "save" })).status).toBe(200);
-    expect(app.prepare("SELECT user_id,rfp_id FROM saved_rfps").all()).toEqual([{ user_id: stored?.id, rfp_id: "saved-test-tender" }]);
+    expect(app.prepare("SELECT user_id,rfp_id FROM saved_rfps").all()).toEqual([{ user_id: stored?.id, rfp_id: "b91b7c26-3f35-4328-b2bb-397eff208cb0" }]);
     expect(await (await saved()).json()).toMatchObject({ items: [{ slug: "published-tender" }] });
-    expect((await saved({ rfpSlug: "published-tender", action: "unsave" })).status).toBe(200);
+    app.exec("UPDATE rfp_posts SET status='archived' WHERE slug='published-tender'");
+    expect(await (await saved()).json()).toMatchObject({ items: [{ slug: "published-tender", status: "archived" }] });
+    app.exec("UPDATE rfp_posts SET status='draft' WHERE slug='published-tender'");
+    expect(await (await saved()).json()).toEqual({ items: [] });
+    app.exec("UPDATE rfp_posts SET status='archived' WHERE slug='published-tender'");
+    expect((await saved({ rfpId: "b91b7c26-3f35-4328-b2bb-397eff208cb0", action: "unsave" })).status).toBe(200);
     expect(await (await saved()).json()).toEqual({ items: [] });
     expect(app.prepare("SELECT onboarding_completed FROM users_profile").get()?.onboarding_completed).toBe(1);
     expect(app.prepare("SELECT count(*) AS n FROM duplicate_reviews").get()?.n).toBe(1);

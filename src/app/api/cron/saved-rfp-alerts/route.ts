@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { isServiceConfigured } from "@/lib/supabase/config";
+import { hostingerMailConfigured, HostingerDeliveryError } from "@/lib/email/smtp";
 import { sendSavedRfpAlerts } from "@/lib/email/send";
 import { unsubscribeUrl } from "@/lib/email/unsubscribe";
 import { displayTitle } from "@/lib/tenders/title";
@@ -17,7 +18,7 @@ import {
 } from "@/lib/alerts/saved";
 import { cronAuthFailure } from "@/lib/cron-auth";
 import { vpsAppDatabase } from "@/lib/d1/http-binding";
-import { claimD1SavedAlerts, readD1SavedAlerts } from "@/lib/d1/saved-alerts";
+import { claimD1SavedAlerts, readD1SavedAlerts, releaseAlertReceipts } from "@/lib/d1/saved-alerts";
 
 export const maxDuration = 60;
 
@@ -35,7 +36,7 @@ export async function GET(request: Request) {
   const dry = new URL(request.url).searchParams.get("dry") === "1";
   if (process.env.PMRFP_VPS_CUSTOMER_ENGINE === "d1") {
     if (!dry && (!process.env.UNSUBSCRIBE_SECRET ||
-        !(process.env.PMRFP_SMTP_ENABLED === "enabled" && process.env.PMRFP_SMTP_PASSWORD || process.env.RESEND_API_KEY))) {
+        !hostingerMailConfigured())) {
       return NextResponse.json({ error: "Saved-tender email unavailable" }, { status: 503 });
     }
     try {
@@ -44,13 +45,23 @@ export async function GET(request: Request) {
       const { candidates, digests } = await readD1SavedAlerts(db, now);
       if (dry) return dryResult(candidates, digests);
       let sent = 0;
+      let failedDeliveries = 0;
+      let releasedReceipts = 0;
       for (const digest of digests) {
         const claimed = await claimD1SavedAlerts(db, digest, now);
         if (!claimed.items.length) continue;
-        await sendDigest(claimed);
-        sent++;
+        try {
+          await sendDigest(claimed, true);
+          sent++;
+        } catch (error) {
+          failedDeliveries++;
+          if (error instanceof HostingerDeliveryError && error.retryable) {
+            await releaseAlertReceipts(db, digest.userId, claimed.receiptIds);
+            releasedReceipts += claimed.receiptIds.length;
+          }
+        }
       }
-      return NextResponse.json({ sent, candidates });
+      return NextResponse.json({ sent, candidates, failedDeliveries, releasedReceipts }, { status: failedDeliveries ? 503 : 200 });
     } catch {
       return NextResponse.json({ error: "Saved-tender alerts unavailable" }, { status: 503 });
     }
@@ -166,10 +177,11 @@ function dryResult(candidates: number, digests: SavedAlertDigest[]) {
   });
 }
 
-function sendDigest(digest: SavedAlertDigest) {
+function sendDigest(digest: SavedAlertDigest, smtpOnly = false) {
   const base = process.env.NEXT_PUBLIC_SITE_URL || "https://pmrfp.com";
   return sendSavedRfpAlerts(digest.email, {
     subject: savedAlertSubject(digest),
+    smtpOnly,
     items: digest.items.map(item => ({ kind: item.kind, ...item.rfp })),
     unsubscribeUrl: unsubscribeUrl(base, digest.userId),
   });

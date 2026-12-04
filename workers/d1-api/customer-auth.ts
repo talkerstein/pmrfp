@@ -159,7 +159,7 @@ export async function handleCustomerAuth(request: Request, env: Env): Promise<Re
           return Response.json({ ok: true }, { headers });
         }
         const items = appStorage
-          ? await listSavedRfps(env.APP_DB, session.user.id, timestamp)
+          ? await listSavedRfps(env.APP_DB, session.user.id, timestamp, true)
           : await listStagingSavedRfps(env.APP_DB, env.AUTH_DB, session.user.id, timestamp);
         return Response.json({ items }, { headers });
       }

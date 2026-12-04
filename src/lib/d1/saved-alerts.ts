@@ -27,7 +27,10 @@ function gate(db: D1Binding) {
   return db.prepare(`SELECT CASE WHEN ${authority} THEN 1 ELSE json('native_app_authority_unavailable') END`);
 }
 
-const authorized = "u.status='active' AND u.email<>'' AND coalesce(p.new_rfps,'daily')<>'off' AND coalesce(p.channel_email,1)=1";
+export const allowedAlertMailbox = `NOT EXISTS (SELECT 1 FROM email_suppressions e WHERE e.email_key=lower(trim(u.email)))
+  AND NOT EXISTS (SELECT 1 FROM digest_subscribers d WHERE d.email_key=lower(trim(u.email)) AND d.status IN ('unsubscribed','bounced'))`;
+const authorized = `u.status='active' AND u.email<>'' AND coalesce(p.new_rfps,'daily')<>'off'
+  AND coalesce(p.channel_email,1)=1 AND ${allowedAlertMailbox}`;
 const alertType = "CASE WHEN c.status='published' THEN 'saved_closing' ELSE 'saved_status:'||c.status END";
 const noReceipt = `NOT EXISTS (SELECT 1 FROM notifications n WHERE n.user_id=u.id
   AND n.type=(${alertType}) AND n.link_url='/rfps/'||c.slug AND julianday(n.created_at)>=julianday(?))`;
@@ -55,7 +58,7 @@ export async function readD1SavedAlerts(db: D1Binding, now: Date) {
 }
 
 export async function claimD1SavedAlerts(db: D1Binding, digest: SavedAlertDigest, now: Date) {
-  if (!digest.items.length) return digest;
+  if (!digest.items.length) return { ...digest, receiptIds: [] };
   const { bounds, since } = windows(now);
   const receipts = digest.items.map(item => ({
     id: crypto.randomUUID(), rfp: item.rfp.id, type: item.type, link: rfpLink(item.rfp.slug), message: item.rfp.title,
@@ -78,7 +81,17 @@ export async function claimD1SavedAlerts(db: D1Binding, digest: SavedAlertDigest
   ]);
   if (!result?.success) throw new D1ApiError(503, "saved_alerts_unavailable");
   const claimed = new Set(result.results.map(row => row.id));
-  return { ...digest, items: digest.items.filter((_, i) => claimed.has(receipts[i].id)) };
+  return { ...digest, items: digest.items.filter((_, i) => claimed.has(receipts[i].id)), receiptIds: [...claimed] };
+}
+
+/** Release only the receipts owned by this delivery attempt. */
+export async function releaseAlertReceipts(db: D1Binding, userId: string, ids: string[]) {
+  const [, result] = await db.batch([
+    gate(db),
+    db.prepare("DELETE FROM notifications WHERE user_id=? AND id IN (SELECT value FROM json_each(?))")
+      .bind(userId, JSON.stringify(ids)),
+  ]);
+  if (!result?.success || result.meta.changes !== ids.length) throw new D1ApiError(503, "alert_receipts_unavailable");
 }
 
 export async function unsubscribeD1Opportunities(db: D1Binding, userId: string, legacyDigest?: string) {
