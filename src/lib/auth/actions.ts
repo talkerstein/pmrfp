@@ -17,7 +17,7 @@ import { safeNextPath } from "@/lib/auth/next";
 import {
   canaryCookie, canaryCookieOptions, canaryPath, cloudflareCanaryConfig, cloudflareCanarySignIn, isCloudflareCanaryEmail,
 } from "@/lib/auth/cloudflare-canary";
-import { DEFAULT_SIGNUP_ROLE, onboardingPath, resolveRolePick } from "@/lib/auth/oauth";
+import { DEFAULT_SIGNUP_ROLE, onboardingPath, parseRoleChoice, resolveRolePick } from "@/lib/auth/oauth";
 import {
   companyProfileSchema,
   forgotPasswordSchema,
@@ -35,6 +35,7 @@ import { lifecycleEnabled } from "@/lib/lifecycle/config";
 import { EVENT, trackEvent } from "@/lib/analytics";
 import { checkRateLimitByIp } from "@/lib/rate-limit";
 import { syncPmrfpUserToGhl } from "@/lib/ghl/sync";
+import { queueGhlLeadSync, queueGhlSignupSync } from "@/lib/ghl/lead-sync";
 import { gcFormPath, parseAwardRef } from "@/lib/gc/packages";
 import { parsePrefSlugs } from "@/lib/auth/signup-prefs";
 import { FRESH_SIGNUP_MS, recordSignupAttribution, recordSignupAttributionForEmail } from "@/lib/attribution/record";
@@ -231,7 +232,11 @@ export async function signUpAction(_prev: ActionState, formData: FormData): Prom
           pref_categories: parsePrefSlugs(formData.getAll("pref_categories")),
           pref_regions: parsePrefSlugs(formData.getAll("pref_regions")),
         } });
-        if (token) await sendNativeAccountLink("signup", email, token, lang, next);
+        if (token) {
+          await sendNativeAccountLink("signup", email, token, lang, next);
+          // The Supabase path below does the same inline (GHL, after the response).
+          queueGhlSignupSync({ email, fullName, role, buyerKind: orgKind });
+        }
       } catch {
         console.error("[account signup] Request or delivery unavailable");
       }
@@ -656,6 +661,10 @@ export async function chooseRoleAction(_prev: ActionState, formData: FormData): 
     });
     if (result.status === 401) redirect(localizePath("/sign-in", lang));
     if (!result.ok) return { error: result.status === 400 ? m.pickRole : m.saveFailed };
+    // A Google sign-up's first saved role: to GHL, as the Supabase path does below.
+    const picked = await getSession().catch(() => null);
+    const choice = parseRoleChoice(formData.get("role"));
+    if (picked) queueGhlLeadSync(picked.userId, "pmrfp-signup", choice === "general_contractor" ? "builder" : choice === "landlord" ? "landlord" : null);
     redirect(localizePath(onboardingPath({ next: safeNextPath(formData.get("next")?.toString()) }), lang));
   }
   if (!isSupabaseConfigured()) return { error: m.demo };
@@ -834,7 +843,10 @@ export async function completeOnboardingAction(_prev: ActionState, formData: For
     if (!("alreadyComplete" in result)) return result;
     // Only the request that moved the account to "set up" sends the lead email,
     // after the response so a slow mail server never holds up their next page.
-    if (!result.alreadyComplete) queueLeadAlert(session.userId);
+    if (!result.alreadyComplete) {
+      queueLeadAlert(session.userId);
+      queueGhlLeadSync(session.userId, "pmrfp-onboarded");
+    }
     const onward = next ?? (isBuilder ? gcFormPath(parseAwardRef(formData.get("award")?.toString())) :
       isListing ? "/dashboard/company/finish?welcome=1" : "/pm-dashboard?welcome=1");
     redirect(localizePath(onward, lang));
