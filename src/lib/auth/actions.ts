@@ -4,6 +4,7 @@ import { usesD1CustomerAuth, isIsolatedD1Staging, isVpsLiveCustomerAuth, isVpsNa
 import { checkStagingRateLimit, stagingClientIp } from "@/lib/d1/staging-rate-limit";
 import { accountRecoveryTurnstileAction, accountSignupResendTurnstileAction, accountSignupTurnstileAction, customerLoginLinkTurnstileAction, customerTurnstileAction } from "@/lib/d1/staging-turnstile";
 import { redirect } from "next/navigation";
+import { FREE_MONTH_PATH, freeMonthOpen } from "@/lib/billing/free-month";
 import { cookies, headers } from "next/headers";
 import { after } from "next/server";
 import { ACCOUNT_COOKIE } from "@/lib/visitor-geo";
@@ -1038,6 +1039,9 @@ export async function completeOnboardingAction(_prev: ActionState, formData: For
   if (next) redirect(localizePath(next, lang));
   // A GC lands straight on the package form (award prefilled if they came from one).
   if (isBuilder) redirect(localizePath(gcFormPath(parseAwardRef(formData.get("award")?.toString())), lang));
+  // A new trade sees the "first month free" offer once, when it is switched on
+  // (that page sends on anyone it isn't for). "Not now" leads where this did before.
+  if (role === "trade" && freeMonthOpen()) redirect(localizePath(FREE_MONTH_PATH, lang));
   redirect(localizePath(isListing ? "/dashboard/company/finish?welcome=1" : "/pm-dashboard?welcome=1", lang));
 }
 
