@@ -57,6 +57,8 @@ type Db = LegacyDb | D1Binding;
 function isD1(db: Db): db is D1Binding { return "prepare" in db; }
 const allowedMailbox = `NOT EXISTS (SELECT 1 FROM email_suppressions e WHERE e.email_key=lower(trim(u.email)))
   AND NOT EXISTS (SELECT 1 FROM digest_subscribers d WHERE d.email_key=lower(trim(u.email)) AND d.status IN ('unsubscribed','bounced'))`;
+const paidTradeSubscription = "s.status IN ('active','comped') AND s.tier IN ('pro','featured') AND o.organization_type IN ('trade_company','supplier')";
+const activeTradeTrial = "o.organization_type='trade_company' AND julianday(t.started_at)<=julianday('now') AND julianday(t.ends_at)>julianday('now')";
 
 async function read<T>(db: Db, sql: string, params: string[], legacy: (db: LegacyDb) => PromiseLike<{ data: unknown }>) {
   return isD1(db) ? await readD1<T>(db, sql, ...params) : ((await legacy(db)).data ?? []) as T[];
@@ -117,12 +119,12 @@ export async function GET(request: Request) {
   if (!rows.length) return NextResponse.json({ dry, sent: 0, reason: "no recent RFPs" });
 
   const paidSubs = await read<Pair>(db, `SELECT s.organization_id FROM subscriptions s JOIN organizations o ON o.id=s.organization_id
-    WHERE s.status IN ('active','comped') AND o.status='active' AND o.is_demo=0`, [],
+    WHERE ${paidTradeSubscription} AND o.status='active' AND o.is_demo=0`, [],
     supabase => supabase.from("subscriptions").select("organization_id").in("status", ["active", "comped"]));
   // A running 14-day trial gets what Trade Pro gets (lib/entitlement).
   const trialOrgIds = isD1(db) ? (await readD1<Pair>(db, `SELECT t.organization_id FROM trade_trials t
     JOIN organizations o ON o.id=t.organization_id WHERE o.status='active' AND o.is_demo=0
-    AND julianday(t.started_at)<=julianday('now') AND julianday(t.ends_at)>julianday('now')`)).map(r => r.organization_id)
+    AND ${activeTradeTrial}`)).map(r => r.organization_id)
     : await activeTrialOrgIds(db);
   const paidOrgIds = [...new Set([...((paidSubs ?? []) as Pair[]).map((s) => s.organization_id), ...trialOrgIds])];
   if (!paidOrgIds.length) return NextResponse.json({ dry, sent: 0, reason: "no paid orgs" });
@@ -322,8 +324,8 @@ async function claimDailyMatches(db: D1Binding, digest: ReturnType<typeof buildD
       AND coalesce(p.channel_email,1)=1 AND coalesce(p.new_rfps,'daily')<>'off'
       AND EXISTS (SELECT 1 FROM organization_members m JOIN organizations o ON o.id=m.organization_id
         WHERE m.user_id=u.id AND o.status='active' AND o.is_demo=0
-        AND (EXISTS (SELECT 1 FROM subscriptions s WHERE s.organization_id=o.id AND s.status IN ('active','comped'))
-          OR EXISTS (SELECT 1 FROM trade_trials t WHERE t.organization_id=o.id AND julianday(t.started_at)<=julianday('now') AND julianday(t.ends_at)>julianday('now'))))
+        AND (EXISTS (SELECT 1 FROM subscriptions s WHERE s.organization_id=o.id AND ${paidTradeSubscription})
+          OR EXISTS (SELECT 1 FROM trade_trials t WHERE t.organization_id=o.id AND ${activeTradeTrial})))
       AND NOT EXISTS (SELECT 1 FROM notifications n WHERE n.user_id=u.id AND n.type='rfp_alert'
         AND n.link_url='/rfps/'||r.slug AND julianday(n.created_at)>=julianday(?))
       AND NOT EXISTS (SELECT 1 FROM lead_alert_log l WHERE l.user_id=u.id AND l.lead_key IN ('pmjob:'||r.id,'follow:'||r.id))
