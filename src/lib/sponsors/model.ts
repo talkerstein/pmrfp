@@ -62,7 +62,7 @@ export const SPONSOR_STATUSES: readonly SponsorStatus[] = ["draft", "pending", "
 export const HOLDING_STATUSES: readonly SponsorStatus[] = ["pending", "approved", "paused"];
 
 /** Slugs taken by the house sponsors in registry.ts (their /go links). */
-export const RESERVED_SLUGS = ["maple", "cleverpays", "talkerstein"];
+export const RESERVED_SLUGS = ["maple", "cleverpays", "talkerstein", "kidicare", "archimat", "inspera"];
 
 export interface PaidSponsor {
   id: string;

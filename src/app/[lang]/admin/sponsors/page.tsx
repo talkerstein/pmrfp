@@ -119,7 +119,7 @@ export default async function AdminSponsorsPage({ params, searchParams }: { para
         {SPONSORS.map((s) => (
           <TableRow key={s.id}>
             <TableCell className="font-medium">{s.name}</TableCell>
-            <TableCell className="text-muted-foreground">{s.label}</TableCell>
+            <TableCell className="text-muted-foreground">{s.off ? `Off: ${s.off}` : s.label}</TableCell>
             <TableCell className="font-semibold">{imp.get(s.id) ?? 0}</TableCell>
             <TableCell className="font-semibold">{clk.get(s.id) ?? 0}</TableCell>
             <TableCell className="text-sm text-muted-foreground">
