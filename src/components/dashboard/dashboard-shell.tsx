@@ -106,8 +106,8 @@ export function DashboardShell({
     : [
         { href: "/rfps", label: p.nav.findWork, icon: "search" },
         { href: "/directory", label: p.nav.directory, icon: "users" },
-        { href: "/platform/winners", label: p.nav.winners, icon: "cup" },
-        { href: "/platform/forum", label: p.nav.forum, icon: "chat" },
+        { href: "/contract-winners", label: p.nav.winners, icon: "cup" },
+        { href: "/forum", label: p.nav.forum, icon: "chat" },
       ];
   const groups: ChromeGroup[] = [{ title: areaLabel, items: mine }, ...(market.length ? [{ title: g.groups.market, items: market }] : [])];
   const tabs: ChromeLink[] = pickTabs(items).map((n) => ({
