@@ -1,3 +1,4 @@
+import { publicTenderSource } from "@/lib/tenders/sources";
 import { ENABLED_LOCALES, type Locale } from "./config";
 
 /**
@@ -52,6 +53,9 @@ const PAGES: RegExp[] = [
   /^\/platform(\/.*)?$/,
 ];
 
+/** `path` without query, hash or trailing slash. */
+const bareOf = (path: string) => (path.split(/[?#]/)[0] || "/").replace(/(.)\/+$/, "$1");
+
 // French and Spanish cover the same pages.
 const TRANSLATED: Partial<Record<Locale, RegExp[]>> = { fr: PAGES, es: PAGES };
 
@@ -62,7 +66,7 @@ const TRANSLATED: Partial<Record<Locale, RegExp[]>> = { fr: PAGES, es: PAGES };
 export function isTranslatedPath(path: string, lang: Locale): boolean {
   if (lang === "en") return true;
   if (!ENABLED_LOCALES.includes(lang)) return false;
-  const bare = (path.split(/[?#]/)[0] || "/").replace(/(.)\/+$/, "$1");
+  const bare = bareOf(path);
   return (TRANSLATED[lang] ?? []).some((re) => re.test(bare));
 }
 
@@ -82,13 +86,44 @@ export function translationsOf(path: string): Locale[] {
  */
 const ENGLISH_DATA: RegExp[] = [/^\/major-projects\/[^/]+$/];
 
-/** Whether `path`'s French and Spanish copies are for readers only (see ENGLISH_DATA). */
-export function hasEnglishOnlyData(path: string): boolean {
-  const bare = (path.split(/[?#]/)[0] || "/").replace(/(.)\/+$/, "$1");
-  return ENGLISH_DATA.some((re) => re.test(bare));
+/**
+ * Pages built from one record's source data: a tender, a buyer, a contract
+ * winner, a directory profile. Only the page around the record is translated;
+ * the record (title, scope, names, the company's own description) stays in
+ * the language it was written in. A copy counts for Google only when the
+ * record is in that language: French for Quebec tenders (SEAO) and Quebec
+ * buyers. Every other French or Spanish copy is for readers only, like
+ * ENGLISH_DATA (decided Dec 5, 2026).
+ */
+const SOURCE_DATA: RegExp[] = [
+  /^\/rfps\/[^/]+$/,
+  /^\/buyers\/[a-z-]+\/[^/]+$/,
+  /^\/contract-winners\/[^/]+$/,
+  /^\/directory\/[^/]+$/,
+];
+
+/** Records written in French: Quebec tenders and past contracts from SEAO, and Quebec buyer pages. */
+function hasFrenchSource(bare: string): boolean {
+  if (/^\/buyers\/quebec\/[^/]+$/.test(bare)) return true;
+  const tender = /^\/rfps\/([^/]+)$/.exec(bare);
+  return Boolean(tender && publicTenderSource(tender[1]).key === "seao");
+}
+
+/**
+ * Whether `path`'s language copies are judged one by one for search (see
+ * ENGLISH_DATA and SOURCE_DATA): a copy Google doesn't get canonicalizes to
+ * English, and only the copies it does get carry hreflang.
+ */
+export function hasSourceData(path: string): boolean {
+  const bare = bareOf(path);
+  return ENGLISH_DATA.some((re) => re.test(bare)) || SOURCE_DATA.some((re) => re.test(bare));
 }
 
 /** Languages (besides English) Google should see as their own page: the sitemap's and hreflang's rule. */
 export function indexedTranslationsOf(path: string): Locale[] {
-  return hasEnglishOnlyData(path) ? [] : translationsOf(path);
+  const bare = bareOf(path);
+  if (ENGLISH_DATA.some((re) => re.test(bare))) return [];
+  const langs = translationsOf(path);
+  if (!SOURCE_DATA.some((re) => re.test(bare))) return langs;
+  return langs.filter((l) => l === "fr" && hasFrenchSource(bare));
 }

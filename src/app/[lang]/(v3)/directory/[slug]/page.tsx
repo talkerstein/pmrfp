@@ -47,9 +47,14 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const path = `/directory/${v.slug}`;
   const base = SITE.url.replace(/\/$/, "");
   const url = `${base}${localizePath(path, l)}`;
-  // Absolute on SITE.url (as before), with hreflang for each language.
+  // Absolute on SITE.url (as before). A profile's own description stays in the
+  // language it was written in, so the French and Spanish copies are for
+  // readers: they canonicalize to English and carry no hreflang (alternatesFor).
   const alt = alternatesFor(l, path);
-  const languages = Object.fromEntries(Object.entries(alt.languages ?? {}).map(([k, href]) => [k, `${base}${href}`]));
+  const canonical = `${base}${String(alt.canonical)}`;
+  const languages = alt.languages
+    ? Object.fromEntries(Object.entries(alt.languages).map(([k, href]) => [k, `${base}${String(href)}`]))
+    : undefined;
   // Profiles below the quality bar (lib/links/indexing) stay visible to people
   // but are noindex,follow and out of the sitemap.
   const projects = await listOrgProjects(v.id, 1);
@@ -65,7 +70,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     title,
     description,
     ...(indexable ? {} : { robots: { index: false, follow: true } }),
-    alternates: { canonical: url, languages },
+    alternates: { canonical, ...(languages ? { languages } : {}) },
     // The colocated opengraph-image.tsx supplies the og:image / twitter:image.
     openGraph: { type: "profile", title, description, url },
     twitter: { card: "summary_large_image", title, description },
