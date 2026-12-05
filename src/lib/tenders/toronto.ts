@@ -15,7 +15,7 @@
  * parts) are dropped: not work a building trade bids on.
  */
 import { parseCsv } from "./csv";
-import { CIVIL, EXCLUDE, RULES, clean, cutTitle, isPublishableWinner, slugify } from "./shared";
+import { clean, isPublishableWinner, slugify } from "./shared";
 import { titleFromDescription, torontoAwardTrades, torontoTitle, torontoWorkTrades } from "./toronto-trades";
 import type { TenderInsert } from "./canadabuys";
 import { fetchTorontoBidSolicitations, type PublicSolicitation } from "./toronto-bids-api";
