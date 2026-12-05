@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { isPublishableWinner, winnerKey } from "@/lib/data/winners";
 import { slugify } from "@/lib/tenders/shared";
+import { isTorontoBuildingAward } from "@/lib/tenders/toronto-trades";
 import { fetchTorontoBidSolicitations, type PublicSolicitation } from "@/lib/tenders/toronto-bids-api";
 import { vpsAppDatabase } from "@/lib/d1/http-binding";
 import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
@@ -29,7 +30,10 @@ export const TORONTO_ATTRIBUTION = "Contains information licensed under the Open
 const CSV_URL =
   "https://ckan0.cf.opendata.inter.prod-toronto.ca/datastore/dump/e211f003-5909-4bea-bd96-d75899d8e612";
 
-/** A supplier page is indexable with 2+ awards, or one award at least this big. */
+/**
+ * A supplier page is indexable with 2+ building awards, or one building award at
+ * least this big. "Building" = isTorontoBuildingAward (lib/tenders/toronto-trades).
+ */
 export const INDEX_MIN_SINGLE_AWARD = 250_000;
 const DESC_MAX = 260;
 const AWARDS_PER_SUPPLIER = 25;
@@ -362,6 +366,13 @@ export function aggregateSuppliers(rows: TorontoRow[]): TorontoSupplier[] {
     const total = Math.round(awards.reduce((s, a) => s + statedValue(a), 0));
     const dates = awards.map((a) => a.date).filter((d): d is string => Boolean(d)).sort();
     const divisions = tally(awards.map((a) => ({ key: a.division, amount: statedValue(a) })));
+    // Google sees building, maintenance and property-service suppliers only
+    // (isTorontoBuildingAward: never stricter than the board's own test, so the
+    // contracts report and these pages agree). Banks, payment companies, food,
+    // office supplies and software vendors keep their page, set to noindex and
+    // left out of the sitemap.
+    const building = awards.filter(isTorontoBuildingAward);
+    const buildingTotal = building.reduce((s, a) => s + statedValue(a), 0);
     return {
       key,
       name: pickName(g.variants),
@@ -370,7 +381,7 @@ export function aggregateSuppliers(rows: TorontoRow[]): TorontoSupplier[] {
       latest: dates.at(-1) ?? null,
       first: dates[0] ?? null,
       topDivision: divisions[0]?.name ?? null,
-      indexable: awards.length >= 2 || total >= INDEX_MIN_SINGLE_AWARD,
+      indexable: building.length >= 2 || buildingTotal >= INDEX_MIN_SINGLE_AWARD,
       divisions: divisions.slice(0, 8),
       categories: tally(awards.map((a) => ({ key: a.category, amount: statedValue(a) }))).map(({ name, count }) => ({ name, count })),
       awards: awards.slice(0, AWARDS_PER_SUPPLIER).map(({ supplier: _s, ...a }) => ({ ...a, description: trim(a.description) })),
@@ -503,13 +514,13 @@ export const getTorontoIndex = unstable_cache(
     const { rows, suppliers } = await loadAll();
     return buildIndex(rows, suppliers);
   },
-  ["toronto-awards-index-v5"],
+  ["toronto-awards-index-v6"],
   { revalidate: DAY, tags: ["toronto-awards"] },
 );
 
 const getShard = unstable_cache(
   async (shard: string): Promise<TorontoSupplier[]> => (await loadAll()).suppliers.filter((s) => shardOf(s.slug) === shard),
-  ["toronto-awards-shard-v5"],
+  ["toronto-awards-shard-v6"],
   { revalidate: DAY, tags: ["toronto-awards"] },
 );
 
@@ -518,9 +529,10 @@ export const TORONTO_SLUG_RE = /^[a-z0-9-]{1,90}$/;
 
 /**
  * THE rule for "this supplier page renders and is indexable": the slug passes
- * the page's own slug check and the supplier clears the thin-content bar
- * (2+ awards, or one award of INDEX_MIN_SINGLE_AWARD+). The page sets
- * noindex when this is false; the sitemap lists only suppliers where it's true.
+ * the page's own slug check and the supplier's building work clears the
+ * thin-content bar (2+ building awards, or one of INDEX_MIN_SINGLE_AWARD+).
+ * The page sets noindex when this is false; the sitemap lists only suppliers
+ * where it's true.
  */
 export function isTorontoSupplierIndexable(s: Pick<TorontoSupplierSummary, "slug" | "indexable">): boolean {
   return TORONTO_SLUG_RE.test(s.slug) && s.indexable;

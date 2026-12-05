@@ -31,7 +31,8 @@ it("reads winning businesses and split awards from the City API", () => {
     { doc: "3685082826", supplier: "Compugen Inc.", amount: 308_602, date: "2023-02-03", division: "Technology Services" },
     { doc: "3685082826", supplier: "Another Systems Ltd", amount: 100_000, date: "2023-02-04" },
   ]);
-  expect(aggregateSuppliers(rows).find(supplier => supplier.slug === "compugen-inc")?.indexable).toBe(true);
+  // An IT supplier keeps its page but stays out of Google: building suppliers only.
+  expect(aggregateSuppliers(rows).find(supplier => supplier.slug === "compugen-inc")?.indexable).toBe(false);
 });
 
 const HEADER =
@@ -108,10 +109,12 @@ describe("aggregateSuppliers", () => {
     expect(suppliers[0].slug).toBe("big-consult-corp");
   });
 
-  it("skips personal names and gates thin suppliers out of the index", () => {
+  it("skips personal names and gates thin and non-building suppliers out of the index", () => {
     expect(suppliers.some((s) => /john/i.test(s.name))).toBe(false);
     expect(suppliers.find((s) => s.name === "Tiny Supplies Inc.")!.indexable).toBe(false);
-    expect(suppliers.find((s) => s.name === "Big Consult Corp")!.indexable).toBe(true);
+    // A $400,000 professional-services study: big enough, but not building work.
+    expect(suppliers.find((s) => s.name === "Big Consult Corp")!.indexable).toBe(false);
+    expect(suppliers.find((s) => s.slug === "guild-electric-limited")!.indexable).toBe(true);
   });
 
   it("builds a compact index with recent awards linked to supplier slugs", () => {
