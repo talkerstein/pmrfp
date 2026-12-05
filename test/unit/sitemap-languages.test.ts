@@ -51,7 +51,7 @@ describe("sitemap languages", () => {
     },
   );
 
-  it("pairs every translated entry with en, fr, es and x-default", () => {
+  it("pairs every translated entry with English, its indexed languages and x-default", () => {
     for (const e of map) {
       const path = e.url.slice(BASE.length) || "/";
       if (/^\/(fr|es)(\/|$)/.test(path)) {
@@ -62,7 +62,7 @@ describe("sitemap languages", () => {
         expect(e.alternates, path).toBeUndefined();
         continue;
       }
-      expect(Object.keys(e.alternates!.languages!).sort(), path).toEqual(["en", "es", "fr", "x-default"]);
+      expect(Object.keys(e.alternates!.languages!).sort(), path).toEqual(["en", ...indexedTranslationsOf(path), "x-default"].sort());
       expect(e.alternates!.languages!["x-default"]).toBe(e.url);
     }
   });
