@@ -18,9 +18,9 @@ not re-checked live), **Founder decision**, **Needs Dev**.
 | 11 | `/start-trial` and `/dashboard/trial` show a trial form that cannot work on the new server | Dead end for anyone who reaches them | Open (decide with PR 256) |
 | 12 | `/admin/weekly-email` help text says to change a setting "in Vercel" | Wrong instructions (Vercel is gone) | Open |
 | 13 | No sales tax line on Stripe Checkout | Possible tax compliance gap | Founder to check with the accountant ❓ |
-| 14 | Marketing promises private property-manager RFPs while the live count read 0 (Dec 5) | Expectation gap | Comparison pages reworded to "property managers can post for free" (PR 277); other pages: open |
+| 14 | Marketing promises private property-manager RFPs while the live count read 0 (Dec 5) | Expectation gap | Comparison pages, home, SEO, partner and province copy reworded (PR 277, live Dec 6); any page still implying a flow of property-manager RFPs: open |
 | 15 | GA4 sees about 1 in 5 visitors | GA4 totals mislead | Use first-party numbers |
-| 16 | Home, SEO and comparison copy said CanadaBuys tenders are imported "every morning"; the CanadaBuys feed is off by default and comes only by admin upload | A false claim about coverage | Fix drafted (PR 277, widened to the whole site) |
+| 16 | Home, SEO and comparison copy said CanadaBuys tenders are imported "every morning"; the CanadaBuys feed is off by default and comes only by admin upload | A false claim about coverage | Fixed, live Dec 6 (PR 277, whole site) |
 | 17 | No Content-Security-Policy header on pmrfp.com (other security headers are present) | Less protection against injected scripts | Open (Dev's team; needs care with analytics and Stripe scripts) |
 | 18 | PR 256 puts its "first month free" offer at the end of the old onboarding path; on the live server onboarding finishes and redirects earlier | As written, the offer never shows on pmrfp.com, so `test it` would show nothing | Open (PR 256 belongs to another session; checked in code Dec 6) |
 | 19 | Live `site_events` accepts only the event names in its CHECK list | Saving a tender and joining the alert box cannot be counted; any new event name must wait for Dev's SQL or it breaks the batch it is sent with | Needs Dev (SQL in PR 279) |

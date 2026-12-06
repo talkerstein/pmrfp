@@ -5,7 +5,7 @@ releases live in the founder's True North page; this file starts with the Dec 6 
 
 ## December 6, 2026
 
-- Draft PR 277: competitor pages and coverage copy corrected (8 competitor facts; CanadaBuys is not
+- PR 277, live Dec 6, 11:34 AM: competitor pages and coverage copy corrected (8 competitor facts; CanadaBuys is not
   imported every morning; property-manager RFPs are not described as flowing in). English, French,
   Spanish.
 - Draft PR 278: tender titles and descriptions cleaned at import and on display (no ⍰ characters, no

@@ -28,7 +28,7 @@ not update. A billing change is live only after Dev's team recreates that contai
 
 | PR | Branch | What it changes | Status |
 |---|---|---|---|
-| 277 | `claude/vs-accurate-claims` | Honest claims: 8 competitor facts corrected on `/vs/*`; home, SEO and partner copy no longer says CanadaBuys arrives every morning or that property-manager RFPs are flowing in (EN, FR, ES) | Draft PR, reviewed, waits on `ship 277` |
+| 277 | `claude/vs-accurate-claims` | Honest claims: 8 competitor facts corrected on `/vs/*`; home, SEO and partner copy no longer says CanadaBuys arrives every morning or that property-manager RFPs are flowing in (EN, FR, ES) | Live-verified: merged Dec 6, 11:27 AM on `ship 277` (3c9ae44), deployed 11:34 AM (run 47673156152); checked on pmrfp.com: `/vs/merx` in English and French, `/ontario` |
 | 278 | `claude/clean-tender-text` | Readable tender titles and descriptions (no ⍰, no cut-off Toronto titles), at import and on display; slugs unchanged | Draft PR, reviewed, waits on `ship 278` |
 | 279 | `claude/live-signup-tracking` | Live funnel events (sign-up submitted, account created, email confirmed, onboarding finished; a Google sign-up counts once, when its role is saved), no repeat onboarding, no email address in check-email links | Draft PR, reviewed, waits on `ship 279`. Its "Needs Dev" SQL is for two later events only and is not needed to ship it |
 | 281 | `claude/honest-matches` | Dashboard tile and feed show the tenders that really match the company (the alert email's rule), with reasons; one Trade Pro card for free trades with the real count and price | Draft PR, reviewed, waits on `ship 281` |

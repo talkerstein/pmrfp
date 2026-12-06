@@ -26,6 +26,8 @@ and the same 12 known failures.
 
 ## Live checks on pmrfp.com (December 6, read-only)
 
+- PR 277 after its deploy (11:34 AM): `/vs/merx` no longer says PMRFP imports CanadaBuys every morning (3 mentions before, 0 after) and shows "Not listed on its public pricing page"; `/fr/vs/merx` no longer lists AchatsCanada as a source; `/ontario` leads with "Open public tenders across Ontario, Canada, plus private RFPs when property managers post them".
+
 - Security headers are present, except a Content-Security-Policy header (`KNOWN_ISSUES.md` #17).
 - Admin pages refuse visitors without an admin session.
 - Spot-checked public pages answered in 0.5 to 1.0 seconds.

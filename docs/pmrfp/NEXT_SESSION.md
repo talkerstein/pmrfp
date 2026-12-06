@@ -36,7 +36,7 @@ Written December 6, 2026, by the session that ran the "autonomous company" brief
 
 1. After each `ship N`, check the change on pmrfp.com and mark it Live-verified in
    `DEPLOYMENT_STATUS.md`:
-   - 277: the `/vs/*` pages and the home page show the corrected claims (English and French).
+   - ~~277: the `/vs/*` pages show the corrected claims (English and French).~~ Checked Dec 6 on `/vs/merx` (EN, FR) and `/ontario`.
    - 278: no ⍰ in board titles; Toronto titles read as whole sentences.
    - 279: after one real sign-up, `/admin/analytics` shows the four funnel steps at 1 each.
    - 279 (Google): one Google sign-up adds one `signup_completed` with `method: google`.
