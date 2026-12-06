@@ -14,6 +14,7 @@
  * and the supplier pages import this: no import cycle.
  */
 import { CIVIL, EXCLUDE, RULES, clean, cutTitle } from "./shared";
+import { BAD_TITLE, TITLE_NOISE } from "./bad-title";
 
 /** "Goods & Services" ≡ "Goods and Services" (the City spells it both ways). */
 function categoryOf(category: string): string {
@@ -115,33 +116,73 @@ const LEAD_INS: RegExp[] = [
 const NOISE_SENTENCE =
   /^(see part \d|please review|to access|it is the (city'?s )?intention|notwithstanding|in accordance with|bids from|the successful supplier will be required|suppliers should|the term of the contract|the solicitation (is|will)|the submission deadline|rf[a-z]+ closing|[a-z0-9' .-]{2,60} is located at|it is a (small |large )?(park|site|building|facility)|the existing [^.]{0,80} has reached the end of its service life)|invitation by the city of toronto [^.]*?(roster|prequalified) list/i;
 
-function sentences(text: string): string[] {
+// A full stop after one of these does not end a sentence ("Contract No. 123",
+// "674 Dundas St. W"); cutting there left titles like "...seeking bids for Contract No".
+const ABBREVIATION = String.raw`(?<!\b(?:[Nn]o|[Nn]os|St|Ave|Blvd|Rd|Dr|Inc|Ltd|Corp|Mt|Ste|Approx|Vs))`;
+const SENTENCE_END = new RegExp(String.raw`(?<=[a-z0-9)\]])${ABBREVIATION}\.(?:\s+|$)|\s+\.\d+\s+|(?<=[;:])\s+\d+\.\s+(?=[A-Z])`);
+/** The split the trade classifier has always used; kept as is so the board's contents do not shift. */
+const SENTENCE_END_LEGACY = /(?<=[a-z0-9)\]])\.(?:\s+|$)|\s+\.\d+\s+|(?<=[;:])\s+\d+\.\s+(?=[A-Z])/;
+
+function sentences(text: string, strict: boolean): string[] {
   return text
-    .split(/(?<=[a-z0-9)\]])\.(?:\s+|$)|\s+\.\d+\s+|(?<=[;:])\s+\d+\.\s+(?=[A-Z])/)
+    .split(strict ? SENTENCE_END : SENTENCE_END_LEGACY)
     .map((x) => x.trim())
     .filter(Boolean);
 }
 
-function stripLeadIns(s: string): string {
+function stripLeadIns(s: string, extra: readonly RegExp[] = []): string {
   for (let pass = 0; pass < 4; pass++) {
     const before = s;
-    for (const re of LEAD_INS) s = s.replace(re, "");
+    for (const re of [...LEAD_INS, ...extra]) s = s.replace(re, "");
     if (s === before) break;
   }
   return s.trim();
 }
 
-/** The first sentence that says what the work is, lead-ins removed (untruncated). */
-export function torontoLead(description: string): string {
+/** Opening phrases only the title strips; the trade classifier reads the text without this pass. */
+const TITLE_LEAD_INS: RegExp[] = [
+  /^(?:this|the) [^.]{0,60}?is an invitation by the city(?: of toronto)?(?: \([^)]*\))?:?\s*/i,
+  /^to prospective [a-z]+(?: \([^)]*\))? to submit (?:bids?|quotations?|proposals?)\s*(?:for |to provide |to prepare |to )?(?:the )?(?:performance of )?(?:the )?/i,
+  /^the city of toronto is seeking bids for (?:contract no\.? [\w-]+ for )?(?:the )?/i,
+  /^(?:offers|quotations|bids|proposals) are invited (?:from [^.]{0,60}? )?for (?:the )?/i,
+  /^bids for (?:the )?/i,
+  /^the works? includes? but (?:is )?not limited to the following:?\s*/i,
+  /^the scope of this rf[a-z]+ (?:includes )?(?:the )?/i,
+];
+
+/**
+ * "item • item • item" is its first item; "…including but not limited to: • item
+ * • item" is the first item after the colon, since the intro alone names no work.
+ */
+function firstListItem(text: string): string {
+  const parts = text.split(/\s+•\s+/).map((p) => p.trim()).filter(Boolean);
+  if (parts.length > 1 && /:$/.test(parts[0])) return parts[1];
+  return parts[0] ?? "";
+}
+
+/**
+ * The first sentence that says what the work is, lead-ins removed (untruncated).
+ * `strict` (the default, what a title needs) also skips cut-off fragments and
+ * pointers, strips the title-only lead-ins and keeps a list to its first item.
+ * The trade classifier passes false: its reading of the text has not changed.
+ */
+export function torontoLead(description: string, strict = true): string {
   const text = clean(description).replace(/\s+/g, " ");
-  for (const raw of sentences(text)) {
+  for (const raw of sentences(text, strict)) {
     if (NOISE_SENTENCE.test(raw)) continue;
-    const s = stripLeadIns(raw)
+    let s = stripLeadIns(raw, strict ? TITLE_LEAD_INS : [])
       .split(/\s+as (?:further )?(?:described|explained)|\s+to access the documents|\s+please review all documentation|,?\s+for details,? please see/i)[0]
-      .replace(/\s*[–-]\s*including but not limited to:?\s*/i, ": ")
+      .replace(/\s*[–-]\s*including but not limited to:?\s*/i, ": ");
+    if (!strict) {
+      s = s.replace(/[.;:,\s]+$/, "").trim();
+      if (s.length >= 12) return s;
+      continue;
+    }
+    s = firstListItem(s.replace(/^[•\s]+/, "").split(/\s+it is the intention of the city/i)[0])
       .replace(/[.;:,\s]+$/, "")
       .trim();
-    if (s.length >= 12) return s;
+    // A cut-off fragment or a pointer is no title: the next sentence may name the work.
+    if (s.length >= 12 && !BAD_TITLE.test(s) && !TITLE_NOISE.test(s)) return s;
   }
   return "";
 }
@@ -232,8 +273,8 @@ export function torontoWorkTrades(work: { category: string; description: string 
   const construction = cat === "Construction Services";
   if (!construction && cat !== "Goods and Services") return [];
   const description = work.description;
-  if (!torontoTitle(description)) return [];
-  const lead = torontoLead(description).toLowerCase();
+  const lead = torontoLead(description, false).toLowerCase();
+  if (lead.length < 12) return [];
 
   // Exclusions judge the first real sentence (untruncated), never the long
   // body: "testing, commissioning, training" sits in every building scope.

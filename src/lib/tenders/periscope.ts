@@ -26,6 +26,7 @@
  */
 import type { TenderInsert } from "./canadabuys";
 import { CIVIL, EXCLUDE, cap, clean, publishedAt, slugify, tradesFor } from "./shared";
+import { codePointToText } from "./text-repair";
 import { parseCsv } from "./csv";
 import { TENDER_UA } from "./florida-vbs";
 import type { PeriscopeSite } from "./periscope-sites";
@@ -132,7 +133,7 @@ function decode(s: string): string {
   return s
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<[^>]+>/g, " ")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/&#(\d+);/g, (_, n) => codePointToText(Number(n)))
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")
     .replace(/&quot;/g, '"')

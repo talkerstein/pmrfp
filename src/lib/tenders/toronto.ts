@@ -18,6 +18,7 @@ import { parseCsv } from "./csv";
 import { clean, isPublishableWinner, slugify } from "./shared";
 import { titleFromDescription, torontoAwardTrades, torontoTitle, torontoWorkTrades } from "./toronto-trades";
 import type { TenderInsert } from "./canadabuys";
+import { labelTitle } from "./bad-title";
 import { fetchTorontoBidSolicitations, type PublicSolicitation } from "./toronto-bids-api";
 
 export const TORONTO_OPEN_URL =
@@ -50,11 +51,13 @@ export function classifyToronto(r: TorontoRow, today: string): string[] {
 
 export function torontoToRfpInsert(r: TorontoRow, today: string): TenderInsert | null {
   const doc = (r[COL.doc] ?? "").trim();
-  const title = torontoTitle(r[COL.description] ?? "");
-  if (!doc || !title) return null;
   const description = clean(r[COL.description] ?? "");
   const division = clean(r[COL.division] ?? "") || "City of Toronto";
   const type = clean(r[COL.type] ?? "");
+  // No sentence names the work (all boilerplate, pointers or fragments): say what it is
+  // and who issued it, rather than drop a building tender or show a cut-off line.
+  const title = torontoTitle(r[COL.description] ?? "") ?? (doc && description ? labelTitle(type, doc, division) : null);
+  if (!doc || !title) return null;
   const issued = (r[COL.issued] ?? "").slice(0, 10);
   const yesterday = new Date(Date.parse(`${today}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
 
