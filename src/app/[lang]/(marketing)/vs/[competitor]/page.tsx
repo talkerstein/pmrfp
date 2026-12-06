@@ -83,10 +83,12 @@ export default async function VersusPage({
   // Competitors that sell tender access get live proof: what's open on PMRFP
   // right now from public sources, soonest-closing first.
   const openTenders = c.publicTenderProof
-    ? (await listRfps().catch(() => [])).filter(
-        // Canadian sources only — the copy below names them, and these
-        // competitors sell Canadian tender access.
-        (r) => r.status === "open" && r.sourceType === "public_source" && !publicTenderSource(r.slug).past && publicTenderSource(r.slug).key !== "sam",
+    ? (await listRfps({ country: "CA" }).catch(() => [])).filter(
+        // Canada only: the copy below names Canadian sources, and these
+        // competitors sell Canadian tender access. Excluding SAM alone let
+        // New York City tenders into the count (704 shown Dec 6, 2026, while
+        // Canada had at most 416 open).
+        (r) => r.status === "open" && r.sourceType === "public_source" && !publicTenderSource(r.slug).past,
       )
     : [];
   const sample = [...openTenders]
