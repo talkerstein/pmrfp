@@ -149,20 +149,27 @@ describe("an award's status line is never a title (Dec 6, after PR 278)", () => 
     expect(ins.title).toBe(HEADING);
   });
 
-  it("without a heading, the work is read past the status line; with nothing else, nothing is invented", () => {
-    const head = "Awarded May 12, 2026 to Acme Roofing (Ottawa) — value not disclosed.";
-    const scope = `${head}\n\nRoof replacement at Fire Station 12. Work includes removal of the existing membrane.`;
-    const summary = `${head} Past public contract issued by Public Works Canada.`;
-    expect(betterTenderTitle({ scope, summary })).toBe("Roof replacement at Fire Station 12");
-    expect(betterTenderTitle({ summary })).toBeNull();
-    expect(betterTenderTitle({ summary: "Awarded May 12, 2026 to Acme Roofing (Ottawa) — $97,625 CAD. Past public contract issued by Public Works Canada." })).toBeNull();
-    expect(displayTitle("Contract No", "public_source", { summary }).title).not.toMatch(/awarded/i);
-    // an award line already saved as a title is replaced from the description
-    expect(displayTitle(head.slice(0, -1), "public_source", { scope }).title).toBe("Roof replacement at Fire Station 12");
+  it("an award's text is never mined for a title: its supplier list is no title (tora-5213373859)", () => {
+    const head = "Awarded September 10, 2025 to 373044 ONT LTD — $620,004 CAD.";
+    const scope = `${head}\n\nSuppliers under Roster RFSQ No. Doc3512316731, Category 2: 1. 2049780 Ontario Ltd. o/a Ferdom Construction 2. 373044 Ontario Limited O/A Trans Canada Construction`;
+    const summary = `${head} Past public contract from the City of Toronto (Engineering & Construction Services).`;
+    expect(betterTenderTitle({ scope, summary })).toBeNull();
+    const shown = displayTitle("Suppliers under Roster RFSQ No", "public_source", { scope, summary }).title;
+    expect(shown).not.toMatch(/awarded|ferdom|trans canada/i);
+    expect(shown.startsWith("Suppliers under Roster")).toBe(true);
+    // with the award's notes, the notice type, number and division stand in (as for open Toronto tenders)
+    const notes = "City of Toronto award · RFSQ #5213373859 · Engineering & Construction Services. Contains information licensed under the Open Government Licence – Toronto.";
+    expect(displayTitle("Suppliers under Roster RFSQ No", "public_source", { scope, summary, sourceNotes: notes }).title)
+      .toBe("Supplier prequalification 5213373859 (Engineering & Construction Services)");
+    // a CanadaBuys award reads the same way
+    expect(betterTenderTitle({ summary: "Awarded May 12, 2026 to Acme Roofing (Ottawa) — value not disclosed. Past public contract issued by Public Works Canada." })).toBeNull();
   });
 
   it("only a real heading is salvaged", () => {
     expect(salvageTitle(STORED)).toBe(HEADING);
+    expect(salvageTitle("Amos Waited Outdoor Pool Replacement and Changeroom Renovations Ariba Discovery Posting Link: https://discovery.ariba.com/rfx/23339113"))
+      .toBe("Amos Waited Outdoor Pool Replacement and Changeroom Renovations");
+    expect(salvageTitle("Please see Ariba event for full details: https://portal.us.bn.cloud.ariba.com/d")).toBeNull();
     expect(salvageTitle("The City of Toronto is seeking bids for Contract No")).toBeNull();
     expect(salvageTitle("Snow clearing for The City of Toronto Contract No")).toBeNull();
     expect(salvageTitle("Please see Ariba event The work is listed there")).toBeNull();
@@ -246,6 +253,14 @@ describe("a repaired title never moves a listing", () => {
     const { db, sql } = fakeD1();
     await syncPublicSources(db, [source], { today: "2026-12-06", dry: false });
     expect(sql.some((s) => /UPDATE rfp_posts/.test(s.sql) && /SET title=/.test(s.sql)), "title refresh was written").toBe(true);
+    expect(sql.some((s) => /INSERT INTO rfp_changes/.test(s.sql))).toBe(false);
+  });
+
+  it("an award line saved as a title by mistake is put right at the next import, unlogged", async () => {
+    const { db, sql } = fakeD1("Awarded October 6, 2026 to JOE PACE & SONS CONTRACTING INC — value not disclosed");
+    await syncPublicSources(db, [source], { today: "2026-12-06", dry: false });
+    const update = sql.find((s) => /UPDATE rfp_posts/.test(s.sql) && /SET title=/.test(s.sql));
+    expect(update!.args[0]).toBe("Roof replacement at Fire Station 12");
     expect(sql.some((s) => /INSERT INTO rfp_changes/.test(s.sql))).toBe(false);
   });
 

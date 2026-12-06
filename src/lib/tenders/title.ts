@@ -1,6 +1,6 @@
 import { repairFeedText } from "./shared";
 import { cleanTenderText, cleanTitleText, repairText } from "./text-repair";
-import { RFX_LABEL, isBadTenderTitle, labelTitle } from "./bad-title";
+import { RFX_LABEL, STATUS_LINE, isBadTenderTitle, labelTitle } from "./bad-title";
 import { torontoTitle } from "./toronto-trades";
 import type { TenderInsert } from "./canadabuys";
 
@@ -127,8 +127,8 @@ export interface TitleContext {
   sourceNotes?: string | null;
 }
 
-/** "City of Toronto RFT #5799155325 · Facilities Management. Open Government Licence…" */
-const TORONTO_NOTES = /^City of Toronto (RFT|RFQ|RFP|NRFP|RFSQ|RFI|REOI|OTP)[^#]*#(\d{5,})\s*·\s*([^.]+?)\./;
+/** "City of Toronto RFT #5799155325 · Facilities Management. Open Government Licence…" (an award's: "City of Toronto award · RFT #…"). */
+const TORONTO_NOTES = /^City of Toronto (?:award · )?(RFT|RFQ|RFP|NRFP|RFSQ|RFI|REOI|OTP)[^#]*#(\d{5,})\s*·\s*([^.]+?)\./;
 
 /**
  * A readable title for a tender whose stored title is junk (a cut-off fragment,
@@ -138,7 +138,9 @@ const TORONTO_NOTES = /^City of Toronto (RFT|RFQ|RFP|NRFP|RFSQ|RFI|REOI|OTP)[^#]
  */
 export function betterTenderTitle(ctx: TitleContext): string | null {
   for (const text of [ctx.scope, ctx.summary]) {
-    if (!text) continue;
+    // An award's summary and scope open with our status line ("Awarded … to …"), and the
+    // text after it is often the list of suppliers: never a title (tora-5679094606, Dec 6).
+    if (!text || STATUS_LINE.test(text.trim())) continue;
     const t = torontoTitle(text);
     if (t && !isBadTenderTitle(t)) return cleanTitleText(t);
   }
@@ -147,20 +149,24 @@ export function betterTenderTitle(ctx: TitleContext): string | null {
   return null;
 }
 
-/** A capitalised "This tender …" or "The work …" inside a title: the start of the next sentence. */
-const NEXT_SENTENCE = /\s+(?:This|The) (?:tender|contract|solicitation|call|works?|request|project|scope|City of Toronto|RF[A-Z]{1,3}|NRFP)\b.*$/;
+/**
+ * Where a heading's junk tail starts: a capitalised "This tender …" or "The work …"
+ * (the next sentence), a portal pointer or a link.
+ */
+const JUNK_TAIL = /\s+(?:(?:This|The) (?:tender|contract|solicitation|call|works?|request|project|scope|City of Toronto|RF[A-Z]{1,3}|NRFP)\b|Ariba Discovery Posting Link\b|Please see\b|Refer to\b|https?:).*$/;
 /** A heading cut there must not end mid-phrase ("Snow clearing for"). */
 const DANGLING = /\b(?:a|an|and|at|by|for|from|in|of|on|or|the|to|under|with)$/i;
 
 /**
- * A junk title that is a heading run into a cut-off sentence keeps the heading:
+ * A junk title that starts with a real heading keeps the heading:
  * "BOILER … AT TWO LONG TERM CARE HOMES This tender is only open to firms
- * pre-qualified under RFSQ No" → "BOILER … AT TWO LONG TERM CARE HOMES".
- * Null when there is no such heading.
+ * pre-qualified under RFSQ No" → "BOILER … AT TWO LONG TERM CARE HOMES";
+ * "Amos Waited Outdoor Pool … Ariba Discovery Posting Link: https://…" →
+ * "Amos Waited Outdoor Pool …". Null when there is no such heading.
  */
 export function salvageTitle(title: string): string | null {
   const t = title.trim();
-  const head = t.replace(NEXT_SENTENCE, "").replace(/[\s,;:–-]+$/, "");
+  const head = t.replace(JUNK_TAIL, "").replace(/[\s,;:–-]+$/, "");
   if (head === t || head.length < 12 || DANGLING.test(head) || isBadTenderTitle(head)) return null;
   return head;
 }
