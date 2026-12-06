@@ -14,7 +14,7 @@
  * and the supplier pages import this: no import cycle.
  */
 import { CIVIL, EXCLUDE, RULES, clean, cutTitle } from "./shared";
-import { BAD_TITLE, TITLE_NOISE } from "./bad-title";
+import { BAD_TITLE, STATUS_LINE, TITLE_NOISE } from "./bad-title";
 
 /** "Goods & Services" ≡ "Goods and Services" (the City spells it both ways). */
 function categoryOf(category: string): string {
@@ -181,8 +181,8 @@ export function torontoLead(description: string, strict = true): string {
     s = firstListItem(s.replace(/^[•\s]+/, "").split(/\s+it is the intention of the city/i)[0])
       .replace(/[.;:,\s]+$/, "")
       .trim();
-    // A cut-off fragment or a pointer is no title: the next sentence may name the work.
-    if (s.length >= 12 && !BAD_TITLE.test(s) && !TITLE_NOISE.test(s)) return s;
+    // A cut-off fragment, a pointer or an award's status line is no title: the next sentence may name the work.
+    if (s.length >= 12 && !BAD_TITLE.test(s) && !TITLE_NOISE.test(s) && !STATUS_LINE.test(s)) return s;
   }
   return "";
 }

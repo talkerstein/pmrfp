@@ -147,6 +147,29 @@ export function betterTenderTitle(ctx: TitleContext): string | null {
   return null;
 }
 
+/** A capitalised "This tender …" or "The work …" inside a title: the start of the next sentence. */
+const NEXT_SENTENCE = /\s+(?:This|The) (?:tender|contract|solicitation|call|works?|request|project|scope|City of Toronto|RF[A-Z]{1,3}|NRFP)\b.*$/;
+/** A heading cut there must not end mid-phrase ("Snow clearing for"). */
+const DANGLING = /\b(?:a|an|and|at|by|for|from|in|of|on|or|the|to|under|with)$/i;
+
+/**
+ * A junk title that is a heading run into a cut-off sentence keeps the heading:
+ * "BOILER … AT TWO LONG TERM CARE HOMES This tender is only open to firms
+ * pre-qualified under RFSQ No" → "BOILER … AT TWO LONG TERM CARE HOMES".
+ * Null when there is no such heading.
+ */
+export function salvageTitle(title: string): string | null {
+  const t = title.trim();
+  const head = t.replace(NEXT_SENTENCE, "").replace(/[\s,;:–-]+$/, "");
+  if (head === t || head.length < 12 || DANGLING.test(head) || isBadTenderTitle(head)) return null;
+  return head;
+}
+
+/** What stands in for a junk title: its own heading, else a field that names the work; null keeps it. */
+function replacementTitle(title: string, ctx: TitleContext): string | null {
+  return salvageTitle(title) ?? betterTenderTitle(ctx);
+}
+
 /**
  * The title as shown: broken characters repaired for every listing; public
  * tenders also get the number split off, shouting calmed and, when the stored
@@ -156,7 +179,7 @@ export function betterTenderTitle(ctx: TitleContext): string | null {
 export function displayTitle(title: string, sourceType: string | null | undefined, ctx: TitleContext = {}): TidyTitle {
   if (sourceType !== "public_source") return { title: cleanTitleText(title), reference: null };
   let t = cleanTitleText(title);
-  if (isBadTenderTitle(t)) t = betterTenderTitle(ctx) ?? t;
+  if (isBadTenderTitle(t)) t = replacementTitle(t, ctx) ?? t;
   return tidyTenderTitle(t);
 }
 
@@ -180,7 +203,7 @@ export function repairTenderInsert<T extends Pick<TenderInsert, "title" | "summa
   ins.source_notes = repairText(ins.source_notes);
   const title = cleanTitleText(ins.title);
   ins.title = isBadTenderTitle(title)
-    ? betterTenderTitle({ summary: ins.summary, scope: ins.scope, sourceNotes: ins.source_notes }) ?? title
+    ? replacementTitle(title, { summary: ins.summary, scope: ins.scope, sourceNotes: ins.source_notes }) ?? title
     : title;
   return ins;
 }

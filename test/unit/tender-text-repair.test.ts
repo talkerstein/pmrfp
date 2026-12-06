@@ -5,7 +5,7 @@ import { clean } from "@/lib/tenders/shared";
 import { syncPublicSources, type Candidate, type Source } from "@/lib/tenders/sync";
 import { torontoTitle, torontoToRfpInsert, type TorontoRow } from "@/lib/tenders/toronto";
 import { cleanTenderText, cleanTitleText, codePointToText, repairText } from "@/lib/tenders/text-repair";
-import { betterTenderTitle, displayText, displayTitle, repairTenderInsert } from "@/lib/tenders/title";
+import { betterTenderTitle, displayText, displayTitle, repairTenderInsert, salvageTitle } from "@/lib/tenders/title";
 import { isBadTenderTitle } from "@/lib/tenders/bad-title";
 import { loadFixture } from "../project-intel/helpers";
 
@@ -121,6 +121,58 @@ describe("fragment and pointer titles", () => {
   });
 });
 
+describe("an award's status line is never a title (Dec 6, after PR 278)", () => {
+  // tora-5679094606 on pmrfp.com: shown as "Awarded October 6, 2026 to JOE PACE & SONS…" once 278 went live.
+  const STORED = "BOILER AND DOMESTIC HOT WATER SYSTEM UPGRADES AT TWO LONG TERM CARE HOMES This tender is only open to firms pre-qualified under RFSQ No";
+  const HEADING = "BOILER AND DOMESTIC HOT WATER SYSTEM UPGRADES AT TWO LONG TERM CARE HOMES";
+  const SUMMARY = "Awarded October 6, 2026 to JOE PACE & SONS CONTRACTING INC — value not disclosed. Past public contract issued by City of Toronto.";
+
+  it("the status lines count as junk titles; a title that only mentions awards does not", () => {
+    expect(isBadTenderTitle("Awarded October 6, 2026 to JOE PACE & SONS CONTRACTING INC — value not disclosed")).toBe(true);
+    expect(isBadTenderTitle("Awarded May 12, 2026 to Acme Roofing (Ottawa) — $97,625 CAD")).toBe(true);
+    expect(isBadTenderTitle("Past public contract issued by City of Toronto")).toBe(true);
+    expect(isBadTenderTitle("Past public contract from the City of Toronto (Transportation Services)")).toBe(true);
+    expect(isBadTenderTitle("Supply of awards and plaques for recreation programs")).toBe(false);
+  });
+
+  it("the live case shows the stored heading, never the award line", () => {
+    const detail = displayTitle(STORED, "public_source", { summary: SUMMARY, scope: SUMMARY }).title;
+    expect(detail).not.toMatch(/awarded/i);
+    expect(detail.toLowerCase()).toBe(HEADING.toLowerCase());
+    // list cards pass only the summary
+    expect(displayTitle(STORED, "public_source", { summary: SUMMARY }).title).toBe(detail);
+  });
+
+  it("the import stores the heading, not the award line", () => {
+    const ins = { title: STORED, summary: SUMMARY, scope: SUMMARY, requirements: null, submission_instructions: "", source_notes: "" };
+    repairTenderInsert(ins);
+    expect(ins.title).toBe(HEADING);
+  });
+
+  it("without a heading, the work is read past the status line; with nothing else, nothing is invented", () => {
+    const head = "Awarded May 12, 2026 to Acme Roofing (Ottawa) — value not disclosed.";
+    const scope = `${head}\n\nRoof replacement at Fire Station 12. Work includes removal of the existing membrane.`;
+    const summary = `${head} Past public contract issued by Public Works Canada.`;
+    expect(betterTenderTitle({ scope, summary })).toBe("Roof replacement at Fire Station 12");
+    expect(betterTenderTitle({ summary })).toBeNull();
+    expect(betterTenderTitle({ summary: "Awarded May 12, 2026 to Acme Roofing (Ottawa) — $97,625 CAD. Past public contract issued by Public Works Canada." })).toBeNull();
+    expect(displayTitle("Contract No", "public_source", { summary }).title).not.toMatch(/awarded/i);
+    // an award line already saved as a title is replaced from the description
+    expect(displayTitle(head.slice(0, -1), "public_source", { scope }).title).toBe("Roof replacement at Fire Station 12");
+  });
+
+  it("only a real heading is salvaged", () => {
+    expect(salvageTitle(STORED)).toBe(HEADING);
+    expect(salvageTitle("The City of Toronto is seeking bids for Contract No")).toBeNull();
+    expect(salvageTitle("Snow clearing for The City of Toronto Contract No")).toBeNull();
+    expect(salvageTitle("Please see Ariba event The work is listed there")).toBeNull();
+    expect(salvageTitle("Roof replacement at Fire Station 12")).toBeNull();
+    // 278's "Contract No" fix on pmrfp.com is unchanged: still read from the description
+    const seeking = "The City of Toronto is seeking bids for Contract No. 26ECS-LU-03SM for roof replacement at Fire Station 12. Bids close in January.";
+    expect(displayTitle("The City of Toronto is seeking bids for Contract No", "public_source", { scope: seeking }).title).toBe("Roof replacement at Fire Station 12");
+  });
+});
+
 describe("a repaired title never moves a listing", () => {
   const row: TorontoRow = {
     "Document Number": "5937984996",
@@ -152,9 +204,9 @@ describe("a repaired title never moves a listing", () => {
     },
   };
 
-  function fakeD1() {
+  function fakeD1(title = OLD_TITLE) {
     const sql: { sql: string; args: unknown[] }[] = [];
-    const existing = { id: "row-1", slug: OLD_SLUG, source_url: URL, status: "published", deadline: "2026-12-20", title: OLD_TITLE, summary: "s", region_id: "r1", updated_at: "2026-12-01T00:00:00Z" };
+    const existing = { id: "row-1", slug: OLD_SLUG, source_url: URL, status: "published", deadline: "2026-12-20", title, summary: "s", region_id: "r1", updated_at: "2026-12-01T00:00:00Z" };
     const stmt = (text: string, args: unknown[] = []): D1Statement => ({
       bind: (...values) => stmt(text, values),
       first: async () => null,
@@ -188,5 +240,20 @@ describe("a repaired title never moves a listing", () => {
     expect(update!.sql).not.toMatch(/slug\s*=/i);
     expect(update!.args[0]).toBe("Roof replacement at Fire Station 12");
     expect(sql.some((s) => /INSERT INTO rfp_posts/.test(s.sql))).toBe(false);
+  });
+
+  it("replacing a junk title is our clean-up: the row is refreshed, no change is logged", async () => {
+    const { db, sql } = fakeD1();
+    await syncPublicSources(db, [source], { today: "2026-12-06", dry: false });
+    expect(sql.some((s) => /UPDATE rfp_posts/.test(s.sql) && /SET title=/.test(s.sql)), "title refresh was written").toBe(true);
+    expect(sql.some((s) => /INSERT INTO rfp_changes/.test(s.sql))).toBe(false);
+  });
+
+  it("a title the buyer changed is still logged", async () => {
+    const { db, sql } = fakeD1("Roof replacement at Fire Station 14");
+    await syncPublicSources(db, [source], { today: "2026-12-06", dry: false });
+    const logged = sql.find((s) => /INSERT INTO rfp_changes/.test(s.sql));
+    expect(logged, "title change logged").toBeTruthy();
+    expect(logged!.args).toEqual(expect.arrayContaining(["title", "Roof replacement at Fire Station 14", "Roof replacement at Fire Station 12"]));
   });
 });
