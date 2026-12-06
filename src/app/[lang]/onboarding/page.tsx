@@ -5,7 +5,8 @@ import { getVisitorGeo } from "@/lib/visitor-geo.server";
 import { regionCountry, visitorMarket, visitorRegionSlug } from "@/lib/visitor-geo";
 import { OnboardingForm } from "@/components/forms/onboarding-form";
 import { RolePickerForm } from "@/components/forms/role-picker-form";
-import { requireUser } from "@/lib/access/access";
+import { isDemoMode, requireUser, roleHome } from "@/lib/access/access";
+import { setUpDestination } from "@/lib/onboarding/set-up";
 import { getCategories, getRegions } from "@/lib/data/taxonomy";
 import { getSignupPrefs } from "@/lib/auth/signup-prefs";
 import "@/components/home-v3/home-v3.css";
@@ -113,6 +114,12 @@ export default async function OnboardingPage({
       </Shell>
     );
   }
+
+  // Already set up (finished onboarding, or already in a company): a second
+  // onboarding saves nothing, so their company editor instead of a form whose
+  // answers would be lost (lib/onboarding/set-up). Demo previews keep the form.
+  const setUp = isDemoMode() ? null : setUpDestination(session, role, roleHome(role), next);
+  if (setUp) redirect(localizePath(setUp, lang));
 
   if (!session.profile.onboarding_completed) {
     after(() => recordOnboardingStep(session.userId, "form_viewed"));

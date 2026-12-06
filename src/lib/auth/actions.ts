@@ -33,6 +33,9 @@ import { screenOrganization, recordOrgRisk } from "@/lib/spam/server";
 import { statusFromRisk } from "@/lib/spam/org-risk";
 import { lifecycleEnabled } from "@/lib/lifecycle/config";
 import { EVENT, trackEvent } from "@/lib/analytics";
+import { checkEmailPath } from "@/lib/auth/check-email";
+import { setUpPath } from "@/lib/onboarding/set-up";
+import { UUID } from "@/lib/d1/contracts";
 import { checkRateLimitByIp } from "@/lib/rate-limit";
 import { syncPmrfpUserToGhl } from "@/lib/ghl/sync";
 import { queueGhlLeadSync, queueGhlSignupSync } from "@/lib/ghl/lead-sync";
@@ -219,6 +222,10 @@ export async function signUpAction(_prev: ActionState, formData: FormData): Prom
     }
     const { email, fullName, role } = parsed.data;
     const next = safeNextPath(formData.get("next")?.toString());
+    const plan = formData.get("plan") === "pro" ? "pro" : null;
+    // Submitted, valid and past Turnstile: the same event as the Supabase path below.
+    // The live path always emails a link, whatever the form said.
+    await trackEvent(EVENT.SIGNUP_STARTED, { role, method: "link", plan, hasNext: !!next });
     const accountLimit = await checkStagingRateLimit("auth-account", email);
     if (accountLimit.status === 503) return { error: m.signUpFailed };
     if (accountLimit.status === 204) {
@@ -241,10 +248,8 @@ export async function signUpAction(_prev: ActionState, formData: FormData): Prom
         console.error("[account signup] Request or delivery unavailable");
       }
     }
-    const done = new URLSearchParams({ email, role, method: "link" });
-    if (next) done.set("next", next);
-    if (formData.get("plan") === "pro") done.set("plan", "pro");
-    redirect(localizePath(`/check-email?${done}`, lang));
+    // The address goes to the check-email page in a short-lived cookie, never in the URL (lib/auth/check-email).
+    redirect(localizePath(await checkEmailPath(email, { role, method: "link", plan, next }), lang));
   }
   // The form was submitted and passed validation (signup_viewed is the page opening; lib/tracking/events).
   await trackEvent(EVENT.SIGNUP_STARTED, { role: parsed.data.role, method, plan: formData.get("plan") === "pro" ? "pro" : null, hasNext: !!safeNextPath(formData.get("next")?.toString()) });
@@ -315,11 +320,11 @@ export async function signUpAction(_prev: ActionState, formData: FormData): Prom
       role: parsed.data.role,
       subscriptionStatus: "none",
     }, { extraTags: buyerTags("pmrfp-signup", buyerKind) });
-    const done = new URLSearchParams({ email: parsed.data.email, role: isGc ? "general_contractor" : isLandlord ? "landlord" : parsed.data.role, method: "link" });
-    if (wantsPro) done.set("plan", "pro");
-    if (next) done.set("next", next);
+    const done = await checkEmailPath(parsed.data.email, {
+      role: isGc ? "general_contractor" : isLandlord ? "landlord" : parsed.data.role, method: "link", plan: wantsPro ? "pro" : null, next,
+    });
     (await cookies()).delete(SIGNUP_INTENT_COOKIE);
-    redirect(localizePath(`/check-email?${done.toString()}`, lang));
+    redirect(localizePath(done, lang));
   }
 
   // The confirmation link comes back through /auth/callback, like the emailed
@@ -363,10 +368,10 @@ export async function signUpAction(_prev: ActionState, formData: FormData): Prom
   // invited trades). The confirmation link itself carries them to /onboarding.
   (await cookies()).delete(SIGNUP_INTENT_COOKIE);
   if (!data.session) {
-    const done = new URLSearchParams({ email: parsed.data.email, role: isGc ? "general_contractor" : isLandlord ? "landlord" : parsed.data.role, method: "password" });
-    if (wantsPro) done.set("plan", "pro");
-    if (next) done.set("next", next);
-    redirect(localizePath(`/check-email?${done.toString()}`, lang));
+    const done = await checkEmailPath(parsed.data.email, {
+      role: isGc ? "general_contractor" : isLandlord ? "landlord" : parsed.data.role, method: "password", plan: wantsPro ? "pro" : null, next,
+    });
+    redirect(localizePath(done, lang));
   }
   if (isTalent) redirect(localizePath("/talent/edit", lang));
   redirect(localizePath(next ? `/onboarding?next=${encodeURIComponent(next)}` : "/onboarding", lang));
@@ -608,6 +613,21 @@ export async function forgotPasswordAction(_prev: ActionState, formData: FormDat
   return { success: m.resetSent };
 }
 
+/**
+ * On the live site the account is made when the emailed sign-up link is used,
+ * so that one step is both "account created" and "email confirmed" in the
+ * funnel. `created` is true only for the request that made the profile, so a
+ * retried or repeated link is never counted twice.
+ */
+async function recordNativeSignupConfirmed(result: unknown, hasNext: boolean): Promise<void> {
+  const r = (result ?? {}) as { created?: unknown; userId?: unknown; role?: unknown };
+  if (r.created !== true) return;
+  const userId = typeof r.userId === "string" && UUID.test(r.userId) ? r.userId : null;
+  const role = typeof r.role === "string" ? r.role : null;
+  await trackEvent(EVENT.SIGNUP_COMPLETED, { role, hasNext, method: "link" }, { userId });
+  await trackEvent(EVENT.EMAIL_CONFIRMED, { role, hasNext, method: "link" }, { userId });
+}
+
 export async function resetPasswordAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const lang = formLang(formData);
   const m = messages(lang);
@@ -625,12 +645,15 @@ export async function resetPasswordAction(_prev: ActionState, formData: FormData
     if (signup && !isVpsNativeAccountSignup()) return { error: m.signUpFailed };
     const { finishCustomerStagingReset, finishCustomerStagingSignup } = await import("@/lib/d1/customer-staging-session");
     const complete = signup ? finishCustomerStagingSignup : finishCustomerStagingReset;
+    let done: Awaited<ReturnType<typeof complete>>;
     try {
-      if (!await complete(token, parsed.data.password)) return { error: m.checkDetails };
+      done = await complete(token, parsed.data.password);
     } catch {
       return { error: m.checkDetails };
     }
+    if (!done) return { error: m.checkDetails };
     const next = signup ? safeNextPath(formData.get("next")?.toString()) : null;
+    if (signup) await recordNativeSignupConfirmed(done, !!next);
     redirect(localizePath(next ? `/sign-in?next=${encodeURIComponent(next)}` : "/sign-in", lang));
   }
   if (!isSupabaseConfigured()) return { error: m.demo };
@@ -661,11 +684,22 @@ export async function chooseRoleAction(_prev: ActionState, formData: FormData): 
     });
     if (result.status === 401) redirect(localizePath("/sign-in", lang));
     if (!result.ok) return { error: result.status === 400 ? m.pickRole : m.saveFailed };
+    // `created` is true only for the request that saved the role (once per account).
+    const saved = await result.json().catch(() => null) as
+      { created?: unknown; role?: unknown; builder?: unknown; orgKind?: unknown } | null;
+    const next = safeNextPath(formData.get("next")?.toString());
     // A Google sign-up's first saved role: to GHL, as the Supabase path does below.
     const picked = await getSession().catch(() => null);
     const choice = parseRoleChoice(formData.get("role"));
     if (picked) queueGhlLeadSync(picked.userId, "pmrfp-signup", choice === "general_contractor" ? "builder" : choice === "landlord" ? "landlord" : null);
-    redirect(localizePath(onboardingPath({ next: safeNextPath(formData.get("next")?.toString()) }), lang));
+    // The Supabase path's signup_completed for a Google sign-up (no email or name).
+    if (saved?.created === true) {
+      await trackEvent(EVENT.SIGNUP_COMPLETED, {
+        role: typeof saved.role === "string" ? saved.role : null, hasNext: !!next,
+        gc: saved.builder === true, landlord: saved.orgKind === "landlord", method: "google",
+      }, { userId: picked?.userId ?? null });
+    }
+    redirect(localizePath(onboardingPath({ next }), lang));
   }
   if (!isSupabaseConfigured()) return { error: m.demo };
   const session = await getSession();
@@ -765,6 +799,8 @@ export async function completeOnboardingAction(_prev: ActionState, formData: For
   if (native && browsing) {
     const result = await submitNativeOnboarding(formData, lang, { browsing, company: null, buyerKind: null, acknowledged: [] });
     if (!("alreadyComplete" in result)) return result;
+    // Counted once: only the request that finished set-up (as the Supabase path below).
+    if (!result.alreadyComplete) await trackEvent(EVENT.ONBOARDING_COMPLETED, { role, browsing: true }, { userId: session.userId });
     redirect(localizePath(next ?? "/directory", lang));
   }
   if (browsing) {
@@ -841,12 +877,15 @@ export async function completeOnboardingAction(_prev: ActionState, formData: For
       },
     });
     if (!("alreadyComplete" in result)) return result;
+    // Already set up (a second tab, an old page): the account service saved none
+    // of this form, so no welcome, no conversion and no lead email; on to where
+    // they were going, else their company editor (lib/onboarding/set-up).
+    if (result.alreadyComplete) redirect(localizePath(next ?? setUpPath(role, !!session.organization, roleHome(role)), lang));
     // Only the request that moved the account to "set up" sends the lead email,
     // after the response so a slow mail server never holds up their next page.
-    if (!result.alreadyComplete) {
-      queueLeadAlert(session.userId);
-      queueGhlLeadSync(session.userId, "pmrfp-onboarded");
-    }
+    queueLeadAlert(session.userId);
+    queueGhlLeadSync(session.userId, "pmrfp-onboarded");
+    await trackEvent(EVENT.ONBOARDING_COMPLETED, { role, gc: isBuilder, landlord: isLandlord }, { userId: session.userId });
     const onward = next ?? (isBuilder ? gcFormPath(parseAwardRef(formData.get("award")?.toString())) :
       isListing ? "/dashboard/company/finish?welcome=1" : "/pm-dashboard?welcome=1");
     redirect(localizePath(onward, lang));
