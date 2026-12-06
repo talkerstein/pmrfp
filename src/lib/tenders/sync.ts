@@ -19,7 +19,8 @@ import { vpsAppDatabase } from "@/lib/d1/http-binding";
 import { publicTenderSource } from "./sources";
 import { repairTenderInsert } from "./title";
 import type { TenderInsert } from "./canadabuys";
-import { diffListing, recordRfpChanges, withoutTitleFlood, type PendingChange } from "@/lib/rfp-detail/changes";
+import { diffListing, recordRfpChanges, titleKey, withoutTitleFlood, type PendingChange } from "@/lib/rfp-detail/changes";
+import { isBadTenderTitle } from "./bad-title";
 import { feedNote, recordFeedHealth, type FeedRun } from "@/lib/feeds/health";
 import { newTenderProgress, readD1TenderSync, writeD1TenderSync, type TenderUpdate } from "./d1-sync";
 
@@ -147,6 +148,7 @@ export async function syncPublicSources(
       const { insert: ins, regionSlug } = candidate;
       // Broken characters and fragment titles are repaired for every source here,
       // in text only: slug and source_url (how a re-import finds its row) stay as the source made them.
+      const feedTitle = ins.title;
       repairTenderInsert(ins);
       // A feed can list one tender twice (amendment rows) — a duplicate in
       // the batch would trip the slug unique index and fail the whole insert.
@@ -174,7 +176,11 @@ export async function syncPublicSources(
             const changes = diffListing(
               { title: prior.title, deadline: prior.deadline },
               { title: ins.title, deadline: ins.deadline ?? null },
-            ).map((d) => ({ ...d, rfpId: prior.id, slug: prior.slug, sourceKey }));
+            )
+              // Only the buyer's own edits are logged: replacing a junk title, or repairing a
+              // title the feed did not change, is our clean-up, not a change to the notice.
+              .filter((d) => d.field !== "title" || (!isBadTenderTitle(prior.title) && titleKey(feedTitle) !== titleKey(prior.title)))
+              .map((d) => ({ ...d, rfpId: prior.id, slug: prior.slug, sourceKey }));
             updates.push({
               prior,
               changes,
