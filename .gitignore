@@ -100,5 +100,7 @@ mobile/ios/
 
 /scripts/d1-auth/node_modules/
 
+# Local supplier-ads database (node:sqlite)
+.data/
 # project intelligence local data (scripts/project-intel/collect-local.mjs)
 .intel/

@@ -87,9 +87,11 @@ import platformFeed from "./messages/platformFeed";
 import platformAuto from "./messages/platformAuto";
 import platformAds from "./messages/platformAds";
 import platformGate from "./messages/platformGate";
+import supplierAds from "./messages/supplierAds";
 
 const NAMESPACES = {
   common,
+  supplierAds,
   home,
   homeV3,
   v3Pages,

@@ -451,6 +451,8 @@ export const EXCLUDED_ROUTES: readonly RegExp[] = [
   /^\/use-template(\/|$)/,
   /^\/suspended(\/|$)/,
   /^\/advertise(\/|$)/,
+  // Supplier ad self-service, the inquiry form and its click links (lib/ads).
+  /^\/(advertiser|ads)(\/|$)/,
 ];
 
 /** "/fr/rfps/x" → "/rfps/x". */

@@ -1704,3 +1704,26 @@ export async function sendLifecycleEmail(p: {
     return { ok: false, id: null, error: err instanceof Error ? err.message : "send failed" };
   }
 }
+
+/**
+ * Supplier ads: tell a supplier a contractor asked for pricing. Sent only when
+ * PMRFP_ADS_INQUIRY_DELIVERY=email on the live environment (lib/ads/config);
+ * local and staging record the request without sending. The requester ticked
+ * the consent box to share these details; replies go straight to them.
+ */
+export async function sendSupplierInquiryAlert(to: string, p: { supplier: string; requesterName: string; requesterEmail: string; requesterPhone: string | null; company: string | null; projectArea: string; projectReference: string | null; requirements: string; timing: string | null; inboxUrl: string }): Promise<void> {
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
+  const rows = [
+    ["From", `${p.requesterName}${p.company ? `, ${p.company}` : ""}`],
+    ["Email", p.requesterEmail],
+    ["Phone", p.requesterPhone ?? "Not given"],
+    ["Project area", p.projectArea],
+    ["Project", p.projectReference ?? "Not given"],
+    ["Timing", p.timing ?? "Not given"],
+  ].map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#555">${k}</td><td style="padding:4px 0">${esc(v)}</td></tr>`).join("");
+  const html = layout(
+    `Pricing request for ${esc(p.supplier)}`,
+    `<p>A contractor on PMRFP asked ${esc(p.supplier)} for project pricing. Reply to this email to answer them directly.</p><table>${rows}</table><p style="white-space:pre-wrap;border-left:3px solid #ddd;padding-left:12px">${esc(p.requirements)}</p><p><a href="${esc(p.inboxUrl)}">Open your PMRFP inquiry inbox</a> to mark it quoted, won or lost.</p>`,
+  );
+  await send(to, `Pricing request from ${p.requesterName} (PMRFP)`, html, undefined, { replyTo: p.requesterEmail, smtpOnly: true });
+}

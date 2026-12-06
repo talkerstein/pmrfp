@@ -31,6 +31,11 @@
 .v3p .s-form .ad-pay[disabled] { opacity: .7; cursor: default; }
 .v3p .s-form .ad-note { margin: 0; font-size: 14px; color: var(--sub); }
 .v3p .ad-enquire { margin-top: 22px; }
+.v3p .ad-self { margin-top: 18px; }
+.v3p .ad-self p + p { margin-top: 6px; }
+.v3p .ad-self-go { display: inline-flex; align-items: center; margin-top: 12px; min-height: 48px; padding: 0 22px; border-radius: 12px; background: var(--navy); color: #FFFFFF; font-weight: 700; text-decoration: none; }
+.v3p .ad-self-go:hover { opacity: .92; }
+.v3p .ad-self-go:focus-visible { outline: 3px solid var(--mint); outline-offset: 2px; }
 @media (max-width: 1023px) {
   .v3p .ad-tiers { grid-template-columns: 1fr; }
   .v3p .ad-place { grid-template-columns: 1fr; }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { ADMIN_NAV } from "@/lib/site";
+import { adsSelfServeEnabled } from "@/lib/ads/config";
 import { setLangFrom } from "@/i18n/server";
 import { getSession, isAdminRole } from "@/lib/access/access";
 import { isServiceConfigured } from "@/lib/supabase/config";
@@ -46,7 +47,9 @@ export default async function AdminLayout({
       : [0, { waiting: 0, edited: 0, held: 0 }, { claims: 0, requests: 0 }];
   const orgBadge = orgs.waiting + orgs.edited + orgs.held;
   const buyerBadge = buyers.claims + buyers.requests;
-  const nav = ADMIN_NAV.map((item) => {
+  // Supplier ads need their own tables (Dev): list them only once self-serve is switched on.
+  const ads = adsSelfServeEnabled();
+  const nav = ADMIN_NAV.filter((item) => ads || item.href !== "/admin/ads").map((item) => {
     if (item.href === "/admin/rfps" && pending > 0) return { ...item, badge: pending };
     if (item.href === "/admin/organizations" && orgBadge > 0) return { ...item, badge: orgBadge };
     if (item.href === "/admin/buyer-sources" && buyerBadge > 0) return { ...item, badge: buyerBadge };
