@@ -148,9 +148,11 @@ export async function finishCustomerStagingSignup(token: string, password: strin
 
 async function completeAccountLink(path: string, token: string, password: string) {
   const response = await call(path, { body: { token, password } });
-  if (!response.ok || (await response.json()).ok !== true) return false;
+  // The service's answer (a sign-up's says whether this request made the account), or false.
+  const result = response.ok ? await response.json() as { ok?: unknown } : null;
+  if (result?.ok !== true) return false;
   (await cookies()).delete(cookieName());
-  return true;
+  return result;
 }
 
 export async function signInCustomerStaging(email: string, password: string) {

@@ -6,6 +6,7 @@ import { checkoutPath, upgradeInterval } from "@/lib/billing/checkout-flow";
 import { CheckEmailActions } from "@/components/auth/check-email-actions";
 import { authTurnstileSiteKey, isVpsNativeAccountSignup } from "@/lib/d1/staging-config";
 import { mailProviderFor } from "@/lib/auth/mail-provider";
+import { checkEmailAddressFor } from "@/lib/auth/check-email";
 import { safeNextPath } from "@/lib/auth/next";
 import { getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -36,7 +37,10 @@ export default async function CheckEmailPage({
 }) {
   const lang = await setLangFrom(params);
   const t = getT("v3Pages").signup;
-  const { email, role: rawRole, plan, next: rawNext } = await searchParams;
+  const { email: oldLinkEmail, role: rawRole, plan, next: rawNext } = await searchParams;
+  // The sign-up action's short-lived cookie; a link made before it carried ?email=,
+  // still read here but never put back in a link (lib/auth/check-email).
+  const email = await checkEmailAddressFor(oldLinkEmail);
   const next = safeNextPath(rawNext);
   const role: Role | null = rawRole && (ROLES as readonly string[]).includes(rawRole) ? (rawRole as Role) : null;
   const seller = role === "trade" || role === "supplier" || role === "talent" || role === null;

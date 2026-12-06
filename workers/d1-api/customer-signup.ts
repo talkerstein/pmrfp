@@ -139,5 +139,7 @@ export async function finishCustomerSignup(request: Request, db: D1Binding, app:
   ]);
   if (appResults.length !== 4 || appResults.some(r => !r.success)) throw new D1ApiError(503, "signup_profile_unavailable");
   await db.prepare("DELETE FROM _auth_pending_signup WHERE token_hash=? AND confirmed=1").bind(tokenHash).run();
-  return { ok: true };
+  // `created`: this request made the profile. A second click racing the first, or a
+  // retry after the clean-up above failed, finds it there: a sign-up is never counted twice.
+  return { ok: true, created: appResults[2].meta.changes === 1, userId: id, role };
 }
