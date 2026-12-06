@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
 
 import { aggregateSuppliers, buildIndex, isTorontoSupplierIndexable, torontoContractSlugsForSitemap, type TorontoRow } from "@/lib/data/toronto-awards";
-import { isTorontoBuildingAward, torontoAwardTrades } from "@/lib/tenders/toronto-trades";
+import { isTorontoBuildingAward, torontoAwardTrades, torontoSupplierTrades } from "@/lib/tenders/toronto-trades";
 
 /**
  * Dec 5, 2026 (Rishon's call): Google sees only the City of Toronto suppliers
@@ -102,5 +102,38 @@ describe("Toronto supplier pages: building suppliers only in Google", () => {
   it("still needs 2+ building awards, or one of $250,000+", () => {
     const small = aggregateSuppliers([row({ supplier: "Fixture Painting Ltd.", category: "Construction Services", description: "Interior painting at a City shelter.", amount: 40_000 })]);
     expect(small[0].indexable).toBe(false);
+  });
+});
+
+describe("torontoSupplierTrades (the supplier page's free alert box)", () => {
+  it("names the trades the awards name, most frequent first, at most 3", () => {
+    const trades = torontoSupplierTrades("Northwind Holdings Inc.", [
+      { category: "Construction Services", description: "Roof replacement at the Fixture Arena." },
+      { category: "Goods and Services", description: "Non-exclusive HVAC maintenance services at various City facilities." },
+      { category: "Construction Services", description: "Roof replacement at the Fixture Library." },
+      { category: "Goods and Services", description: "" },
+    ]);
+    expect(trades[0]).toBe("roofing");
+    expect(trades).toContain("hvac");
+    expect(trades.length).toBeLessThanOrEqual(3);
+  });
+
+  it("reads the company name first: most City awards before 2023 have no description", () => {
+    expect(torontoSupplierTrades("Fixture Electric Ltd.", [{ category: "Construction Services", description: "" }])).toEqual(["electrical"]);
+    expect(torontoSupplierTrades("Fixture Paving Ltd.", [])).toEqual(["concrete-and-asphalt"]);
+    expect(torontoSupplierTrades("Fixture Elevator Corporation", [])).toEqual(["elevator-services"]);
+  });
+
+  it("puts general contracting after every specific trade", () => {
+    expect(torontoSupplierTrades("Fixture Construction Ltd.", [
+      { category: "Construction Services", description: "Roof replacement at the Fixture Arena." },
+    ])).toEqual(["roofing", "general-contracting"]);
+  });
+
+  it("is empty for a supplier whose name and awards name no trade (the box then covers all of Ontario)", () => {
+    expect(torontoSupplierTrades("Northwind Bank of Canada", [
+      { category: "Goods and Services", description: "Provision of banking services for the City of Toronto." },
+      { category: "Professional Services", description: "" },
+    ])).toEqual([]);
   });
 });
