@@ -74,23 +74,23 @@ export const COMPETITORS: Competitor[] = [
     weaknesses: [
       "You pay for every sector when you only bid on building and property work",
       "Wider coverage costs more — regional and national plans are annual-only",
-      "No private property-manager RFPs, contract-winner history or company directory",
+      "Its public pricing page lists no private property-manager RFPs or company directory",
     ],
     angle:
       "MERX sells the whole Canadian tender feed. If you only bid on building and property work, PMRFP puts the tenders that matter — CanadaBuys, City of Toronto, Quebec's SEAO and Yukon — next to private RFPs from property managers, with daily alerts for $249 a year.",
     rows: [
       { feature: "Price", pmrfp: `${PRICE}, or $29/mo`, them: "Free Basic; Premium $50 to $167/mo billed annually ($600 to $2,004/yr)" },
       { feature: "Public tenders", pmrfp: "CanadaBuys, City of Toronto, Quebec SEAO, Yukon", them: "Federal, provincial, municipal, MASH — every sector" },
-      { feature: "Private property-manager RFPs", pmrfp: "Yes", them: "No" },
+      { feature: "Private property-manager RFPs", pmrfp: "Yes", them: "Not listed on its public pricing page" },
       { feature: "Filtered to building & property trades", pmrfp: "Yes", them: "You filter by category" },
       { feature: "Who won past contracts, and for how much", pmrfp: "Yes — free", them: "Award notices, where the buyer posts them" },
-      { feature: "Company profile in a public directory", pmrfp: "Yes", them: "No" },
+      { feature: "Company profile in a public directory", pmrfp: "Yes", them: "Not listed on its public pricing page" },
       { feature: "Submit bids on the platform", pmrfp: "No — you bid on the issuer's portal", them: "Yes, for MERX-hosted tenders" },
     ],
     faqs: [
       { q: "How much does MERX cost?", a: "On MERX's pricing page (checked September 24, 2026), Basic is free and Premium is sold by coverage, billed annually: Local (one province) $50 a month, Regional $100 a month, National $167 a month. That's $600, $1,200 or $2,004 a year, in CAD before tax. MERX says annual billing saves 50% over paying monthly. PMRFP Trade Pro is $249 CAD a year, or $29 a month." },
       { q: "How much is MERX for Ontario?", a: "Ontario on its own is the Premium Local plan: $50 a month billed annually, $600 a year before tax (checked September 24, 2026). MERX's private construction leads are a separate subscription; the Ontario plan is $113.17 a month, billed annually." },
-      { q: "Is MERX free?", a: "You can browse tender summaries on MERX with a free account. Documents, email alerts and bidding need a paid subscription." },
+      { q: "Is MERX free?", a: "MERX's free Basic account gives access to solicitations from participating member agencies. Unlimited document downloads and electronic bid submission are part of Premium (its pricing page, checked December 6, 2026)." },
       { q: "Is there a cheaper alternative to MERX?", a: "If you only bid on building, maintenance and property work, yes. PMRFP collects public tenders from CanadaBuys, the City of Toronto, Quebec's SEAO and Yukon, adds private RFPs from property managers, and emails you the day a match posts — $249 CAD a year. If you bid across every sector and province, MERX's wider coverage is worth its price." },
       { q: "Does PMRFP have government tenders?", a: "Yes. Every morning PMRFP imports open building and property tenders from CanadaBuys, the City of Toronto, Quebec's SEAO and the Government of Yukon, under their open-data licences. You still submit your bid on the issuer's own portal." },
       { q: "Can I use both?", a: "Many trades do. MERX for the broadest public-sector coverage, PMRFP for property-manager RFPs, filtered building tenders, past contract winners and a directory profile that gets you found." },
@@ -136,19 +136,19 @@ export const COMPETITORS: Competitor[] = [
     whatItIs:
       "BidNet Direct aggregates US and Canadian government tenders with a Canadian public-tenders module and an alert system.",
     whoFor: "Vendors pursuing municipal and provincial government contracts.",
-    pricing: "Subscription, ~US$500–$1,500/yr typical (Canada pricing not public)",
+    pricing: "US plans: US$599 (1 state), US$1,199 (3 states) or US$1,999 (all states) a year; no public Canada plan (checked December 6, 2026)",
     strengths: ["Covers thousands of public agencies", "Good alert system", "Free for buyers"],
     weaknesses: [
       "US-centric with a Canadian add-on feel",
-      "No vendor directory or marketing",
+      "Vendor marketing is a paid add-on (Advertising Profile, US$249/yr)",
       "No private commercial real-estate angle",
     ],
     angle:
       "BidNet is a US-first government-tender tool. PMRFP is Canadian: building and property tenders from CanadaBuys, Toronto, Quebec and Yukon, plus private RFPs from property managers who never post on government portals.",
     rows: [
-      { feature: "Annual price", pmrfp: PRICE, them: "≈US$500–$1,500/yr" },
+      { feature: "Annual price", pmrfp: PRICE, them: "US$599 to US$1,999/yr for US states; no public Canada plan" },
       { feature: "Focus", pmrfp: "Canadian building & property work — public tenders + private RFPs", them: "Government tenders" },
-      { feature: "Vendor directory", pmrfp: "Yes", them: "No" },
+      { feature: "Vendor directory", pmrfp: "Yes, free profile", them: "Paid Advertising Profile, US$249/yr" },
       { feature: "Canada-native", pmrfp: "Yes", them: "US-primary" },
     ],
     faqs: [
@@ -163,23 +163,23 @@ export const COMPETITORS: Competitor[] = [
     whatItIs:
       "Biddingo is a Canadian-built platform for municipal, school-board, and hospital procurement, with strong Ontario coverage.",
     whoFor: "Vendors bidding on Canadian public / MASH-sector tenders.",
-    pricing: "Free basic; Premium ≈$499 CAD/yr",
-    strengths: ["True Canadian platform", "Strong Ontario MASH coverage", "Free trial"],
+    pricing: "$250/yr annual subscription, or $30 per bid plus document charges (the page does not name a currency; checked December 6, 2026)",
+    strengths: ["True Canadian platform", "Strong Ontario MASH coverage", "30-day trial (bid ads and alerts only)"],
     weaknesses: [
       "Government / MASH-skewed, not commercial property",
-      "No vendor directory or company marketing",
+      "Buyers can add document fees on top of the subscription",
       "Limited private-sector listings",
     ],
     angle:
-      "Biddingo serves the public sector. PMRFP serves the private commercial real-estate market — and gives your company a marketing profile, not just a bid inbox.",
+      "Biddingo serves the public sector. PMRFP serves the private commercial real-estate market, with RFPs from property managers and a free directory profile for your company.",
     rows: [
-      { feature: "Annual price", pmrfp: PRICE, them: "≈$499 CAD/yr" },
+      { feature: "Annual price", pmrfp: PRICE, them: "$250/yr, or $30 per bid plus document charges" },
       { feature: "Focus", pmrfp: "Private commercial property", them: "MASH / public sector" },
-      { feature: "Vendor directory", pmrfp: "Yes", them: "No" },
+      { feature: "Vendor directory", pmrfp: "Yes, free profile", them: "Directory services are listed on its pricing page" },
       { feature: "Canada-native", pmrfp: "Yes", them: "Yes" },
     ],
     faqs: [
-      { q: "Is PMRFP cheaper than Biddingo?", a: "Yes — $249/yr flat versus roughly $499/yr for Biddingo Premium, and PMRFP includes a searchable vendor directory listing." },
+      { q: "How does PMRFP compare with Biddingo on price?", a: "They cost about the same. Biddingo's pricing page (checked December 6, 2026) lists an annual subscription at $250 a year, without naming a currency, or $30 per bid plus document charges. PMRFP Trade Pro is $249 CAD a year. The difference is focus: PMRFP adds private RFPs from property managers, free public contract-award history and a free directory profile, while Biddingo is built around public-sector bids." },
     ],
   },
   {
@@ -193,14 +193,14 @@ export const COMPETITORS: Competitor[] = [
     pricing:
       "Canada: no public price (sales form). U.S. plans are public: Starter US$129/month per market, Professional from US$199/month per market per seat, Premium from US$10,000/year",
     priceTable: [
-      { plan: "Starter (U.S.)", covers: "One market", price: "US$129/month", perYear: "US$1,548 (12 months)" },
+      { plan: "Starter (U.S.)", covers: "One market", price: "US$129/month, or US$117/month billed annually", perYear: "US$1,548 (12 months, billed monthly); US$1,404 billed annually" },
       { plan: "Professional (U.S.)", covers: "One market, per seat", price: "from US$199/month", perYear: "from US$2,388 (12 months)" },
       { plan: "Premium (U.S.)", covers: "Larger teams", price: "from US$10,000/year", perYear: "from US$10,000" },
     ],
     priceSource: {
       url: "https://constructconnect.com/pricing",
-      checked: "October 22, 2026",
-      note: "These are ConstructConnect's U.S. plans. Its Canadian tender service (Daily Commercial News) shows no public price, only a sales form. Also read the same day: canada.constructconnect.com/dcn (tender list, planned projects, Top 10, directory) and pricingsaas.com/companies/constructconnect.",
+      checked: "December 6, 2026",
+      note: "These are ConstructConnect's U.S. plans. Its Canadian tender service (Daily Commercial News) shows no public price, only a sales form. The U.S. prices were re-read on December 6, 2026; the tender list, planned projects, Top 10 and directory on canada.constructconnect.com/dcn were last read on October 22, 2026.",
     },
     strengths: [
       "A large Canadian tender list (1,924 tenders as of October 2026) with eight filters, including work type and building type",
@@ -241,22 +241,22 @@ export const COMPETITORS: Competitor[] = [
     name: "Dodge Construction Network",
     tagline: "Enterprise US construction intelligence.",
     whatItIs:
-      "Dodge tracks 750,000+ projects a year across North America for large GCs, suppliers, and subs pursuing preconstruction leads.",
+      "Dodge tracks 700,000+ projects a year for large GCs, suppliers, and subs pursuing preconstruction leads.",
     whoFor: "Large firms with enterprise budgets pursuing new-build leads.",
-    pricing: "Quote only; no public price (checked Oct 2026)",
+    pricing: "Quote only; no public price (checked December 6, 2026)",
     strengths: ["Massive project database", "Deep intelligence", "Strong US coverage"],
     weaknesses: [
       "Priced by quote only; no public price, so you cannot compare before a sales call",
       "US-centric; Canada coverage is secondary",
-      "Overkill for small/mid trades; no vendor directory",
+      "Built for large firms; no vendor directory described on its public pages",
     ],
     angle:
       "Dodge sells by quote only. PMRFP is built for the Canadian commercial property market and publishes its price: $249 CAD a year.",
     rows: [
       { feature: "Annual price", pmrfp: PRICE, them: "Quote only" },
       { feature: "Canada-native", pmrfp: "Yes", them: "US-primary" },
-      { feature: "Small-trade accessible", pmrfp: "Yes", them: "No" },
-      { feature: "Vendor directory", pmrfp: "Yes", them: "No" },
+      { feature: "Small-trade accessible", pmrfp: "Yes", them: "Priced by quote after a sales call" },
+      { feature: "Vendor directory", pmrfp: "Yes", them: "Not described on its public pages" },
     ],
     faqs: [
       { q: "Is PMRFP an alternative to Dodge?", a: "For Canadian trades focused on commercial property work, PMRFP delivers directory exposure and relevant RFPs without Dodge's enterprise price tag." },
@@ -343,20 +343,20 @@ export const COMPETITORS: Competitor[] = [
     whatItIs:
       "PlanHub is a US cloud bidding platform connecting general contractors and subs on commercial construction projects.",
     whoFor: "US commercial construction GCs and subcontractors.",
-    pricing: "Subs free–≈US$1,199/yr; GCs custom",
+    pricing: "Subs: free profile, or Premier from $1,999/yr for a 50-mile radius ($2,349 for 100 miles, $3,299 for 200); Enterprise price not listed (the page does not name a currency; checked December 6, 2026)",
     strengths: ["Large US commercial project database", "Free-for-subs entry", "Modern interface"],
     weaknesses: [
-      "Primarily US market — weak Canada coverage",
+      "Primarily a US market",
       "New-build construction focus, not property maintenance",
-      "No vendor directory",
+      "Its pricing page does not mention Canada",
     ],
     angle:
       "PlanHub is a US tool for US construction bids. PMRFP is Canadian-built for Canadian commercial property operators and the recurring work they award.",
     rows: [
-      { feature: "Annual price", pmrfp: PRICE, them: "Free–≈US$1,199/yr" },
+      { feature: "Annual price", pmrfp: PRICE, them: "Free profile; Premier from $1,999/yr (50-mile radius)" },
       { feature: "Canada coverage", pmrfp: "Canada-first", them: "US-primary" },
       { feature: "Opportunity type", pmrfp: "Existing-property RFPs", them: "New-build bids" },
-      { feature: "Vendor directory", pmrfp: "Yes", them: "No" },
+      { feature: "Vendor directory", pmrfp: "Yes", them: "Free profile that receives GC invitations" },
     ],
     faqs: [
       { q: "Does PlanHub work in Canada?", a: "Its coverage is US-centric. For Canadian commercial property work, PMRFP is purpose-built." },
@@ -367,22 +367,22 @@ export const COMPETITORS: Competitor[] = [
     name: "BuildingConnected",
     tagline: "Autodesk's preconstruction bid network.",
     whatItIs:
-      "BuildingConnected (owned by Autodesk) is a preconstruction network where GCs manage bid invites and subs receive invitations.",
+      "BuildingConnected (owned by Autodesk) is a preconstruction network where GCs manage bid invites and subs receive invitations. Its Bid Board Pro product for subs also has a Plan Room of jobs posted by GCs.",
     whoFor: "Mid-to-large GCs and the subs they invite, mostly in US commercial construction.",
     pricing: "Quote only; no public price (checked Oct 2026)",
     strengths: ["1M+ professionals", "Autodesk integration", "Industry standard in US commercial construction"],
     weaknesses: [
-      "Reactive for subs — you wait to be invited",
+      "Built around GC bid invitations and a Plan Room of GC-posted jobs, not property-manager RFPs",
       "US-centric; Canada secondary",
       "Priced by quote only; no public price",
     ],
     angle:
-      "BuildingConnected requires someone to invite you. PMRFP lets you proactively list your company and respond to open RFPs from property managers — no waiting for an invitation.",
+      "BuildingConnected connects subs to jobs through GC invitations and a Plan Room of GC-posted jobs. PMRFP lets you list your company in a public directory and respond to open RFPs from property managers.",
     rows: [
       { feature: "Annual price", pmrfp: PRICE, them: "Quote only" },
-      { feature: "Lead model", pmrfp: "Proactive — open RFPs", them: "Invitation-only" },
+      { feature: "Lead model", pmrfp: "Proactive — open RFPs", them: "GC invitations, plus a Plan Room of GC-posted jobs" },
       { feature: "Canada coverage", pmrfp: "Canada-first", them: "US-primary" },
-      { feature: "Vendor directory", pmrfp: "Yes", them: "No" },
+      { feature: "Vendor directory", pmrfp: "Yes", them: "Builders Network profiles" },
     ],
     faqs: [
       { q: "Do I have to be invited to use PMRFP?", a: "No. You list your company and can express interest in any open RFP that fits — no invitation required." },
