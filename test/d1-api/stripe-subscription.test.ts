@@ -327,6 +327,53 @@ it("handles signed recurring events inside the VPS process and writes authoritat
   expect((await readCustomerSession(binding, userId)).hasTradeAccess).toBe(false);
 });
 
+it("turns Trade Pro on when a promotion code brings the checkout to $0, but not for a $0 trial or price", async () => {
+  activateAuthority();
+  db.exec(readFileSync("deploy/vps/stripe-subscription-state.sql", "utf8"));
+  vi.mocked(sendSubscriptionCheckoutUpdates).mockClear();
+  const signing = "whsec_live_comp_fixture";
+  const key = "rk_live_comp_fixture";
+  let subscriptionStatus = "trialing";
+  const stripe = Object.assign(new Stripe(key), {
+    subscriptions: { retrieve: async () => ({
+      id: "sub_comp", livemode: true, status: subscriptionStatus, cancel_at_period_end: false,
+      customer: "cus_comp", metadata: { organization_id: organizationId, user_id: userId },
+      items: { data: [{ current_period_end: Math.floor(Date.now() / 1000) + 86400,
+        price: { id: "price_fixtureMonthly", currency: "cad", unit_amount: 14900 } }] },
+    }) },
+  });
+  const env = { STRIPE_SECRET_KEY: key, STRIPE_WEBHOOK_SECRET: signing,
+    STRIPE_PRICE_TRADE_PRO_MONTHLY: "price_fixtureMonthly",
+    PMRFP_STRIPE_BILLING_GATEWAY_SECRET: secret, PMRFP_STRIPE_BILLING_GATEWAY_URL: origin };
+  const fetcher = ((url: URL, init: RequestInit) => handleCustomerAuth(new Request(url, init), {
+    MODE: "customer-native", AUTH_ORIGIN: origin, APP_DB: binding, AUTH_DB: binding,
+    GATEWAY_SECRET: "", AUTH_SECRET: "", STRIPE_BILLING_GATEWAY_SECRET: secret,
+    STRIPE_PRICE_TRADE_PRO_MONTHLY: "price_fixtureMonthly",
+  })) as typeof fetch;
+  const send = (id: string, totals: object) => {
+    const body = JSON.stringify({ id, created: 300, type: "checkout.session.completed", livemode: true, data: { object: {
+      mode: "subscription", payment_status: "no_payment_required", subscription: "sub_comp", customer: "cus_comp",
+      metadata: { plan: "pro", organization_id: organizationId, user_id: userId }, ...totals } } });
+    const signature = stripe.webhooks.generateTestHeaderString({ payload: body, secret: signing });
+    return deliverD1Billing(stripe, body, signature, { env, fetcher, live: true });
+  };
+  const comp = { amount_subtotal: 14900, amount_total: 0, total_details: { amount_discount: 14900 } };
+
+  await expect(send("evt_zeroPrice", { amount_subtotal: 0, amount_total: 0, total_details: { amount_discount: 0 } }))
+    .rejects.toThrow("unsupported_paid_checkout");
+  await expect(send("evt_noTotals", {})).rejects.toThrow("unsupported_paid_checkout");
+  await expect(send("evt_trial", comp)).rejects.toThrow("subscription_mismatch");
+  expect((await readCustomerSession(binding, userId)).hasTradeAccess).toBe(false);
+  expect(db.prepare("SELECT count(*) AS n FROM subscriptions").get()).toEqual({ n: 0 });
+
+  subscriptionStatus = "active";
+  expect(await send("evt_comp", comp)).toEqual({ received: true, applied: true, duplicate: false });
+  expect((await send("evt_comp", comp)).duplicate).toBe(true);
+  expect(db.prepare("SELECT tier,status FROM subscriptions").get()).toEqual({ tier: "pro", status: "active" });
+  expect((await readCustomerSession(binding, userId)).hasTradeAccess).toBe(true);
+  expect(sendSubscriptionCheckoutUpdates).toHaveBeenCalledTimes(1);
+});
+
 it("extends Marketplace placement once per paid checkout and rolls back when the receipt fails", async () => {
   db.exec(readFileSync("deploy/vps/stripe-marketplace-state.sql", "utf8"));
   const listingId = "2bdb408d-2bce-4a4d-b0c9-3e15dfcbf061";
