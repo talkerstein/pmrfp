@@ -17,6 +17,7 @@ import { isServiceConfigured } from "@/lib/supabase/config";
 import type { D1Binding } from "@/lib/d1/contracts";
 import { vpsAppDatabase } from "@/lib/d1/http-binding";
 import { publicTenderSource } from "./sources";
+import { repairTenderInsert } from "./title";
 import type { TenderInsert } from "./canadabuys";
 import { diffListing, recordRfpChanges, withoutTitleFlood, type PendingChange } from "@/lib/rfp-detail/changes";
 import { feedNote, recordFeedHealth, type FeedRun } from "@/lib/feeds/health";
@@ -144,6 +145,9 @@ export async function syncPublicSources(
     const fresh: Candidate[] = [];
     for (const candidate of candidates) {
       const { insert: ins, regionSlug } = candidate;
+      // Broken characters and fragment titles are repaired for every source here,
+      // in text only: slug and source_url (how a re-import finds its row) stay as the source made them.
+      repairTenderInsert(ins);
       // A feed can list one tender twice (amendment rows) — a duplicate in
       // the batch would trip the slug unique index and fail the whole insert.
       if (seen.has(ins.source_url)) continue;
@@ -218,6 +222,7 @@ export async function syncPublicSources(
       }
     }
     for (const { insert: ins, categories: slugs, regionSlug } of ready) {
+      repairTenderInsert(ins);
       toInsert.push({ ...ins, region_id: resolveRegion(regionSlug, src.fallbackRegion) });
       categoriesBySource.set(
         ins.source_url,

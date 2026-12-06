@@ -154,7 +154,7 @@ export async function GET(request: Request) {
   const rfps: DigestRfp[] = rows.map((r) => ({
     id: r.id,
     slug: r.slug,
-    title: displayTitle(r.title, r.source_type).title,
+    title: displayTitle(r.title, r.source_type, { summary: r.summary }).title,
     deadline: r.deadline,
     regionId: r.region_id,
     regionName: r.region_id ? regionName.get(r.region_id) ?? null : null,

@@ -11,6 +11,7 @@ import { listAllRfpsCached } from "@/lib/data/trade-city";
 import { daysUntil, isPastContract } from "@/lib/data/fomo";
 import { rfpMarket } from "@/lib/visitor-geo";
 import { publicTenderSource } from "@/lib/tenders/sources";
+import { isBadTenderTitle } from "@/lib/tenders/bad-title";
 import { signUpHrefForPlan } from "@/lib/billing/plan-intent";
 import { FOUNDING, FOUNDING_LOW_SPOTS, FOUNDING_PATH, foundingScarcity, spotsLeft } from "@/lib/founding/config";
 import { cachedLifetimeCount } from "@/lib/founding/server";
@@ -52,7 +53,9 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 /** Three real open tenders from the busiest trade in one country, for the email preview. */
 function previewItems(rfps: RfpListItem[], country: "CA" | "US"): { items: RfpListItem[]; trade: string } | null {
   const openCa = rfps.filter(
-    (r) => r.status === "open" && !isPastContract(r) && rfpMarket(r) === country && (daysUntil(r.deadline) ?? 99) >= 3,
+    (r) => r.status === "open" && !isPastContract(r) && rfpMarket(r) === country && (daysUntil(r.deadline) ?? 99) >= 3
+      // A sample email must read well: never a listing whose title is still a fragment.
+      && !isBadTenderTitle(r.title),
   );
   // English notices first: a French SEAO sample is the wrong first impression
   // for most buyers of this page. Fall back to everything if that's all there is.

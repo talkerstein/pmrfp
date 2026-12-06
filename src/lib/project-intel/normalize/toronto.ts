@@ -5,6 +5,7 @@
  * address, datastore row number) never leave this file.
  */
 import { torontoTitle, titleFromDescription } from "@/lib/tenders/toronto";
+import { BAD_TITLE, TITLE_NOISE, labelTitle } from "@/lib/tenders/bad-title";
 import { isPublishableSupplier, parseAmount, tidySupplierName } from "@/lib/data/toronto-awards";
 import type { NormalizedRecord, SourceDefinition, Stage } from "../types";
 import { isDay, sha256, stableStringify } from "../util";
@@ -104,8 +105,6 @@ const TITLE_LEAD_INS: RegExp[] = [
   /^(?:the|this) n?rf[a-z]+ is an? /i,
   /^this n?rf[a-z]+ ?is ?to prospective suppliers to submit bids for (?:the performance of the work,?\s*)?(?:including )?/i,
 ];
-const TITLE_NOISE = /^(?:an? (?:optional|mandatory) (?:information|site|pre-bid) meeting|the (?:optional|mandatory) (?:information|site|pre-bid) meeting|please see|refer to|https?:|if you do not have|it is the intention|notwithstanding|the solicitation is now open|this rf[a-z]+ is intended|suppliers on the current roster)|^\.?\d?\s*to prospective suppliers to submit bids for the performance of the work/i;
-const BAD_TITLE = /invitation by the city$|^please see|^refer to|https?:|contract no\.?$|is seeking bids for$|^offers are invited$|performance of the work$|^to prospective|^(?:the )?following (?:suppliers?|firms?|bidders?)\b/i;
 
 function stripLeadIns(t: string): string {
   for (let pass = 0; pass < 4; pass++) {
@@ -131,10 +130,6 @@ function tidyTitle(t: string): string {
   return t.length > 140 ? `${t.slice(0, 137).trimEnd()}…` : t;
 }
 
-const RFX_LABEL: Record<string, string> = {
-  RFT: "Tender", RFQ: "Quotation request", RFP: "Proposal request", NRFP: "Negotiated proposal request",
-  RFSQ: "Supplier prequalification", RFI: "Request for information", REOI: "Expression of interest", OTP: "City sale",
-};
 
 /** A readable title: the work, then where. Never boilerplate, never a URL. */
 export function intelTitle(description: string, rfx: string, doc: string, division?: string): string {
@@ -159,8 +154,7 @@ export function intelTitle(description: string, rfx: string, doc: string, divisi
     }
     return title.length > 160 ? `${title.slice(0, 157).trimEnd()}…` : title;
   }
-  const label = RFX_LABEL[rfx.toUpperCase()] ?? "Solicitation";
-  return division ? `${label} ${doc} (${division})` : `${label} ${doc}`;
+  return labelTitle(rfx, doc, division);
 }
 
 /* ------------------------------------------------------------ solicitations */
