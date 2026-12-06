@@ -20,12 +20,12 @@ export default async function CheckoutPage({
   searchParams,
   params,
 }: {
-  searchParams: Promise<{ plan?: string; interval?: string }>;
+  searchParams: Promise<{ plan?: string; interval?: string; offer?: string }>;
   params: Promise<object>;
 }) {
   const lang = await setLangFrom(params);
   const sp = await searchParams;
-  const ask = parseCheckoutAsk(sp.plan, sp.interval);
+  const ask = parseCheckoutAsk(sp.plan, sp.interval, sp.offer);
   const session = await getSession().catch(() => null);
 
   const decision = decideCheckout(ask, {

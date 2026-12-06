@@ -1,3 +1,4 @@
+import { FREE_MONTH_OFFER, parseOffer } from "@/lib/billing/free-month";
 import { parsePlanIntent, signUpHrefForPlan, type PlanId, type PlanInterval } from "@/lib/billing/plan-intent";
 
 /**
@@ -25,15 +26,22 @@ export function checkoutPath(plan: PlanId = "pro", interval: PlanInterval = "ann
   return `${CHECKOUT_PATH}?plan=${plan}&interval=${iv}`;
 }
 
+/** The "first month free" checkout link: always Trade Pro, monthly. */
+export const FREE_MONTH_CHECKOUT_PATH = `${CHECKOUT_PATH}?plan=pro&interval=monthly&offer=${FREE_MONTH_OFFER}`;
+
 export interface CheckoutAsk {
   plan: PlanId;
   interval: PlanInterval;
+  /** "First month free" was asked for. Only honoured on Trade Pro monthly, and only if the company qualifies. */
+  offer?: typeof FREE_MONTH_OFFER | null;
 }
 
 /** `?plan=&interval=` -> a valid ask, or null (unknown plans are never guessed). */
-export function parseCheckoutAsk(plan: unknown, interval: unknown): CheckoutAsk | null {
+export function parseCheckoutAsk(plan: unknown, interval: unknown, offer?: unknown): CheckoutAsk | null {
   const i = parsePlanIntent(typeof plan === "string" ? plan : null, typeof interval === "string" ? interval : null);
-  return i ? { plan: i.plan, interval: i.interval } : null;
+  if (!i) return null;
+  const freeMonth = parseOffer(offer) && i.plan === "pro" && i.interval === "monthly";
+  return freeMonth ? { plan: i.plan, interval: i.interval, offer: FREE_MONTH_OFFER } : { plan: i.plan, interval: i.interval };
 }
 
 export interface CheckoutWho {
