@@ -33,6 +33,8 @@ const LIVE_DATA_ROUTES = [
   "reports/contract-winners",
   "vs/[competitor]",
   "for/[vertical]",
+  // Unlisted group page: live tender count, and its trial lines follow trialsOpen().
+  "welcome/ejt",
 ];
 
 /** The route's one page file, in whichever route group holds it. */
