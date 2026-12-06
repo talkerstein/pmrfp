@@ -22,15 +22,20 @@ First-party tracking data is purged after 13 months (weekly `site-tracking-purge
 Recorded by the server unless marked "browser". The browser may only report the events in
 `CLIENT_EVENTS`, so nobody can fake a sign-up or a sale through the `/api/t` beacon.
 
+**The live database refuses unknown event names.** `site_events` on D1 has a CHECK constraint
+(`site_events_event_check`) listing exactly the names below. A new name needs Dev's SQL on live D1
+first; code that sends a name the CHECK refuses makes the whole batched write fail, taking other events
+with it. Order: SQL first, then the code.
+
 | Event | Meaning | Recorded by | Status |
 |---|---|---|---|
 | `signup_viewed` | Sign-up page opened | browser | Live 🟡 |
 | `signup_step` | A sign-up form step completed | browser | Live 🟡 |
-| `signup_started` | Sign-up form submitted and passed checks | server | Not on live. After PR (`claude/live-signup-tracking`) |
-| `signup_completed` | The account exists | server | Not on live. After PR |
-| `email_confirmed` | The emailed link was opened | server | Not on live. After PR if the link step is separate |
+| `signup_started` | Sign-up form submitted and passed checks | server | Not on live. After PR 279 |
+| `signup_completed` | The account exists | server | Not on live. After PR 279 (email sign-ups; Google sign-ups on live still record none) |
+| `email_confirmed` | The emailed link was opened | server | Not on live. After PR 279: on live the account is created by the emailed link, so this fires with `signup_completed` |
 | `onboarding_step` | How far the company form got | server | Not confirmed on live ❓ |
-| `onboarding_completed` | Company set-up saved | server | Not on live. After PR |
+| `onboarding_completed` | Company set-up saved | server | Not on live. After PR 279 (once per account) |
 | `pricing_viewed` | Pricing page opened | browser | Live 🟡 |
 | `upgrade_clicked` | An upgrade button was clicked (prop `placement` says which) | browser | Live 🟡 |
 | `checkout_started` / `checkout_failed` | Stripe Checkout session created / failed | server | Live 🟡 |
@@ -42,8 +47,9 @@ Recorded by the server unless marked "browser". The browser may only report the 
 | `rfp_posted`, `quote_request_posted`, `respond_to_job`, `follow_buyer`, `claim_started`, `claim_verified` | Marketplace actions | server | ❓ on the live path |
 | `sealed_opened`, `award_published` | PMRFP for Towns | server | Not in use |
 
-Saving a tender and joining the free alert box record no event today. The live-signup-tracking PR adds
-them if the database accepts new event names (see that PR for "Needs Dev" notes).
+Saving a tender and joining the free alert box record no event today. They need two new names
+(`rfp_saved`, `alert_signup`): PR 279 carries the SQL for Dev (rebuild `site_events` with the two names
+added to the CHECK), and a small code PR adds the calls after that SQL runs.
 
 ## Other first-party tables
 
@@ -61,9 +67,9 @@ them if the database accepts new event names (see that PR for "Needs Dev" notes)
 
 | Event | Fires when | Notes |
 |---|---|---|
-| `page_view` | Any page | Until the live-signup-tracking PR ships, the /check-email URL includes the user's email address |
+| `page_view` | Any page | Until PR 279 ships, the /check-email URL includes the user's email address |
 | `sign_up` | Sign-up finished | `src/lib/tracking/ga-events.ts` |
-| `onboarding_complete` | Company set-up finished | Fires again when a user re-opens /onboarding (fixed in the same PR) |
+| `onboarding_complete` | Company set-up finished | Fires again when a user re-opens /onboarding (fixed in PR 279) |
 | `begin_checkout` | Checkout opened | `src/components/site-tracker.tsx` |
 | `purchase` | Return from a paid checkout | Sends no value or transaction ID |
 | `generate_lead` | Express-interest form sent | |
@@ -73,12 +79,12 @@ them if the database accepts new event names (see that PR for "Needs Dev" notes)
 | Asked for | What we have |
 |---|---|
 | page_view | `site_page_views` (all visitors) and GA4 `page_view` |
-| registration_started / completed | `signup_started` / `signup_completed` (after PR) |
-| email_verified | `email_confirmed` (after PR, if separate) |
-| onboarding_started / completed | `onboarding_step` / `onboarding_completed` (after PR) |
+| registration_started / completed | `signup_started` / `signup_completed` (after PR 279) |
+| email_verified | `email_confirmed` (after PR 279) |
+| onboarding_started / completed | `onboarding_step` / `onboarding_completed` (after PR 279) |
 | opportunity_viewed | `rfp_views` |
-| opportunity_saved | `rfp_saved` (after PR, if the name is accepted) |
-| alert_created | `alert_signup` (after PR) and `digest_subscribers` rows |
+| opportunity_saved | `rfp_saved` (after Dev's SQL from PR 279, then a small code PR) |
+| alert_created | `digest_subscribers` rows today; `alert_signup` after Dev's SQL and a small code PR |
 | pricing_viewed, upgrade_clicked, checkout_started | Same names, live 🟡 |
 | checkout_completed, subscription_activated | `checkout_completed` (not on live; Stripe is the truth until fixed) |
 | paywall_viewed, premium_feature_viewed | Partly: `missed_bids_card_viewed`; dashboard card events after `claude/honest-matches` |

@@ -5,11 +5,11 @@ not re-checked live), **Founder decision**, **Needs Dev**.
 
 | # | Issue | Effect | Status |
 |---|---|---|---|
-| 1 | Sign-up, confirmation and onboarding events never record on the live server | The founder cannot see where sign-ups drop off | Fix drafted (`claude/live-signup-tracking`) |
-| 2 | /check-email puts the user's email address in the URL | The address reaches analytics, logs and browser history | Fix drafted (same PR) |
-| 3 | Re-opening /onboarding shows a blank form and drops the answers while showing success | Users think they updated their listing; they did not | Fix drafted (same PR) |
+| 1 | Sign-up, confirmation and onboarding events never record on the live server | The founder cannot see where sign-ups drop off | Fix drafted (PR 279) |
+| 2 | /check-email puts the user's email address in the URL | The address reaches analytics, logs and browser history | Fix drafted (PR 279) |
+| 3 | Re-opening /onboarding shows a blank form and drops the answers while showing success | Users think they updated their listing; they did not | Fix drafted (PR 279) |
 | 4 | Dashboard "Matching RFPs" counts every open tender in the country; the feed claims to be matched | A misleading count on the screen that sells Pro | Fix drafted (`claude/honest-matches`) |
-| 5 | Some tender titles show ⍰; some Toronto titles are cut-off fragments | The board looks broken | Fix drafted (`claude/clean-tender-text`) |
+| 5 | Some tender titles show ⍰; some Toronto titles are cut-off fragments | The board looks broken | Fix drafted (PR 278) |
 | 6 | Eight wrong or outdated competitor claims on `/vs/*` | Trust and legal risk | Fix drafted (PR 277) |
 | 7 | Saving a tender returned "That did not save" (Dec 3) | Free users could not save | Fixed and deployed by Dev's team (Dec 4, c44b4ee); needs one retest on a trade account |
 | 8 | A paid checkout has not been proven to turn Pro on under the new server | Could lose the first new customer | Founder decision (CA$2.49 test) |
@@ -20,3 +20,8 @@ not re-checked live), **Founder decision**, **Needs Dev**.
 | 13 | No sales tax line on Stripe Checkout | Possible tax compliance gap | Founder to check with the accountant ❓ |
 | 14 | Marketing promises private property-manager RFPs while the live count read 0 (Dec 5) | Expectation gap | Comparison pages reworded to "property managers can post for free" (PR 277); other pages: open |
 | 15 | GA4 sees about 1 in 5 visitors | GA4 totals mislead | Use first-party numbers |
+| 16 | Home, SEO and comparison copy said CanadaBuys tenders are imported "every morning"; the CanadaBuys feed is off by default and comes only by admin upload | A false claim about coverage | Fix drafted (PR 277, widened to the whole site) |
+| 17 | No Content-Security-Policy header on pmrfp.com (other security headers are present) | Less protection against injected scripts | Open (Dev's team; needs care with analytics and Stripe scripts) |
+| 18 | PR 256 puts its "first month free" offer at the end of the old onboarding path; on the live server onboarding finishes and redirects earlier | As written, the offer never shows on pmrfp.com, so `test it` would show nothing | Open (PR 256 belongs to another session; checked in code Dec 6) |
+| 19 | Live `site_events` accepts only the event names in its CHECK list | Saving a tender and joining the alert box cannot be counted; any new event name must wait for Dev's SQL or it breaks the batch it is sent with | Needs Dev (SQL in PR 279) |
+| 20 | Google sign-ups on the live path record no `signup_completed` | Google sign-ups are missing from the funnel | Open |

@@ -1,0 +1,47 @@
+# Next session: start here
+
+Written December 6, 2026, by the session that ran the "autonomous company" brief.
+
+## Read first
+
+1. The founder's True North page (in his private notes): focus, work in flight, decisions already made.
+2. `DEPLOYMENT_STATUS.md`: which pull requests are open and what each waits on.
+3. `KNOWN_ISSUES.md` and `FOUNDER_ACTIONS.md`.
+
+## Traps that cost time on Dec 6 (do not repeat)
+
+- **The live site runs the native (D1) code paths.** Production has the native account, board and
+  taxonomy switches on (`deploy/vps/canonical-native-auth.compose.yaml`). A change placed only on the old
+  Supabase branch never runs on pmrfp.com. That is why sign-up events were missing, and why PR 256's
+  offer never shows. Test the native branch.
+- **`site_events` refuses unknown event names** (a CHECK constraint on live D1). A new event name needs
+  Dev's SQL first, then the code; otherwise the whole batched analytics write fails.
+- **Database changes go through Dev.** Put the SQL in the pull request; never run it.
+- **The Stripe webhook writer is a separate container.** A site deploy does not update it; billing fixes
+  need Dev to recreate it.
+- **`next dev` rewrites `AGENTS.md`.** Run `git checkout -- AGENTS.md` before committing.
+- **On Windows, 12 `test/d1-api/*capture*` tests fail** locally and pass in CI.
+- **Nothing ships, sends, charges or deletes without the founder's word for that item** (`ship N`,
+  `send`, and so on). A scheduled job is no exception.
+
+## Parked on purpose (do not rebuild without a new decision)
+
+- The autonomous agent system: parked until the Dec 22 test.
+- The supplier ad platform: parked until one trade and province page reaches about 2,000 views in 28 days.
+- Referrals with rewards: not built at 2 customers; rewards need the founder's approval.
+- A/B tests: one test needs about 2,300 visitors; search brings about 300 clicks a month.
+- Price changes: price is not the measured problem.
+
+## Next steps, in order
+
+1. After each `ship N`, check the change on pmrfp.com and mark it Live-verified in
+   `DEPLOYMENT_STATUS.md`:
+   - 277: the `/vs/*` pages and the home page show the corrected claims (English and French).
+   - 278: no ⍰ in board titles; Toronto titles read as whole sentences.
+   - 279: after one real sign-up, `/admin/analytics` shows the four funnel steps at 1 each.
+   - Honest matches: a trade's dashboard count equals its listed matches, each with a reason.
+   - Command center: `/admin/command-center` loads for the admin and refuses everyone else.
+2. After Dev runs the SQL in PR 279: a small code PR that records `rfp_saved` and `alert_signup`.
+3. PR 256 (another session's): move its offer onto the native onboarding path before the founder tests it.
+4. Record `checkout_completed` on the live webhook path (with Dev, for the writer container).
+5. Record `signup_completed` for Google sign-ups on the native path.

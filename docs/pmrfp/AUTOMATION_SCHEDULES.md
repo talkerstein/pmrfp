@@ -55,10 +55,12 @@ they are broken.
 | `indexnow` | daily 13:45 | Pings search engines |
 | `karma`, `link-signals`, `forum-recurring` | daily | Touch public pages or outside services |
 
-## Off-server routines (on the founder's computer, draft-only)
+## Off-server routines (scheduled tasks on the founder's computer)
 
 - `pmrfp-daily-money-loop`, weekdays 8:45 AM Toronto: drafts the day's money actions; sends nothing.
-- The weekly PMRFP specialist brief (see the founder's True North page).
+- `pmrfp-daily-fb-videos`, Sunday to Friday 9:30 AM: Facebook group videos (kept on by the founder, Dec 2).
+- `pmrfp-major-projects-monitor`, Mondays 7:00 AM.
+- The weekly PMRFP specialist brief. The founder's True North page lists the current set.
 
 ## The Dec 6 brief's cadences, mapped
 

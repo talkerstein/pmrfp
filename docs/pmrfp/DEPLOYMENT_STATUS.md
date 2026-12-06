@@ -28,12 +28,15 @@ not update. A billing change is live only after Dev's team recreates that contai
 
 | PR | Branch | What it changes | Status |
 |---|---|---|---|
-| 277 | `claude/vs-accurate-claims` | Corrects 8 competitor claims on `/vs/*` (EN, FR, ES) | Draft PR, reviewed, waits on `ship 277` |
-| pending | `claude/command-center` | `/admin/command-center` for the founder | Being built |
-| pending | `claude/live-signup-tracking` | Live funnel events, onboarding re-open fix, no email in URLs | Being built |
-| pending | `claude/clean-tender-text` | Readable tender titles and descriptions | Being built |
+| 277 | `claude/vs-accurate-claims` | Honest claims: 8 competitor facts corrected on `/vs/*`; home, SEO and partner copy no longer says CanadaBuys arrives every morning or that property-manager RFPs are flowing in (EN, FR, ES) | Draft PR, reviewed, waits on `ship 277` |
+| 278 | `claude/clean-tender-text` | Readable tender titles and descriptions (no ⍰, no cut-off Toronto titles), at import and on display; slugs unchanged | Draft PR, reviewed, waits on `ship 278` |
+| 279 | `claude/live-signup-tracking` | Live funnel events (sign-up submitted, account created, email confirmed, onboarding finished), no repeat onboarding, no email address in check-email links | Draft PR, reviewed, waits on `ship 279`. Its "Needs Dev" SQL is for two later events only and is not needed to ship it |
 | pending | `claude/honest-matches` | True matched tenders on the dashboard, honest upgrade card | Being built |
+| pending | `claude/command-center` | `/admin/command-center` for the founder | Being built |
 | pending | `claude/pmrfp-operating-docs` | These docs | Built |
+
+Merge notes: 279 and 260 both touch `src/lib/d1/customer-staging-session.ts` (different lines). 278 and
+the honest-matches PR both touch tender alert code; whichever ships second may need a small rebase.
 
 Other open PRs not from this session (do not edit them here): 256 (first month free, off by default),
 260 (longer sign-in), 215 (insurance wording).
