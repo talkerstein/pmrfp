@@ -287,3 +287,52 @@ export function isTorontoBuildingAward(award: { category: string; description: s
   }
   return cat === "Construction Services";
 }
+
+/** PMRFP trade slugs a company name says ("Guild Electric" → electrical). General contracting goes last. */
+const NAME_TRADES: [slug: string, pattern: RegExp][] = [
+  ["electrical", /\belectric(al)?\b/i],
+  ["plumbing", /\bplumbing\b/i],
+  ["hvac", /\b(mechanical|heating|hvac|air systems?|refrigeration)\b/i],
+  ["roofing", /\broof(ing|ers?)?\b|\bsheet ?metal\b/i],
+  ["concrete-and-asphalt", /\b(paving|asphalt|concrete|crete|road (construction|services))\b/i],
+  ["masonry", /\bmasonry\b/i],
+  ["painting", /\bpainting\b/i],
+  ["flooring", /\bflooring\b/i],
+  ["glass-and-windows", /\b(glass|glazing|windows?)\b/i],
+  ["fencing", /\bfenc(e|ing)\b/i],
+  ["waterproofing", /\bwaterproofing\b/i],
+  ["restoration", /\brestoration\b/i],
+  ["demolition", /\bdemolition\b/i],
+  ["landscaping", /\b(landscap(e|ing)|tree (service|experts?|care))\b/i],
+  ["cleaning-janitorial", /\b(janitorial|cleaning)\b/i],
+  ["fire-safety", /\bfire (protection|systems?|safety|alarms?)\b|\bsprinklers?\b/i],
+  ["elevator-services", /\belevators?\b/i],
+  ["pest-control", /\bpest\b/i],
+  ["snow-removal", /\bsnow\b/i],
+  ["property-maintenance", /\b(building|property) maintenance\b/i],
+  ["general-contracting", /\b(construction|constructors?|contracting|contractors?|builders?|renovations?)\b/i],
+];
+
+/**
+ * The PMRFP trades (max 3) for a Toronto supplier: what its name says first,
+ * then what its awards name, most frequent first (ties: the more recent
+ * award, as awards come newest first). General contracting only after every
+ * specific trade. [] when neither says. Feeds the supplier page's "email me
+ * bids like this" box, which falls back to every trade in Ontario. Most City
+ * awards before 2023 have no description, hence the name. Pure.
+ */
+export function torontoSupplierTrades(name: string, awards: readonly { category: string; description: string }[]): string[] {
+  const counts = new Map<string, number>();
+  for (const a of awards) {
+    if (!a.description.trim()) continue;
+    const work = { category: categoryOf(a.category) || "Goods and Services", description: a.description };
+    for (const trade of new Set([...torontoAwardTrades(work), ...torontoWorkTrades(work)])) {
+      counts.set(trade, (counts.get(trade) ?? 0) + 1);
+    }
+  }
+  const fromName = NAME_TRADES.filter(([, p]) => p.test(name)).map(([slug]) => slug);
+  const fromAwards = [...counts].sort((x, y) => y[1] - x[1]).map(([trade]) => trade);
+  const all = [...new Set([...fromName, ...fromAwards])];
+  const gc = "general-contracting";
+  return [...all.filter((t) => t !== gc), ...all.filter((t) => t === gc)].slice(0, 3);
+}

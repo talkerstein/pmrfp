@@ -82,7 +82,7 @@ describe('"Email me bids like this" box', () => {
 
   it("its sources are accepted by the sign-up parser (CASL source recorded)", () => {
     const trades = new Set(["snow-removal"]);
-    for (const source of ["bid-alert-rfp", "bid-alert-winner", "bid-alert-insights", "bid-alert-benchmark"]) {
+    for (const source of ["bid-alert-rfp", "bid-alert-winner", "bid-alert-insights", "bid-alert-benchmark", "bid-alert-supplier", "bid-alert-trade"]) {
       const r = parseDigestSignup({ email: "a@b.ca", country: "CA", province: "Ontario", trades: ["snow-removal"], consent: "yes", source }, trades);
       expect(r.ok && r.value.source).toBe(source);
     }
@@ -95,6 +95,9 @@ describe('"Email me bids like this" box', () => {
     expect(src("src/app/[lang]/(v3)/contract-winners/[slug]/page.tsx")).toMatch(/<BidAlertBox source="winner"/);
     expect(src("src/app/[lang]/(v3)/insights/[trade]/[province]/page.tsx")).toMatch(/<BidAlertBox source="insights"/);
     expect(src("src/app/[lang]/(v3)/benchmarks/[trade]/[province]/page.tsx")).toMatch(/<BidAlertBox source="benchmark"/);
+    // Dec 5, 2026: the pages strangers land on from Google most (Toronto suppliers, trade × city).
+    expect(src("src/app/[lang]/(v3)/toronto-contracts/[slug]/page.tsx")).toMatch(/<BidAlertBox source="supplier" province="Ontario"/);
+    expect(src("src/app/[lang]/(marketing)/trades/[category]/[city]/page.tsx")).toMatch(/<BidAlertBox source="trade" province=\{region\.province \?\? region\.name\} trades=\{\[cat\.slug\]\}/);
     const form = src("src/components/growth/bid-alert-form.tsx");
     expect(form).toMatch(/name="consent"[^>]*required/);
     expect(form.match(/type="email"/g)?.length).toBe(1);

@@ -34,6 +34,7 @@ import { getTemplatesForTrade } from "@/lib/seo/rfp-templates";
 import { localizeRfpTemplate } from "@/lib/seo/rfp-templates.fr";
 import { PRICING, SITE } from "@/lib/site";
 import { SponsorSlot } from "@/components/sponsors/sponsor-slot";
+import { BidAlertBox } from "@/components/growth/bid-alert-box";
 import { OpenDataTradeBlocks } from "@/components/public/open-data-blocks";
 import { getLang, getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -544,6 +545,13 @@ export default async function TradeCityPage({
               </div>
             </>
           )}
+        </Container>
+      )}
+
+      {/* Free, one field: the trade and the city's province/state come from the page. Nothing for US-wide pages. */}
+      {hasListings(combo) && (
+        <Container>
+          <BidAlertBox source="trade" province={region.province ?? region.name} trades={[cat.slug]} />
         </Container>
       )}
 

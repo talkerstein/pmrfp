@@ -4,6 +4,8 @@ import { SH2, SimplePage } from "@/components/v3/simple";
 import { TorontoAttribution } from "@/components/public/toronto-attribution";
 import { JsonLd, breadcrumbSchema } from "@/lib/seo/jsonld";
 import { getTorontoSupplier, isTorontoSupplierIndexable } from "@/lib/data/toronto-awards";
+import { torontoSupplierTrades } from "@/lib/tenders/toronto-trades";
+import { BidAlertBox } from "@/components/growth/bid-alert-box";
 import { compactDollars } from "@/lib/data/fomo";
 import { signUpHrefForPlan } from "@/lib/billing/plan-intent";
 import { PRICING } from "@/lib/site";
@@ -179,6 +181,9 @@ export default async function TorontoSupplierPage({ params }: { params: Promise<
             <a href={L(signUpHrefForPlan("pro", "monthly"))} className="lnk">Get alerts with Pro (${PRICING.proMonthly}/mo) →</a>
           </div>
         </div>
+
+        {/* Free, one field: strangers land here from Google looking up a company. */}
+        <BidAlertBox source="supplier" province="Ontario" trades={torontoSupplierTrades(s.name, s.awards)} />
 
         <div className="s-block" data-panel="claim">
           <h2>Is this your company?</h2>
