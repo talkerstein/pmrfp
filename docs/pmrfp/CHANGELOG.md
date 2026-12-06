@@ -11,7 +11,7 @@ releases live in the founder's True North page; this file starts with the Dec 6 
 - PR 278, live Dec 6, 1:02 PM: tender titles and descriptions cleaned at import and on display (no ⍰
   characters, no cut-off Toronto titles). Page addresses unchanged. Regression found the same hour: an
   awarded Toronto contract showed our own award line as its title.
-- Draft PR 283: fixes that regression. An award's status line is never a title, a junk title keeps its
+- PR 283, live Dec 6, 5:01 PM: fixes that regression. An award's status line is never a title, a junk title keeps its
   own heading, a Toronto award with nothing better shows its notice label, and our own title clean-ups
   are no longer logged as changes to the listing.
 - PR 279, live Dec 6, 12:17 PM: the live server records sign-up submitted, account created, email confirmed and
