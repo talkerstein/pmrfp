@@ -77,11 +77,11 @@ export const COMPETITORS: Competitor[] = [
       "Its public pricing page lists no private property-manager RFPs or company directory",
     ],
     angle:
-      "MERX sells the whole Canadian tender feed. If you only bid on building and property work, PMRFP puts the tenders that matter — CanadaBuys, City of Toronto, Quebec's SEAO and Yukon — next to private RFPs from property managers, with daily alerts for $249 a year.",
+      "MERX sells the whole Canadian tender feed. If you only bid on building and property work, PMRFP puts the tenders that matter — CanadaBuys, City of Toronto, Quebec's SEAO and Yukon — in one place, where property managers can also post private RFPs for free, with daily alerts for $249 a year.",
     rows: [
       { feature: "Price", pmrfp: `${PRICE}, or $29/mo`, them: "Free Basic; Premium $50 to $167/mo billed annually ($600 to $2,004/yr)" },
       { feature: "Public tenders", pmrfp: "CanadaBuys, City of Toronto, Quebec SEAO, Yukon", them: "Federal, provincial, municipal, MASH — every sector" },
-      { feature: "Private property-manager RFPs", pmrfp: "Yes", them: "Not listed on its public pricing page" },
+      { feature: "Private property-manager RFPs", pmrfp: "Yes, property managers post for free", them: "Not listed on its public pricing page" },
       { feature: "Filtered to building & property trades", pmrfp: "Yes", them: "You filter by category" },
       { feature: "Who won past contracts, and for how much", pmrfp: "Yes — free", them: "Award notices, where the buyer posts them" },
       { feature: "Company profile in a public directory", pmrfp: "Yes", them: "Not listed on its public pricing page" },
@@ -91,9 +91,9 @@ export const COMPETITORS: Competitor[] = [
       { q: "How much does MERX cost?", a: "On MERX's pricing page (checked September 24, 2026), Basic is free and Premium is sold by coverage, billed annually: Local (one province) $50 a month, Regional $100 a month, National $167 a month. That's $600, $1,200 or $2,004 a year, in CAD before tax. MERX says annual billing saves 50% over paying monthly. PMRFP Trade Pro is $249 CAD a year, or $29 a month." },
       { q: "How much is MERX for Ontario?", a: "Ontario on its own is the Premium Local plan: $50 a month billed annually, $600 a year before tax (checked September 24, 2026). MERX's private construction leads are a separate subscription; the Ontario plan is $113.17 a month, billed annually." },
       { q: "Is MERX free?", a: "MERX's free Basic account gives access to solicitations from participating member agencies. Unlimited document downloads and electronic bid submission are part of Premium (its pricing page, checked December 6, 2026)." },
-      { q: "Is there a cheaper alternative to MERX?", a: "If you only bid on building, maintenance and property work, yes. PMRFP collects public tenders from CanadaBuys, the City of Toronto, Quebec's SEAO and Yukon, adds private RFPs from property managers, and emails you the day a match posts — $249 CAD a year. If you bid across every sector and province, MERX's wider coverage is worth its price." },
+      { q: "Is there a cheaper alternative to MERX?", a: "If you only bid on building, maintenance and property work, yes. PMRFP collects public tenders from CanadaBuys, the City of Toronto, Quebec's SEAO and Yukon, lets property managers post private RFPs for free, and emails you the day a match posts — $249 CAD a year. If you bid across every sector and province, MERX's wider coverage is worth its price." },
       { q: "Does PMRFP have government tenders?", a: "Yes. Every morning PMRFP imports open building and property tenders from CanadaBuys, the City of Toronto, Quebec's SEAO and the Government of Yukon, under their open-data licences. You still submit your bid on the issuer's own portal." },
-      { q: "Can I use both?", a: "Many trades do. MERX for the broadest public-sector coverage, PMRFP for property-manager RFPs, filtered building tenders, past contract winners and a directory profile that gets you found." },
+      { q: "Can I use both?", a: "Many trades do. MERX for the broadest public-sector coverage, PMRFP for private RFPs that property managers can post for free, filtered building tenders, past contract winners and a directory profile that gets you found." },
     ],
   },
   {
@@ -144,15 +144,15 @@ export const COMPETITORS: Competitor[] = [
       "No private commercial real-estate angle",
     ],
     angle:
-      "BidNet is a US-first government-tender tool. PMRFP is Canadian: building and property tenders from CanadaBuys, Toronto, Quebec and Yukon, plus private RFPs from property managers who never post on government portals.",
+      "BidNet is a US-first government-tender tool. PMRFP is Canadian: building and property tenders from CanadaBuys, Toronto, Quebec and Yukon, plus a place for property managers, who never post on government portals, to post private RFPs for free.",
     rows: [
       { feature: "Annual price", pmrfp: PRICE, them: "US$599 to US$1,999/yr for US states; no public Canada plan" },
-      { feature: "Focus", pmrfp: "Canadian building & property work — public tenders + private RFPs", them: "Government tenders" },
+      { feature: "Focus", pmrfp: "Canadian building & property work — public tenders, plus private RFPs that property managers can post", them: "Government tenders" },
       { feature: "Vendor directory", pmrfp: "Yes, free profile", them: "Paid Advertising Profile, US$249/yr" },
       { feature: "Canada-native", pmrfp: "Yes", them: "US-primary" },
     ],
     faqs: [
-      { q: "Does PMRFP have government tenders?", a: "Yes, for building and property work: PMRFP imports open tenders from CanadaBuys, the City of Toronto, Quebec's SEAO and Yukon every morning, next to private RFPs from property managers. BidNet covers far more US agencies." },
+      { q: "Does PMRFP have government tenders?", a: "Yes, for building and property work: PMRFP imports open tenders from CanadaBuys, the City of Toronto, Quebec's SEAO and Yukon every morning, where property managers can also post private RFPs for free. BidNet covers far more US agencies." },
     ],
   },
   {
@@ -171,7 +171,7 @@ export const COMPETITORS: Competitor[] = [
       "Limited private-sector listings",
     ],
     angle:
-      "Biddingo serves the public sector. PMRFP serves the private commercial real-estate market, with RFPs from property managers and a free directory profile for your company.",
+      "Biddingo serves the public sector. PMRFP serves the private commercial real-estate market: property managers can post private RFPs for free, and your company gets a free directory profile.",
     rows: [
       { feature: "Annual price", pmrfp: PRICE, them: "$250/yr, or $30 per bid plus document charges" },
       { feature: "Focus", pmrfp: "Private commercial property", them: "MASH / public sector" },
@@ -179,7 +179,7 @@ export const COMPETITORS: Competitor[] = [
       { feature: "Canada-native", pmrfp: "Yes", them: "Yes" },
     ],
     faqs: [
-      { q: "How does PMRFP compare with Biddingo on price?", a: "They cost about the same. Biddingo's pricing page (checked December 6, 2026) lists an annual subscription at $250 a year, without naming a currency, or $30 per bid plus document charges. PMRFP Trade Pro is $249 CAD a year. The difference is focus: PMRFP adds private RFPs from property managers, free public contract-award history and a free directory profile, while Biddingo is built around public-sector bids." },
+      { q: "How does PMRFP compare with Biddingo on price?", a: "They cost about the same. Biddingo's pricing page (checked December 6, 2026) lists an annual subscription at $250 a year, without naming a currency, or $30 per bid plus document charges. PMRFP Trade Pro is $249 CAD a year. The difference is focus: PMRFP also lets property managers post private RFPs for free, and offers free public contract-award history and a free directory profile, while Biddingo is built around public-sector bids." },
     ],
   },
   {
@@ -216,7 +216,7 @@ export const COMPETITORS: Competitor[] = [
       "Interface in English on every page checked in October 2026; PMRFP runs in English, French and Spanish",
     ],
     angle:
-      "ConstructConnect is a broad construction information service: a big tender list, a planning-stage pipeline and a directory. PMRFP is narrower: building and property tenders from public buyers, property-manager RFPs, award history and price bands for your trade, with public prices. Both cover new work, alterations and maintenance. As of October 2026.",
+      "ConstructConnect is a broad construction information service: a big tender list, a planning-stage pipeline and a directory. PMRFP is narrower: building and property tenders from public buyers, free posting of property-manager RFPs, award history and price bands for your trade, with public prices. Both cover new work, alterations and maintenance. As of October 2026.",
     rows: [
       { feature: "Price", pmrfp: "Trade Pro $29 CAD/month or $249 CAD/yr; public tenders free to browse", them: "Canada: no public price (sales form). U.S.: from US$129/month per market" },
       { feature: "Public-sector tenders", pmrfp: "Free to browse", them: "Free to browse" },
@@ -325,10 +325,10 @@ export const COMPETITORS: Competitor[] = [
       "Per-lead model resented by many trades",
     ],
     angle:
-      "Angi sends you the same shared lead that went to four other contractors. PMRFP connects you to property managers issuing real commercial RFPs — you compete on merit and fit, not who calls back fastest.",
+      "Angi sends you the same shared lead that went to four other contractors. PMRFP lets property managers post commercial RFPs that you answer directly — you compete on merit and fit, not who calls back fastest.",
     rows: [
       { feature: "Annual price", pmrfp: PRICE, them: "Per-lead, variable" },
-      { feature: "Leads", pmrfp: "Express interest on real RFPs", them: "Shared leads" },
+      { feature: "Leads", pmrfp: "Express interest on RFPs that property managers post", them: "Shared leads" },
       { feature: "Market", pmrfp: "Commercial property", them: "Residential" },
       { feature: "Canada-native", pmrfp: "Yes", them: "US-primary" },
     ],
@@ -377,15 +377,15 @@ export const COMPETITORS: Competitor[] = [
       "Priced by quote only; no public price",
     ],
     angle:
-      "BuildingConnected connects subs to jobs through GC invitations and a Plan Room of GC-posted jobs. PMRFP lets you list your company in a public directory and respond to open RFPs from property managers.",
+      "BuildingConnected connects subs to jobs through GC invitations and a Plan Room of GC-posted jobs. PMRFP lets you list your company in a public directory and respond when property managers post private RFPs.",
     rows: [
       { feature: "Annual price", pmrfp: PRICE, them: "Quote only" },
-      { feature: "Lead model", pmrfp: "Proactive — open RFPs", them: "GC invitations, plus a Plan Room of GC-posted jobs" },
+      { feature: "Lead model", pmrfp: "Proactive — respond to RFPs that property managers post", them: "GC invitations, plus a Plan Room of GC-posted jobs" },
       { feature: "Canada coverage", pmrfp: "Canada-first", them: "US-primary" },
       { feature: "Vendor directory", pmrfp: "Yes", them: "Builders Network profiles" },
     ],
     faqs: [
-      { q: "Do I have to be invited to use PMRFP?", a: "No. You list your company and can express interest in any open RFP that fits — no invitation required." },
+      { q: "Do I have to be invited to use PMRFP?", a: "No. You list your company and can express interest in any RFP that fits once a property manager posts one — no invitation required." },
     ],
   },
   {

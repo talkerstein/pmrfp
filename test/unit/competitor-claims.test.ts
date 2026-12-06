@@ -40,6 +40,11 @@ describe("competitor claims (checked 2026-12-06)", () => {
     expect(t).not.toMatch(/invitation-only|Sur invitation seulement|Solo por invitaci/i);
   });
 
+  it.each(LANGS)("does not imply a supply of property-manager RFPs (%s)", (lang) => {
+    const all = JSON.stringify(competitorsFor(lang));
+    expect(all).not.toMatch(/open RFPs from property managers|RFP abiertas de administradores|appels d'offres ouverts des gestionnaires|real RFPs|RFP reales|vrais appels d'offres|RFP comerciales reales/i);
+  });
+
   it.each(LANGS)("no 'no vendor directory' claim about BidNet or Biddingo (%s)", (lang) => {
     for (const slug of ["bidnet-direct", "biddingo"]) {
       const c = competitorsFor(lang).find((x) => x.slug === slug)!;

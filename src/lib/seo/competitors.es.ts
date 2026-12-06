@@ -43,11 +43,11 @@ export const COMPETITORS_ES: Record<string, CompetitorCopy> = {
       "Su página pública de precios no menciona RFP privadas de administradores de propiedades ni un directorio de empresas",
     ],
     angle:
-      "MERX vende todo el flujo de licitaciones de Canadá. Si solo presenta ofertas para trabajos de edificios y propiedades, PMRFP reúne las licitaciones que importan (CanadaBuys, la Ciudad de Toronto, el SEAO de Quebec y Yukon) junto con las RFP privadas de administradores de propiedades, con alertas diarias por $249 al año.",
+      "MERX vende todo el flujo de licitaciones de Canadá. Si solo presenta ofertas para trabajos de edificios y propiedades, PMRFP reúne las licitaciones que importan (CanadaBuys, la Ciudad de Toronto, el SEAO de Quebec y Yukon) en un solo lugar, donde los administradores de propiedades también pueden publicar RFP privadas gratis, con alertas diarias por $249 al año.",
     rows: [
       { feature: "Precio", pmrfp: `${PRICE}, o $29 al mes`, them: "Basic gratis; Premium de $50 a $167 al mes con facturación anual ($600 a $2,004 al año)" },
       { feature: "Licitaciones públicas", pmrfp: "CanadaBuys, Ciudad de Toronto, SEAO de Quebec, Yukon", them: "Federales, provinciales, municipales, MASH: todos los sectores" },
-      { feature: "RFP privadas de administradores de propiedades", pmrfp: "Sí", them: "No se menciona en su página pública de precios" },
+      { feature: "RFP privadas de administradores de propiedades", pmrfp: "Sí, los administradores publican gratis", them: "No se menciona en su página pública de precios" },
       { feature: "Filtrado para oficios de edificios y propiedades", pmrfp: "Sí", them: "Usted filtra por categoría" },
       { feature: "Quién ganó los contratos anteriores, y por cuánto", pmrfp: "Sí, gratis", them: "Avisos de adjudicación, cuando el comprador los publica" },
       { feature: "Perfil de empresa en un directorio público", pmrfp: "Sí", them: "No se menciona en su página pública de precios" },
@@ -57,9 +57,9 @@ export const COMPETITORS_ES: Record<string, CompetitorCopy> = {
       { q: "¿Cuánto cuesta MERX?", a: "Según la página de precios de MERX (consultada el 24 de septiembre de 2026), Basic es gratis y Premium se vende según la cobertura, con facturación anual: Local (una provincia) $50 al mes, Regional $100 al mes, National $167 al mes. Eso equivale a $600, $1,200 o $2,004 al año, en CAD antes de impuestos. MERX indica que la facturación anual ahorra un 50% frente al pago mensual. PMRFP Trade Pro cuesta $249 CAD al año, o $29 al mes." },
       { q: "¿Cuánto cuesta MERX para Ontario?", a: "Ontario por sí solo corresponde al plan Premium Local: $50 al mes con facturación anual, $600 al año antes de impuestos (consultado el 24 de septiembre de 2026). Las oportunidades de construcción privada de MERX son una suscripción aparte; el plan de Ontario cuesta $113.17 al mes, con facturación anual." },
       { q: "¿MERX es gratis?", a: "La cuenta Basic gratuita de MERX da acceso a las solicitudes de las agencias miembros participantes. La descarga ilimitada de documentos y la presentación electrónica de ofertas forman parte de Premium (su página de precios, consultada el 6 de diciembre de 2026)." },
-      { q: "¿Hay una alternativa más económica que MERX?", a: "Si solo presenta ofertas para trabajos de edificios, mantenimiento y propiedades, sí. PMRFP reúne licitaciones públicas de CanadaBuys, la Ciudad de Toronto, el SEAO de Quebec y Yukon, agrega RFP privadas de administradores de propiedades y le envía un correo el mismo día en que se publica una que le corresponde, por $249 CAD al año. Si presenta ofertas en todos los sectores y provincias, la cobertura más amplia de MERX vale lo que cuesta." },
+      { q: "¿Hay una alternativa más económica que MERX?", a: "Si solo presenta ofertas para trabajos de edificios, mantenimiento y propiedades, sí. PMRFP reúne licitaciones públicas de CanadaBuys, la Ciudad de Toronto, el SEAO de Quebec y Yukon, permite a los administradores de propiedades publicar RFP privadas gratis y le envía un correo el mismo día en que se publica una que le corresponde, por $249 CAD al año. Si presenta ofertas en todos los sectores y provincias, la cobertura más amplia de MERX vale lo que cuesta." },
       { q: "¿PMRFP tiene licitaciones gubernamentales?", a: "Sí. Cada mañana PMRFP importa las licitaciones abiertas de edificios y propiedades de CanadaBuys, la Ciudad de Toronto, el SEAO de Quebec y el Gobierno de Yukon, bajo sus licencias de datos abiertos. Usted sigue presentando su oferta en el portal del propio emisor." },
-      { q: "¿Puedo usar ambos?", a: "Muchos contratistas lo hacen. MERX para la cobertura más amplia del sector público; PMRFP para las RFP de administradores de propiedades, las licitaciones de edificios filtradas, los adjudicatarios de contratos anteriores y un perfil en el directorio que hace que lo encuentren." },
+      { q: "¿Puedo usar ambos?", a: "Muchos contratistas lo hacen. MERX para la cobertura más amplia del sector público; PMRFP para las RFP privadas que los administradores de propiedades pueden publicar gratis, las licitaciones de edificios filtradas, los adjudicatarios de contratos anteriores y un perfil en el directorio que hace que lo encuentren." },
     ],
   },
   vendorpm: {
@@ -107,15 +107,15 @@ export const COMPETITORS_ES: Record<string, CompetitorCopy> = {
       "Sin enfoque en propiedades comerciales privadas",
     ],
     angle:
-      "BidNet es una herramienta de licitaciones gubernamentales pensada primero para EE. UU. PMRFP es canadiense: licitaciones de edificios y propiedades de CanadaBuys, Toronto, Quebec y Yukon, más RFP privadas de administradores de propiedades que nunca publican en portales gubernamentales.",
+      "BidNet es una herramienta de licitaciones gubernamentales pensada primero para EE. UU. PMRFP es canadiense: licitaciones de edificios y propiedades de CanadaBuys, Toronto, Quebec y Yukon, y un lugar donde los administradores de propiedades, que nunca publican en portales gubernamentales, pueden publicar RFP privadas gratis.",
     rows: [
       { feature: "Precio anual", pmrfp: PRICE, them: "US$599 a US$1,999 al año para estados de EE. UU.; sin plan público para Canadá" },
-      { feature: "Enfoque", pmrfp: "Trabajos de edificios y propiedades en Canadá: licitaciones públicas + RFP privadas", them: "Licitaciones gubernamentales" },
+      { feature: "Enfoque", pmrfp: "Trabajos de edificios y propiedades en Canadá: licitaciones públicas, más las RFP privadas que los administradores pueden publicar", them: "Licitaciones gubernamentales" },
       { feature: "Directorio de proveedores", pmrfp: "Sí, perfil gratuito", them: "Advertising Profile de pago, US$249 al año" },
       { feature: "Nativo de Canadá", pmrfp: "Sí", them: "Principalmente EE. UU." },
     ],
     faqs: [
-      { q: "¿PMRFP tiene licitaciones gubernamentales?", a: "Sí, para trabajos de edificios y propiedades: cada mañana PMRFP importa licitaciones abiertas de CanadaBuys, la Ciudad de Toronto, el SEAO de Quebec y Yukon, junto con RFP privadas de administradores de propiedades. BidNet cubre muchos más organismos de EE. UU." },
+      { q: "¿PMRFP tiene licitaciones gubernamentales?", a: "Sí, para trabajos de edificios y propiedades: cada mañana PMRFP importa licitaciones abiertas de CanadaBuys, la Ciudad de Toronto, el SEAO de Quebec y Yukon, y donde los administradores de propiedades también pueden publicar RFP privadas gratis. BidNet cubre muchos más organismos de EE. UU." },
     ],
   },
   biddingo: {
@@ -132,7 +132,7 @@ export const COMPETITORS_ES: Record<string, CompetitorCopy> = {
       "Pocas oportunidades del sector privado",
     ],
     angle:
-      "Biddingo atiende al sector público. PMRFP atiende al mercado privado de propiedades comerciales, con RFP de administradores de propiedades y un perfil gratuito en el directorio para su empresa.",
+      "Biddingo atiende al sector público. PMRFP atiende al mercado privado de propiedades comerciales: los administradores de propiedades pueden publicar RFP privadas gratis, y su empresa obtiene un perfil gratuito en el directorio.",
     rows: [
       { feature: "Precio anual", pmrfp: PRICE, them: "$250 al año, o $30 por licitación más cargos por documentos" },
       { feature: "Enfoque", pmrfp: "Propiedades comerciales privadas", them: "MASH / sector público" },
@@ -140,7 +140,7 @@ export const COMPETITORS_ES: Record<string, CompetitorCopy> = {
       { feature: "Nativo de Canadá", pmrfp: "Sí", them: "Sí" },
     ],
     faqs: [
-      { q: "¿Cómo se compara PMRFP con Biddingo en precio?", a: "Cuestan más o menos lo mismo. La página de precios de Biddingo (consultada el 6 de diciembre de 2026) indica una suscripción anual de $250 al año, sin indicar la moneda, o $30 por licitación más cargos por documentos. PMRFP Trade Pro cuesta $249 CAD al año. La diferencia es el enfoque: PMRFP agrega RFP privadas de administradores de propiedades, el historial público de contratos adjudicados (gratis) y un perfil gratuito en el directorio, mientras que Biddingo está pensado en torno a las licitaciones del sector público." },
+      { q: "¿Cómo se compara PMRFP con Biddingo en precio?", a: "Cuestan más o menos lo mismo. La página de precios de Biddingo (consultada el 6 de diciembre de 2026) indica una suscripción anual de $250 al año, sin indicar la moneda, o $30 por licitación más cargos por documentos. PMRFP Trade Pro cuesta $249 CAD al año. La diferencia es el enfoque: PMRFP también permite a los administradores de propiedades publicar RFP privadas gratis, y ofrece el historial público de contratos adjudicados (gratis) y un perfil gratuito en el directorio, mientras que Biddingo está pensado en torno a las licitaciones del sector público." },
     ],
   },
   constructconnect: {
@@ -174,7 +174,7 @@ export const COMPETITORS_ES: Record<string, CompetitorCopy> = {
       "Interfaz en inglés en cada página revisada en octubre de 2026; PMRFP funciona en inglés, francés y español",
     ],
     angle:
-      "ConstructConnect es un servicio amplio de información de construcción: una gran lista de licitaciones, un pipeline de proyectos en planificación y un directorio. PMRFP es más acotado: licitaciones de edificios y propiedades de compradores públicos, solicitudes de propuestas de administradores de propiedades, historial de adjudicaciones y rangos de precios para su oficio, con precios públicos. Ambos cubren obra nueva, alteraciones y mantenimiento. A octubre de 2026.",
+      "ConstructConnect es un servicio amplio de información de construcción: una gran lista de licitaciones, un pipeline de proyectos en planificación y un directorio. PMRFP es más acotado: licitaciones de edificios y propiedades de compradores públicos, publicación gratuita de solicitudes de propuestas de administradores de propiedades, historial de adjudicaciones y rangos de precios para su oficio, con precios públicos. Ambos cubren obra nueva, alteraciones y mantenimiento. A octubre de 2026.",
     rows: [
       { feature: "Precio", pmrfp: "Trade Pro $29 CAD al mes o $249 CAD al año; licitaciones públicas gratis", them: "Canadá: sin precio público (formulario de ventas). EE. UU.: desde US$129 al mes por mercado" },
       { feature: "Licitaciones del sector público", pmrfp: "Gratis para ver", them: "Gratis para ver" },
@@ -279,10 +279,10 @@ export const COMPETITORS_ES: Record<string, CompetitorCopy> = {
       "Modelo de pago por cliente potencial que molesta a muchos contratistas",
     ],
     angle:
-      "Angi le envía el mismo cliente potencial compartido que recibieron otros cuatro contratistas. PMRFP lo conecta con administradores de propiedades que emiten RFP comerciales reales: usted compite por mérito y adecuación, no por quién devuelve la llamada más rápido.",
+      "Angi le envía el mismo cliente potencial compartido que recibieron otros cuatro contratistas. PMRFP permite a los administradores de propiedades publicar RFP comerciales que usted responde directamente: usted compite por mérito y adecuación, no por quién devuelve la llamada más rápido.",
     rows: [
       { feature: "Precio anual", pmrfp: PRICE, them: "Por cliente potencial, variable" },
-      { feature: "Oportunidades", pmrfp: "Expresar interés en RFP reales", them: "Clientes potenciales compartidos" },
+      { feature: "Oportunidades", pmrfp: "Expresar interés en las RFP que publican los administradores", them: "Clientes potenciales compartidos" },
       { feature: "Mercado", pmrfp: "Propiedades comerciales", them: "Residencial" },
       { feature: "Nativo de Canadá", pmrfp: "Sí", them: "Principalmente EE. UU." },
     ],
@@ -329,15 +329,15 @@ export const COMPETITORS_ES: Record<string, CompetitorCopy> = {
       "Se vende solo por cotización; sin precio público",
     ],
     angle:
-      "BuildingConnected conecta a los subcontratistas con trabajos mediante invitaciones de los contratistas generales y una Plan Room de trabajos que ellos publican. PMRFP le permite registrar su empresa en un directorio público y responder a RFP abiertas de administradores de propiedades.",
+      "BuildingConnected conecta a los subcontratistas con trabajos mediante invitaciones de los contratistas generales y una Plan Room de trabajos que ellos publican. PMRFP le permite registrar su empresa en un directorio público y responder cuando los administradores de propiedades publiquen RFP privadas.",
     rows: [
       { feature: "Precio anual", pmrfp: PRICE, them: "Solo por cotización" },
-      { feature: "Modelo de oportunidades", pmrfp: "Proactivo: RFP abiertas", them: "Invitaciones de contratistas generales, más una Plan Room de trabajos que ellos publican" },
+      { feature: "Modelo de oportunidades", pmrfp: "Proactivo: usted responde a las RFP que publican los administradores", them: "Invitaciones de contratistas generales, más una Plan Room de trabajos que ellos publican" },
       { feature: "Cobertura en Canadá", pmrfp: "Canadá primero", them: "Principalmente EE. UU." },
       { feature: "Directorio de proveedores", pmrfp: "Sí", them: "Perfiles del Builders Network" },
     ],
     faqs: [
-      { q: "¿Necesito una invitación para usar PMRFP?", a: "No. Usted registra su empresa y puede expresar interés en cualquier RFP abierta que le convenga, sin necesidad de invitación." },
+      { q: "¿Necesito una invitación para usar PMRFP?", a: "No. Usted registra su empresa y puede expresar interés en cualquier RFP que le convenga cuando un administrador de propiedades publique una, sin necesidad de invitación." },
     ],
   },
   "status-quo": {
