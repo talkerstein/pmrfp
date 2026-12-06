@@ -1,0 +1,44 @@
+# Deployment status
+
+Updated December 6, 2026.
+
+## Status words (used in every PMRFP report)
+
+| Word | Means |
+|---|---|
+| Built | Code exists on a branch. Nobody outside can see it. |
+| Draft PR | A pull request is open for review. Not on the site. |
+| Merged | On `master`. A deploy starts automatically. |
+| Deployed | The master deploy finished on the VPS. |
+| Live-verified | Someone checked the behaviour on pmrfp.com itself. |
+| Off | Deployed but switched off by a setting or a stopped timer. |
+| Mocked | Works only with sample data or test doubles. Never call this live. |
+
+Billing code is a special case: the Stripe webhook runs in a separate container that a site deploy does
+not update. A billing change is live only after Dev's team recreates that container.
+
+## How a change reaches the site
+
+1. A builder opens a draft PR (tests, typecheck and lint pass locally).
+2. The founder says `ship N` for that PR.
+3. The PR is merged to `master`; GitHub Actions runs the full test suite, builds, and deploys to the VPS.
+4. Someone checks the change on pmrfp.com and marks it Live-verified.
+
+## December 6 pull requests
+
+| PR | Branch | What it changes | Status |
+|---|---|---|---|
+| 277 | `claude/vs-accurate-claims` | Honest claims: 8 competitor facts corrected on `/vs/*`; home, SEO and partner copy no longer says CanadaBuys arrives every morning or that property-manager RFPs are flowing in (EN, FR, ES) | Live-verified: merged Dec 6, 11:27 AM on `ship 277` (3c9ae44), deployed 11:34 AM (run 47673156152); checked on pmrfp.com: `/vs/merx` in English and French, `/ontario` |
+| 278 | `claude/clean-tender-text` | Readable tender titles and descriptions (no ⍰, no cut-off Toronto titles), at import and on display; slugs unchanged | Draft PR, reviewed, waits on `ship 278` |
+| 279 | `claude/live-signup-tracking` | Live funnel events (sign-up submitted, account created, email confirmed, onboarding finished; a Google sign-up counts once, when its role is saved), no repeat onboarding, no email address in check-email links | Draft PR, reviewed, waits on `ship 279`. Its "Needs Dev" SQL is for two later events only and is not needed to ship it |
+| 281 | `claude/honest-matches` | Dashboard tile and feed show the tenders that really match the company (the alert email's rule), with reasons; one Trade Pro card for free trades with the real count and price | Draft PR, reviewed, waits on `ship 281` |
+| 282 | `claude/command-center` | `/admin/command-center` for the founder: money (with Stripe's own figures beside it), this week against last week, where sign-ups drop off, what is broken, what needs the founder, the biggest constraint, each automation's last recorded run, a revenue calculator (assumptions, never revenue) and estimated costs. Admins only; "not recorded yet" where data is missing | Draft PR, reviewed, waits on `ship 282`. Its 5 "Needs Dev" items make some numbers more exact; none is needed to ship it |
+| 280 | `claude/pmrfp-operating-docs` | These docs | Draft PR, waits on `ship 280` |
+
+Merge notes: on a scratch copy of master (6a0b832), all six merge cleanly in the suggested order (277, 279,
+278, 281, 282, 280), and 215, 256 and 260 merge cleanly on top (checked Dec 6, with 279 at 546b31e).
+279 and 260 both touch `src/lib/d1/customer-staging-session.ts` (different lines). 278 and 281 both touch
+tender alert code; if either changes again, whichever ships second may need a small rebase.
+
+Other open PRs not from this session (do not edit them here): 256 (first month free, off by default),
+260 (longer sign-in), 215 (insurance wording).
