@@ -26,6 +26,15 @@ const LIVE_DATA_ROUTES = [
   "trades/[category]/[city]",
   // Showed "0 awarded contracts" on production Dec 4, 2026 (empty build copy).
   "reports/public-building-contracts",
+  // Empty build copies on production Dec 6, 2026: the monthly index said no
+  // month had a report while /2026-11 had 188 winners; /vs/merx and
+  // /vs/biddingo lost their "open on PMRFP right now" tenders; /for/builders
+  // and the other buyer pages lost their member showcase.
+  "reports/contract-winners",
+  "vs/[competitor]",
+  "for/[vertical]",
+  // Unlisted group page: live tender count, and its trial lines follow trialsOpen().
+  "welcome/ejt",
 ];
 
 /** The route's one page file, in whichever route group holds it. */

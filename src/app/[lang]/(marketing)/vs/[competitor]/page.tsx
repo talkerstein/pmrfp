@@ -13,7 +13,6 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { JsonLd, breadcrumbSchema, faqSchema } from "@/lib/seo/jsonld";
-import { COMPETITORS } from "@/lib/seo/competitors";
 import { competitorNameOf, getCompetitorFor } from "@/lib/seo/competitors.fr";
 import { PRICING, SITE } from "@/lib/site";
 import { listRfps } from "@/lib/data/rfps";
@@ -30,11 +29,10 @@ function cap(s: string, lang: Locale): string {
   return lang === "en" ? s : s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-export const revalidate = 86400;
-
-export async function generateStaticParams() {
-  return COMPETITORS.map((c) => ({ competitor: c.slug }));
-}
+// The "open on PMRFP right now" proof comes from the live board. A page built
+// at deploy keeps its empty build-time copy on the VPS, so the proof never
+// showed (see test/unit/vps-live-data-pages.test.ts). Unknown slugs 404 below.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,

@@ -11,7 +11,11 @@ import { fmt, formatNumber } from "@/i18n/format";
 import { SH2, SimplePage } from "@/components/v3/simple";
 import { ByMarket } from "@/components/geo/by-market";
 
-export const revalidate = 86400;
+// The month list comes from live award notices. A `revalidate` page on the VPS
+// keeps its empty build-time copy ("No month has enough award notices" on
+// production Dec 6, 2026, while /2026-11 had 188 winners); see
+// test/unit/vps-live-data-pages.test.ts.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
