@@ -9,7 +9,7 @@ import { alternatesFor } from "@/i18n/metadata";
 import { fmt, formatDate } from "@/i18n/format";
 import { intelAvailability } from "@/lib/project-intel/db";
 import { listProjects } from "@/lib/project-intel/dossier";
-import { listSourceStates } from "@/lib/project-intel/store";
+import { lastCheckedAt, listSourceStates } from "@/lib/project-intel/store";
 import { COLLECTED_SOURCES } from "@/lib/project-intel/sources/registry";
 import { torontoToday } from "@/lib/project-intel/util";
 
@@ -67,8 +67,8 @@ export default async function ProjectIntelList({ params, searchParams }: { param
           </form>
           <p className="pi-fresh">
             {COLLECTED_SOURCES.map((s) => {
-              const st = states.find((x) => x.sourceId === s.id);
-              return <span key={s.id} style={{ display: "block" }}>{fmt(t.freshness, { source: s.name, date: st?.lastSuccessAt ? date(st.lastSuccessAt) : "–" })}</span>;
+              const checked = lastCheckedAt(states.find((x) => x.sourceId === s.id));
+              return <span key={s.id} style={{ display: "block" }}>{fmt(t.freshness, { source: s.name, date: checked ? date(checked) : "–" })}</span>;
             })}
           </p>
           {rows.length === 0 ? (

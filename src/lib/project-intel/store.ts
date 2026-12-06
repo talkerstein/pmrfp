@@ -50,6 +50,20 @@ export interface Checkpoint {
   startedAt: string;
 }
 
+/**
+ * When we last confirmed the publisher's data, for "last checked" on public pages.
+ * A run that finds the resource unchanged records an attempt but not a new
+ * success, so after a clean run the later of the two is the honest date.
+ * Any other state (error, partial, review, running) shows the last success only.
+ */
+export function lastCheckedAt(state: Pick<SourceState, "status" | "lastAttemptAt" | "lastSuccessAt"> | undefined): string | null {
+  if (!state) return null;
+  const success = state.lastSuccessAt;
+  if (state.status !== "ok" || !state.lastAttemptAt) return success;
+  if (!success) return null;
+  return Date.parse(state.lastAttemptAt) > Date.parse(success) ? state.lastAttemptAt : success;
+}
+
 export interface SourceState {
   sourceId: string;
   status: "idle" | "running" | "ok" | "partial" | "error" | "blocked" | "review";
