@@ -60,7 +60,8 @@ export async function chooseCustomerRole(db: D1Binding, userId: string, metadata
   }, parsed.data.role);
   if (!pick.ok) {
     if (pick.reason === "invalid_role") throw new D1ApiError(400, "invalid_role");
-    return { ok: true };
+    // Already chosen (another tab, a double click): nothing saved by this request.
+    return { ok: true, created: false };
   }
   const results = await db.batch([
     db.prepare(`SELECT CASE WHEN ${customerAppAuthority} AND EXISTS (
@@ -73,7 +74,9 @@ export async function chooseCustomerRole(db: D1Binding, userId: string, metadata
       .bind(pick.role, userId),
   ]);
   if (results.length !== 3 || results.some(row => !row.success)) throw new D1ApiError(503, "onboarding_unavailable");
-  return { ok: true };
+  // `created`: this request saved the role. The guard above fails a second one, so a
+  // Google sign-up is counted once (the app's signup_completed).
+  return { ok: true, created: true, role: pick.role, builder: pick.builder, orgKind: pick.orgKind };
 }
 
 function companyCandidates(db: D1Binding, data: CompanyInput) {

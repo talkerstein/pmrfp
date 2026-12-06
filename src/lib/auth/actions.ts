@@ -684,11 +684,22 @@ export async function chooseRoleAction(_prev: ActionState, formData: FormData): 
     });
     if (result.status === 401) redirect(localizePath("/sign-in", lang));
     if (!result.ok) return { error: result.status === 400 ? m.pickRole : m.saveFailed };
+    // `created` is true only for the request that saved the role (once per account).
+    const saved = await result.json().catch(() => null) as
+      { created?: unknown; role?: unknown; builder?: unknown; orgKind?: unknown } | null;
+    const next = safeNextPath(formData.get("next")?.toString());
     // A Google sign-up's first saved role: to GHL, as the Supabase path does below.
     const picked = await getSession().catch(() => null);
     const choice = parseRoleChoice(formData.get("role"));
     if (picked) queueGhlLeadSync(picked.userId, "pmrfp-signup", choice === "general_contractor" ? "builder" : choice === "landlord" ? "landlord" : null);
-    redirect(localizePath(onboardingPath({ next: safeNextPath(formData.get("next")?.toString()) }), lang));
+    // The Supabase path's signup_completed for a Google sign-up (no email or name).
+    if (saved?.created === true) {
+      await trackEvent(EVENT.SIGNUP_COMPLETED, {
+        role: typeof saved.role === "string" ? saved.role : null, hasNext: !!next,
+        gc: saved.builder === true, landlord: saved.orgKind === "landlord", method: "google",
+      }, { userId: picked?.userId ?? null });
+    }
+    redirect(localizePath(onboardingPath({ next }), lang));
   }
   if (!isSupabaseConfigured()) return { error: m.demo };
   const session = await getSession();

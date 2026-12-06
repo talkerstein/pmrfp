@@ -1171,8 +1171,14 @@ it("verifies a native password signup and can finish it after an application-pro
       body:JSON.stringify({role,award:null}),
     }),env,fetcher);
     expect((await pick("admin")).status).toBe(400);
-    expect((await pick("landlord")).status).toBe(200);
-    expect((await pick("supplier")).status).toBe(200);
+    // The pick that saves the role says so (the app counts the Google sign-up once);
+    // a second pick saves nothing and says that too.
+    const firstPick = await pick("landlord");
+    expect(firstPick.status).toBe(200);
+    expect(await firstPick.json()).toEqual({ok:true,created:true,role:"property_manager",builder:false,orgKind:"landlord"});
+    const secondPick = await pick("supplier");
+    expect(secondPick.status).toBe(200);
+    expect(await secondPick.json()).toEqual({ok:true,created:false});
     expect(await (await readPrefs()).json()).toMatchObject({primary_role:"property_manager",org_kind:"landlord"});
     expect(app.prepare("SELECT primary_role FROM users_profile").get()?.primary_role).toBe("property_manager");
 

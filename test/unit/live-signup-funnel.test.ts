@@ -4,9 +4,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  * The live sign-up funnel (native D1 accounts), through the real server
  * actions with their surroundings mocked: each funnel event is recorded once,
  * in the branch that really did the step, with no email address or name in
- * it; the check-your-email page gets the address in a short-lived cookie,
- * never in its URL; a second onboarding goes to the company editor without a
- * welcome. Synthetic data only.
+ * it (a Google sign-up counts once its role is saved); the check-your-email
+ * page gets the address in a short-lived cookie, never in its URL; a second
+ * onboarding goes to the company editor without a welcome. Synthetic data only.
  */
 
 const EMAIL = "pat.example@example.com";
@@ -22,6 +22,7 @@ const h = vi.hoisted(() => ({
   signupRequest: vi.fn(),
   finishSignup: vi.fn(),
   finishReset: vi.fn(),
+  chooseRole: vi.fn(),
   worker: vi.fn(),
   mail: vi.fn(),
   leadAlert: vi.fn(),
@@ -52,6 +53,7 @@ vi.mock("@/lib/d1/customer-staging-session", () => ({
   requestCustomerStagingSignup: h.signupRequest,
   finishCustomerStagingSignup: h.finishSignup,
   finishCustomerStagingReset: h.finishReset,
+  chooseCustomerStagingRole: h.chooseRole,
   completeCustomerStagingOnboarding: h.worker,
 }));
 vi.mock("@/lib/email/smtp", () => ({ sendHostingerMail: h.mail }));
@@ -77,7 +79,7 @@ vi.mock("@/lib/ghl/sync", () => ({ syncPmrfpUserToGhl: vi.fn() }));
 vi.mock("@/lib/registration/notify", () => ({ queueLeadAlert: h.leadAlert }));
 vi.mock("@/lib/ghl/lead-sync", () => ({ queueGhlLeadSync: vi.fn(), queueGhlSignupSync: vi.fn() }));
 
-import { completeOnboardingAction, resetPasswordAction, signUpAction } from "@/lib/auth/actions";
+import { chooseRoleAction, completeOnboardingAction, resetPasswordAction, signUpAction } from "@/lib/auth/actions";
 import { CHECK_EMAIL_COOKIE, CHECK_EMAIL_MAX_AGE } from "@/lib/auth/check-email";
 
 function form(fields: Record<string, string | string[]>): FormData {
@@ -116,6 +118,7 @@ beforeEach(() => {
   h.signupRequest.mockReset().mockResolvedValue(TOKEN);
   h.finishSignup.mockReset();
   h.finishReset.mockReset();
+  h.chooseRole.mockReset();
   h.worker.mockReset();
   h.mail.mockReset().mockResolvedValue(undefined);
   h.leadAlert.mockReset();
@@ -244,6 +247,57 @@ describe("signup_completed and email_confirmed when the emailed sign-up link is 
     delete reset.flow;
     expect(await redirectOf(resetPasswordAction({}, form(reset)))).toBe("/sign-in");
     expect(h.finishSignup).not.toHaveBeenCalled();
+    expect(names()).toEqual([]);
+  });
+});
+
+describe("signup_completed for a Google sign-up on the live path (the role pick)", () => {
+  const google = { userId: USER, profile: { id: USER, email: EMAIL, full_name: NAME, primary_role: "trade", onboarding_completed: false, status: "active" }, organization: null };
+  const pick = { lang: "en", role: "general_contractor", next: NEXT };
+
+  it("is recorded once, by the pick that saved the role, with the user id and no email or name", async () => {
+    h.session = google;
+    h.chooseRole.mockResolvedValueOnce(ok({ ok: true, created: true, role: "property_manager", builder: true, orgKind: "builder" }));
+    expect(await redirectOf(chooseRoleAction({}, form(pick)))).toBe(`/onboarding?next=${encodeURIComponent(NEXT)}`);
+    expect(h.chooseRole).toHaveBeenCalledWith({ role: "general_contractor", award: null });
+    expect(h.events).toEqual([{
+      name: "signup_completed",
+      props: { role: "property_manager", hasNext: true, gc: true, landlord: false, method: "google" },
+      ctx: { userId: USER },
+    }]);
+    expectNoPersonalData();
+  });
+
+  it("marks a landlord, and no return path", async () => {
+    h.session = google;
+    h.chooseRole.mockResolvedValueOnce(ok({ ok: true, created: true, role: "property_manager", builder: false, orgKind: "landlord" }));
+    expect(await redirectOf(chooseRoleAction({}, form({ lang: "fr", role: "landlord" })))).toBe("/fr/onboarding");
+    expect(h.events).toEqual([expect.objectContaining({
+      name: "signup_completed",
+      props: { role: "property_manager", hasNext: false, gc: false, landlord: true, method: "google" },
+    })]);
+  });
+
+  it("is not recorded when the role was already saved (another tab, a second click)", async () => {
+    h.session = google;
+    h.chooseRole.mockResolvedValueOnce(ok({ ok: true, created: false }));
+    expect(await redirectOf(chooseRoleAction({}, form(pick)))).toBe(`/onboarding?next=${encodeURIComponent(NEXT)}`);
+    expect(names()).toEqual([]);
+  });
+
+  it("is not recorded for an older account service that does not say it saved the role", async () => {
+    h.session = google;
+    h.chooseRole.mockResolvedValueOnce(ok({ ok: true }));
+    await redirectOf(chooseRoleAction({}, form(pick)));
+    expect(names()).toEqual([]);
+  });
+
+  it("is not recorded when the pick fails", async () => {
+    h.session = google;
+    h.chooseRole.mockResolvedValueOnce(new Response(JSON.stringify({ error: "invalid_role" }), { status: 400 }));
+    expect(await chooseRoleAction({}, form({ ...pick, role: "admin" }))).toHaveProperty("error");
+    h.chooseRole.mockResolvedValueOnce(new Response("{}", { status: 503 }));
+    expect(await chooseRoleAction({}, form(pick))).toHaveProperty("error");
     expect(names()).toEqual([]);
   });
 });
