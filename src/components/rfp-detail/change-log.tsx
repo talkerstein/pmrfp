@@ -3,6 +3,7 @@ import { Block } from "./blocks";
 import type { RfpChange } from "@/lib/rfp-detail/changes";
 import { getLang, getT } from "@/i18n/server";
 import { fmt, formatDate } from "@/i18n/format";
+import { cleanTitleText } from "@/lib/tenders/text-repair";
 
 /**
  * "Updated Oct 20, 2026: closing date moved from Oct 18, 2026 to Oct 25,
@@ -18,7 +19,7 @@ export function ChangeLog({ changes }: { changes: RfpChange[] }) {
     c.field === "closing_date"
       ? fmt(t.closing_date, { from: day(c.oldValue), to: day(c.newValue) })
       : c.field === "title"
-        ? fmt(t.title_changed, { from: c.oldValue, to: c.newValue })
+        ? fmt(t.title_changed, { from: cleanTitleText(c.oldValue), to: cleanTitleText(c.newValue) })
         : t.status;
   return (
     <Block id="changes" icon={<History className="size-4 text-teal-700" aria-hidden />} title={t.title}>

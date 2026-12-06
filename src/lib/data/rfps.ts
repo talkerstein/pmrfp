@@ -17,7 +17,7 @@ import {
   type DemoRfp,
 } from "@/lib/demo-data";
 import type { RfpDetail, RfpFilters, RfpListItem } from "@/lib/data/types";
-import { displayTitle } from "@/lib/tenders/title";
+import { displayText, displayTitle } from "@/lib/tenders/title";
 import { getTaxonomyRows } from "./taxonomy";
 import { countryOf } from "@/lib/visitor-geo";
 import { getBoardIndex, getBoardRows, type BoardRow } from "./board-snapshot";
@@ -88,8 +88,8 @@ type Lookups = Awaited<ReturnType<typeof boardLookups>>;
 function toListItem(r: BoardRow, m: Lookups, today: string): RfpListItem {
   return {
     slug: r.slug,
-    ...displayTitle(r.title, r.sourceType),
-    summary: r.summary,
+    ...displayTitle(r.title, r.sourceType, { summary: r.summary }),
+    summary: displayText(r.summary, r.sourceType),
     categories: r.categoryIds.map((id) => m.tradeById.get(id)).filter((n): n is string => Boolean(n)),
     regionName: r.regionId ? m.regionById.get(r.regionId) ?? null : null,
     propertyTypeName: r.propertyTypeId ? m.propById.get(r.propertyTypeId) ?? null : null,
@@ -251,8 +251,8 @@ export async function getRfpTeaser(slug: string): Promise<RfpListItem | null> {
   ]);
   return {
     slug: r.slug,
-    ...displayTitle(r.title, r.source_type),
-    summary: r.summary,
+    ...displayTitle(r.title, r.source_type, { summary: r.summary }),
+    summary: displayText(r.summary, r.source_type),
     categories: cats.get(r.id) ?? [],
     regionName: r.region_id ? regionMap.get(r.region_id) ?? null : null,
     propertyTypeName: r.property_type_id ? propMap.get(r.property_type_id) ?? null : null,
@@ -330,8 +330,8 @@ function fullRfpView(r: RfpFullRow, categories: string[], regionName: string | n
   return {
     id: r.id,
     slug: r.slug,
-    ...displayTitle(r.title, r.source_type),
-    summary: r.summary,
+    ...displayTitle(r.title, r.source_type, { summary: r.summary, scope: r.scope, sourceNotes: r.source_notes }),
+    summary: displayText(r.summary, r.source_type),
     categories,
     regionName,
     propertyTypeName,
@@ -340,14 +340,14 @@ function fullRfpView(r: RfpFullRow, categories: string[], regionName: string | n
     deadline: r.deadline,
     isDemo: r.is_demo,
     photoUrls,
-    scope: r.scope,
-    requirements: r.requirements,
+    scope: displayText(r.scope, r.source_type),
+    requirements: displayText(r.requirements, r.source_type),
     budgetMin: r.budget_min,
     budgetMax: r.budget_max,
     budgetPublic: r.budget_public,
     desiredStartDate: r.desired_start_date,
     siteVisitDate: r.site_visit_date,
-    submissionInstructions: r.submission_instructions,
+    submissionInstructions: displayText(r.submission_instructions, r.source_type),
     contactVisibility: r.contact_visibility,
     contactName: r.contact_name,
     contactEmail: r.contact_email,
@@ -356,7 +356,7 @@ function fullRfpView(r: RfpFullRow, categories: string[], regionName: string | n
     gcProjectName: r.gc_project_name ?? null,
     awardedRfpId: r.awarded_rfp_id ?? null,
     sourceUrl: r.source_url,
-    sourceNotes: r.source_notes,
+    sourceNotes: displayText(r.source_notes, r.source_type),
     status:
       r.status === "awarded" || r.status === "closed" || r.status === "archived"
         ? r.status === "awarded"

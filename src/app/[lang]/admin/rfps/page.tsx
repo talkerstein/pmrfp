@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/public/empty-state";
 import { AdminTable } from "@/components/admin/admin-table";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { buttonVariants } from "@/components/ui/button";
+import { cleanTitleText } from "@/lib/tenders/text-repair";
 import { fmtDate, dash } from "@/lib/admin/queries";
 import type { RfpPost } from "@/types/db";
 import { reviewRfpAction } from "@/lib/admin/rfp-actions";
@@ -146,7 +147,7 @@ export default async function AdminRfpsPage({ params, searchParams }: { params: 
 
       {previewRow && (
         <section className="mb-8 rounded-lg border border-border bg-card p-5" data-preview={previewRow.id}>
-          <h2 className="text-base font-semibold">Alert preview: {dash(previewRow.title)}</h2>
+          <h2 className="text-base font-semibold">Alert preview: {dash(cleanTitleText(previewRow.title))}</h2>
           {!isPmJobSource(previewRow.source_type) ? (
             <p className="mt-2 text-sm text-muted-foreground">Not a property-manager job: no same-day alert.</p>
           ) : !preview || preview.reason === "not_found" || preview.reason === "not_pm_job" ? (
@@ -194,7 +195,7 @@ export default async function AdminRfpsPage({ params, searchParams }: { params: 
           <AdminTable columns={["Title", "Source", "Deadline", "Created", ""]}>
             {waiting.map((r) => (
               <TableRow key={r.id}>
-                <TableCell className="max-w-xs truncate font-medium">{dash(r.title)}</TableCell>
+                <TableCell className="max-w-xs truncate font-medium">{dash(cleanTitleText(r.title))}</TableCell>
                 <TableCell className="capitalize text-muted-foreground">{r.source_type.replace(/_/g, " ")}</TableCell>
                 <TableCell className="text-muted-foreground">{fmtDate(r.deadline)}</TableCell>
                 <TableCell className="text-muted-foreground">{fmtDate(r.created_at)}</TableCell>
@@ -246,7 +247,7 @@ export default async function AdminRfpsPage({ params, searchParams }: { params: 
           <AdminTable columns={["Title", "Deadline", "Created", ""]}>
             {townLive.map((r) => (
               <TableRow key={r.id}>
-                <TableCell className="max-w-xs truncate font-medium">{dash(r.title)}</TableCell>
+                <TableCell className="max-w-xs truncate font-medium">{dash(cleanTitleText(r.title))}</TableCell>
                 <TableCell className="text-muted-foreground">{fmtDate(r.deadline)}</TableCell>
                 <TableCell className="text-muted-foreground">{fmtDate(r.created_at)}</TableCell>
                 <TableCell>
@@ -281,7 +282,7 @@ export default async function AdminRfpsPage({ params, searchParams }: { params: 
         <AdminTable columns={["Title", "Status", "Deadline", "Source", "Created"]}>
           {rows.map((r) => (
             <TableRow key={r.id}>
-              <TableCell className="max-w-xs truncate font-medium">{dash(r.title)}</TableCell>
+              <TableCell className="max-w-xs truncate font-medium">{dash(cleanTitleText(r.title))}</TableCell>
               <TableCell><StatusBadge status={r.status} /></TableCell>
               <TableCell className="text-muted-foreground">{fmtDate(r.deadline)}</TableCell>
               <TableCell className="capitalize text-muted-foreground">
