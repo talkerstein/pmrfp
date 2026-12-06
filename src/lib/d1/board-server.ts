@@ -4,11 +4,16 @@ import { unstable_rethrow } from "next/navigation";
 import { D1BoardClient } from "./board-client";
 import { D1ApiError } from "./contracts";
 import { vpsAppDatabase } from "./http-binding";
-import { listPublicBoard, readNativeBoardRevision } from "../../../workers/d1-api/board";
+import { listPublicBoard, readArchivedPublicTender, readNativeBoardRevision } from "../../../workers/d1-api/board";
 import type { BoardRow } from "./board-contracts";
 
 export function nativeBoardRevision() {
   return readNativeBoardRevision(vpsAppDatabase());
+}
+
+/** An imported public tender the import archived after it left the buyer's feed (see readArchivedPublicTender). */
+export function nativeArchivedTender(slug: string) {
+  return readArchivedPublicTender(vpsAppDatabase(), slug);
 }
 
 export async function nativeBoardShard(shard: number, revision: string) {

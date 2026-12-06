@@ -122,7 +122,7 @@ export async function generateMetadata({
   const lang: Locale = hasLocale(raw) ? raw : "en";
   const dict = getDictionary(lang);
   const m = dict.rfpDepth.meta;
-  const rfp = await getRfpTeaser(slug);
+  const rfp = await getRfpTeaser(slug, { archived: true });
   if (!rfp) return { title: m.notFound };
   // Full tender name + city in the title (what searchers type, cut at a whole
   // word), buyer and closing date up front in the description (what bidders
@@ -190,7 +190,7 @@ export default async function RfpDetailPage({
   const trade = (name: string) => tradeName(name, lang);
   const { slug } = await params;
   const sp = await searchParams;
-  const teaser = await getRfpTeaser(slug);
+  const teaser = await getRfpTeaser(slug, { archived: true });
   if (!teaser) notFound();
 
   const configured = isVpsLiveCustomerAuth() || isSupabaseConfigured();
