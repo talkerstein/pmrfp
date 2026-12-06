@@ -31,11 +31,11 @@ with it. Order: SQL first, then the code.
 |---|---|---|---|
 | `signup_viewed` | Sign-up page opened | browser | Live 🟡 |
 | `signup_step` | A sign-up form step completed | browser | Live 🟡 |
-| `signup_started` | Sign-up form submitted and passed checks | server | Not on live. After PR 279 |
-| `signup_completed` | The account exists | server | Not on live. After PR 279: email sign-ups when the emailed link is opened; Google sign-ups once, when the role is saved (`method: google`) |
-| `email_confirmed` | The emailed link was opened | server | Not on live. After PR 279: on live the account is created by the emailed link, so this fires with `signup_completed` |
+| `signup_started` | Sign-up form submitted and passed checks | server | Deployed Dec 6 (PR 279); first real sign-up not seen yet |
+| `signup_completed` | The account exists | server | Deployed Dec 6 (PR 279), first real sign-up not seen yet: email sign-ups when the emailed link is opened; Google sign-ups once, when the role is saved (`method: google`) |
+| `email_confirmed` | The emailed link was opened | server | Deployed Dec 6 (PR 279), first real sign-up not seen yet: on live the account is created by the emailed link, so this fires with `signup_completed` |
 | `onboarding_step` | How far the company form got | server | Not confirmed on live ❓ |
-| `onboarding_completed` | Company set-up saved | server | Not on live. After PR 279 (once per account) |
+| `onboarding_completed` | Company set-up saved | server | Deployed Dec 6 (PR 279; once per account); first real sign-up not seen yet |
 | `pricing_viewed` | Pricing page opened | browser | Live 🟡 |
 | `upgrade_clicked` | An upgrade button was clicked (prop `placement` says which) | browser | Live 🟡 |
 | `checkout_started` / `checkout_failed` | Stripe Checkout session created / failed | server | Live 🟡 |
@@ -67,9 +67,9 @@ added to the CHECK), and a small code PR adds the calls after that SQL runs.
 
 | Event | Fires when | Notes |
 |---|---|---|
-| `page_view` | Any page | Until PR 279 ships, the /check-email URL includes the user's email address |
+| `page_view` | Any page | Until PR 279 went live (Dec 6, 12:17 PM), the /check-email URL included the user's email address; older page views still carry it |
 | `sign_up` | Sign-up finished | `src/lib/tracking/ga-events.ts` |
-| `onboarding_complete` | Company set-up finished | Fires again when a user re-opens /onboarding (fixed in PR 279) |
+| `onboarding_complete` | Company set-up finished | Fired again when a user re-opened /onboarding (fixed in PR 279, live Dec 6) |
 | `begin_checkout` | Checkout opened | `src/components/site-tracker.tsx` |
 | `purchase` | Return from a paid checkout | Sends no value or transaction ID |
 | `generate_lead` | Express-interest form sent | |

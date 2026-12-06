@@ -38,7 +38,7 @@ Written December 6, 2026, by the session that ran the "autonomous company" brief
    `DEPLOYMENT_STATUS.md`:
    - ~~277: the `/vs/*` pages show the corrected claims (English and French).~~ Checked Dec 6 on `/vs/merx` (EN, FR) and `/ontario`.
    - 278: no ⍰ in board titles; Toronto titles read as whole sentences.
-   - 279: after one real sign-up, `/admin/analytics` shows the four funnel steps at 1 each.
+   - 279 (deployed Dec 6, 12:17 PM; pages checked): after the first real sign-up, `/admin/analytics` shows the four funnel steps at 1 each. Not seen yet.
    - 279 (Google): one Google sign-up adds one `signup_completed` with `method: google`.
    - 281: a trade's dashboard count equals its listed matches, each with a reason.
    - 282: `/admin/command-center` loads for the admin and refuses everyone else; its paying count and

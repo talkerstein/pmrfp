@@ -10,7 +10,7 @@ releases live in the founder's True North page; this file starts with the Dec 6 
   Spanish.
 - Draft PR 278: tender titles and descriptions cleaned at import and on display (no ⍰ characters, no
   cut-off Toronto titles). Page addresses unchanged.
-- Draft PR 279: the live server records sign-up submitted, account created, email confirmed and
+- PR 279, live Dec 6, 12:17 PM: the live server records sign-up submitted, account created, email confirmed and
   onboarding finished, once each (a Google sign-up counts once, when its role is saved); an account that
   is already set up skips the onboarding form; the check-email page no longer carries the email address
   in its web address.

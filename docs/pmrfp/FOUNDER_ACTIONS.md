@@ -13,7 +13,7 @@ exact word that starts it. The founder's private Approvals list carries the same
    so Dev turns on `weekly-digest` (Tuesdays). Separately, `digest` turns on the Monday email for signed-in
    free members, and `welcome on` turns on the welcome email (`lifecycle`).
 3. **Ship the Dec 6 pull requests** you agree with: say `ship N` for each (see `DEPLOYMENT_STATUS.md`).
-   Suggested order: ~~competitor claims (277)~~ live Dec 6, live sign-up tracking (279), readable titles (278), honest
+   Suggested order: ~~competitor claims (277)~~ live Dec 6, ~~live sign-up tracking (279)~~ live Dec 6, readable titles (278), honest
    matches (281), command center (282), docs (280).
 4. **Retest saving a tender** (Dev says it is fixed): save one tender on your trade account and open
    your saved list, or sign in on pmrfp.com in Chrome and say `retest`.

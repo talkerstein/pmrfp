@@ -27,6 +27,7 @@ and the same 12 known failures.
 ## Live checks on pmrfp.com (December 6, read-only)
 
 - PR 277 after its deploy (11:34 AM): `/vs/merx` no longer says PMRFP imports CanadaBuys every morning (3 mentions before, 0 after) and shows "Not listed on its public pricing page"; `/fr/vs/merx` no longer lists AchatsCanada as a source; `/ontario` leads with "Open public tenders across Ontario, Canada, plus private RFPs when property managers post them".
+- PR 279 after its deploy (12:17 PM): `/check-email` with a junk address in an old-style link no longer echoes it (the sentence and the hidden field had it before, 0 after); an old link with a real address still shows it; `/sign-up` (EN, FR) loads with its form and the Cloudflare check; `/onboarding` sends signed-out visitors to sign-in. Not checkable without a real sign-up: the four funnel events, the check-email cookie, the repeat-onboarding redirect, Google sign-ups.
 
 - Security headers are present, except a Content-Security-Policy header (`KNOWN_ISSUES.md` #17).
 - Admin pages refuse visitors without an admin session.

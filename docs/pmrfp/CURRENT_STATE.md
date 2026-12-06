@@ -30,7 +30,7 @@ Live numbers move daily; read `/admin/command-center` for today's.
 | Fact | Tag |
 |---|---|
 | Page views, visitors, referrers, tender views and first landing pages are recorded live | 🟡 |
-| Sign-up, confirmation and onboarding events are not recorded on the live server (fix in draft PR 279) | ✅ in code |
+| Sign-up, confirmation and onboarding events were not recorded on the live server (fix deployed Dec 6, 12:17 PM, PR 279; first real sign-up not seen yet) | ✅ in code |
 | GA4 sees about 1 in 5 visitors (cookie consent) | 🟡 |
 
 ## Open pull requests from this session
