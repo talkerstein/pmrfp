@@ -42,7 +42,8 @@ export const TORONTO_SOLICITATIONS: SourceDefinition = {
   kind: "opportunity",
   platform: "CKAN datastore (open.toronto.ca)",
   method: "ckan_datastore",
-  status: "tested",
+  // Integrated 2026-12-03: first production run 819 rows seen, 814 projects (Dev, intel_source_state ok); a tender the City issued Dec 4 (6003485674) reached pmrfp.com/project-intel by the timer.
+  status: "integrated",
   url: "https://open.toronto.ca/dataset/tobids-all-open-solicitations/",
   endpoint: `${CKAN_ACTION}/datastore_search?resource_id=f676f46c-de76-4e94-bba7-0a3951aa0603`,
   access: "Public API, no key. Polite User-Agent naming PMRFP; 2 requests/second at most.",
@@ -89,7 +90,8 @@ export const TORONTO_AWARDS: SourceDefinition = {
   kind: "award",
   platform: "CKAN datastore (open.toronto.ca)",
   method: "ckan_datastore",
-  status: "tested",
+  // Integrated 2026-12-03: first production run 6,552 rows seen, 6,515 new (Dev, intel_source_state ok); re-read Dec 4 after the City's Dec 4 update.
+  status: "integrated",
   url: "https://open.toronto.ca/dataset/tobids-awarded-contracts/",
   endpoint: `${CKAN_ACTION}/datastore_search?resource_id=e211f003-5909-4bea-bd96-d75899d8e612`,
   access: "Public API, no key. Same host policy as the solicitations.",
@@ -192,7 +194,7 @@ const OVERRIDES: Record<string, { status: SourceStatus; note: string; replacedBy
   "SRC-017": { status: "proposed", note: "Nova Scotia awards already feed the tender board (Socrata). Next: an adapter into project intelligence." },
   "SRC-021": { status: "proposed", note: "SEAO notices already feed the tender board (CC BY 4.0 weekly files). Next adapter after Toronto." },
   "SRC-024": { status: "proposed", note: "SEAO open data (CC BY 4.0) is already downloaded weekly for the board; highest-value next adapter (awards + amendments in one feed)." },
-  "SRC-026": { status: "tested", note: "Collected through the City's open-data API instead of the notice pages.", replacedBy: "toronto-bids-solicitations" },
+  "SRC-026": { status: "integrated", note: "Collected through the City's open-data API instead of the notice pages.", replacedBy: "toronto-bids-solicitations" },
   "SRC-205": { status: "tested", note: "Looked up live by address.", replacedBy: "toronto-permits-live" },
   "SRC-206": { status: "tested", note: "Looked up live by address.", replacedBy: "toronto-planning-live" },
 };

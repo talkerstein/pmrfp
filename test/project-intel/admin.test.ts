@@ -4,6 +4,7 @@ import { TORONTO_AWARDS, TORONTO_SOLICITATIONS, SOURCE_REGISTRY, registryCounts 
 import { ask } from "@/lib/project-intel/ask/engine";
 import { recordFeedback } from "@/lib/project-intel/ask/feedback";
 import { intelAdminSummary } from "@/lib/project-intel/admin";
+import { lastCheckedAt } from "@/lib/project-intel/store";
 import { AW_ID, SOL_ID, fakeCkan, loadFixture, noSleep, seedOrg, sqliteD1, steppingClock } from "./helpers";
 
 describe("admin read-out", () => {
@@ -27,11 +28,25 @@ describe("admin read-out", () => {
     expect(s.totals.costPerUseful).toBe(1);
   });
 
-  it("the registry never calls a source integrated without production evidence", () => {
-    expect(registryCounts().integrated ?? 0).toBe(0);
-    expect(SOURCE_REGISTRY.filter((s) => s.status === "tested").map((s) => s.id)).toEqual(
-      expect.arrayContaining(["toronto-bids-solicitations", "toronto-bids-awards"]),
-    );
+  it("calls only the two Toronto sources integrated, the ones with a production run (Dec 3)", () => {
+    // Adding a source here needs real rows in production intel_source_state first.
+    expect(SOURCE_REGISTRY.filter((s) => s.status === "integrated").map((s) => s.id).sort()).toEqual(["toronto-bids-awards", "toronto-bids-solicitations"]);
+    expect(registryCounts().integrated).toBe(2);
+    expect(SOURCE_REGISTRY.filter((s) => s.status === "tested").map((s) => s.id)).not.toContain("toronto-bids-solicitations");
     for (const s of SOURCE_REGISTRY.filter((x) => x.status === "blocked")) expect(s.note ?? s.gaps.join(" ")).toBeTruthy();
+  });
+});
+
+describe("last checked date", () => {
+  const base = { lastSuccessAt: "2026-12-04T23:26:00Z", lastAttemptAt: "2026-12-05T23:25:00Z" };
+  it("uses the latest clean check when the publisher's data was unchanged", () => {
+    expect(lastCheckedAt({ status: "ok", ...base })).toBe("2026-12-05T23:25:00Z");
+  });
+  it("falls back to the last success when the latest attempt did not finish cleanly", () => {
+    for (const status of ["error", "partial", "review", "running", "blocked"] as const) expect(lastCheckedAt({ status, ...base })).toBe("2026-12-04T23:26:00Z");
+  });
+  it("shows nothing before a first success", () => {
+    expect(lastCheckedAt({ status: "ok", lastSuccessAt: null, lastAttemptAt: "2026-12-05T23:25:00Z" })).toBeNull();
+    expect(lastCheckedAt(undefined)).toBeNull();
   });
 });
