@@ -126,7 +126,8 @@ export function CompanyProfileForm({
         </label>
       </Section>
 
-      <Section title={t.services}>
+      {/* #services: the dashboard's "Add your trades and regions" links land here. */}
+      <Section id="services" title={t.services}>
         <CheckboxGroup label={t.categories} name="categories" options={shown(categories, tradeName)} selected={selectedCategories} req />
         <CheckboxGroup label={t.regions} name="regions" options={shown(regions, regionName)} selected={selectedRegions} req />
         <CheckboxGroup label={t.propertyTypes} name="propertyTypes" options={shown(propertyTypes, propertyTypeName)} selected={selectedPropertyTypes} />
@@ -147,9 +148,9 @@ export function CompanyProfileForm({
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-lg border border-border bg-card p-6">
+    <div id={id} className="scroll-mt-24 rounded-lg border border-border bg-card p-6">
       <h2 className="mb-4 text-base font-semibold">{title}</h2>
       <div className="space-y-4">{children}</div>
     </div>

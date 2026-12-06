@@ -10,8 +10,10 @@ import { getCategories } from "@/lib/data/taxonomy";
 import { HUB_DAYS, filterWins, hubWins } from "@/lib/gc/hub";
 import { torontoToday } from "@/lib/data/monthly-winners-load";
 import { DemoBanner } from "@/components/dashboard/stat-card";
-import { DashHero, DashSection } from "@/components/dashboard/dash-hero";
-import { OpportunityCard } from "@/components/platform/opportunity-card";
+import { DashHero } from "@/components/dashboard/dash-hero";
+import { MatchesSection, matchTile } from "@/components/dashboard/matches-section";
+import { MatchesUpgradeCard } from "@/components/dashboard/matches-upgrade-card";
+import { loadCompanyMatches } from "@/lib/alerts/match-server";
 import { ActivateButton } from "@/components/dashboard/billing-actions";
 import { ListingStatusBanner } from "@/components/dashboard/listing-status-banner";
 import { ProfileCompletionCard } from "@/components/dashboard/profile-completion-card";
@@ -70,8 +72,10 @@ export default async function TradeDashboardHome({
   const flash = sp?.trial;
   // Country-first: the company's own country (its profile, else the CA|US switch / IP).
   const { country, province } = await getVisitorCountry({ session });
-  const [rfps, photoProjects, tradeSlugs, market] = await Promise.all([
+  const [rfps, matches, photoProjects, tradeSlugs, market] = await Promise.all([
     listRfps({ country }),
+    // The open tenders that match this company, by the alert email's rule (lib/alerts/match).
+    loadCompanyMatches(session, country),
     projectsReady(),
     orgTradeSlugs(org?.id ?? null, demo),
     demo ? Promise.resolve(null) : getMemberMarket(session, country).catch((e) => {
@@ -87,13 +91,8 @@ export default async function TradeDashboardHome({
   const missed = demo ? null : await loadMissedBids(session);
   const ledgerSince = ledgerStart(session.trial?.status === "active" ? session.trial.startedAt : null);
   const ledger = !demo && session.hasTradeAccess ? await loadTrialUsage(session.userId, org?.id ?? null, ledgerSince) : null;
-  const matchingRfps = rfps.filter((r) => r.status === "open").length;
-  // The three open tenders in this country that close next (today's date or later).
-  const today = new Date().toISOString().slice(0, 10);
-  const closing = rfps
-    .filter((r) => r.status === "open" && r.deadline && r.deadline.slice(0, 10) >= today)
-    .sort((a, b) => (a.deadline ?? "").localeCompare(b.deadline ?? ""))
-    .slice(0, 3);
+  // A true count, a prompt to add trades or regions, or no tile at all (never a 0 that isn't real).
+  const tile = matchTile(matches);
   const activity = demo ? { saved: 0, interests: 0 } : isVpsLiveCustomerAuth() ? await Promise.all([
     loadSavedRfps(session.userId).then(rows => rows.length).catch(() => null),
     countVpsTradeInterests(session).catch(() => null),
@@ -123,7 +122,7 @@ export default async function TradeDashboardHome({
         cta={{ href: "/dashboard/rfps", label: t.seeTenders }}
         secondary={org?.profile_status === "approved" && org.slug ? { href: `/directory/${org.slug}`, label: t.viewListing } : undefined}
         stats={[
-          { label: t.matching, value: formatNumber(matchingRfps, lang), hint: t.openOpps, href: "/dashboard/rfps" },
+          ...(tile ? [tile] : []),
           // Real counts or no tile: a number that never moves teaches people to stop looking.
           ...(activity.saved != null ? [{ label: t.saved, value: formatNumber(activity.saved, lang), href: "/dashboard/saved-rfps" }] : []),
           ...(activity.interests != null ? [{ label: t.interests, value: formatNumber(activity.interests, lang), href: "/dashboard/interests" }] : []),
@@ -160,13 +159,8 @@ export default async function TradeDashboardHome({
 
       {!demo && <ReputationCard orgId={org?.id} audience="trade" />}
 
-      {closing.length > 0 && (
-        <DashSection title={t.closingTitle} sub={t.closingSub} all={{ href: "/dashboard/rfps", label: t.closingAll }}>
-          <div className="dash-opps">
-            {closing.map((r) => <OpportunityCard key={r.slug} item={r} />)}
-          </div>
-        </DashSection>
-      )}
+      <MatchesSection result={matches} />
+      <MatchesUpgradeCard session={session} count={matches.state === "ready" ? matches.matches.length : null} />
 
       {recentWins.n > 0 && (
         <Link

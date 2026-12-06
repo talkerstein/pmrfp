@@ -13,8 +13,9 @@ import { DeadlineTile } from "./deadline-tile";
  * One tender, always in the same order: deadline, title, trade and place,
  * where it came from, one action. No value unless the buyer states it.
  * `action` replaces the default "View" pill (the save button, once signed in).
+ * `reasons` goes under the tags (the dashboard's "why it matches" chips).
  */
-export function OpportunityCard({ item, action }: { item: RfpListItem; action?: ReactNode }) {
+export function OpportunityCard({ item, action, reasons }: { item: RfpListItem; action?: ReactNode; reasons?: ReactNode }) {
   const t = getT("platform").card;
   const sources = getT("board").detail.sources;
   const lang = getLang();
@@ -42,6 +43,7 @@ export function OpportunityCard({ item, action }: { item: RfpListItem; action?: 
           {portal && <span className="pf-tag">{fmt(t.source, { portal })}</span>}
           {item.isDemo && <span className="pf-tag amber">{t.demo}</span>}
         </div>
+        {reasons}
       </div>
       <div className="pf-opp-act">{action ?? <Link href={href} className="pf-btn out sm">{t.view}</Link>}</div>
     </article>
