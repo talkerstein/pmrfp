@@ -50,10 +50,10 @@ const FR: Record<string, CompetitorCopy> = {
       "Sa page de tarifs publique ne mentionne ni appels d'offres privés de gestionnaires immobiliers ni répertoire d'entreprises",
     ],
     angle:
-      "MERX vend l'ensemble du fil d'appels d'offres canadiens. Si vous soumissionnez seulement sur des travaux de bâtiment et d'immobilier, PMRFP réunit les appels d'offres qui comptent (AchatsCanada, la Ville de Toronto, le SEAO du Québec et le Yukon) en un seul endroit, où les gestionnaires immobiliers peuvent aussi publier gratuitement des appels d'offres privés, avec des alertes quotidiennes, pour 249 $ par année.",
+      "MERX vend l'ensemble du fil d'appels d'offres canadiens. Si vous soumissionnez seulement sur des travaux de bâtiment et d'immobilier, PMRFP réunit les appels d'offres qui comptent (des sources publiques officielles comme la Ville de Toronto, le SEAO du Québec et le Yukon) en un seul endroit, où les gestionnaires immobiliers peuvent aussi publier gratuitement des appels d'offres privés, avec des alertes quotidiennes, pour 249 $ par année.",
     rows: [
       { feature: "Prix", pmrfp: `${PRICE}, ou 29 $/mois`, them: "Basic gratuit; Premium de 50 $ à 167 $/mois facturé annuellement (de 600 $ à 2 004 $/an)" },
-      { feature: "Appels d'offres publics", pmrfp: "AchatsCanada, Ville de Toronto, SEAO (Québec), Yukon", them: "Fédéraux, provinciaux, municipaux, MASH : tous les secteurs" },
+      { feature: "Appels d'offres publics", pmrfp: "Ville de Toronto, SEAO (Québec), Yukon", them: "Fédéraux, provinciaux, municipaux, MASH : tous les secteurs" },
       { feature: "Appels d'offres privés de gestionnaires immobiliers", pmrfp: "Oui, les gestionnaires publient gratuitement", them: "Non mentionné sur sa page de tarifs publique" },
       { feature: "Filtré pour les métiers du bâtiment et de l'immobilier", pmrfp: "Oui", them: "Vous filtrez par catégorie" },
       { feature: "Qui a remporté les contrats passés, et pour combien", pmrfp: "Oui, gratuitement", them: "Avis d'attribution, lorsque l'acheteur les publie" },
@@ -64,8 +64,8 @@ const FR: Record<string, CompetitorCopy> = {
       { q: "Combien coûte MERX?", a: "Selon la page de tarifs de MERX (vérifiée le 24 septembre 2026), Basic est gratuit et Premium est vendu selon la couverture, facturé annuellement : Local (une province) 50 $ par mois, Regional 100 $ par mois, National 167 $ par mois. Cela représente 600 $, 1 200 $ ou 2 004 $ par année, en CAD avant taxes. MERX indique que la facturation annuelle permet d'économiser 50 % par rapport au paiement mensuel. PMRFP Trade Pro coûte 249 $ CAD par année, ou 29 $ par mois." },
       { q: "Combien coûte MERX pour l'Ontario?", a: "L'Ontario seul correspond au forfait Premium Local : 50 $ par mois facturé annuellement, soit 600 $ par année avant taxes (vérifié le 24 septembre 2026). Les pistes de construction privée de MERX font l'objet d'un abonnement distinct; le forfait Ontario coûte 113,17 $ par mois, facturé annuellement." },
       { q: "MERX est-il gratuit?", a: "Le compte Basic gratuit de MERX donne accès aux appels d'offres des organismes membres participants. Le téléchargement illimité de documents et le dépôt électronique des soumissions font partie de Premium (sa page de tarifs, vérifiée le 6 décembre 2026)." },
-      { q: "Existe-t-il une solution moins chère que MERX?", a: "Si vous soumissionnez seulement sur des travaux de bâtiment, d'entretien et d'immobilier, oui. PMRFP recueille les appels d'offres publics d'AchatsCanada, de la Ville de Toronto, du SEAO du Québec et du Yukon, permet aux gestionnaires immobiliers de publier gratuitement des appels d'offres privés et vous envoie un courriel le jour même où une occasion correspondante est publiée, pour 249 $ CAD par année. Si vous soumissionnez dans tous les secteurs et toutes les provinces, la couverture plus large de MERX vaut son prix." },
-      { q: "PMRFP offre-t-il des appels d'offres gouvernementaux?", a: "Oui. Chaque matin, PMRFP importe les appels d'offres ouverts en bâtiment et en immobilier d'AchatsCanada, de la Ville de Toronto, du SEAO du Québec et du gouvernement du Yukon, en vertu de leurs licences de données ouvertes. Vous déposez toujours votre soumission sur le portail de l'émetteur." },
+      { q: "Existe-t-il une solution moins chère que MERX?", a: "Si vous soumissionnez seulement sur des travaux de bâtiment, d'entretien et d'immobilier, oui. PMRFP recueille les appels d'offres publics de sources publiques officielles comme la Ville de Toronto, le SEAO du Québec et le Yukon, permet aux gestionnaires immobiliers de publier gratuitement des appels d'offres privés et vous envoie un courriel le jour même où une occasion correspondante est publiée, pour 249 $ CAD par année. Si vous soumissionnez dans tous les secteurs et toutes les provinces, la couverture plus large de MERX vaut son prix." },
+      { q: "PMRFP offre-t-il des appels d'offres gouvernementaux?", a: "Oui. Chaque matin, PMRFP importe les appels d'offres ouverts en bâtiment et en immobilier de sources publiques officielles, comme la Ville de Toronto, le SEAO du Québec et le gouvernement du Yukon, en vertu de leurs licences de données ouvertes. Vous déposez toujours votre soumission sur le portail de l'émetteur." },
       { q: "Puis-je utiliser les deux?", a: "Beaucoup d'entrepreneurs le font. MERX pour la couverture la plus large du secteur public, PMRFP pour les appels d'offres privés que les gestionnaires immobiliers peuvent publier gratuitement, les appels d'offres en bâtiment filtrés, les adjudicataires des contrats passés et un profil dans le répertoire qui vous fait trouver." },
     ],
   },
@@ -114,7 +114,7 @@ const FR: Record<string, CompetitorCopy> = {
       "Aucun volet immobilier commercial privé",
     ],
     angle:
-      "BidNet est un outil d'appels d'offres gouvernementaux d'abord américain. PMRFP est canadien : les appels d'offres en bâtiment et en immobilier d'AchatsCanada, de Toronto, du Québec et du Yukon, et un endroit où les gestionnaires immobiliers, qui ne publient jamais sur les portails gouvernementaux, peuvent publier gratuitement des appels d'offres privés.",
+      "BidNet est un outil d'appels d'offres gouvernementaux d'abord américain. PMRFP est canadien : les appels d'offres en bâtiment et en immobilier de sources publiques officielles, comme Toronto, le Québec et le Yukon, et un endroit où les gestionnaires immobiliers, qui ne publient jamais sur les portails gouvernementaux, peuvent publier gratuitement des appels d'offres privés.",
     rows: [
       { feature: "Prix annuel", pmrfp: PRICE, them: "599 à 1 999 $ US/an pour les États américains; aucun forfait canadien public" },
       { feature: "Créneau", pmrfp: "Travaux canadiens de bâtiment et d'immobilier : appels d'offres publics, plus les appels d'offres privés que les gestionnaires peuvent publier", them: "Appels d'offres gouvernementaux" },
@@ -122,7 +122,7 @@ const FR: Record<string, CompetitorCopy> = {
       { feature: "Canadien d'origine", pmrfp: "Oui", them: "D'abord américain" },
     ],
     faqs: [
-      { q: "PMRFP offre-t-il des appels d'offres gouvernementaux?", a: "Oui, pour les travaux de bâtiment et d'immobilier : chaque matin, PMRFP importe les appels d'offres ouverts d'AchatsCanada, de la Ville de Toronto, du SEAO du Québec et du Yukon, là où les gestionnaires immobiliers peuvent aussi publier gratuitement des appels d'offres privés. BidNet couvre beaucoup plus d'organismes américains." },
+      { q: "PMRFP offre-t-il des appels d'offres gouvernementaux?", a: "Oui, pour les travaux de bâtiment et d'immobilier : chaque matin, PMRFP importe les appels d'offres ouverts de sources publiques officielles, comme la Ville de Toronto, le SEAO du Québec et le Yukon, là où les gestionnaires immobiliers peuvent aussi publier gratuitement des appels d'offres privés. BidNet couvre beaucoup plus d'organismes américains." },
     ],
   },
   biddingo: {

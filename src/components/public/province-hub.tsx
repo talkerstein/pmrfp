@@ -110,7 +110,7 @@ export async function ProvinceHub({ def }: { def: ProvinceDef }) {
         tabs={false}
         aside={false}
         title={provinceTitle(def)}
-        lead={`Open tenders and property-manager RFPs across ${def.name}, ${def.country}: who has been winning the work, and the buyers putting it out. Updated daily.`}
+        lead={`Open public tenders across ${def.name}, ${def.country}, plus private RFPs when property managers post them: who has been winning the work, and the buyers putting it out. Updated daily.`}
         heroImage={def.heroImage ? { src: def.heroImage, alt: "" } : null}
       >
         <div className="s-facts">

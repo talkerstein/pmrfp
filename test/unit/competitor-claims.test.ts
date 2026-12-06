@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { competitorsFor } from "@/lib/seo/competitors.fr";
 
@@ -50,6 +51,22 @@ describe("competitor claims (checked 2026-12-06)", () => {
       const c = competitorsFor(lang).find((x) => x.slug === slug)!;
       const dir = c.rows.find((r) => /directory|répertoire|directorio/i.test(r.feature))!;
       expect(dir.them).not.toMatch(/^(No|Non)$/);
+    }
+  });
+
+  it("never pairs CanadaBuys with a daily or every-morning claim in /vs, home or SEO copy", () => {
+    const files = [
+      "src/lib/seo/competitors.ts",
+      "src/lib/seo/competitors.fr.ts",
+      "src/lib/seo/competitors.es.ts",
+      "src/i18n/messages/home.ts",
+      "src/i18n/messages/seo.ts",
+    ];
+    const daily = /every morning|each morning|daily|chaque matin|quotidien|cada mañana|diari|chaque jour|a diario/i;
+    for (const f of files) {
+      for (const line of readFileSync(f, "utf8").split(/\r?\n/)) {
+        if (/canadabuys|achatscanada/i.test(line)) expect(line, f).not.toMatch(daily);
+      }
     }
   });
 });

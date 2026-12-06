@@ -77,10 +77,10 @@ export const COMPETITORS: Competitor[] = [
       "Its public pricing page lists no private property-manager RFPs or company directory",
     ],
     angle:
-      "MERX sells the whole Canadian tender feed. If you only bid on building and property work, PMRFP puts the tenders that matter — CanadaBuys, City of Toronto, Quebec's SEAO and Yukon — in one place, where property managers can also post private RFPs for free, with daily alerts for $249 a year.",
+      "MERX sells the whole Canadian tender feed. If you only bid on building and property work, PMRFP puts the tenders that matter — official public sources such as the City of Toronto, Quebec's SEAO and Yukon — in one place, where property managers can also post private RFPs for free, with daily alerts for $249 a year.",
     rows: [
       { feature: "Price", pmrfp: `${PRICE}, or $29/mo`, them: "Free Basic; Premium $50 to $167/mo billed annually ($600 to $2,004/yr)" },
-      { feature: "Public tenders", pmrfp: "CanadaBuys, City of Toronto, Quebec SEAO, Yukon", them: "Federal, provincial, municipal, MASH — every sector" },
+      { feature: "Public tenders", pmrfp: "City of Toronto, Quebec SEAO, Yukon", them: "Federal, provincial, municipal, MASH — every sector" },
       { feature: "Private property-manager RFPs", pmrfp: "Yes, property managers post for free", them: "Not listed on its public pricing page" },
       { feature: "Filtered to building & property trades", pmrfp: "Yes", them: "You filter by category" },
       { feature: "Who won past contracts, and for how much", pmrfp: "Yes — free", them: "Award notices, where the buyer posts them" },
@@ -91,8 +91,8 @@ export const COMPETITORS: Competitor[] = [
       { q: "How much does MERX cost?", a: "On MERX's pricing page (checked September 24, 2026), Basic is free and Premium is sold by coverage, billed annually: Local (one province) $50 a month, Regional $100 a month, National $167 a month. That's $600, $1,200 or $2,004 a year, in CAD before tax. MERX says annual billing saves 50% over paying monthly. PMRFP Trade Pro is $249 CAD a year, or $29 a month." },
       { q: "How much is MERX for Ontario?", a: "Ontario on its own is the Premium Local plan: $50 a month billed annually, $600 a year before tax (checked September 24, 2026). MERX's private construction leads are a separate subscription; the Ontario plan is $113.17 a month, billed annually." },
       { q: "Is MERX free?", a: "MERX's free Basic account gives access to solicitations from participating member agencies. Unlimited document downloads and electronic bid submission are part of Premium (its pricing page, checked December 6, 2026)." },
-      { q: "Is there a cheaper alternative to MERX?", a: "If you only bid on building, maintenance and property work, yes. PMRFP collects public tenders from CanadaBuys, the City of Toronto, Quebec's SEAO and Yukon, lets property managers post private RFPs for free, and emails you the day a match posts — $249 CAD a year. If you bid across every sector and province, MERX's wider coverage is worth its price." },
-      { q: "Does PMRFP have government tenders?", a: "Yes. Every morning PMRFP imports open building and property tenders from CanadaBuys, the City of Toronto, Quebec's SEAO and the Government of Yukon, under their open-data licences. You still submit your bid on the issuer's own portal." },
+      { q: "Is there a cheaper alternative to MERX?", a: "If you only bid on building, maintenance and property work, yes. PMRFP collects public tenders from official public sources such as the City of Toronto, Quebec's SEAO and Yukon, lets property managers post private RFPs for free, and emails you the day a match posts — $249 CAD a year. If you bid across every sector and province, MERX's wider coverage is worth its price." },
+      { q: "Does PMRFP have government tenders?", a: "Yes. Every morning PMRFP imports open building and property tenders from official public sources such as the City of Toronto, Quebec's SEAO and the Government of Yukon, under their open-data licences. You still submit your bid on the issuer's own portal." },
       { q: "Can I use both?", a: "Many trades do. MERX for the broadest public-sector coverage, PMRFP for private RFPs that property managers can post for free, filtered building tenders, past contract winners and a directory profile that gets you found." },
     ],
   },
@@ -144,7 +144,7 @@ export const COMPETITORS: Competitor[] = [
       "No private commercial real-estate angle",
     ],
     angle:
-      "BidNet is a US-first government-tender tool. PMRFP is Canadian: building and property tenders from CanadaBuys, Toronto, Quebec and Yukon, plus a place for property managers, who never post on government portals, to post private RFPs for free.",
+      "BidNet is a US-first government-tender tool. PMRFP is Canadian: building and property tenders from official public sources such as Toronto, Quebec and Yukon, plus a place for property managers, who never post on government portals, to post private RFPs for free.",
     rows: [
       { feature: "Annual price", pmrfp: PRICE, them: "US$599 to US$1,999/yr for US states; no public Canada plan" },
       { feature: "Focus", pmrfp: "Canadian building & property work — public tenders, plus private RFPs that property managers can post", them: "Government tenders" },
@@ -152,7 +152,7 @@ export const COMPETITORS: Competitor[] = [
       { feature: "Canada-native", pmrfp: "Yes", them: "US-primary" },
     ],
     faqs: [
-      { q: "Does PMRFP have government tenders?", a: "Yes, for building and property work: PMRFP imports open tenders from CanadaBuys, the City of Toronto, Quebec's SEAO and Yukon every morning, where property managers can also post private RFPs for free. BidNet covers far more US agencies." },
+      { q: "Does PMRFP have government tenders?", a: "Yes, for building and property work: PMRFP imports open tenders from official public sources such as the City of Toronto, Quebec's SEAO and Yukon every morning, where property managers can also post private RFPs for free. BidNet covers far more US agencies." },
     ],
   },
   {
