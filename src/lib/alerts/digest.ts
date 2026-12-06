@@ -3,8 +3,10 @@
  * every new RFP that matches their trades and regions — not one email per
  * RFP. With ~50 new public tenders a day (Canada + U.S. federal), per-RFP
  * emails would bury members in their inbox. Pure, so it's testable without a
- * database or a mail server.
+ * database or a mail server. Which RFPs match a company is decided by
+ * lib/alerts/match tenderMatches, the rule the trade dashboard uses too.
  */
+import { tenderMatches, type MatchProfile } from "./match";
 
 export interface DigestRfp {
   id: string;
@@ -55,14 +57,13 @@ export function buildDigests(input: DigestInput): Digest[] {
   for (const orgId of input.paidOrgIds) {
     const cats = input.catsByOrg.get(orgId);
     if (!cats?.size) continue;
-    const regions = input.regionsByOrg.get(orgId) ?? new Set<string>();
-    const countries = input.countriesByOrg?.get(orgId) ?? new Set(["CA" as const]);
-    const matches = input.rfps.filter(
-      (r) =>
-        r.categoryIds.some((c) => cats.has(c)) &&
-        countries.has(r.country ?? "CA") &&
-        (!r.regionId || regions.has(r.regionId)),
-    );
+    // The same rule the dashboard counts with (lib/alerts/match).
+    const profile: MatchProfile = {
+      categories: cats,
+      regions: input.regionsByOrg.get(orgId) ?? new Set<string>(),
+      countries: input.countriesByOrg?.get(orgId) ?? new Set(["CA" as const]),
+    };
+    const matches = input.rfps.filter((r) => tenderMatches(r, profile));
     if (!matches.length) continue;
 
     for (const userId of input.usersByOrg.get(orgId) ?? []) {

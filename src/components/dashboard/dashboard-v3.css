@@ -124,3 +124,19 @@
 .pf.dash .dash-main a.dash-section-all { font-weight: 700; color: var(--pf-indigo); text-decoration: none; }
 .pf.dash .dash-main a.dash-section-all:hover { text-decoration: underline; }
 .dash-opps { display: flex; flex-direction: column; gap: 10px; }
+
+/* A hero tile whose value is a short prompt ("Add your trades"), not a number. */
+.dash-stat dd.p { font-size: 17px; line-height: 1.25; letter-spacing: -0.2px; }
+
+/* Why a tender matches (matches-section.tsx): small pills that wrap on a phone. */
+.dash-why { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; }
+.dash-why li { max-width: 100%; padding: 4px 10px; border-radius: 999px; background: var(--pf-mint-soft); color: var(--pf-green-ink); font-size: 13px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.dash-why li.when { background: var(--pf-chip); color: var(--pf-card); }
+
+/* The feed's "Your matches / All open tenders" switch: wraps, and long labels wrap inside the pill. */
+.dash-switch { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.dash-switch .pf-chip { max-width: 100%; padding-top: 6px; padding-bottom: 6px; line-height: 1.25; }
+.pf.dash .dash-main a.pf-chip,
+.pf.dash .dash-main a.pf-chip:hover { color: var(--pf-card); }
+.pf.dash .dash-main a.pf-chip.on,
+.pf.dash .dash-main a.pf-chip.on:hover { color: #fff; }

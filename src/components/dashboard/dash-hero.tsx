@@ -6,6 +6,8 @@ export interface HeroStat {
   value: string | number;
   hint?: string;
   href?: string;
+  /** The value is a short prompt ("Add your trades"), not a number: drawn smaller. */
+  prompt?: boolean;
 }
 
 /**
@@ -58,7 +60,7 @@ export function DashHero({
             const body = (
               <>
                 <dt>{s.label}</dt>
-                <dd>{s.value}</dd>
+                <dd className={s.prompt ? "p" : undefined}>{s.value}</dd>
                 {s.hint && <dd className="h">{s.hint}</dd>}
               </>
             );
