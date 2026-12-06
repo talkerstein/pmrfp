@@ -8,7 +8,7 @@ not re-checked live), **Founder decision**, **Needs Dev**.
 | 1 | Sign-up, confirmation and onboarding events never record on the live server | The founder cannot see where sign-ups drop off | Fix deployed Dec 6, 12:17 PM (PR 279); proven at the first real sign-up |
 | 2 | /check-email puts the user's email address in the URL | The address reaches analytics, logs and browser history | Fixed, live Dec 6 (PR 279): new sign-ups get no address in the link; old links still work, junk addresses are ignored |
 | 3 | Re-opening /onboarding shows a blank form and drops the answers while showing success | Users think they updated their listing; they did not | Fix deployed Dec 6 (PR 279); a signed-in check is still to do |
-| 4 | Dashboard "Matching RFPs" counts every open tender in the country; the feed claims to be matched | A misleading count on the screen that sells Pro | Fix drafted (PR 281) |
+| 4 | Dashboard "Matching RFPs" counts every open tender in the country; the feed claims to be matched | A misleading count on the screen that sells Pro | Fixed, live Dec 6, 5:58 PM (PR 281); signed-in check pending |
 | 5 | Some tender titles show ⍰; some Toronto titles are cut-off fragments | The board looks broken | Fixed, live Dec 6 (PR 278); its side effect is #24 |
 | 6 | Eight wrong or outdated competitor claims on `/vs/*` | Trust and legal risk | Fix drafted (PR 277) |
 | 7 | Saving a tender returned "That did not save" (Dec 3) | Free users could not save | Fixed and deployed by Dev's team (Dec 4, c44b4ee); needs one retest on a trade account |

@@ -10,7 +10,7 @@ this month? Priorities can change; the founder's True North page holds the curre
 2. **Founder command center** at `/admin/command-center`: the founder's questions answered from live data,
    "not recorded yet" where data is missing (draft PR 282).
 3. **An honest first dashboard:** true matched tenders with reasons, a matched feed, and one honest upgrade
-   card for free trades (draft PR 281).
+   card for free trades (PR 281, live Dec 6).
 4. **Readable tender titles:** no ⍰ characters, no cut-off Toronto titles (PR 278 and its award-title fix, PR 283, both live Dec 6).
 5. **Correct competitor claims** on `/vs/*` (PR 277).
 6. **Sign-up privacy and onboarding fixes** (in item 1's PR).
