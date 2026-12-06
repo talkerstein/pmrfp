@@ -19,6 +19,9 @@ Written December 6, 2026, by the session that ran the "autonomous company" brief
 - **Database changes go through Dev.** Put the SQL in the pull request; never run it.
 - **The Stripe webhook writer is a separate container.** A site deploy does not update it; billing fixes
   need Dev to recreate it.
+- **The founder gets one email per sign-up, when set-up is finished** (the lead email, PR 226), never at
+  sign-up itself. That is the Nov 29 spec, not a dropped feature: do not "restore" the old at-sign-up
+  email. The planned daily digest for people who stop earlier is KNOWN_ISSUES #26.
 - **`next dev` rewrites `AGENTS.md`.** Run `git checkout -- AGENTS.md` before committing.
 - **On Windows, 12 `test/d1-api/*capture*` tests fail** locally and pass in CI.
 - **Nothing ships, sends, charges or deletes without the founder's word for that item** (`ship N`,
@@ -47,3 +50,9 @@ Written December 6, 2026, by the session that ran the "autonomous company" brief
 2. After Dev runs the SQL in PR 279: a small code PR that records `rfp_saved` and `alert_signup`.
 3. PR 256 (another session's): move its offer onto the native onboarding path before the founder tests it.
 4. Record `checkout_completed` on the live webhook path (with Dev, for the writer container).
+5. Dec 19 to 20: the two subscribers' monthly renewals are the first real subscription events on the live
+   webhook writer. In Stripe (Workbench, Webhooks, "PMRFP production", Event deliveries) check that
+   `invoice.paid` and `customer.subscription.updated` for both answered 200. A 503 means the writer refused
+   the event, for example a price that is not one of its `STRIPE_PRICE_TRADE_PRO_*` settings
+   (`src/lib/stripe/d1-prices.ts`): tell Dev. A refused event changes nothing stored, so the subscriber's
+   status stays as it was.
