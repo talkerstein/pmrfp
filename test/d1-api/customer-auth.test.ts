@@ -1054,8 +1054,10 @@ it("verifies a native password signup and can finish it after an application-pro
     expect(app.prepare("SELECT count(*) AS n FROM _auth_users").get()?.n).toBe(0);
     expect(auth.prepare("SELECT confirmed FROM _auth_pending_signup").get()?.confirmed).toBe(1);
     app.exec("DROP TRIGGER fail_profile");
-    expect(await (await confirm(replacement)).json()).toEqual({ok:true});
+    const confirmed = await (await confirm(replacement)).json();
     const stored=auth.prepare("SELECT id,emailVerified FROM user").get();
+    // The request that made the profile says so, with who it is (the app's funnel event, counted once).
+    expect(confirmed).toEqual({ok:true,created:true,userId:stored?.id,role:"supplier"});
     expect(stored?.emailVerified).toBe(1);
     expect(app.prepare("SELECT id,primary_role FROM users_profile").get()).toMatchObject({id:stored?.id,primary_role:"supplier"});
     expect(app.prepare("SELECT scope,lang FROM email_consents").get()).toMatchObject({scope:"service",lang:"fr"});
@@ -1173,6 +1175,17 @@ it("verifies a native password signup and can finish it after an application-pro
     expect((await pick("supplier")).status).toBe(200);
     expect(await (await readPrefs()).json()).toMatchObject({primary_role:"property_manager",org_kind:"landlord"});
     expect(app.prepare("SELECT primary_role FROM users_profile").get()?.primary_role).toBe("property_manager");
+
+    // The link's clean-up fails after the profile was made: the retry finishes the
+    // account but reports it was not this request that made it (never counted twice).
+    const second = {...input,email:"second.person@example.test",role:"trade"};
+    const {token:secondToken} = await (await post(requestPath,second)).json();
+    auth.exec("CREATE TRIGGER keep_pending BEFORE DELETE ON _auth_pending_signup BEGIN SELECT RAISE(ABORT,'fixture failure'); END");
+    expect((await confirm(secondToken)).status).toBe(503);
+    auth.exec("DROP TRIGGER keep_pending");
+    const secondId = auth.prepare("SELECT id FROM user WHERE email=?").get(second.email)?.id;
+    expect(await (await confirm(secondToken)).json()).toEqual({ok:true,created:false,userId:secondId,role:"trade"});
+    expect((await confirm(secondToken)).status).toBe(400);
   } finally {
     app.close();
     auth.close();
