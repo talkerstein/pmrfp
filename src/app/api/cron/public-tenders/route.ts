@@ -80,7 +80,7 @@ const SOURCES: Source[] = [
     key: "ns-awards",
     minMatchesToArchive: 20,
     collect: async (today) =>
-      (await fetchNsAwards()).flatMap((row) => {
+      (await fetchNsAwards(today)).flatMap((row) => {
         const categories = classifyNsAward(row, today);
         const insert = categories.length ? nsAwardToRfpInsert(row, today) : null;
         return insert ? [{ insert, categories, regionSlug: "nova-scotia" }] : [];

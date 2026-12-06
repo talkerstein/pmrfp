@@ -6,11 +6,11 @@ import { fmt } from "@/i18n/format";
 import { regionName, tradeName } from "@/i18n/terms";
 import { BidAlertForm } from "./bid-alert-form";
 
-export type BidAlertSource = "rfp" | "winner" | "insights" | "benchmark";
+export type BidAlertSource = "rfp" | "winner" | "insights" | "benchmark" | "supplier" | "trade";
 
 /**
  * The one-field "Email me bids like this, free" box for RFP, contract-winner,
- * insights and benchmark pages. The visitor types only an email; the trade(s)
+ * insights and benchmark pages, Toronto supplier pages and trade × city pages. The visitor types only an email; the trade(s)
  * and province/state come from the page. It is a double opt-in weekly-email
  * sign-up (digest_subscribers, pending until confirmed) that links to the
  * account once the same address signs up (lib/digest/link).

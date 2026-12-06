@@ -9,9 +9,12 @@
  *   - Never on dashboards, a company's own profile, sign-up, pricing or
  *     billing pages (model.EXCLUDED_ROUTES).
  * Claims come from each company's own site or PMRFP listing.
+ *
+ * Kidicare, Archimat and Inspera Workplace are related companies, so they
+ * never share a page: houseTurf() gives each page to at most one of them.
  */
 import type { PaidSponsor, Placement } from "./model";
-import { hash, matchPaidSponsor, sponsorCopy, tradeSlug } from "./model";
+import { hash, matchPaidSponsor, normalizeRegion, sponsorCopy, tradeSlug } from "./model";
 
 export type { Placement } from "./model";
 export { PLACEMENTS, tradeSlug } from "./model";
@@ -34,6 +37,12 @@ export interface SponsorContext {
   paid?: readonly PaidSponsor[];
   /** Page language: French sponsor copy on French pages when supplied. */
   lang?: string;
+  /**
+   * Public words about what the page is for (an RFP's title and property
+   * type, a major project's name and category). Read here only to match a
+   * sponsor; never stored or logged. Leave out anything that isn't public.
+   */
+  topics?: (string | null | undefined)[];
 }
 
 export interface Creative {
@@ -45,17 +54,20 @@ export interface Creative {
 export interface Sponsor {
   id: SponsorId;
   name: string;
-  logo: string;
+  /** A /logos/... path, or null for the initials tile. */
+  logo: string | null;
   url: string;
   label: "Sponsored" | "From our sister company";
   markets: ("CA" | "US")[];
   placements: Placement[];
+  /** Why it is switched off (never picked, its /go link goes home); unset = on. */
+  off?: string;
   /** 0 = not relevant here; higher wins. */
   score(ctx: SponsorContext, trades: string[]): number;
   creative(ctx: SponsorContext, trades: string[]): Creative;
 }
 
-export type SponsorId = "maple" | "cleverpays" | "talkerstein";
+export type SponsorId = "maple" | "cleverpays" | "talkerstein" | "kidicare" | "archimat" | "inspera";
 
 const MAPLE_TRADES = ["electrical", "lighting", "ev-charging", "building-automation", "energy-efficiency"];
 /** Trades that bill homeowners and small businesses directly, where card payments on site matter most. */
@@ -65,6 +77,43 @@ const CARD_HEAVY = [
   "waste-removal", "dumpster-bin-rental", "fencing", "glass-and-windows",
 ];
 const overlaps = (a: string[], b: string[]) => a.some((x) => b.includes(x));
+
+/** Trades that build out interiors, where furniture and finishes get chosen. */
+const INTERIOR_BUILD = ["general-contracting", "millwork", "carpentry"];
+const CHILDCARE = /\b(daycares?|day care|childcare|child care|garderies?|cpe|centres? de la petite enfance|early learning|early childhood|nursery|preschool|prescolaire)\b/;
+const OFFICE = /\b(commercial office|office (fit[ -]?outs?|furniture|renovations?|spaces?|interiors?)|workplace|tenant improvements?|amenagement de bureaux|mobilier de bureau)\b/;
+const KITCHEN_BATH = /\b(kitchens?|bathrooms?|tiles?|tiling|ceramic|cuisines?|salles? de bains?|ceramique|carrelage)\b/;
+const INSPERA_PROVINCES = ["Ontario", "Quebec", "Alberta"];
+/** Lowercase, accents removed, so "Garderie Éveil" matches "garderie". */
+const plainText = (parts: readonly (string | null | undefined)[] = []) =>
+  parts.filter(Boolean).join(" ").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+export type HouseTurf = "archimat" | "kidicare" | "inspera";
+
+/**
+ * Which of the three related suppliers this page belongs to, if any. One
+ * answer per page, so they never compete for or share a spot:
+ *   - Archimat (tile, flooring, kitchen and bath; Montreal): Quebec flooring
+ *     work, or Quebec kitchen, bathroom or tile work for builders.
+ *   - Kidicare (daycare furniture made in Quebec, sold across Canada):
+ *     daycare and early-learning work for builders, anywhere in Canada.
+ *   - Inspera Workplace (office furniture programs): office fit-outs for
+ *     builders in Ontario, Quebec and Alberta.
+ * "For builders" = general contracting, millwork or carpentry, or a page
+ * with no trade: a roofer bidding a daycare roof is not buying cribs.
+ */
+export function houseTurf(ctx: SponsorContext, trades: string[]): HouseTurf | null {
+  if ((ctx.market ?? "CA") !== "CA") return null;
+  const province = normalizeRegion(ctx.province);
+  const text = plainText(ctx.topics);
+  const builders = trades.length === 0 || overlaps(trades, INTERIOR_BUILD);
+  if (province === "Quebec" && (trades.includes("flooring") || (builders && KITCHEN_BATH.test(text)))) return "archimat";
+  if (builders && CHILDCARE.test(text)) return "kidicare";
+  if (builders && province && INSPERA_PROVINCES.includes(province) && OFFICE.test(text)) return "inspera";
+  return null;
+}
+
+const fr = (ctx: SponsorContext) => ctx.lang === "fr";
 
 export const SPONSORS: Sponsor[] = [
   {
@@ -126,6 +175,75 @@ export const SPONSORS: Sponsor[] = [
       cta: "See what's included",
     }),
   },
+  {
+    id: "archimat",
+    name: "Archimat",
+    logo: "/logos/archimat.png",
+    url: "https://www.archimat.ca/pages/for-contractors",
+    label: "Sponsored",
+    markets: ["CA"],
+    placements: ["rfp_detail", "trade_page", "benchmark", "major_projects", "forum"],
+    // Trade-specific, like Maple: it wins its Quebec pages over general sponsors.
+    score: (ctx, trades) => (houseTurf(ctx, trades) === "archimat" ? 3 : 0),
+    creative: (ctx) =>
+      fr(ctx)
+        ? {
+            headline: ctx.placement === "rfp_detail" ? "Vous chiffrez la céramique et les planchers de ce projet?" : "Céramique et planchers pour vos chantiers au Québec",
+            body: "Archimat, à Montréal : céramique, planchers, cuisine et salle de bain, avec un programme pour entrepreneurs : prix de volume, soumissions sur mesure, calcul des matériaux et livraison au chantier.",
+            cta: "Voir le programme entrepreneurs",
+          }
+        : {
+            headline: ctx.placement === "rfp_detail" ? "Pricing the tile and flooring on this job?" : "Tile and flooring for Quebec jobs",
+            body: "Archimat in Montreal sells tile, flooring, kitchen and bath, with a contractor program: volume pricing, custom quotes, material calculations and job site delivery.",
+            cta: "See the contractor program",
+          },
+  },
+  {
+    id: "kidicare",
+    name: "Kidicare",
+    logo: "/logos/kidicare.png",
+    url: "https://kidicare.ca/pages/wholesale",
+    label: "Sponsored",
+    markets: ["CA"],
+    placements: ["rfp_detail", "major_projects"],
+    // Below trade-specific sponsors (3), above the general ones (1 to 2).
+    score: (ctx, trades) => (houseTurf(ctx, trades) === "kidicare" ? 2.5 : 0),
+    creative: (ctx) =>
+      fr(ctx)
+        ? {
+            headline: "Vous construisez ou rénovez une garderie?",
+            body: "Kidicare fabrique au Québec du mobilier de garderie pour les centres de partout au Canada, avec un service clé en main pour les nouveaux centres (aménagement, ébénisterie sur mesure, installation) et des prix de volume.",
+            cta: "Voir les prix de volume",
+          }
+        : {
+            headline: "Building or renovating a daycare?",
+            body: "Kidicare makes daycare furniture in Quebec for centres across Canada, with a turnkey service for new centres (layout, custom millwork, installation) and volume pricing.",
+            cta: "See volume pricing",
+          },
+  },
+  {
+    id: "inspera",
+    name: "Inspera Workplace",
+    logo: null,
+    url: "https://inspera.ca/",
+    label: "Sponsored",
+    markets: ["CA"],
+    placements: ["rfp_detail", "major_projects"],
+    off: 'inspera.ca shows "store unavailable" (checked 2 Dec 2026). Recheck this copy against the live site before turning it on.',
+    score: (ctx, trades) => (houseTurf(ctx, trades) === "inspera" ? 2.5 : 0),
+    creative: (ctx) =>
+      fr(ctx)
+        ? {
+            headline: "Vous meublez un aménagement de bureaux?",
+            body: "Inspera Workplace fournit des programmes de mobilier commercial et accompagne les équipes d'installations et d'approvisionnement à Toronto, Montréal et Calgary.",
+            cta: "Demander une soumission",
+          }
+        : {
+            headline: "Furnishing an office fit-out?",
+            body: "Inspera Workplace supplies commercial furniture programs, with RFP support for facilities and procurement teams in Toronto, Montreal and Calgary.",
+            cta: "Request a furniture quote",
+          },
+  },
 ];
 
 export interface PickedSponsor {
@@ -175,7 +293,7 @@ export function pickSponsor(ctx: SponsorContext): PickedSponsor | null {
 export function pickHouseSponsor(ctx: SponsorContext): { sponsor: Sponsor; creative: Creative } | null {
   const market = ctx.market ?? "CA";
   const trades = (ctx.categories ?? []).map(tradeSlug);
-  const scored = SPONSORS.filter((s) => s.placements.includes(ctx.placement) && s.markets.includes(market))
+  const scored = SPONSORS.filter((s) => !s.off && s.placements.includes(ctx.placement) && s.markets.includes(market))
     .map((s) => ({ s, score: s.score({ ...ctx, market }, trades) }))
     .filter((x) => x.score > 0);
   if (!scored.length) return null;
@@ -186,8 +304,9 @@ export function pickHouseSponsor(ctx: SponsorContext): { sponsor: Sponsor; creat
   return { sponsor, creative: sponsor.creative({ ...ctx, market }, trades) };
 }
 
+/** A house sponsor that is switched on (an off one's /go link goes home). */
 export function sponsorById(id: string): Sponsor | undefined {
-  return SPONSORS.find((s) => s.id === id);
+  return SPONSORS.find((s) => s.id === id && !s.off);
 }
 
 /** Tracked outbound link: /go/<slug>?p=<placement>&t=<trade>&r=<province>. */

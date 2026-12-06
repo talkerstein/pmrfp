@@ -63,6 +63,17 @@ export function decideCheckout(ask: CheckoutAsk | null, who: CheckoutWho): Check
   return { go: "stripe" };
 }
 
+/**
+ * /sign-up opened by someone already signed in, with a plan in the link. The
+ * /pricing buttons and most "Start Trade Pro" links point at /sign-up, so a
+ * signed-in free trade used to get a second sign-up form instead of a way to
+ * pay. Send them to /checkout for that plan, which decides the rest. Null: no
+ * plan in the link, or signed out (the sign-up form is the right page).
+ */
+export function signedInSignUpRedirect(ask: CheckoutAsk | null, signedIn: boolean): string | null {
+  return ask && signedIn ? checkoutPath(ask.plan, ask.interval) : null;
+}
+
 /** Why a checkout could not be created, for the event and for the page that explains it. */
 export type CheckoutFailure = "not_configured" | "no_session" | "no_company" | "plan_unavailable" | "stripe_error";
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Bookmark, BookmarkCheck } from "lucide-react";
 import { toast } from "sonner";
@@ -15,11 +16,14 @@ export function SaveButton({
   rfpId,
   rfpSlug,
   initialSaved = false,
+  removeOnly = false,
 }: {
   rfpId?: string;
   rfpSlug?: string;
   initialSaved?: boolean;
+  removeOnly?: boolean;
 }) {
+  const router = useRouter();
   const t = useT("boardClient").save;
   const [saved, setSaved] = useState(initialSaved);
   const [busy, setBusy] = useState(false);
@@ -43,6 +47,7 @@ export function SaveButton({
         toast.info(t.demo);
       }
       setSaved(next);
+      if (removeOnly) router.refresh();
       if (next && !json.demo) toast.success(t.success);
     } catch {
       toast.error(t.error);
@@ -51,10 +56,11 @@ export function SaveButton({
     }
   }
 
+  if (removeOnly && !saved) return null;
   return (
     <Button variant="outline" onClick={toggle} disabled={busy}>
       {saved ? <BookmarkCheck className="size-4" /> : <Bookmark className="size-4" />}
-      {saved ? t.saved : t.save}
+      {removeOnly ? t.remove : saved ? t.saved : t.save}
     </Button>
   );
 }

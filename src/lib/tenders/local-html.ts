@@ -10,6 +10,7 @@
  */
 import { createHash } from "node:crypto";
 import { BUILDING_WORK, CIVIL, EXCLUDE, RULES } from "./shared";
+import { codePointToText } from "./text-repair";
 import { TENDER_UA } from "./florida-vbs";
 
 /** Inner HTML → plain text (entities decoded, whitespace collapsed). */
@@ -18,8 +19,8 @@ export function htmlText(s: string): string {
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<\/(p|div|li|h\d)>/gi, "\n")
     .replace(/<[^>]+>/g, " ")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
+    .replace(/&#(\d+);/g, (_, n) => codePointToText(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => codePointToText(parseInt(n, 16)))
     .replace(/&nbsp;|&#160;/g, " ")
     .replace(/&quot;/g, '"')
     .replace(/&#39;|&rsquo;|&lsquo;|&apos;/g, "'")

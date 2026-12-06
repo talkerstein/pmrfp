@@ -20,7 +20,7 @@ import { RecentUpdates, TRADE_NOTICE_TYPES } from "@/components/pm-jobs/recent-u
 import { createClient } from "@/lib/supabase/server";
 import { vpsAppDatabase } from "@/lib/d1/http-binding";
 import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
-import { loadSavedRfpTitles } from "@/lib/d1/saved-page";
+import { loadSavedRfps } from "@/lib/d1/saved-page";
 import { countVpsTradeInterests } from "@/lib/d1/vps-rfp-interest";
 import type { Metadata } from "next";
 import { getLang, getT, setLangFrom } from "@/i18n/server";
@@ -95,7 +95,7 @@ export default async function TradeDashboardHome({
     .sort((a, b) => (a.deadline ?? "").localeCompare(b.deadline ?? ""))
     .slice(0, 3);
   const activity = demo ? { saved: 0, interests: 0 } : isVpsLiveCustomerAuth() ? await Promise.all([
-    loadSavedRfpTitles(session.userId).then(rows => rows.length).catch(() => null),
+    loadSavedRfps(session.userId).then(rows => rows.length).catch(() => null),
     countVpsTradeInterests(session).catch(() => null),
   ]).then(([saved, interests]) => ({ saved, interests })) : await activityCounts(session.userId, org?.id ?? null);
   const recentWins = await gcWinsForTrades(rfps, tradeSlugs);

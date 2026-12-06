@@ -366,6 +366,8 @@ export default async function RfpDetailPage({
     seed: teaser.slug,
     paid: await getSponsorSnapshot(),
     lang,
+    // Public teaser fields only, to match related-supplier house sponsors (registry houseTurf).
+    topics: [teaser.title, teaser.propertyTypeName, teaser.gcProjectName],
   };
   const sponsorName = pickSponsor(sponsorCtx)?.sponsor.name;
   const monthlyEnabled = Boolean(process.env.STRIPE_PRICE_TRADE_PRO_MONTHLY);

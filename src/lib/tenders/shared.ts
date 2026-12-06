@@ -2,6 +2,7 @@
  * Shared by every public-tender source: which PMRFP trade a piece of work is,
  * and which work a trade can't bid on at all.
  */
+import { cleanTenderText, repairText } from "./text-repair";
 
 // Ordered: title/commodity-code matches win. Word boundaries matter —
 // "Defence" must not read as fencing.
@@ -51,18 +52,18 @@ export function slugify(s: string): string {
 }
 
 export function clean(s: string): string {
-  return repairFeedText(s).replace(/\r/g, "").replace(/ | /g, " ").replace(/\n{3,}/g, "\n\n").trim();
+  return cleanTenderText(s);
 }
 
 /**
- * Some feeds (Nova Scotia's awards CSV) ship U+FFFD where the source had a
- * dash or a curly quote. On the page it shows as a box; in an OG image it makes
- * the renderer fetch a font for it and fail. A spaced one was a dash.
+ * Feed text with its broken characters repaired: U+FFFD (Nova Scotia's awards
+ * CSV ships it where the source had a dash or curly quote), Word's private-use
+ * bullets, and Windows-1252 control codes. On the page they show as a box; in
+ * an OG image the renderer fetches a font for them and fails. See text-repair.ts.
  */
 export function repairFeedText(s: string): string {
-  return s.replace(/\s\uFFFD\s/g, " – ").replace(/\uFFFD/g, "");
+  return repairText(s);
 }
-
 
 /**
  * Building work the trade RULES miss because the title names the building,

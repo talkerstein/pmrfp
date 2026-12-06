@@ -25,6 +25,7 @@ export function callVpsCustomer(request: Request, env: Record<string, string | u
     AUTH_SECRET: secret,
     AUTH_DB: vpsDatabase("auth", env, fetcher),
     APP_DB: vpsDatabase("app", env, fetcher),
+    SAVED_RFPS_STORAGE: env.PMRFP_VPS_LIVE_AUTH === "enabled" ? "app" : undefined,
     PRIVATE_PROJECT_PHOTOS: env.PMRFP_PRIVATE_R2_GATEWAY_KEY
       ? createPrivateR2Binding(env.PMRFP_PRIVATE_R2_GATEWAY_KEY, fetcher) : undefined,
     STRIPE_BILLING_GATEWAY_SECRET: env.PMRFP_STRIPE_BILLING_GATEWAY_SECRET,

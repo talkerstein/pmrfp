@@ -18,7 +18,11 @@ import { alternatesFor } from "@/i18n/metadata";
 import { fmt, formatDate, formatNumber, plural } from "@/i18n/format";
 import { tradeName } from "@/i18n/terms";
 
-export const revalidate = 86400;
+// Numbers come from the live board. A revalidate page keeps its empty build
+// copy on the VPS (it showed "0 awarded contracts" on Dec 4, 2026, while the
+// CSV beside it had every row), so it renders per request; listRfps reads the
+// shared board snapshot, not the database, each time.
+export const dynamic = "force-dynamic";
 
 const PATH = "/reports/public-building-contracts";
 

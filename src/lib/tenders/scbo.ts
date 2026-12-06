@@ -18,6 +18,7 @@
  */
 import type { TenderInsert } from "./canadabuys";
 import { CIVIL, EXCLUDE, cap, clean, publishedAt, slugify, tradesFor } from "./shared";
+import { codePointToText } from "./text-repair";
 import { TENDER_UA } from "./florida-vbs";
 import { SCBO_ATTRIBUTION } from "./us-state-sources";
 
@@ -59,8 +60,8 @@ function decode(s: string): string {
   return s
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<[^>]+>/g, " ")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
+    .replace(/&#(\d+);/g, (_, n) => codePointToText(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => codePointToText(parseInt(n, 16)))
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")
     .replace(/&quot;/g, '"')

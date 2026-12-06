@@ -1,4 +1,8 @@
 import { repairFeedText } from "./shared";
+import { cleanTenderText, cleanTitleText, repairText } from "./text-repair";
+import { RFX_LABEL, isBadTenderTitle, labelTitle } from "./bad-title";
+import { torontoTitle } from "./toronto-trades";
+import type { TenderInsert } from "./canadabuys";
 
 /**
  * Public-tender titles arrive with the buyer's solicitation number glued to
@@ -116,7 +120,67 @@ export function tidyTenderTitle(raw: string): TidyTitle {
   return { title: cap(title), reference };
 }
 
-/** Public tenders get tidied; titles a property manager wrote are shown exactly as written. */
-export function displayTitle(title: string, sourceType: string | null | undefined): TidyTitle {
-  return sourceType === "public_source" ? tidyTenderTitle(title) : { title, reference: null };
+/** The other fields of a tender that can name the work when its title does not. */
+export interface TitleContext {
+  summary?: string | null;
+  scope?: string | null;
+  sourceNotes?: string | null;
+}
+
+/** "City of Toronto RFT #5799155325 · Facilities Management. Open Government Licence…" */
+const TORONTO_NOTES = /^City of Toronto (RFT|RFQ|RFP|NRFP|RFSQ|RFI|REOI|OTP)[^#]*#(\d{5,})\s*·\s*([^.]+?)\./;
+
+/**
+ * A readable title for a tender whose stored title is junk (a cut-off fragment,
+ * "Please see Ariba event ...", a URL): the first sentence of the description
+ * that names the work, else the notice type, number and division. Null when no
+ * field helps, so the caller keeps the stored title.
+ */
+export function betterTenderTitle(ctx: TitleContext): string | null {
+  for (const text of [ctx.scope, ctx.summary]) {
+    if (!text) continue;
+    const t = torontoTitle(text);
+    if (t && !isBadTenderTitle(t)) return cleanTitleText(t);
+  }
+  const m = ctx.sourceNotes ? TORONTO_NOTES.exec(ctx.sourceNotes) : null;
+  if (m && RFX_LABEL[m[1]]) return labelTitle(m[1], m[2], cleanTitleText(m[3]));
+  return null;
+}
+
+/**
+ * The title as shown: broken characters repaired for every listing; public
+ * tenders also get the number split off, shouting calmed and, when the stored
+ * title is a fragment, a better one from the description. Titles a property
+ * manager wrote keep their wording.
+ */
+export function displayTitle(title: string, sourceType: string | null | undefined, ctx: TitleContext = {}): TidyTitle {
+  if (sourceType !== "public_source") return { title: cleanTitleText(title), reference: null };
+  let t = cleanTitleText(title);
+  if (isBadTenderTitle(t)) t = betterTenderTitle(ctx) ?? t;
+  return tidyTenderTitle(t);
+}
+
+/** Body text as shown (summary, scope, requirements): repaired for every listing, tidied for public tenders. */
+export function displayText(text: string | null | undefined, sourceType: string | null | undefined): string | null {
+  if (text == null) return null;
+  return sourceType === "public_source" ? cleanTenderText(text) : repairText(text);
+}
+
+/**
+ * The import-time pass for every source: repairs the characters in a new or
+ * refreshed listing's text and swaps a junk title for a better one. It never
+ * touches `slug` or `source_url`, which are how a re-import finds the row it
+ * already has, so a repaired title never moves a listing's address.
+ */
+export function repairTenderInsert<T extends Pick<TenderInsert, "title" | "summary" | "scope" | "requirements" | "submission_instructions" | "source_notes">>(ins: T): T {
+  ins.summary = cleanTenderText(ins.summary);
+  ins.scope = cleanTenderText(ins.scope);
+  ins.requirements = ins.requirements == null ? null : cleanTenderText(ins.requirements);
+  ins.submission_instructions = cleanTenderText(ins.submission_instructions);
+  ins.source_notes = repairText(ins.source_notes);
+  const title = cleanTitleText(ins.title);
+  ins.title = isBadTenderTitle(title)
+    ? betterTenderTitle({ summary: ins.summary, scope: ins.scope, sourceNotes: ins.source_notes }) ?? title
+    : title;
+  return ins;
 }

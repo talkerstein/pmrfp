@@ -71,7 +71,7 @@ const en = {
       label: "public tenders open {where}",
       closing: "{n} close in the next 7 days.",
       /** Shown instead of a count when live data can't load (never a made-up number). */
-      empty: "Public tenders and property-manager RFPs, updated every morning.",
+      empty: "Public tenders updated every morning, plus private RFPs when property managers post them.",
       cta: "See the work",
     },
     toolsHead: "Free tools for managing vendors",
@@ -84,7 +84,7 @@ const en = {
         head: "If you do the work",
         steps: [
           { t: "Tell us your trade and area", b: "Join free. Your company gets a listing in the trade directory." },
-          { t: "See what's open", b: "Public tenders and property-manager RFPs, updated every morning." },
+          { t: "See what's open", b: "Public tenders updated every morning, plus private RFPs when property managers post them." },
           { t: "Bid on what fits", b: "Trade Pro adds full scope, documents, buyer contact and a morning email of your matches." },
         ],
       },
@@ -443,7 +443,7 @@ const fr: typeof en = {
       label: "appels d'offres publics ouverts {where}",
       closing: "{n} se terminent dans les 7 prochains jours.",
       /** Shown instead of a count when live data can't load (never a made-up number). */
-      empty: "Appels d'offres publics et de gestionnaires immobiliers, mis à jour chaque matin.",
+      empty: "Appels d'offres publics mis à jour chaque matin, plus les appels d'offres privés que publient les gestionnaires immobiliers.",
       cta: "Voir les contrats",
     },
     toolsHead: "Outils gratuits pour gérer vos fournisseurs",
@@ -456,7 +456,7 @@ const fr: typeof en = {
         head: "Si vous faites le travail",
         steps: [
           { t: "Indiquez votre métier et votre région", b: "Inscription gratuite. Votre entreprise obtient une fiche dans le répertoire." },
-          { t: "Voyez ce qui est ouvert", b: "Appels d'offres publics et de gestionnaires immobiliers, mis à jour chaque matin." },
+          { t: "Voyez ce qui est ouvert", b: "Appels d'offres publics mis à jour chaque matin, plus les appels d'offres privés que publient les gestionnaires immobiliers." },
           {
             t: "Soumissionnez sur ce qui vous convient",
             b: "Trade Pro ajoute la portée complète, les documents, les coordonnées de l'acheteur et un courriel matinal de vos correspondances.",
@@ -813,7 +813,7 @@ const es: typeof en = {
       label: "licitaciones públicas abiertas {where}",
       closing: "{n} cierran en los próximos 7 días.",
       /** Shown instead of a count when live data can't load (never a made-up number). */
-      empty: "Licitaciones públicas y RFP de administradores, actualizadas cada mañana.",
+      empty: "Licitaciones públicas actualizadas cada mañana, más las RFP privadas que publiquen los administradores.",
       cta: "Ver el trabajo",
     },
     toolsHead: "Herramientas gratuitas para gestionar proveedores",
@@ -826,7 +826,7 @@ const es: typeof en = {
         head: "Si usted hace el trabajo",
         steps: [
           { t: "Indique su oficio y su zona", b: "Registro gratis. Su empresa obtiene una ficha en el directorio de oficios." },
-          { t: "Vea lo que está abierto", b: "Licitaciones públicas y RFP de administradores, actualizadas cada mañana." },
+          { t: "Vea lo que está abierto", b: "Licitaciones públicas actualizadas cada mañana, más las RFP privadas que publiquen los administradores." },
           {
             t: "Oferte en lo que le convenga",
             b: "Trade Pro añade el alcance completo, los documentos, el contacto del comprador y un correo matutino con sus coincidencias.",

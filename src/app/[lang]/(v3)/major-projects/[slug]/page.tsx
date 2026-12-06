@@ -1,5 +1,7 @@
 import { ViewerAbout, ViewerCta, ViewerPro, ViewerRelated, type ViewerLabels } from "@/components/major-projects/viewer";
 import { trialSignUpHref } from "@/lib/entitlement/gate";
+import { trialsOpen } from "@/lib/entitlement/server";
+import { signUpHrefForPlan } from "@/lib/billing/plan-intent";
 import type { Metadata } from "next";
 import { RecordFooter } from "@/components/public/record-footer";
 import { localizeCredit } from "@/lib/data-credits";
@@ -56,9 +58,11 @@ export default async function MajorProjectPage({ params }: { params: Promise<{ s
   if (!p) notFound();
 
   // The viewer components fill in member and Pro content in the browser.
-  const allProjects = await getMajorProjects();
+  const [allProjects, trialsOn] = await Promise.all([getMajorProjects(), trialsOpen().catch(() => false)]);
   const returnPath = `/major-projects/${p.slug}`;
-  const signUpTrial = trialSignUpHref("projects", returnPath);
+  // One offer everywhere: while the free trial is closed (the pricing page says so),
+  // a visitor is offered Trade Pro, not "Start 14-day free trial".
+  const signUpHref = trialsOn ? trialSignUpHref("projects", returnPath) : signUpHrefForPlan("pro");
   const labels: ViewerLabels = {
     status: t.facts.status,
     statusText: m.statuses[p.status],
@@ -87,7 +91,8 @@ export default async function MajorProjectPage({ params }: { params: Promise<{ s
       slug={p.slug}
       source="projects"
       returnTo={returnPath}
-      href={L(signUpTrial)}
+      href={L(signUpHref)}
+      trialsOpen={trialsOn}
       trialLabel={getT("trialFirst").cta.start}
       paidLabel={label}
       plansHref={L("/pricing")}
@@ -211,7 +216,7 @@ export default async function MajorProjectPage({ params }: { params: Promise<{ s
           // The province × trade sponsor for this project's trades, below everything else.
           <SponsorSlot
             className="mt-8 max-w-md"
-            ctx={{ placement: "major_projects", market: "CA", province: p.province, categories: p.tradesNeeded, seed: p.slug }}
+            ctx={{ placement: "major_projects", market: "CA", province: p.province, categories: p.tradesNeeded, seed: p.slug, topics: [p.name, p.category] }}
           />
         )}
 

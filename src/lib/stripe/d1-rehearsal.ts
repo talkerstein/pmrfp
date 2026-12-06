@@ -123,7 +123,12 @@ export async function deliverD1Billing(
   }
   let subscriptionId: string | null = null;
   if (session) {
-    if (session.mode !== "subscription" || (session.payment_status !== "paid" &&
+    // A 100%-off promotion code brings the checkout to $0, and Stripe reports no_payment_required
+    // instead of paid. Accept that only when a discount made the total zero (not a trial or a $0
+    // price); the subscription checks below still require an active subscription.
+    const discountedToZero = session.payment_status === "no_payment_required" && session.amount_total === 0 &&
+      (session.amount_subtotal ?? 0) > 0 && (session.total_details?.amount_discount ?? 0) > 0;
+    if (session.mode !== "subscription" || (session.payment_status !== "paid" && !discountedToZero &&
         !(live && session.metadata?.product === INTEL_PRODUCT && session.payment_status === "no_payment_required"))) {
       throw new D1ApiError(live ? 503 : 400, "unsupported_paid_checkout");
     }

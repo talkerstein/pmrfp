@@ -37,7 +37,7 @@
 .v3-dl-head .l { grid-column: span 7; }
 .v3-dl-head h1 { font-family: var(--fp); font-weight: 700; line-height: 1.04; letter-spacing: -.03em; }
 .v3-dl-head .sub { margin: 18px 0 0; font-size: 18px; color: #C9CCE6; max-width: 600px; }
-.v3-dl-head .r { grid-column: span 5; display: flex; justify-content: flex-end; gap: 36px; padding-bottom: 6px; }
+.v3-dl-head .r { grid-column: span 5; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 18px 36px; padding-bottom: 6px; min-width: 0; }
 .v3-dl-stat { text-align: right; }
 .v3-dl-stat .n { font-family: var(--fp); font-weight: 700; font-size: 72px; line-height: .95; letter-spacing: -.04em; color: var(--mint); }
 .v3-dl-stat .l { font-family: var(--fm); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #C9CCE6; margin-top: 8px; }

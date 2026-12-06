@@ -9,6 +9,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   worker: vi.fn(),
   notify: vi.fn<(userId: string) => Promise<string>>(async () => "sent"),
+  ghl: vi.fn<(userId: string, base: string) => void>(),
   session: {
     userId: "6f1c2b9e-1d2a-4c3b-8e4f-5a6b7c8d9e01",
     profile: { email: "alex@example.com", full_name: "", primary_role: "trade", onboarding_completed: false, status: "active" },
@@ -34,6 +35,7 @@ vi.mock("@/lib/analytics", () => ({ EVENT: { ONBOARDING_STEP: "onboarding_step",
 vi.mock("@/lib/email/send", () => ({ sendAdminNewSignup: vi.fn(), sendWelcomeEmail: vi.fn(), sendAdminListingRejected: vi.fn(), sendAdminLead: vi.fn() }));
 vi.mock("@/lib/ghl/sync", () => ({ syncPmrfpUserToGhl: vi.fn() }));
 vi.mock("@/lib/registration/notify", () => ({ queueLeadAlert: (id: string) => void h.notify(id) }));
+vi.mock("@/lib/ghl/lead-sync", () => ({ queueGhlLeadSync: h.ghl, queueGhlSignupSync: vi.fn() }));
 
 import { completeOnboardingAction } from "@/lib/auth/actions";
 
@@ -64,6 +66,7 @@ const ok = (body: object) => new Response(JSON.stringify(body), { status: 200, h
 beforeEach(() => {
   h.worker.mockReset();
   h.notify.mockClear();
+  h.ghl.mockClear();
 });
 
 describe("native onboarding lead alert", () => {
@@ -73,12 +76,16 @@ describe("native onboarding lead alert", () => {
     expect(h.worker).toHaveBeenCalledWith(expect.objectContaining({ fullName: "Alex Morgan", lang: "en" }));
     expect(h.notify).toHaveBeenCalledTimes(1);
     expect(h.notify).toHaveBeenCalledWith(h.session.userId);
+    // The live path reaches GHL too (it skipped the Supabase-era inline sync).
+    expect(h.ghl).toHaveBeenCalledTimes(1);
+    expect(h.ghl).toHaveBeenCalledWith(h.session.userId, "pmrfp-onboarded");
   });
 
   it("does not ask again when the account was already set up (a second tab or a retry)", async () => {
     h.worker.mockResolvedValueOnce(ok({ ok: true, alreadyComplete: true }));
     await redirectOf(completeOnboardingAction({}, form(trade)));
     expect(h.notify).not.toHaveBeenCalled();
+    expect(h.ghl).not.toHaveBeenCalled();
   });
 
   it("treats an older worker answer without the flag as already set up (no false alert)", async () => {
@@ -107,5 +114,6 @@ describe("native onboarding lead alert", () => {
     h.worker.mockResolvedValueOnce(new Response("{}", { status: 503 }));
     expect(await completeOnboardingAction({}, form(trade))).toHaveProperty("error");
     expect(h.notify).not.toHaveBeenCalled();
+    expect(h.ghl).not.toHaveBeenCalled();
   });
 });

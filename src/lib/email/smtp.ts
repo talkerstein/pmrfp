@@ -10,7 +10,7 @@ export function hostingerMailConfigured(env: Record<string,string|undefined> = p
 }
 
 export class HostingerDeliveryError extends Error {
-  constructor(readonly invalidRecipient: boolean) {
+  constructor(readonly invalidRecipient: boolean, readonly retryable = false) {
     super('SMTP delivery failed');
   }
 }
@@ -40,8 +40,17 @@ export async function sendHostingerMail(message:SmtpMessage, env:Record<string,s
     const result=await transport.sendMail({
       from:senderName ? {name:senderName,address:'info@pmrfp.com'} : 'PMRFP <info@pmrfp.com>',...mail
     });
-    if(result.rejected?.length || !result.accepted?.length) throw Error('Delivery failed');
+    if (!result.accepted?.length) throw new HostingerDeliveryError(false, true);
+    if (result.rejected?.length) throw new HostingerDeliveryError(false);
     return {accepted:true};
-  } catch (error) { throw new HostingerDeliveryError(recipients.length === 1 && invalidMailbox(error)); }
+  } catch (error) {
+    if (error instanceof HostingerDeliveryError) throw error;
+    const { command, responseCode } = (error ?? {}) as { command?: string; responseCode?: number };
+    // Disconnects during DATA can occur after the server accepted the message.
+    const rejected = typeof responseCode === "number" && responseCode >= 400 && responseCode < 600;
+    const beforeData = /^(?:CONN|EHLO|HELO|STARTTLS|AUTH|MAIL FROM|RCPT TO)(?: |$)/.test(command ?? "");
+    const invalidRecipient = recipients.length === 1 && invalidMailbox(error);
+    throw new HostingerDeliveryError(invalidRecipient, recipients.length === 1 && !invalidRecipient && (rejected || beforeData));
+  }
   finally { transport.close(); }
 }
