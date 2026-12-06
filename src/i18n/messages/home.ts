@@ -3,7 +3,7 @@ const en = {
   meta: {
     title: "Commercial Property RFPs & Public Tenders in Canada and the US",
     description:
-      "Open commercial property contracts across Canada and the U.S. — snow removal, HVAC, roofing, cleaning, electrical and more — from property managers and public buyers, updated daily. Trades get listed free; property managers post free.",
+      "Open commercial property contracts across Canada and the U.S. — snow removal, HVAC, roofing, cleaning, electrical and more — from public buyers, updated daily. Trades get listed free; property managers post free.",
   },
   /** Display names for the public sources strip (logos keep their own artwork). */
   sources: {
@@ -34,7 +34,7 @@ const en = {
   faqs: [
     { q: "Does PMRFP guarantee work?", a: "No. PMRFP lists projects and trades. We don't guarantee contracts, bid success, or responses." },
     { q: "Can I cancel anytime?", a: "Yes. Cancel from the billing portal at any time. Your membership stays active until the end of your billing period." },
-    { q: "Where do the public tenders come from?", a: "Official open-data feeds, checked every morning: CanadaBuys, the City of Toronto, Quebec's SEAO and the Government of Yukon in Canada, and U.S. federal building and property work from SAM.gov plus New York City solicitations from The City Record. Bids go directly to the public buyer." },
+    { q: "Where do the public tenders come from?", a: "Official open-data feeds, checked every morning: the City of Toronto, Quebec's SEAO and the Government of Yukon in Canada, and U.S. federal building and property work from SAM.gov plus New York City solicitations from The City Record. Bids go directly to the public buyer." },
     { q: "Can property managers post for free?", a: "Yes. Posting RFPs, using the RFP Writer and browsing the directory are free for property managers, builders and owners." },
   ],
   money: {
@@ -73,7 +73,7 @@ const en = {
   },
   how: {
     heading: "How PMRFP works",
-    alt: "How PMRFP works: 1. Every morning we collect open tenders from CanadaBuys, the City of Toronto, Quebec SEAO, Yukon and property managers. 2. They're matched to your trade and region. 3. You get an email the day one posts, with the full scope, documents and the buyer's contact. 4. You bid, and the buyer picks the winner.",
+    alt: "How PMRFP works: 1. Every morning we collect open tenders from public sources such as the City of Toronto, Quebec SEAO and Yukon, and property managers can post private RFPs. 2. They're matched to your trade and region. 3. You get an email the day one posts, with the full scope, documents and the buyer's contact. 4. You bid, and the buyer picks the winner.",
   },
   trades: {
     heading: "Pick your trade. See what's open.",
@@ -177,7 +177,7 @@ const fr: typeof en = {
   meta: {
     title: "Appels d'offres immobiliers commerciaux et marchés publics au Canada et aux États-Unis",
     description:
-      "Des contrats immobiliers commerciaux ouverts partout au Canada et aux États-Unis — déneigement, CVC, toiture, entretien ménager, électricité et plus — publiés par des gestionnaires immobiliers et des organismes publics, mis à jour chaque jour. Inscription gratuite pour les entrepreneurs; publication gratuite pour les gestionnaires immobiliers.",
+      "Des contrats immobiliers commerciaux ouverts partout au Canada et aux États-Unis — déneigement, CVC, toiture, entretien ménager, électricité et plus — publiés par des organismes publics, mis à jour chaque jour. Inscription gratuite pour les entrepreneurs; publication gratuite pour les gestionnaires immobiliers.",
   },
   sources: {
     CanadaBuys: "AchatsCanada",
@@ -207,7 +207,7 @@ const fr: typeof en = {
   faqs: [
     { q: "PMRFP garantit-il du travail?", a: "Non. PMRFP affiche des projets et des entrepreneurs. Nous ne garantissons ni contrats, ni succès des soumissions, ni réponses." },
     { q: "Puis-je annuler en tout temps?", a: "Oui. Annulez à tout moment depuis le portail de facturation. Votre abonnement reste actif jusqu'à la fin de votre période de facturation." },
-    { q: "D'où viennent les appels d'offres publics?", a: "De sources officielles de données ouvertes, vérifiées chaque matin : AchatsCanada, la Ville de Toronto, le SEAO du Québec et le gouvernement du Yukon au Canada, ainsi que les travaux fédéraux de bâtiment et d'immobilier de SAM.gov et les appels d'offres de la Ville de New York publiés dans The City Record, aux États-Unis. Les soumissions sont envoyées directement à l'organisme public." },
+    { q: "D'où viennent les appels d'offres publics?", a: "De sources officielles de données ouvertes, vérifiées chaque matin : la Ville de Toronto, le SEAO du Québec et le gouvernement du Yukon au Canada, ainsi que les travaux fédéraux de bâtiment et d'immobilier de SAM.gov et les appels d'offres de la Ville de New York publiés dans The City Record, aux États-Unis. Les soumissions sont envoyées directement à l'organisme public." },
     { q: "Les gestionnaires immobiliers peuvent-ils publier gratuitement?", a: "Oui. La publication d'appels d'offres, le Rédacteur d'appels d'offres et la consultation du répertoire sont gratuits pour les gestionnaires immobiliers, les constructeurs et les propriétaires." },
   ],
   money: {
@@ -244,7 +244,7 @@ const fr: typeof en = {
   },
   how: {
     heading: "Comment fonctionne PMRFP",
-    alt: "Comment fonctionne PMRFP : 1. Chaque matin, nous recueillons les appels d'offres ouverts d'AchatsCanada, de la Ville de Toronto, du SEAO du Québec, du Yukon et de gestionnaires immobiliers. 2. Ils sont jumelés à votre corps de métier et à votre région. 3. Vous recevez un courriel le jour même de la publication, avec la portée complète, les documents et les coordonnées du donneur d'ouvrage. 4. Vous soumissionnez, et le donneur d'ouvrage choisit l'adjudicataire.",
+    alt: "Comment fonctionne PMRFP : 1. Chaque matin, nous recueillons les appels d'offres ouverts de sources publiques comme la Ville de Toronto, le SEAO du Québec et le Yukon, et les gestionnaires immobiliers peuvent publier des appels d'offres privés. 2. Ils sont jumelés à votre corps de métier et à votre région. 3. Vous recevez un courriel le jour même de la publication, avec la portée complète, les documents et les coordonnées du donneur d'ouvrage. 4. Vous soumissionnez, et le donneur d'ouvrage choisit l'adjudicataire.",
   },
   trades: {
     heading: "Choisissez votre métier. Voyez ce qui est ouvert.",
@@ -351,7 +351,7 @@ const es: typeof en = {
   meta: {
     title: "Solicitudes de propuestas (RFP) y licitaciones públicas de propiedades comerciales en Canadá y EE. UU.",
     description:
-      "Contratos abiertos de propiedades comerciales en Canadá y EE. UU. — remoción de nieve, HVAC, techado, limpieza, electricidad y más — de administradores de propiedades y compradores públicos, actualizados a diario. Los contratistas se registran gratis; los administradores de propiedades publican gratis.",
+      "Contratos abiertos de propiedades comerciales en Canadá y EE. UU. — remoción de nieve, HVAC, techado, limpieza, electricidad y más — de compradores públicos, actualizados a diario. Los contratistas se registran gratis; los administradores de propiedades publican gratis.",
   },
   sources: {
     CanadaBuys: "CanadaBuys",
@@ -381,7 +381,7 @@ const es: typeof en = {
   faqs: [
     { q: "¿PMRFP garantiza trabajo?", a: "No. PMRFP publica proyectos y contratistas. No garantizamos contratos, el éxito de las ofertas ni respuestas." },
     { q: "¿Puedo cancelar en cualquier momento?", a: "Sí. Cancele desde el portal de facturación cuando quiera. Su membresía sigue activa hasta el final de su periodo de facturación." },
-    { q: "¿De dónde vienen las licitaciones públicas?", a: "De fuentes oficiales de datos abiertos, revisadas cada mañana: CanadaBuys, la Ciudad de Toronto, el SEAO de Quebec y el Gobierno de Yukon en Canadá, y obras federales de edificios y propiedades de SAM.gov, además de las licitaciones de la Ciudad de Nueva York publicadas en The City Record. Las ofertas se presentan directamente al comprador público." },
+    { q: "¿De dónde vienen las licitaciones públicas?", a: "De fuentes oficiales de datos abiertos, revisadas cada mañana: la Ciudad de Toronto, el SEAO de Quebec y el Gobierno de Yukon en Canadá, y obras federales de edificios y propiedades de SAM.gov, además de las licitaciones de la Ciudad de Nueva York publicadas en The City Record. Las ofertas se presentan directamente al comprador público." },
     { q: "¿Los administradores de propiedades pueden publicar gratis?", a: "Sí. Publicar RFP, usar el Redactor de RFP y consultar el directorio es gratis para administradores de propiedades, constructores y propietarios." },
   ],
   money: {
@@ -418,7 +418,7 @@ const es: typeof en = {
   },
   how: {
     heading: "Cómo funciona PMRFP",
-    alt: "Cómo funciona PMRFP: 1. Cada mañana recopilamos las licitaciones abiertas de CanadaBuys, la Ciudad de Toronto, el SEAO de Quebec, Yukon y administradores de propiedades. 2. Se asignan a su oficio y su región. 3. Usted recibe un correo el mismo día en que se publica una, con el alcance completo, los documentos y el contacto del comprador. 4. Usted presenta su oferta y el comprador elige al ganador.",
+    alt: "Cómo funciona PMRFP: 1. Cada mañana recopilamos las licitaciones abiertas de fuentes públicas como la Ciudad de Toronto, el SEAO de Quebec y Yukon, y los administradores de propiedades pueden publicar RFP privadas. 2. Se asignan a su oficio y su región. 3. Usted recibe un correo el mismo día en que se publica una, con el alcance completo, los documentos y el contacto del comprador. 4. Usted presenta su oferta y el comprador elige al ganador.",
   },
   trades: {
     heading: "Elija su oficio. Vea lo que está abierto.",

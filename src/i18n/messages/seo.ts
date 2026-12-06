@@ -297,7 +297,7 @@ const en = {
       ],
       seller: [
         { title: "Get listed free", desc: "A company profile with your trades, service area, insurance and projects." },
-        { title: "See the work", desc: "Public tenders and property-manager RFPs for your trade, every morning." },
+        { title: "See the work", desc: "Public tenders for your trade every morning, plus private RFPs when property managers post them." },
         { title: "Bid and win", desc: "Trade Pro unlocks full scope, buyer contacts and what similar contracts sold for." },
       ],
     },
@@ -353,7 +353,7 @@ const en = {
       other: "{n} public building tenders open on {site} right now",
     },
     tendersLead:
-      "Imported every morning from CanadaBuys, the City of Toronto, Quebec's SEAO and Yukon. Titles and deadlines are free to browse; Trade Pro emails you the day a match posts.",
+      "Imported every morning from official public sources such as the City of Toronto, Quebec's SEAO and Yukon. Titles and deadlines are free to browse; Trade Pro emails you the day a match posts.",
     whatTitle: "What {name} is — and where it fits",
     bestFor: "Best for:",
     pricing: "Pricing:",
@@ -664,7 +664,7 @@ const fr: typeof en = {
       ],
       seller: [
         { title: "Inscrivez-vous gratuitement", desc: "Un profil d'entreprise avec vos corps de métier, votre territoire, vos assurances et vos projets." },
-        { title: "Voyez les travaux", desc: "Les appels d'offres publics et ceux des gestionnaires immobiliers pour votre corps de métier, chaque matin." },
+        { title: "Voyez les travaux", desc: "Les appels d'offres publics pour votre corps de métier chaque matin, plus les appels d'offres privés que publient les gestionnaires immobiliers." },
         { title: "Soumissionnez et gagnez", desc: "Trade Pro débloque la portée complète, les coordonnées des acheteurs et le prix obtenu pour des contrats semblables." },
       ],
     },
@@ -721,7 +721,7 @@ const fr: typeof en = {
       other: "{n} appels d'offres publics en bâtiment ouverts sur {site} en ce moment",
     },
     tendersLead:
-      "Importés chaque matin d'AchatsCanada, de la Ville de Toronto, du SEAO du Québec et du Yukon. Les titres et les dates de clôture sont consultables gratuitement; Trade Pro vous envoie un courriel le jour même où une occasion correspondante est publiée.",
+      "Importés chaque matin de sources publiques officielles comme la Ville de Toronto, le SEAO du Québec et le Yukon. Les titres et les dates de clôture sont consultables gratuitement; Trade Pro vous envoie un courriel le jour même où une occasion correspondante est publiée.",
     whatTitle: "Ce qu'est {name}, et à qui il s'adresse",
     bestFor: "Idéal pour :",
     pricing: "Tarifs :",
@@ -1035,7 +1035,7 @@ const es: typeof en = {
       ],
       seller: [
         { title: "Regístrese gratis", desc: "Un perfil de empresa con sus oficios, zona de servicio, seguros y proyectos." },
-        { title: "Vea el trabajo", desc: "Licitaciones públicas y RFP de administradores de propiedades para su oficio, cada mañana." },
+        { title: "Vea el trabajo", desc: "Licitaciones públicas para su oficio cada mañana, más las RFP privadas que publiquen los administradores de propiedades." },
         { title: "Presente ofertas y gane", desc: "Trade Pro desbloquea el alcance completo, los contactos de los compradores y por cuánto se adjudicaron contratos similares." },
       ],
     },
@@ -1092,7 +1092,7 @@ const es: typeof en = {
       other: "{n} licitaciones públicas de edificios abiertas en {site} ahora mismo",
     },
     tendersLead:
-      "Importadas cada mañana de CanadaBuys, la Ciudad de Toronto, el SEAO de Quebec y Yukon. Los títulos y las fechas de cierre se pueden consultar gratis; Trade Pro le envía un correo el mismo día en que se publica una que le corresponde.",
+      "Importadas cada mañana de fuentes públicas oficiales como la Ciudad de Toronto, el SEAO de Quebec y Yukon. Los títulos y las fechas de cierre se pueden consultar gratis; Trade Pro le envía un correo el mismo día en que se publica una que le corresponde.",
     whatTitle: "Qué es {name} y dónde encaja",
     bestFor: "Ideal para:",
     pricing: "Precios:",
