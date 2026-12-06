@@ -6,12 +6,12 @@ this month? Priorities can change; the founder's True North page holds the curre
 ## Now (built Dec 6, waiting on review and `ship`)
 
 1. **See the funnel on the live server:** sign-up, confirmation, onboarding, tender saves and alert box
-   sign-ups recorded on D1 (`claude/live-signup-tracking`).
+   sign-ups recorded on D1 (draft PR 279).
 2. **Founder command center** at `/admin/command-center`: the founder's questions answered from live data,
-   "not recorded yet" where data is missing (`claude/command-center`).
+   "not recorded yet" where data is missing (draft PR 282).
 3. **An honest first dashboard:** true matched tenders with reasons, a matched feed, and one honest upgrade
-   card for free trades (`claude/honest-matches`).
-4. **Readable tender titles:** no ⍰ characters, no cut-off Toronto titles (`claude/clean-tender-text`).
+   card for free trades (draft PR 281).
+4. **Readable tender titles:** no ⍰ characters, no cut-off Toronto titles (draft PR 278).
 5. **Correct competitor claims** on `/vs/*` (PR 277).
 6. **Sign-up privacy and onboarding fixes** (in item 1's PR).
 

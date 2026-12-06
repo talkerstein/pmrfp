@@ -32,7 +32,7 @@ with it. Order: SQL first, then the code.
 | `signup_viewed` | Sign-up page opened | browser | Live 🟡 |
 | `signup_step` | A sign-up form step completed | browser | Live 🟡 |
 | `signup_started` | Sign-up form submitted and passed checks | server | Not on live. After PR 279 |
-| `signup_completed` | The account exists | server | Not on live. After PR 279 (email sign-ups; Google sign-ups on live still record none) |
+| `signup_completed` | The account exists | server | Not on live. After PR 279: email sign-ups when the emailed link is opened; Google sign-ups once, when the role is saved (`method: google`) |
 | `email_confirmed` | The emailed link was opened | server | Not on live. After PR 279: on live the account is created by the emailed link, so this fires with `signup_completed` |
 | `onboarding_step` | How far the company form got | server | Not confirmed on live ❓ |
 | `onboarding_completed` | Company set-up saved | server | Not on live. After PR 279 (once per account) |

@@ -12,9 +12,17 @@ session ran the PR's focused tests again itself instead of trusting the builder'
 |---|---|---|---|---|
 | 277 honest claims | 35 pass | 3,707 pass, 12 known fail | Clean | Diff reviewed line by line by the lead |
 | 278 readable titles | 34 pass (text repair and Toronto import) | Only the 12 known failures | Clean | A test proves slugs stay the same when a tender is imported again |
-| 279 live sign-up tracking | 70 pass (6 files) | 3,744 pass, 12 known fail, 11 skipped | Clean | Events written to a local copy of the live schema by the real writer and read back by the analytics report; local preview (sample data) of /sign-up, /check-email and /onboarding, including French |
-| Honest matches | Pending | | | |
-| Command center | Pending | | | |
+| 279 live sign-up tracking | 82 pass (its 6 files plus the sign-up attribution test), re-run after the Google sign-up commit 546b31e | 3,744 pass, 12 known fail, 11 skipped (before 546b31e; the combined run below includes it) | Clean | Events written to a local copy of the live schema by the real writer and read back by the analytics report; local preview (sample data) of /sign-up, /check-email and /onboarding, including French |
+| 281 honest matches | 210 pass (12 files: the 4 new ones plus every test touching the alert digest, nudges or the feed) | 3,736 pass, 12 known fail, 11 skipped | Clean | Builder: local preview at 375 px (card fits, hide works, longest French label fits). Lead: dashboard at 320 px with sample data, no sideways scrolling |
+| 282 command center | 59 pass (its 2 test files plus the weekly report test) | 3,749 pass, 12 known fail | Clean | Builder: sample data at 375 and 1,280 px. Lead: 320 px, no sideways scrolling; 2,560 px, the page stays a centred column 1,172 px wide. Locally the page shows sample numbers only (no live database) |
+
+## All December 6 pull requests together
+
+On a scratch copy of master (6a0b832), the lead merged 277, 279 (with its Google sign-up commit 546b31e),
+278, 281, 282 and 280 in that order: no conflicts. Combined type-check clean. Combined full suite: 3,883
+pass, 11 skipped, 12 fail, and all 12 are in the four known Windows-only capture files. The other open PRs
+(215, 256, 260) also merge cleanly on top. An earlier run of the first four code PRs alone gave 3,824 pass
+and the same 12 known failures.
 
 ## Live checks on pmrfp.com (December 6, read-only)
 
@@ -29,5 +37,6 @@ session ran the PR's focused tests again itself instead of trusting the builder'
 - The live database code paths with real accounts: sign-up link, onboarding, saving a tender. Builders
   tested them with mocks and a local copy of the schema only.
 - A real payment turning Pro on under the new server (the founder's CA$2.49 test).
+- The command center against live data. Locally it shows sample numbers.
 - Signed-in pages on a real phone against live data.
 - Screen widths from 320 to 2,560 px: only the new screens, in a local preview with sample data.

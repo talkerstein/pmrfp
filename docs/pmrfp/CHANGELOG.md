@@ -11,12 +11,14 @@ releases live in the founder's True North page; this file starts with the Dec 6 
 - Draft PR 278: tender titles and descriptions cleaned at import and on display (no ⍰ characters, no
   cut-off Toronto titles). Page addresses unchanged.
 - Draft PR 279: the live server records sign-up submitted, account created, email confirmed and
-  onboarding finished, once each; an account that is already set up skips the onboarding form; the
-  check-email page no longer carries the email address in its web address.
-- Draft (number pending): the dashboard shows tenders that really match the trade, with reasons, and one
-  honest upgrade card built on a reusable prompt component.
-- Draft (number pending): `/admin/command-center`, the founder's one-page answer to "how is the company
-  doing".
+  onboarding finished, once each (a Google sign-up counts once, when its role is saved); an account that
+  is already set up skips the onboarding form; the check-email page no longer carries the email address
+  in its web address.
+- Draft PR 281: the dashboard and feed show tenders that really match the trade (the alert email's rule),
+  with reasons, and one honest upgrade card built on a reusable prompt component.
+- Draft PR 282: `/admin/command-center`, the founder's one-page answer to "how is the company doing":
+  money, this week against last, the sign-up funnel, what is broken, what needs the founder, automations,
+  a revenue calculator and costs. Admins only.
 - Docs: this `docs/pmrfp/` folder, the operating record for PMRFP.
 
 ## Before December 6 (already live, for context)

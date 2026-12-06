@@ -39,9 +39,10 @@ Written December 6, 2026, by the session that ran the "autonomous company" brief
    - 277: the `/vs/*` pages and the home page show the corrected claims (English and French).
    - 278: no ⍰ in board titles; Toronto titles read as whole sentences.
    - 279: after one real sign-up, `/admin/analytics` shows the four funnel steps at 1 each.
-   - Honest matches: a trade's dashboard count equals its listed matches, each with a reason.
-   - Command center: `/admin/command-center` loads for the admin and refuses everyone else.
+   - 279 (Google): one Google sign-up adds one `signup_completed` with `method: google`.
+   - 281: a trade's dashboard count equals its listed matches, each with a reason.
+   - 282: `/admin/command-center` loads for the admin and refuses everyone else; its paying count and
+     MRR match Stripe.
 2. After Dev runs the SQL in PR 279: a small code PR that records `rfp_saved` and `alert_signup`.
 3. PR 256 (another session's): move its offer onto the native onboarding path before the founder tests it.
 4. Record `checkout_completed` on the live webhook path (with Dev, for the writer container).
-5. Record `signup_completed` for Google sign-ups on the native path.

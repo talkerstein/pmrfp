@@ -42,3 +42,4 @@ Rules for these docs:
 | `CHANGELOG.md` | What changed, newest first |
 | `FOUNDER_ACTIONS.md` | What only the founder can do, in order |
 | `NEXT_SESSION.md` | Where the next working session should start |
+| `METRICS.md` | Every number on `/admin/command-center` and where it comes from (arrives with PR 282) |

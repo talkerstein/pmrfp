@@ -18,7 +18,8 @@ paying customers, by asking them.
 **D-2026-12-06-3. One trial path: PR 256, not a second system.** The 14-day trial only works on the old
 database. A D1 version needs code only (the `trade_trials` table exists), but PR 256 (first month free,
 off by default) already covers the "try before paying" need through Stripe. Reopen: if the founder wants
-a no-card trial.
+a no-card trial. Found later the same day: PR 256 puts its offer on the old onboarding path, which the
+live server never reaches, so its offer must move onto the native path before it can be tested.
 
 **D-2026-12-06-4. The dashboard and the alert email use one matching rule.** "Matching" on the dashboard
 counted every open tender in the country. The fix reuses the alert email's rule (trade, region, country)
@@ -37,6 +38,12 @@ their limits (see `EXPERIMENT_REGISTRY.md`).
 
 **D-2026-12-06-8. Referral rewards stay off.** No referral program exists. Building one for 2 customers
 would not pass the test. Reopen: at 40 paying customers.
+
+**D-2026-12-06-9. Two upgrade cards on the free trade dashboard, for now.** PR 281 adds the matches card
+next to the existing "Bids you may have missed" card. Both show real counts (one counts this week's
+matches, the other every open match), and the new one shows at most once a day. Few free trades visit the
+dashboard, so neither card can be judged yet. Reopen: at the Dec 22 review, or once the two placements
+have about 20 `upgrade_clicked` clicks between them; then keep the stronger card.
 
 ## Earlier decisions these docs rely on
 

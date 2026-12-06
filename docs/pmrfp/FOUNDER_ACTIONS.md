@@ -5,7 +5,8 @@ exact word that starts it. The founder's private Approvals list carries the same
 
 1. **Prove that a payment turns Pro on (the CA$2.49 test).** On pmrfp.com, signed in as the trade test
    account: Start Trade Pro (annual), add the one-use promotion code from the Approvals list, pay CA$2.49
-   with your own card, then say `paid, refund 2.49`. Claude checks Pro switched on and refunds. No new
+   with your own card, then say `paid, refund 2.49`. Claude checks Pro switched on, refunds, and cancels
+   the test subscription (left active, it would count at full list price on the command center). No new
    subscription has been proven since the move to the new server on Nov 27.
 2. **Keep the weekly email promise.** The alert box (live since Dec 6, 9:30 AM) and the sign-up form
    promise a free weekly email, but the weekly job is off. Look at the preview, then say `weekly email on`
@@ -13,7 +14,7 @@ exact word that starts it. The founder's private Approvals list carries the same
    free members, and `welcome on` turns on the welcome email (`lifecycle`).
 3. **Ship the Dec 6 pull requests** you agree with: say `ship N` for each (see `DEPLOYMENT_STATUS.md`).
    Suggested order: competitor claims (277), live sign-up tracking (279), readable titles (278), honest
-   matches, command center, docs.
+   matches (281), command center (282), docs (280).
 4. **Retest saving a tender** (Dev says it is fixed): save one tender on your trade account and open
    your saved list, or sign in on pmrfp.com in Chrome and say `retest`.
 5. **Decide the trial:** PR 256 (first month free, off by default) needs one fix first: its offer sits on
