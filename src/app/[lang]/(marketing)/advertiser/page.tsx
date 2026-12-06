@@ -35,7 +35,7 @@ export default async function AdvertiserHome({ params, searchParams }: { params:
         <ul className="mb-6 grid gap-3 text-sm sm:grid-cols-3">
           <li className="rounded-xl border border-border bg-card p-3"><b>Exclusive.</b> One supplier owns each trade in each province. A national sponsor only fills provinces nobody owns.</li>
           <li className="rounded-xl border border-border bg-card p-3"><b>Reviewed.</b> PMRFP approves every ad before you pay. Ads never look like tenders.</li>
-          <li className="rounded-xl border border-border bg-card p-3"><b>Pilot pricing being tested:</b> {PLAN_DEFAULTS.pilot_30d.currency} {(planPrice("pilot_30d").amountMinor / 100).toFixed(0)} for 30 days (no renewal) or {(planPrice("monthly").amountMinor / 100).toFixed(0)}/month.</li>
+          <li className="rounded-xl border border-border bg-card p-3"><b>One price:</b> {PLAN_DEFAULTS.monthly.currency} {(planPrice("monthly").amountMinor / 100).toFixed(0)} a month per trade and province. Pay for 30 days once, or monthly until you cancel.</li>
         </ul>
         <form action={setupAction} className="space-y-4 rounded-xl border border-border bg-card p-5">
           <h2 className="font-semibold">Set up your supplier account</h2>

@@ -59,13 +59,13 @@ export function minScore(env: Env = process.env) {
 export type AdPlan = "pilot_30d" | "monthly";
 
 /**
- * Prices are hypotheses to test, not decisions: CAD 149 for a 30-day
- * non-renewing pilot and CAD 299/month. Test mode builds the amount on the
+ * One price, picked by the board on 2 December 2026: CAD 199 per trade and
+ * province, either 30 days that do not renew or monthly. Test mode builds the amount on the
  * server; live mode refuses to start a checkout without explicit Price IDs.
  */
 export const PLAN_DEFAULTS: Record<AdPlan, { amountMinor: number; currency: "CAD"; renewal: "non_renewing" | "recurring"; days: number; label: string }> = {
-  pilot_30d: { amountMinor: 14900, currency: "CAD", renewal: "non_renewing", days: 30, label: "Pilot, 30 days, does not renew" },
-  monthly: { amountMinor: 29900, currency: "CAD", renewal: "recurring", days: 30, label: "Monthly, renews until cancelled" },
+  pilot_30d: { amountMinor: 19900, currency: "CAD", renewal: "non_renewing", days: 30, label: "30 days, does not renew" },
+  monthly: { amountMinor: 19900, currency: "CAD", renewal: "recurring", days: 30, label: "Monthly, renews until cancelled" },
 };
 
 export function planPrice(plan: AdPlan, env: Env = process.env) {

@@ -247,7 +247,7 @@ reason codes, `ALGORITHM_VERSION` and `TAXONOMY_VERSION`.
 | `PMRFP_ADS_SELF_SERVE` | Supplier pages in production | off in production, on locally |
 | `PMRFP_ADS_MIN_SCORE` | Match threshold 0 to 100 | 65 |
 | `PMRFP_ADS_PAYMENT_ADAPTER` | `test_adapter` forces the simulated payment (refused in production) | Stripe test mode when the key is `sk_test_`, else the simulator locally |
-| `PMRFP_ADS_PILOT_AMOUNT_MINOR`, `PMRFP_ADS_MONTHLY_AMOUNT_MINOR` | Test-mode price overrides in cents | 14900, 29900 (CAD) |
+| `PMRFP_ADS_PILOT_AMOUNT_MINOR`, `PMRFP_ADS_MONTHLY_AMOUNT_MINOR` | Test-mode price overrides in cents | 19900, 19900 (CAD) |
 | `PMRFP_ADS_STRIPE_PRICE_PILOT`, `PMRFP_ADS_STRIPE_PRICE_MONTHLY` | Live Stripe Price IDs. Live checkout refuses to run without them | none |
 | `PMRFP_ADS_STRIPE_WEBHOOK_SECRET` | Signing secret of the separate ads webhook endpoint | none (endpoint answers 503) |
 | `PMRFP_ADS_INQUIRY_DELIVERY` | `email` sends pricing requests to suppliers, live only | test_log (records, sends nothing) |

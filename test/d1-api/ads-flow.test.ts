@@ -110,7 +110,7 @@ async function seeded(db: D1Binding) {
 
 const paid = (bp: string, now: number, over: Partial<Extract<PaymentEvent, { type: "checkout_completed" }>> = {}): PaymentEvent => ({
   type: "checkout_completed", eventId: `evt_${bp}`, provider: "stripe", created: Math.floor(now / 1000), billingPeriodId: bp, checkoutRef: `cs_test_${bp}`,
-  subscriptionRef: null, paymentRef: `pi_${bp}`, amountMinor: 14900, currency: "CAD", paid: true, periodEnd: null, ...over,
+  subscriptionRef: null, paymentRef: `pi_${bp}`, amountMinor: 19900, currency: "CAD", paid: true, periodEnd: null, ...over,
 });
 
 const activeOn = (db: D1Binding, key: string) =>
@@ -285,7 +285,7 @@ describe("scenario 7: provider events (duplicates, out of order, failure, cancel
     const hold = await startHold(db, { advertiserId: b.advertiserId, campaignId: campaignB, actorId: SEED.b.userId, legacy: NO_LEGACY, environment: "test", provider: "stripe", now: new Date(t0) });
     await attachCheckout(db, hold.billingPeriodId, "cs_test_monthly");
     const periodEnd = Math.floor((t0 + 30 * DAY) / 1000);
-    const ev = paid(hold.billingPeriodId, t0, { eventId: "evt_checkout", checkoutRef: "cs_test_monthly", subscriptionRef: "sub_1", paymentRef: "in_1", amountMinor: 29900, periodEnd });
+    const ev = paid(hold.billingPeriodId, t0, { eventId: "evt_checkout", checkoutRef: "cs_test_monthly", subscriptionRef: "sub_1", paymentRef: "in_1", amountMinor: 19900, periodEnd });
     return { b, campaignB, hold, t0, periodEnd, ev };
   }
   const res = (db: D1Binding, campaignId: string) => first<{ status: string; paid_through: string; release_at: string | null; release_reason: string | null }>(db, "SELECT status, paid_through, release_at, release_reason FROM ad_reservations WHERE campaign_id = ? ORDER BY created_at DESC", campaignId);
@@ -295,7 +295,7 @@ describe("scenario 7: provider events (duplicates, out of order, failure, cancel
     const { ev, t0, campaignB } = await monthlyOwner(db);
     expect(await applyPaymentEvent(db, ev)).toBe("applied");
     expect(await applyPaymentEvent(db, ev)).toBe("duplicate");
-    const firstInvoice: PaymentEvent = { type: "invoice_paid", eventId: "evt_in_1", provider: "stripe", created: Math.floor(t0 / 1000), subscriptionRef: "sub_1", invoiceRef: "in_1", amountMinor: 29900, currency: "CAD", periodStart: null, periodEnd: null, billingReason: "subscription_create" };
+    const firstInvoice: PaymentEvent = { type: "invoice_paid", eventId: "evt_in_1", provider: "stripe", created: Math.floor(t0 / 1000), subscriptionRef: "sub_1", invoiceRef: "in_1", amountMinor: 19900, currency: "CAD", periodStart: null, periodEnd: null, billingReason: "subscription_create" };
     expect(await applyPaymentEvent(db, firstInvoice)).toBe("already_applied");
     expect((await billingPeriods(db, (await membershipFor(db, SEED.b.userId))!.advertiserId, campaignB)).filter((p) => p.status === "paid")).toHaveLength(1);
   });
@@ -331,7 +331,7 @@ describe("scenario 7: provider events (duplicates, out of order, failure, cancel
     // Nobody else can take the key during the grace period.
     const other = await rival(db, { org: "o3", user: "u3", region: "BC", trade: "plumbing" });
     await expect(startHold(db, { advertiserId: other.m.advertiserId, campaignId: other.campaignId, actorId: "u3", legacy: NO_LEGACY, environment: "test", provider: "stripe", now: new Date(t0 + 31 * DAY) })).rejects.toMatchObject({ code: "taken" });
-    const retry: PaymentEvent = { type: "invoice_paid", eventId: "evt_retry", provider: "stripe", created: Math.floor((t0 + 32 * DAY) / 1000), subscriptionRef: "sub_1", invoiceRef: "in_2", amountMinor: 29900, currency: "CAD", periodStart: Math.floor((t0 + 30 * DAY) / 1000), periodEnd: Math.floor((t0 + 60 * DAY) / 1000), billingReason: "subscription_cycle" };
+    const retry: PaymentEvent = { type: "invoice_paid", eventId: "evt_retry", provider: "stripe", created: Math.floor((t0 + 32 * DAY) / 1000), subscriptionRef: "sub_1", invoiceRef: "in_2", amountMinor: 19900, currency: "CAD", periodStart: Math.floor((t0 + 30 * DAY) / 1000), periodEnd: Math.floor((t0 + 60 * DAY) / 1000), billingReason: "subscription_cycle" };
     expect(await applyPaymentEvent(db, retry, new Date(t0 + 32 * DAY))).toBe("applied");
     expect(await res(db, campaignB)).toMatchObject({ status: "reserved", release_reason: null });
     expect(await first(db, "SELECT COUNT(*) AS n FROM ad_billing_periods WHERE subscription_ref = 'sub_1' AND status = 'past_due'")).toEqual({ n: 0 });
@@ -389,7 +389,7 @@ describe("scenario 7: provider events (duplicates, out of order, failure, cancel
     const { POST } = await import("@/app/api/ads/billing/webhook/route");
     const event = (livemode: boolean) => JSON.stringify({
       id: `evt_${livemode}`, object: "event", type: "checkout.session.completed", created: Math.floor(Date.now() / 1000), livemode,
-      data: { object: { id: "cs_test_hook", object: "checkout.session", client_reference_id: hold.billingPeriodId, metadata: { product: "pmrfp_supplier_ad", billing_period_id: hold.billingPeriodId }, amount_total: 14900, currency: "cad", payment_status: "paid", payment_intent: "pi_hook", subscription: null, invoice: null } },
+      data: { object: { id: "cs_test_hook", object: "checkout.session", client_reference_id: hold.billingPeriodId, metadata: { product: "pmrfp_supplier_ad", billing_period_id: hold.billingPeriodId }, amount_total: 19900, currency: "cad", payment_status: "paid", payment_intent: "pi_hook", subscription: null, invoice: null } },
     });
     const post = (payload: string, header: string) => POST(new Request("http://localhost/api/ads/billing/webhook", { method: "POST", body: payload, headers: { "stripe-signature": header } }));
     const stripe = new Stripe("sk_test_not_a_real_key");

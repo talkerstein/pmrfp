@@ -33,6 +33,9 @@ export const PRODUCT_FAMILIES: ProductFamily[] = [
   { id: "security_hardware", label: "Security and access hardware", trades: ["security-systems"], terms: ["cctv", "camera", "cameras", "access control", "intercom", "card reader"] },
 ];
 
+/** Trades a supplier can buy an ad for: every trade some product family serves. */
+export const AD_TRADES: string[] = [...new Set(PRODUCT_FAMILIES.flatMap((f) => f.trades))].sort();
+
 const FAMILY_BY_ID = new Map(PRODUCT_FAMILIES.map((f) => [f.id, f]));
 
 export function productFamily(id: string): ProductFamily | undefined {

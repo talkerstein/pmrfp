@@ -21,6 +21,10 @@ export interface AdvertiserContext {
 
 export async function requireAdvertiserArea(): Promise<AdvertiserContext> {
   if (!adsSelfServeEnabled()) notFound();
+  // Signed out: sign in (or sign up from there) and come straight back here.
+  if (!isDemoMode() && !(await getSession())) {
+    redirect(localizePath(`/sign-in?next=${encodeURIComponent("/advertiser")}`, getLang()));
+  }
   const session = await requireRole(["supplier", "trade", "admin", "super_admin"]);
   const db = await adsDb();
   if (!db) throw new Error("Supplier ads are not available right now.");

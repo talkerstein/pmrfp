@@ -8,7 +8,7 @@ import { availability } from "@/lib/ads/billing";
 import { planPrice } from "@/lib/ads/config";
 import { regionCode, regionCodes, regionName } from "@/lib/ads/geo";
 import { inventoryKey, legacyOwners, nationalKey } from "@/lib/ads/inventory";
-import { PRODUCT_FAMILIES } from "@/lib/ads/taxonomy";
+import { AD_TRADES } from "@/lib/ads/taxonomy";
 import { cn } from "@/lib/utils";
 import { createCampaignAction } from "../../actions";
 import { CreativeComposer } from "../../composer";
@@ -17,7 +17,7 @@ import { field, Notice, quietBtn, Shell } from "../../ui";
 
 export const metadata: Metadata = { title: "New campaign · Supplier ads · PMRFP", robots: { index: false, follow: false } };
 
-const TRADES = [...new Set(PRODUCT_FAMILIES.flatMap((f) => f.trades))].sort();
+const TRADES = AD_TRADES;
 const label = (t: string) => t.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
 
 export default async function NewCampaign({ params, searchParams }: { params: Promise<{ lang: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
@@ -78,7 +78,7 @@ export default async function NewCampaign({ params, searchParams }: { params: Pr
             <label className={labelCls}>Campaign name<input name="name" defaultValue={`${label(trade)} · ${where}`} className={field} /></label>
             <label className={labelCls}>Plan
               <select name="plan" defaultValue="pilot_30d" className={field}>
-                <option value="pilot_30d">Pilot: CAD {(planPrice("pilot_30d").amountMinor / 100).toFixed(0)}, 30 days, does not renew</option>
+                <option value="pilot_30d">30 days: CAD {(planPrice("pilot_30d").amountMinor / 100).toFixed(0)}, does not renew</option>
                 <option value="monthly">Monthly: CAD {(planPrice("monthly").amountMinor / 100).toFixed(0)}/month until cancelled</option>
               </select>
             </label>

@@ -987,6 +987,13 @@ const en = {
       quebec: "Québec placements run in French. Send your message in French, or we'll translate it and you approve it.",
       ask: "Ask about this slot",
     },
+    /** Self-serve supplier ads (lib/ads), shown only when PMRFP_ADS_SELF_SERVE is on, Canada only. */
+    self: {
+      title: "Set it up yourself",
+      body: "Make a free account, build your ad and pay by card. One supplier per trade and province, CAD {price} a month, on PMRFP's web pages. PMRFP checks every ad before it can run.",
+      start: "Start your ad",
+      book: "Book the {trade} slot in {where} yourself",
+    },
     form: {
       title: "Enquire or reserve",
       body: "Tell us the trade and where. We confirm the slot is open, send you a sample placement, and agree your message with you before anything goes live.",
@@ -1989,6 +1996,12 @@ const fr: typeof en = {
       quebec: "Les emplacements au Québec paraissent en français. Envoyez votre message en français, ou nous le traduisons et vous l'approuvez.",
       ask: "Demander cet emplacement",
     },
+    self: {
+      title: "Faites-le vous-même",
+      body: "Créez un compte gratuit, montez votre annonce et payez par carte. Un fournisseur par métier et par province, {price} $ CA par mois, sur les pages Web de PMRFP. PMRFP vérifie chaque annonce avant sa diffusion.",
+      start: "Créer mon annonce",
+      book: "Réserver moi-même l'emplacement {trade}, {where}",
+    },
     form: {
       title: "Demander ou réserver",
       body: "Dites-nous le métier et la région. Nous confirmons que l'emplacement est libre, vous envoyons un exemple et convenons du message avec vous avant toute mise en ligne.",
@@ -2990,6 +3003,12 @@ const es: typeof en = {
       },
       quebec: "Los espacios en Quebec se publican en francés. Envíe su mensaje en francés, o lo traducimos y usted lo aprueba.",
       ask: "Consultar por este espacio",
+    },
+    self: {
+      title: "Hágalo usted mismo",
+      body: "Cree una cuenta gratis, arme su anuncio y pague con tarjeta. Un proveedor por oficio y provincia, CAD {price} al mes, en las páginas web de PMRFP. PMRFP revisa cada anuncio antes de publicarlo.",
+      start: "Crear mi anuncio",
+      book: "Reservar yo mismo el espacio de {trade} en {where}",
     },
     form: {
       title: "Consulte o reserve",

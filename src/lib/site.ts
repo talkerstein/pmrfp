@@ -160,6 +160,7 @@ export const ADMIN_NAV = [
   { href: "/admin/case-studies", label: "Case Studies" },
   { href: "/admin/reviews", label: "Reviews" },
   { href: "/admin/sponsors", label: "Sponsors" },
+  { href: "/admin/ads", label: "Supplier Ads" },
   { href: "/admin/winner-claims", label: "Winner Claims" },
   { href: "/admin/badge-installs", label: "Badge Installs" },
   { href: "/admin/analytics", label: "Site Analytics" },
