@@ -1,5 +1,11 @@
 # Supplier advertising (built 2 December 2026)
 
+**Update (6 December 2026): revived as self-serve** on Rishon's ask ("someone can make an
+account and basically advertise, as they please"). Brought up to date with master, price set
+to CAD 199 per trade and province, /advertise links to it for Canadian visitors. Still off in
+production until Dev applies the tables and sets `PMRFP_ADS_SELF_SERVE` (see the launch
+checklist below). The reach numbers below still apply.
+
 **Status (2 December 2026): parked.** The board and a Codex red team held this until
 real numbers showed who sees these pages, by trade and province. Those numbers came
 back the same day (below) and are too small to sell: the busiest trade and province
