@@ -33,7 +33,7 @@ export default async function OG({ params }: { params: Promise<{ lang: string; s
   const { lang: raw, slug } = await params;
   const lang: Locale = hasLocale(raw) ? raw : "en";
   const t = getDictionary(lang).board.og;
-  const rfp = await getRfpTeaser(slug);
+  const rfp = await getRfpTeaser(slug, { archived: true });
 
   if (!rfp) {
     return renderOgImage({

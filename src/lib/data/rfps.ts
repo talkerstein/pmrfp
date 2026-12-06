@@ -2,6 +2,7 @@ import { publicRfpPhotoSource } from "@/lib/d1/public-asset-preview";
 import { isCustomerD1Staging, isHostingerCloudflareStaging, isIsolatedD1Staging, isVpsLiveCustomerAuth, stagingListingSlug } from "@/lib/d1/staging-config";
 import { getSession } from "@/lib/access/access";
 import { cache } from "react";
+import { unstable_rethrow } from "next/navigation";
 import { d1DetailEnabled } from "@/lib/d1/detail-backend";
 import { d1BoardEnabled } from "@/lib/d1/board-backend";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -206,7 +207,30 @@ async function boardRowFor(slug: string): Promise<BoardRow | null> {
   }
 }
 
-export async function getRfpTeaser(slug: string): Promise<RfpListItem | null> {
+/**
+ * An imported public tender the import archived once it left the buyer's feed
+ * (usually: it closed). Always "closed", whatever its deadline says, so the
+ * page never offers it as open; closed listings stay out of Google
+ * (isIndexableRfp). Null when there is none or the read fails (the old 404).
+ */
+const archivedTeaser = cache(async (slug: string): Promise<RfpListItem | null> => {
+  try {
+    const { nativeArchivedTender } = await import("@/lib/d1/board-server");
+    const row = await nativeArchivedTender(slug);
+    return row ? { ...toListItem(row, await boardLookups(), todayUtc()), status: "closed" } : null;
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("archived tender read failed", { slug, error: error instanceof Error ? error.message : String(error) });
+    return null;
+  }
+});
+
+/**
+ * One listing's public card data. `archived`: also find an imported public
+ * tender the import archived (the tender page and its share image only), so
+ * a closed tender's page keeps working for Google visitors and old email links.
+ */
+export async function getRfpTeaser(slug: string, opts: { archived?: boolean } = {}): Promise<RfpListItem | null> {
   const liveAuth = isVpsLiveCustomerAuth();
   if (liveAuth || isIsolatedD1Staging()) {
     if (!liveAuth && !isCustomerD1Staging() && slug === stagingListingSlug) return {
@@ -215,7 +239,7 @@ export async function getRfpTeaser(slug: string): Promise<RfpListItem | null> {
       deadline: null, status: "open",
     };
     const row = await boardRowFor(slug);
-    if (!row) return null;
+    if (!row) return liveAuth && opts.archived ? archivedTeaser(slug) : null;
     const teaser = toListItem(row, await boardLookups(), todayUtc());
     if ((!isHostingerCloudflareStaging() && !liveAuth) || row.sourceType === "public_source") return teaser;
     const { d1PublicPhotos } = await import("@/lib/d1/photos-server");
