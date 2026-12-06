@@ -22,6 +22,13 @@ function hostedPublicImage(url: string | null): string | null {
 const cookieName = () => isVpsLiveCustomerAuth() ? "__Host-pmrfp-customer" : "__Host-pmrfp-customer-staging";
 const upstreamCookie = "__Secure-better-auth.session_token";
 const options = { path: "/", httpOnly: true, secure: true, sameSite: "lax" as const };
+/**
+ * The browser keeps the sign-in cookie for 400 days (the longest browsers allow).
+ * The cookie only carries the token: the sign-in service decides whether it is
+ * still good (30 days from the last visit, see scripts/d1-auth/customer-auth.mjs),
+ * so a cookie that outlives its sign-in is simply treated as signed out.
+ */
+export const CUSTOMER_COOKIE_MAX_AGE = 400 * 24 * 60 * 60;
 const loginLinkCookie = "__Host-pmrfp-login-link";
 const loginLinkProof = (nonce: string) => createHash("sha256").update(nonce).digest("hex");
 
@@ -167,7 +174,7 @@ async function establishCustomerSession(response: Response) {
     await call("/api/auth/sign-out", { token, body: {} });
     return null;
   }
-  (await cookies()).set(cookieName(), token, { ...options, maxAge: 3600 });
+  (await cookies()).set(cookieName(), token, { ...options, maxAge: CUSTOMER_COOKIE_MAX_AGE });
   return session;
 }
 
