@@ -14,11 +14,12 @@ or misleads today, with its fix.
 4. Lands on the dashboard. **Break:** "Matching RFPs" counts every open tender in the country, and the feed
    says "matched to your categories and regions" while showing everything. Fix: `claude/honest-matches`.
 5. Opens a tender: free preview, Save and the official notice link; full scope, documents and buyer
-   contact are Pro. **Break (fixed in code Dec 4 by Dev's team, not re-checked live):** saving failed on
-   Dec 3. **Break:** some titles show ⍰ or are cut off. Fix: `claude/clean-tender-text`.
+   contact are Pro. **Break (fixed and deployed Dec 4 by Dev's team; needs one retest):** saving failed
+   on Dec 3. **Break:** some titles show ⍰ or are cut off. Fix: `claude/clean-tender-text`.
 6. Goes to /pricing or an upgrade button, then Stripe Checkout (CA$249/year or CA$29/month).
    **Not proven:** that a paid checkout turns Pro on under the new server (no new subscription since Nov 27).
-7. As Pro: full details, daily alerts (the alert job is off until approved).
+7. As Pro: full details and daily alerts (the founder approved the alert job Dec 3; whether its timer
+   runs now is ❓).
 
 No welcome email and no trial on the new server today.
 
@@ -32,7 +33,8 @@ sitemap keeps Toronto building suppliers only).
 1. Lands on the PM pages or free PM tools.
 2. Signs up (role set by the page they came from; never asked again).
 3. Posts an RFP for free, or searches vendors.
-4. Gets quotes from trades. The supply of live PM RFPs is small; check the count before promising it.
+4. Gets quotes from trades. The count of live property-manager RFPs read 0 on Dec 5, so the board a trade
+   sees today is public tenders.
 
 ## General contractor
 

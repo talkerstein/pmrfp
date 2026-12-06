@@ -22,7 +22,11 @@ Which timers are enabled is decided on the server by Dev's team, following
 | `open-data/weekly`, `/monthly` | Mon 10:15; 2nd of the month | Permit and open data |
 | `site-tracking-purge` | Sundays 08:40 | Deletes first-party tracking older than 13 months |
 
-## Customer and admin emails (off until the founder says yes, job by job)
+## Customer and admin emails (each needs the founder's yes)
+
+Dev switched off all 13 email timers on Nov 30. On Dec 3 the founder said yes to `rfp-alerts`,
+`saved-rfp-alerts` and `admin-weekly`, and Dev was asked to dry-run and turn them on; whether those timers
+run now is ❓ (check with Dev or the job logs). Every other email job below is still waiting for a yes.
 
 | Job | Schedule | Sends | Extra switch |
 |---|---|---|---|
@@ -40,7 +44,8 @@ Which timers are enabled is decided on the server by Dev's team, following
 | `contract-renewals` | daily 13:18 | Contract renewal reminders | |
 | `admin-weekly` | Mondays 12:50 | Internal weekly numbers to info@ | Status ❓ |
 
-All 13 have a working D1 path (checked in code, Dec 6). They are off by choice, not because they are broken.
+All 13 have a working D1 path (checked in code, Dec 6). The ones still off are off by choice, not because
+they are broken.
 
 ## Outside services (each needs its own yes)
 

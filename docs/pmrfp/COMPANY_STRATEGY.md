@@ -42,8 +42,8 @@ platform are parked (see `DECISION_LOG.md`).
 - For trades: "Every open commercial job in your trade and region, in one place, with the history of who
   won similar work." Honest comparison pages at `/vs/*` (claims re-checked Dec 6).
 - For property managers: "Post a job once, get quotes from vetted local trades, free."
-- Risk to watch: marketing copy promises private property-manager RFPs. Check how many are live before
-  leaning on that promise in ads or outreach.
+- Risk to watch: marketing copy promises private property-manager RFPs, and the live count read 0 on
+  Dec 5. Say "property managers can post for free", not that there are RFPs waiting, until there are.
 
 ## What we will not do yet
 

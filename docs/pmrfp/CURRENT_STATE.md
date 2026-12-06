@@ -18,7 +18,8 @@ Live numbers move daily; read `/admin/command-center` for today's.
 |---|---|
 | 416 open Canadian tenders on the board (525 on Dec 1); Ontario thin | ✅ Dec 6 |
 | Daily imports running; see `/admin/feed-health` | 🟡 |
-| Free sign-up, company set-up, dashboard, tender preview, saving (fixed in code Dec 4) | 🟡 |
+| Free sign-up, company set-up, dashboard, tender preview, saving (fixed and deployed Dec 4 per Dev; one retest pending) | 🟡 |
+| Live property-manager RFPs: the count read 0 on Dec 5 | 🟡 |
 | Tender details gated on the server for non-Pro accounts | ✅ in code |
 | Stripe Checkout opens at CA$249/year; Pro switching on after payment not proven on the new server | 🟡 |
 | 14-day trial not available on the new server (old database only) | ✅ in code |

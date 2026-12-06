@@ -10,7 +10,7 @@ explicit yes for that item.** Scheduled jobs count as sends.
 | Transactional | Sign-up and sign-in links, password reset, alert box confirmation, Stripe receipts | Requested by the person | On |
 | Internal | New registration lead email to info@, admin weekly numbers | Internal | Registration emails on since PR 226 (first one not yet confirmed); admin weekly ❓ |
 | Lifecycle | Welcome, sign-up rescue, trial and badge emails | Account holder | Off (job and flag) |
-| Digests and alerts | Free weekly email, weekly tender digest, daily Pro alerts, saved-tender changes | Double opt-in (alert box) or account settings | Off (jobs) |
+| Digests and alerts | Free weekly email, weekly tender digest, daily Pro alerts, saved-tender changes | Double opt-in (alert box) or account settings | Daily Pro alerts and saved-tender changes approved Dec 3 (timer state ❓); the weekly emails are off |
 | Outreach | Emails to contract winners, property-manager invites | Approved batch by batch, sent from info@ | Manual; last batch Dec 5 |
 
 ## Consent and anti-spam (Canada's CASL and similar rules)
