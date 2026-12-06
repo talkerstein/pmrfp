@@ -11,7 +11,7 @@ this month? Priorities can change; the founder's True North page holds the curre
    "not recorded yet" where data is missing (draft PR 282).
 3. **An honest first dashboard:** true matched tenders with reasons, a matched feed, and one honest upgrade
    card for free trades (draft PR 281).
-4. **Readable tender titles:** no ⍰ characters, no cut-off Toronto titles (draft PR 278).
+4. **Readable tender titles:** no ⍰ characters, no cut-off Toronto titles (PR 278, live Dec 6; its award-title fix is draft PR 283).
 5. **Correct competitor claims** on `/vs/*` (PR 277).
 6. **Sign-up privacy and onboarding fixes** (in item 1's PR).
 
