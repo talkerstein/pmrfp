@@ -1,0 +1,64 @@
+name: pmrfp-ads-staging
+services:
+  app:
+    image: node:24.22.3-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54
+    user: "1000:1000"
+    working_dir: /app
+    entrypoint: ["node", "server.js"]
+    env_file: /opt/pmrfp/ads-staging/staging.env
+    environment:
+      NODE_ENV: production
+      NEXT_TELEMETRY_DISABLED: "1"
+      HOSTNAME: 0.0.0.0
+      PORT: "4326"
+      NEXT_PUBLIC_SITE_URL: https://pmrfp-ads-staging.talkerstein.ca
+      PMRFP_ADS_STAGING_FIXTURE: enabled
+      PMRFP_ADS_SELF_SERVE: "1"
+      PMRFP_ADS_ENABLED: "1"
+      PMRFP_ADS_ENVIRONMENT: test
+      PMRFP_ADS_SEED_SYNTHETIC: "1"
+      PMRFP_ADS_LOCAL_DB: /state/ads.sqlite
+      PMRFP_ADS_ASSET_STORE: local
+      PMRFP_ADS_ASSET_DIR: /state/assets
+      PMRFP_ADS_INQUIRY_DELIVERY: test_log
+    volumes:
+      - ${PMRFP_ADS_STAGING_RELEASE:?Set the staged release directory}:/app:ro
+    tmpfs:
+      - /tmp:size=32m,uid=1000,gid=1000,mode=1770
+      - /app/.next/cache:size=64m,uid=1000,gid=1000,mode=0700
+      - /state:size=64m,uid=1000,gid=1000,mode=0700
+    read_only: true
+    init: true
+    cpus: 1.0
+    mem_limit: 768m
+    pids_limit: 128
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    logging:
+      driver: local
+      options: {max-size: "1m", max-file: "2"}
+    networks: [pmrfp]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: pmrfp-vps
+      traefik.http.routers.pmrfp-ads-staging.rule: "Host(`pmrfp-ads-staging.talkerstein.ca`)"
+      traefik.http.routers.pmrfp-ads-staging.entrypoints: websecure
+      traefik.http.routers.pmrfp-ads-staging.tls.certresolver: letsencrypt
+      traefik.http.routers.pmrfp-ads-staging.service: pmrfp-ads-staging
+      traefik.http.routers.pmrfp-ads-staging.middlewares: pmrfp-ads-staging-auth,pmrfp-ads-staging-index
+      traefik.http.middlewares.pmrfp-ads-staging-auth.basicauth.users: "${PMRFP_ADS_STAGING_HTPASSWD:?Set staging browser credentials}"
+      traefik.http.middlewares.pmrfp-ads-staging-auth.basicauth.removeheader: "true"
+      traefik.http.middlewares.pmrfp-ads-staging-index.headers.customresponseheaders.X-Robots-Tag: "noindex, nofollow"
+      traefik.http.routers.pmrfp-ads-staging-webhook.rule: "Host(`pmrfp-ads-staging.talkerstein.ca`) && Path(`/api/ads/billing/webhook`) && Method(`POST`)"
+      traefik.http.routers.pmrfp-ads-staging-webhook.priority: "200"
+      traefik.http.routers.pmrfp-ads-staging-webhook.entrypoints: websecure
+      traefik.http.routers.pmrfp-ads-staging-webhook.tls.certresolver: letsencrypt
+      traefik.http.routers.pmrfp-ads-staging-webhook.service: pmrfp-ads-staging
+      traefik.http.routers.pmrfp-ads-staging-webhook.middlewares: pmrfp-ads-staging-webhook-limit
+      traefik.http.middlewares.pmrfp-ads-staging-webhook-limit.buffering.maxRequestBodyBytes: "1048576"
+      traefik.http.services.pmrfp-ads-staging.loadbalancer.server.port: "4326"
+networks:
+  pmrfp:
+    name: pmrfp-vps
+    external: true

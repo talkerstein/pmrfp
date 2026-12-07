@@ -29,6 +29,14 @@ export function isProduction(env: Env = process.env) {
   return env.NODE_ENV === "production";
 }
 
+/** Isolated VPS fixture with a sandbox-only key and a dedicated public origin. */
+export function adsStagingFixture(env: Env = process.env) {
+  return env.PMRFP_ADS_STAGING_FIXTURE === "enabled" &&
+    env.NEXT_PUBLIC_SITE_URL === "https://pmrfp-ads-staging.talkerstein.ca" &&
+    env.STRIPE_SECRET_KEY?.startsWith("sk_test_") === true &&
+    env.PMRFP_ADS_ENVIRONMENT === "test";
+}
+
 /** Public delivery switch. Off unless explicitly enabled. */
 export function adsDeliveryEnabled(env: Env = process.env) {
   if (!truthy(env.PMRFP_ADS_ENABLED)) return false;

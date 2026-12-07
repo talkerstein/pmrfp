@@ -10,7 +10,7 @@ import "server-only";
  */
 import type { D1Binding } from "@/lib/d1/contracts";
 import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
-import { isProduction } from "./config";
+import { adsStagingFixture, isProduction } from "./config";
 
 let local: Promise<D1Binding> | null = null;
 
@@ -37,7 +37,7 @@ export async function adsDb(): Promise<D1Binding | null> {
       const { vpsAppDatabase } = await import("@/lib/d1/http-binding");
       return vpsAppDatabase();
     }
-    if (isProduction()) return null;
+    if (isProduction() && !adsStagingFixture()) return null;
     local ??= openLocal();
     return await local;
   } catch (error) {

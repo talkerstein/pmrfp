@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { CalendarClock, FileText, Lock, MapPin } from "lucide-react";
 import { getLang, setLangFrom } from "@/i18n/server";
 import { AdSlot } from "@/components/ads/ad-slot";
-import { isProduction } from "@/lib/ads/config";
+import { adsStagingFixture, isProduction } from "@/lib/ads/config";
 import { listContext, opportunityContext, tradeRegionContext } from "@/lib/ads/context";
 import { isPlacementId, P0_PLACEMENTS, PLACEMENTS, type PlacementId } from "@/lib/ads/placements";
 import { dayIso } from "@/lib/ads/store";
@@ -34,7 +34,7 @@ const SAMPLE_TRADES = [
 ] as const;
 
 export default async function AdSandbox({ params, searchParams }: { params: Promise<{ lang: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
-  if (isProduction()) notFound();
+  if (isProduction() && !adsStagingFixture()) notFound();
   await setLangFrom(params);
   const lang = getLang();
   const sp = await searchParams;
@@ -58,7 +58,7 @@ export default async function AdSandbox({ params, searchParams }: { params: Prom
       <div className="border-b border-amber-200 bg-amber-50">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <p className="text-sm text-amber-900">
-            <b>Ad sandbox, local only.</b> The page around the ad is a made-up sample. The ad is served, measured and clicked exactly as on a real page.
+            <b>Ad sandbox.</b> The page around the ad is a made-up sample. The ad is served, measured and clicked exactly as on a real page.
           </p>
           <nav className="inline-flex rounded-full border border-amber-200 bg-white p-1" aria-label="Placement">
             {P0_PLACEMENTS.map((p) => (
