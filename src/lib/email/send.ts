@@ -25,6 +25,7 @@ import { followAlertEmail, type FollowEmailItem } from "@/lib/follows/email-copy
 import { pmJobAlertsEnabled } from "@/lib/pm-jobs/alerts";
 import { listingApprovedEmail, welcomeEmail, type WelcomeKind } from "@/lib/email/welcome-copy";
 import { leadEmail, qualifyLead, type LeadEmail, type LeadRecord } from "@/lib/registration/lead";
+import type { DigestEmail } from "@/lib/registration/digest";
 
 /**
  * Transactional email via Resend. No-ops (logs) when RESEND_API_KEY is unset
@@ -925,6 +926,15 @@ export function adminLeadHtml(view: LeadEmail): string {
 
 export async function sendAdminLead(view: LeadEmail): Promise<void> {
   await send(SIGNUP_ALERT, view.subject, adminLeadHtml(view), undefined, { text: view.text });
+}
+
+/**
+ * The morning "did not finish" email (lib/registration/digest, cron
+ * /api/cron/signup-digest): same inbox and layout as the lead email. SMTP
+ * only, so a failed delivery fails the run instead of being logged and lost.
+ */
+export async function sendAdminSignupDigest(view: DigestEmail): Promise<void> {
+  await send(SIGNUP_ALERT, view.subject, adminLeadHtml(view), undefined, { text: view.text, smtpOnly: true });
 }
 
 /**
