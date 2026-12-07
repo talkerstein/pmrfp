@@ -14,6 +14,7 @@ const h = vi.hoisted(() => ({
   cookie: undefined as string | undefined,
   sets: [] as { name: string; value: string; options: Record<string, unknown> }[],
   lang: "en" as "en" | "fr" | "es",
+  native: false,
 }));
 
 vi.mock("server-only", () => ({}));
@@ -23,14 +24,21 @@ vi.mock("next/headers", () => ({
     set: (name: string, value: string, options: Record<string, unknown>) => void h.sets.push({ name, value, options }),
   }),
 }));
+vi.mock("@/lib/d1/staging-config", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/d1/staging-config")>()),
+  isVpsNativeAccountSignup: () => h.native,
+  authTurnstileSiteKey: () => undefined,
+}));
 vi.mock("@/components/v3-pages/directory.css", () => ({}));
 vi.mock("next/image", () => ({ default: () => null }));
 vi.mock("@/lib/data/list-counts", () => ({ getVisitorListCounts: async () => ({ open: 120, closing7: 14 }) }));
 vi.mock("@/lib/data/taxonomy", () => ({ getCategories: async () => [{ slug: "electrical" }], getRegions: async () => [{ slug: "ontario" }] }));
 // The resend / open-inbox block is a client component: here it only shows what it was handed.
 vi.mock("@/components/auth/check-email-actions", () => ({
-  CheckEmailActions: (p: { email: string; startOverHref: string; next: string | null }) => (
-    <div data-testid="check-email-actions" data-email={p.email} data-next={p.next ?? ""}><a href={p.startOverHref}>start over</a></div>
+  CheckEmailActions: (p: { email: string; startOverHref: string; next: string | null; t: { linkNote: string } }) => (
+    <div data-testid="check-email-actions" data-email={p.email} data-next={p.next ?? ""}>
+      <a href={p.startOverHref}>start over</a><p>{p.t.linkNote}</p>
+    </div>
   ),
 }));
 vi.mock("@/i18n/server", async () => {
@@ -47,11 +55,13 @@ vi.mock("@/i18n/server", async () => {
 
 import { CHECK_EMAIL_COOKIE, CHECK_EMAIL_MAX_AGE, checkEmailAddress, checkEmailAddressFor, checkEmailPath } from "@/lib/auth/check-email";
 import CheckEmailPage from "@/app/[lang]/(v3)/check-email/page";
+import { getDictionary } from "@/i18n/dictionaries";
 
 beforeEach(() => {
   h.cookie = undefined;
   h.sets = [];
   h.lang = "en";
+  h.native = false;
 });
 
 describe("checkEmailPath (the sign-up action's side)", () => {
@@ -133,5 +143,37 @@ describe("the check-your-email page", () => {
     expect(html).toContain(`data-email="${EMAIL}"`);
     expect(hrefs(html).some((href) => href.startsWith("/fr/"))).toBe(true);
     for (const href of hrefs(html)) expect(href).not.toMatch(/@|%40|email=/i);
+  });
+});
+
+describe("how long the link works", () => {
+  const sameBrowser = (lang: "en" | "fr" | "es") => getDictionary(lang).v3Pages.signup.sameBrowser;
+
+  it.each([["en", "15 minutes"], ["fr", "15 minutes"], ["es", "15 minutos"]] as const)(
+    "on the live site, says it in %s next to the resend, and drops the same-browser rule (any device works)",
+    async (lang, minutes) => {
+      h.native = true;
+      h.cookie = EMAIL;
+      const html = await page({ role: "trade", method: "link" }, lang);
+      expect(html).toContain("check-email-actions");
+      expect(html).toContain(minutes);
+      expect(html).not.toContain("{minutes}");
+      expect(html).not.toContain(sameBrowser(lang).replace(/'/g, "&#x27;"));
+    },
+  );
+
+  it("still says it once the 15-minute cookie is gone (no resend block, no address)", async () => {
+    h.native = true;
+    const html = await page({ role: "trade", method: "link" });
+    expect(html).not.toContain("check-email-actions");
+    expect(html).toContain("15 minutes");
+    expect(html).not.toContain("@");
+  });
+
+  it("keeps the old account service's same-browser line, with no minutes", async () => {
+    h.cookie = EMAIL;
+    const html = await page({ role: "trade", method: "link" });
+    expect(html).toContain(sameBrowser("en"));
+    expect(html).not.toContain("15 minutes");
   });
 });

@@ -7,7 +7,7 @@ import { D1ApiError, parseSaveInput, readD1Json, UUID, type D1Binding } from "..
 import { verifyGateway } from "./auth";
 import { finishCustomerPasswordReset, nativeAuthAuthority, requestCustomerPasswordReset } from "./customer-password-reset";
 import { finishCustomerLoginLink, requestCustomerLoginLink } from "./customer-login-link";
-import { finishCustomerSignup, readCustomerSignupPreferences, requestCustomerSignup, resendCustomerSignup } from "./customer-signup";
+import { finishCustomerSignup, readCustomerSignupPreferences, relinkCustomerSignup, requestCustomerSignup, resendCustomerSignup } from "./customer-signup";
 import { chooseCustomerRole, completeCustomerOnboarding, customerRolePick } from "./customer-onboarding";
 import { readCustomerSession } from "./customer-session";
 import { handleNativeProjectPhoto, type SandboxBucket } from "./project-photos";
@@ -40,6 +40,7 @@ const recoveryWrites = {
   "/v1/account/reset": finishCustomerPasswordReset,
   "/v1/account/signup-request": requestCustomerSignup,
   "/v1/account/signup-resend": resendCustomerSignup,
+  "/v1/account/signup-relink": relinkCustomerSignup,
   "/v1/account/signup-confirm": finishCustomerSignup,
 };
 const operations = {
