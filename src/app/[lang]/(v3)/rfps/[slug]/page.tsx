@@ -40,6 +40,7 @@ import type { TrialSource } from "@/lib/entitlement/trial";
 import { loadBenchmarkData } from "@/lib/data/price-benchmarks-load";
 import { torontoToday } from "@/lib/data/monthly-winners-load";
 import { canonicalProvince } from "@/lib/data/price-benchmarks";
+import { frenchProvinceWhere, shownTenderSummary } from "@/lib/tenders/summary-lang";
 import { WhoElseBidPanel } from "@/components/intel/who-else-bid";
 import { whoElseBidForBoardSlug } from "@/lib/bid-results/load";
 import { SponsorSlot } from "@/components/sponsors/sponsor-slot";
@@ -242,6 +243,8 @@ export default async function RfpDetailPage({
   const permission = isPublicTender ? (tenderSource.permission ?? null) : null;
   // Quebec SEAO notices are published in French; say so to Google and screen readers.
   const noticeLang = isPublicTender && tenderSource.key === "seao" ? "fr" : undefined;
+  // Our SEAO sentence is English in storage; show it in the page language (lib/tenders/summary-lang).
+  const shownSummary = teaser.summary ? shownTenderSummary(teaser.summary, lang) : null;
   // Past public contracts aren't biddable: show who won and for how much, never a paywall or a "bid" button.
   const isAward = isPublicTender && tenderSource.past;
   const awardUrl = !isAward
@@ -411,7 +414,9 @@ export default async function RfpDetailPage({
 
   // 1b. Plain-language summary: the bid check's (free for everyone), else one built from the title, buyer and dates.
   const tradeText = firstTrade ? (lang === "es" ? tradeWords(trade(firstTrade)) : trade(firstTrade).toLowerCase()) : null;
-  const whereText = place ? fill(d.summary.where, { place }) : "";
+  // A province on its own takes its own French preposition ("au Québec"; "à Québec" means Quebec City).
+  const placeProvince = teaser.city ? null : canonicalProvince(teaser.province || teaser.regionName);
+  const whereText = place ? (frenchProvinceWhere(lang, placeProvince) ?? fill(d.summary.where, { place })) : "";
   const closesText = teaser.deadline
     ? fill(countdownText ? d.summary.closes : d.summary.closesNoCountdown, { date: fmt(teaser.deadline, lang), countdown: countdownText ?? "" })
     : "";
@@ -769,7 +774,7 @@ export default async function RfpDetailPage({
                 <span className="v3-label">{v.description}</span>
               </div>
               <div className={`vp-desc${locked ? " fade" : ""}`}>
-                <p lang={noticeLang}>{teaser.summary}</p>
+                <p lang={shownSummary?.ours ? undefined : noticeLang}>{shownSummary?.text ?? teaser.summary}</p>
               </div>
             </>
           )}
