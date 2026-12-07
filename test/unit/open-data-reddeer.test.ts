@@ -66,7 +66,7 @@ describe("Red Deer building permits (data.reddeer.ca, its own JSON API)", () => 
     expect(redDeerUrl(-5, 1)).toBe("https://data.reddeer.ca/api/datasets/building-permits?skip=0&take=1");
   });
 
-  it("keeps permits of $100,000 or more with a business contractor, as leads for Red Deer, Alberta", () => {
+  it("keeps permits of $10,000 or more with a business contractor, as leads for Red Deer, Alberta", () => {
     const b = redDeerBatch(page.buildingPermits, TODAY);
     expect(b.leads.map((l) => l.source_key).sort()).toEqual(["BP900001", "BP900002", "BP900003", "BP900011", "BP900012"]);
     expect(b.leads.find((l) => l.source_key === "BP900001")).toEqual({
@@ -83,7 +83,7 @@ describe("Red Deer building permits (data.reddeer.ca, its own JSON API)", () => 
     });
     for (const l of b.leads) {
       expect(Object.keys(l).sort()).toEqual(LEAD_KEYS);
-      expect(l.value_cad).toBeGreaterThanOrEqual(100_000);
+      expect(l.value_cad).toBeGreaterThanOrEqual(10_000);
     }
   });
 
@@ -193,8 +193,8 @@ describe("Red Deer building permits (data.reddeer.ca, its own JSON API)", () => 
     expect(openDataAboutSources("en")).toContainEqual({ name: "City of Red Deer", what: "Building permits", licence: OGL_RED_DEER });
   });
 
-  it("its size estimate covers the offline dry run on 2026-12-07 (464 leads)", () => {
-    expect(REDDEER_ESTIMATED_ROWS).toBeGreaterThanOrEqual(464);
-    expect(REDDEER_ESTIMATED_ROWS).toBeLessThanOrEqual(464 * 1.8);
+  it("its size estimate covers the dry run at $10K on 2026-12-07 (769 leads)", () => {
+    expect(REDDEER_ESTIMATED_ROWS).toBeGreaterThanOrEqual(769);
+    expect(REDDEER_ESTIMATED_ROWS).toBeLessThanOrEqual(769 * 1.8);
   });
 });

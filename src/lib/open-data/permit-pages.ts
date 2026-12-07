@@ -2,7 +2,7 @@
  * OPEN DATA: the public "who's building" pages (/building-permits and
  * /building-permits/<city>). Rishon, Dec 7 2026: "max value, max SEO". The
  * weekly permit import (lib/open-data/permits.ts) already keeps every permit
- * of $100,000+ from the last 24 months whose contractor is a business; until
+ * of $10,000+ from the last 24 months whose contractor is a business; until
  * now those rows only showed in a small block on trade x city pages that
  * mostly don't exist. These pages show them in full, one page per city.
  *

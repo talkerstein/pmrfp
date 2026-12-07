@@ -31,7 +31,10 @@ import { recordRun, writePermitLeads } from "./store";
 import { collectTorontoNonCompetitive, TORONTO_NC_SOURCE } from "./toronto";
 import { parseVancouverAwards, parseVancouverPermits, vancouverRecords, VANCOUVER_AWARDS_SOURCE, VANCOUVER_PERMITS_SOURCE } from "./vancouver";
 import { FEDERAL_SOURCE } from "./federal-filter.mjs";
-import { permitWindowStart } from "./permits";
+import { PERMIT_MIN_VALUE_CAD, permitWindowStart } from "./permits";
+
+/** Vancouver permits kept by a local load. 4,000 at $100K; not measured at $10K (Dec 7, 2026), so set with room. */
+const VANCOUVER_PERMIT_ROWS = 10_000;
 import { REDDEER_SOURCE } from "./reddeer";
 
 function loadEnv(): void {
@@ -120,10 +123,10 @@ export async function main(argv: string[]): Promise<void> {
     case "vancouver-permits": {
       const records = await vancouverRecords(need("the CSV or JSON file downloaded from opendata.vancouver.ca (Export tab)"));
       const batch = parseVancouverPermits(records, today);
-      assertRunWithinEstimate(VANCOUVER_PERMITS_SOURCE, "permit_leads", batch.leads.length, 4_000);
+      assertRunWithinEstimate(VANCOUVER_PERMITS_SOURCE, "permit_leads", batch.leads.length, VANCOUVER_PERMIT_ROWS);
       const out: Record<string, unknown> = {
         source: VANCOUVER_PERMITS_SOURCE,
-        window: `${permitWindowStart(today)} to ${today}, value >= $100,000, business contractor`,
+        window: `${permitWindowStart(today)} to ${today}, value >= $${PERMIT_MIN_VALUE_CAD.toLocaleString("en-CA")}, business contractor`,
         read: batch.read,
         kept: batch.leads.length,
         skipped: batch.skipped,

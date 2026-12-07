@@ -6,7 +6,7 @@
 const en = {
   permits: {
     title: "Recent building permits in {city}",
-    lead: "Permits worth $100,000 or more issued in {city} in the last 24 months, with the contractor named on the permit. A sign of who is building and who is busy.",
+    lead: "Permits worth $10,000 or more issued in {city} in the last 24 months, with the contractor named on the permit. A sign of who is building and who is busy.",
     issued: "Issued",
     contractor: "Contractor",
     value: "Declared value",
@@ -38,7 +38,7 @@ const en = {
 const fr: typeof en = {
   permits: {
     title: "Permis de construction récents à {city}",
-    lead: "Permis de 100 000 $ ou plus délivrés à {city} au cours des 24 derniers mois, avec l'entrepreneur nommé sur le permis. Un indice de qui construit et de qui est occupé.",
+    lead: "Permis de 10 000 $ ou plus délivrés à {city} au cours des 24 derniers mois, avec l'entrepreneur nommé sur le permis. Un indice de qui construit et de qui est occupé.",
     issued: "Délivré",
     contractor: "Entrepreneur",
     value: "Valeur déclarée",
