@@ -51,6 +51,14 @@ describe("business names only (the licence excludes personal information)", () =
     expect(businessOnly("123 Main St Contracting")).toBeNull();
   });
 
+  it("keeps builders named '... Built' but never the owner-builder placeholders (Red Deer sample, 2026-12-07)", () => {
+    expect(businessOnly("EXAMPLE PLATINUM MASTER BUILT")).toBe("Example Platinum Master Built");
+    expect(businessOnly("ACME BUILT")).toBe("Acme Built");
+    for (const x of ["BUILT BY OWNER", "Built by the owner", "OWNER BUILT", "Owner-built", "SELF BUILT", "Self-built"]) {
+      expect(businessOnly(x), x).toBeNull();
+    }
+  });
+
   it("drops people, placeholders and contact details", () => {
     for (const x of ["JOHN SMITH", "Smith, John A.", "Marie-Ève Tremblay", "Homeowner", "owner", "N/A", "Pomerleau", "info@acme.ca", "604-555-1234", "123 Main St Contracting", "", null, undefined]) {
       expect(businessOnly(x), String(x)).toBeNull();

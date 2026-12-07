@@ -49,6 +49,10 @@ const STRONG_WORD = new RegExp(
       // Added 2026-11-29 from 662 sampled Toronto BUILDER_NAME values ("Tailor Build", "Inline Design Build",
       // "Avtech Designs", "Loop Studio"): no person's name in the sample carried these words.
       "builds?", "design-build", "designs?", "designers?", "studios?",
+      // Added 2026-12-07 from Red Deer permits (home builders trading as "... Master Built", "... Built
+      // Structures"): every contractor carrying it in the 5,000-permit sample was a firm. Its owner-builder
+      // placeholders ("Built by owner", "Owner built", "Self-built") are rejected in JUNK below.
+      "built",
       "roofing", "roofers?", "plumbing", "plumbers?", "heating", "cooling", "hvac", "mechanical", "electric", "electrical", "electricians?",
       "restoration", "concrete", "paving", "asphalt", "excavating", "excavation", "demolition", "framing", "drywall", "painting", "painters?",
       "flooring", "landscap\\w*", "paysag\\w*", "cleaning", "janitorial", "maintenance", "mechanics?",
@@ -63,7 +67,7 @@ const STRONG_WORD = new RegExp(
 );
 
 const JUNK =
-  /^(?:n\/?a|none|nil|unknown|tbd|tba|various|multiple|same|self|owner|owners|home ?owner|homeowners?|owner[ /-]?builder|owner contractor|applicant|the owner|to be determined|not (?:applicable|available|provided|required|listed)|no contractor|-+|\.+|\*+|\d+)$/i;
+  /^(?:n\/?a|none|nil|unknown|tbd|tba|various|multiple|same|self|owner|owners|home ?owner|homeowners?|owner[ /-]?builder|owner[ /-]?built|built by (?:the )?owners?|self[ /-]?built|owner contractor|applicant|the owner|to be determined|not (?:applicable|available|provided|required|listed)|no contractor|-+|\.+|\*+|\d+)$/i;
 
 const ADDRESS = /\b\d{1,6}\s+[A-Za-z0-9'.-]+\s+(?:st|street|ave|avenue|rd|road|dr|drive|blvd|boulevard|way|ct|court|cres|crescent|ln|lane|pl|place|hwy|highway|terrace|trail)\b/i;
 const PROPERTY_CO =

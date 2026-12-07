@@ -2,7 +2,8 @@
  * OPEN DATA: the jobs behind /api/cron/open-data/<group> and the local CLI.
  *
  *   weekly   city permit leads (ArcGIS pilot: Surrey, Maple Ridge, Airdrie,
- *            Grande Prairie, Kitchener): ~12 requests per city at most
+ *            Grande Prairie, Kitchener): ~12 requests per city at most;
+ *            Red Deer (data.reddeer.ca, its own JSON API): ~6 requests
  *   monthly  Calgary contractor activity (3 requests), Toronto capital
  *            project pipeline (1 request)
  *
@@ -14,6 +15,7 @@
  */
 import { ARCGIS_CITIES, arcgisCity, collectArcgisCity } from "./arcgis-permits";
 import { collectCalgary } from "./calgary";
+import { collectRedDeer, REDDEER_CITY, REDDEER_SOURCE } from "./reddeer";
 import { recordRun, writeContractorActivity, writePermitLeads, writePlannedProcurements, type ImportDb } from "./store";
 import { assertRunWithinEstimate } from "./size-budget";
 import { collectTorontoPipeline, TORONTO_PIPELINE_SOURCE } from "./toronto";
@@ -60,6 +62,26 @@ export const OPEN_DATA_JOBS: Job[] = [
       },
     }),
   ),
+  {
+    key: REDDEER_SOURCE,
+    group: "weekly",
+    run: async ({ today, db, limit }) => {
+      const r = await collectRedDeer(today, { limit });
+      assertRunWithinEstimate(REDDEER_SOURCE, "permit_leads", r.leads.length, estimatedRows(REDDEER_SOURCE));
+      const written = db ? await writePermitLeads(db, REDDEER_SOURCE, r.leads, today) : null;
+      await recordRun(db, { source: REDDEER_SOURCE, status: db ? "ok" : "dry", read: r.read, kept: r.leads.length, written: written?.written ?? 0 });
+      return {
+        city: REDDEER_CITY,
+        permitsOnTheCityList: r.total,
+        read: r.read,
+        kept: r.leads.length,
+        skipped: r.skipped,
+        requests: r.requests,
+        written,
+        sample: r.leads.slice(0, 3).map((l) => ({ issued: l.issued_on, value: l.value_cad, contractor: l.contractor, work: l.work_type })),
+      };
+    },
+  },
   {
     key: CALGARY_SOURCE,
     group: "monthly",
