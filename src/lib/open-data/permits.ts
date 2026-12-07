@@ -11,13 +11,14 @@
  *
  * Filter (all three must hold):
  *   - issued in the last PERMIT_WINDOW_MONTHS (24) months;
- *   - declared value >= PERMIT_MIN_VALUE_CAD ($10,000; was $100,000 until
- *     Rishon's Dec 7, 2026 call: "10k+ limit instead sitewide");
+ *   - declared value >= PERMIT_MIN_VALUE_CAD ($5,000; was $100,000 until
+ *     Rishon's Dec 7, 2026 calls: "10k+ limit instead sitewide", then
+ *     "projects canadawide $5k or more");
  *   - the contractor name passes businessOnly() (src/lib/open-data/business-name.mjs).
  */
 import { businessKey, businessOnly } from "./business-name.mjs";
 
-export const PERMIT_MIN_VALUE_CAD = 10_000;
+export const PERMIT_MIN_VALUE_CAD = 5_000;
 export const PERMIT_WINDOW_MONTHS = 24;
 /** Open-data polite User-Agent (named, with a contact address). */
 export const OPEN_DATA_UA = "PMRFP-data (info@pmrfp.com)";

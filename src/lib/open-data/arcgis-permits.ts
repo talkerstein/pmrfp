@@ -51,10 +51,9 @@ export interface ArcgisCity {
   licenceChecked: boolean;
   datasetUrl: string;
   /**
-   * Expected leads after the filter (24 months, >= $10K, business contractor).
-   * Measured Dec 7, 2026 at $10K (dry run): Surrey 1,186, Maple Ridge 429,
-   * Airdrie 2,831, Kitchener 901; Grande Prairie's query fails ("Invalid URL")
-   * at any minimum, so its figure is a guess. A run keeping over twice this fails.
+   * Expected leads after the filter (24 months, >= $5K, business contractor).
+   * Measured Dec 7, 2026 at $5K (dry run): Surrey 1,242, Maple Ridge 441,
+   * Airdrie 3,508, Kitchener 909. A run keeping over twice this fails.
    */
   estimatedRows: number;
   enabled: boolean;
@@ -74,7 +73,7 @@ export const ARCGIS_CITIES: ArcgisCity[] = [
     licence: "Open Government Licence – City of Surrey",
     licenceChecked: false,
     datasetUrl: "https://opendata-surrey.hub.arcgis.com/datasets/f3ec200f59a342e38c52248f07fe610d",
-    estimatedRows: 1_500,
+    estimatedRows: 1_600,
     enabled: true,
   },
   {
@@ -90,7 +89,7 @@ export const ARCGIS_CITIES: ArcgisCity[] = [
     licence: "Open Government Licence – Maple Ridge",
     licenceChecked: false,
     datasetUrl: "https://data-mapleridge.opendata.arcgis.com/",
-    estimatedRows: 550,
+    estimatedRows: 600,
     enabled: true,
   },
   {
@@ -106,7 +105,7 @@ export const ARCGIS_CITIES: ArcgisCity[] = [
     licence: "Open Government Licence – City of Airdrie",
     licenceChecked: false,
     datasetUrl: "https://data-airdrie.opendata.arcgis.com/",
-    estimatedRows: 3_500,
+    estimatedRows: 4_500,
     enabled: true,
   },
   {
@@ -123,7 +122,11 @@ export const ARCGIS_CITIES: ArcgisCity[] = [
     licenceChecked: false,
     datasetUrl: "https://opendata.cityofgp.com/",
     estimatedRows: 1_000,
-    enabled: true,
+    // Off Dec 7, 2026: the City withdrew this layer. Every query answers
+    // "Invalid URL" (it last worked Oct 23), and no permit dataset is left on
+    // its ArcGIS Online account, its own map server (services.gpgis.com) or
+    // opendata.cityofgp.com. Turn back on if the City republishes it.
+    enabled: false,
   },
   {
     key: "kitchener",
@@ -138,7 +141,7 @@ export const ARCGIS_CITIES: ArcgisCity[] = [
     licence: "Open Government Licence – City of Kitchener",
     licenceChecked: false,
     datasetUrl: "https://open-kitchenergis.opendata.arcgis.com/datasets/KitchenerGIS::building-permits",
-    estimatedRows: 1_100,
+    estimatedRows: 1_200,
     enabled: true,
   },
 ];

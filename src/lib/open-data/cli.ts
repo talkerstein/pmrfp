@@ -33,7 +33,7 @@ import { parseVancouverAwards, parseVancouverPermits, vancouverRecords, VANCOUVE
 import { FEDERAL_SOURCE } from "./federal-filter.mjs";
 import { PERMIT_MIN_VALUE_CAD, permitWindowStart } from "./permits";
 
-/** Vancouver permits kept by a local load. 4,000 at $100K; not measured at $10K (Dec 7, 2026), so set with room. */
+/** Vancouver permits kept by a local load. 4,000 at $100K; not measured at $5K (Dec 7, 2026), so set with room. */
 const VANCOUVER_PERMIT_ROWS = 10_000;
 import { REDDEER_SOURCE } from "./reddeer";
 

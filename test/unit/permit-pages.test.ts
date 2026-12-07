@@ -26,7 +26,9 @@ describe("one public page per permit city", () => {
     const rd = permitCityBySlug("red-deer");
     expect(rd).toMatchObject({ city: "Red Deer", province: "Alberta" });
     expect(permitCityPath(rd!)).toBe("/building-permits/red-deer");
-    expect(permitCityBySlug("grande-prairie")?.city).toBe("Grande Prairie");
+    expect(permitCityBySlug("maple-ridge")?.city).toBe("Maple Ridge");
+    // Grande Prairie withdrew its permit layer (Dec 7, 2026): no page until it is back.
+    expect(permitCityBySlug("grande-prairie")).toBeUndefined();
     expect(permitCityBySlug("Red-Deer")).toBeUndefined();
     expect(permitCityBySlug("toronto")).toBeUndefined();
     expect(new Set(PERMIT_CITY_PAGES.map((c) => c.slug)).size).toBe(PERMIT_CITY_PAGES.length);
