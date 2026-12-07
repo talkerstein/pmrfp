@@ -49,10 +49,11 @@ Written December 6, 2026, by the session that ran the "autonomous company" brief
      MRR match Stripe.
    - 289: Dev's dry run (`docs/registration/DIGEST-SWITCH-ON.md`) answers 200 with counts, then the first
      morning email reaches the lead email's inbox (or a quiet day logs `"sent":false`).
-   - 291: in Chrome (Turnstile fails in the built-in browser), sign up on pmrfp.com with a real test inbox
-     (info+ addresses bounce). The check-email page says the link works once, for 15 minutes, on any device.
-     Wait 16 minutes, open the link, set a password: it says the link no longer works and offers "Send me a
-     new link". Tap it: a new email arrives, its link creates the account, and the first link stays dead.
+   - 291 (live Dec 6, 10:36 PM): ~~the check-email page says the link works once, for 15 minutes, on any
+     device~~ checked live in English, French and Spanish. Still to see, in the founder's 16-minute test
+     (`FOUNDER_ACTIONS.md` item 4; he types the password): the email's 15-minute line, "This link no longer
+     works" with "Send me a new link", the new email, its link creating the account, and the first link
+     staying dead.
 2. After Dev runs the SQL in PR 279: a small code PR that records `rfp_saved` and `alert_signup`.
 3. PR 256 (another session's): move its offer onto the native onboarding path before the founder tests it.
 4. Record `checkout_completed` on the live webhook path (with Dev, for the writer container).

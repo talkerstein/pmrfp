@@ -26,7 +26,7 @@ releases live in the founder's True North page; this file starts with the Dec 6 
   a revenue calculator and costs. Admins only.
 - Draft PR 289: a morning email to the founder, Sunday to Friday, of everyone who stopped part-way the day
   before (unconfirmed sign-ups, unfinished set-ups, checkouts opened and not paid). Nothing goes to them.
-- Draft PR 291: sign-up links say they work for 15 minutes (the email and the check-email page, which no
+- PR 291, live Dec 6, 10:36 PM: sign-up links say they work for 15 minutes (the email and the check-email page, which no
   longer says "same device"); a dead link says so and sends a new one in one tap, only to the sign-up's own
   address; a too-long password says so. English, French, Spanish. The link stays 15 minutes.
 - Docs: this `docs/pmrfp/` folder, the operating record for PMRFP.
