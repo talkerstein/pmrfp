@@ -9,6 +9,9 @@ import { isPlacementId, P0_PLACEMENTS, PLACEMENTS, type PlacementId } from "@/li
 import { dayIso } from "@/lib/ads/store";
 import { cn } from "@/lib/utils";
 
+// The isolation guard depends on runtime settings on the VPS.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = { title: "Ad sandbox · PMRFP", robots: { index: false, follow: false } };
 
 /**
