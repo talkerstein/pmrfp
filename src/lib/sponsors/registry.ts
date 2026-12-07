@@ -57,6 +57,11 @@ export interface Sponsor {
   /** A /logos/... path, or null for the initials tile. */
   logo: string | null;
   url: string;
+  /**
+   * The sponsor's own French version of `url` (from its hreflang links), for
+   * readers of French pages: /go sends them there when the link carries l=fr.
+   */
+  urlFr?: string;
   label: "Sponsored" | "From our sister company";
   markets: ("CA" | "US")[];
   placements: Placement[];
@@ -121,13 +126,26 @@ export const SPONSORS: Sponsor[] = [
     name: "Maple Electric Supply",
     logo: "/logos/maple-electric-supply.png",
     url: "https://mapleelectricsupply.ca",
+    urlFr: "https://mapleelectricsupply.ca/fr",
     label: "Sponsored",
     markets: ["CA"],
     placements: ["rfp_detail", "trade_page", "alerts_email", "digest_email"],
     // Only for trades that buy what Maple sells.
     score: (_ctx, trades) => (overlaps(trades, MAPLE_TRADES) ? 3 : 0),
     creative: (ctx) =>
-      ctx.placement === "rfp_detail"
+      fr(ctx)
+        ? ctx.placement === "rfp_detail"
+          ? {
+              headline: "Vous chiffrez le matériel de ce projet?",
+              body: "Maple Electric Supply livre partout au Canada l'éclairage, les disjoncteurs, les dispositifs de câblage, les bornes de recharge et les commandes, pour les électriciens et les entrepreneurs.",
+              cta: "Demander une soumission",
+            }
+          : {
+              headline: "Matériel électrique livré partout au Canada",
+              body: "Éclairage, disjoncteurs et dispositifs de câblage, automatisation et commandes, recharge de véhicules électriques, outils et EPI de Maple Electric Supply, un distributeur canadien.",
+              cta: "Voir Maple Electric",
+            }
+        : ctx.placement === "rfp_detail"
         ? {
             headline: "Pricing the materials on this job?",
             body: "Maple Electric Supply ships lighting, breakers, wiring devices, EV chargers and controls Canada-wide, for electricians and contractors.",
@@ -144,6 +162,7 @@ export const SPONSORS: Sponsor[] = [
     name: "Cleverpays",
     logo: "/logos/cleverpays.png",
     url: "https://cleverpays.ca/payment-processing",
+    urlFr: "https://cleverpays.ca/fr/payment-processing",
     label: "Sponsored",
     markets: ["CA"],
     placements: ["rfp_detail", "trade_page", "alerts_email", "digest_email"],
@@ -152,11 +171,18 @@ export const SPONSORS: Sponsor[] = [
       if (ctx.placement === "rfp_detail" && ctx.publicTender) return 0;
       return overlaps(trades, CARD_HEAVY) ? 2 : 1;
     },
-    creative: () => ({
-      headline: "Get paid before you leave the site",
-      body: "Card terminals your crew can take to the job, and invoices customers can pay the day they arrive. Payment processing from Cleverpays.",
-      cta: "See how it works",
-    }),
+    creative: (ctx) =>
+      fr(ctx)
+        ? {
+            headline: "Faites-vous payer avant de quitter le chantier",
+            body: "Des terminaux de paiement que votre équipe apporte sur le chantier, et des factures que vos clients peuvent payer le jour où ils les reçoivent. Traitement des paiements par Cleverpays.",
+            cta: "Voir comment ça fonctionne",
+          }
+        : {
+            headline: "Get paid before you leave the site",
+            body: "Card terminals your crew can take to the job, and invoices customers can pay the day they arrive. Payment processing from Cleverpays.",
+            cta: "See how it works",
+          },
   },
   {
     id: "talkerstein",
@@ -169,17 +195,26 @@ export const SPONSORS: Sponsor[] = [
     // bid-help card (components/public/bid-help-card), so a slot would repeat it.
     placements: ["trade_page", "digest_email"],
     score: () => 1,
-    creative: () => ({
-      headline: "Property managers check you out before they call",
-      body: "Talkerstein builds the website, brand and Google profile that make a trade look established. Based in Toronto.",
-      cta: "See what's included",
-    }),
+    // talkerstein.com has no French version, so French readers land on the English site.
+    creative: (ctx) =>
+      fr(ctx)
+        ? {
+            headline: "Les gestionnaires immobiliers vérifient votre entreprise avant d'appeler",
+            body: "Talkerstein crée le site Web, l'image de marque et la fiche Google qui donnent à un entrepreneur l'air d'une entreprise établie. Basée à Toronto.",
+            cta: "Voir ce qui est inclus",
+          }
+        : {
+            headline: "Property managers check you out before they call",
+            body: "Talkerstein builds the website, brand and Google profile that make a trade look established. Based in Toronto.",
+            cta: "See what's included",
+          },
   },
   {
     id: "archimat",
     name: "Archimat",
     logo: "/logos/archimat.png",
     url: "https://www.archimat.ca/pages/for-contractors",
+    urlFr: "https://www.archimat.ca/fr/pages/for-contractors",
     label: "Sponsored",
     markets: ["CA"],
     placements: ["rfp_detail", "trade_page", "benchmark", "major_projects", "forum"],
@@ -203,6 +238,7 @@ export const SPONSORS: Sponsor[] = [
     name: "Kidicare",
     logo: "/logos/kidicare.png",
     url: "https://kidicare.ca/pages/wholesale",
+    urlFr: "https://kidicare.ca/fr/pages/wholesale",
     label: "Sponsored",
     markets: ["CA"],
     placements: ["rfp_detail", "major_projects"],
@@ -309,12 +345,18 @@ export function sponsorById(id: string): Sponsor | undefined {
   return SPONSORS.find((s) => s.id === id && !s.off);
 }
 
-/** Tracked outbound link: /go/<slug>?p=<placement>&t=<trade>&r=<province>. */
-export function sponsorHref(id: string, placement: Placement, trade?: string | null, base = "", region?: string | null): string {
+/** Tracked outbound link: /go/<slug>?p=<placement>&t=<trade>&r=<province>, plus l=fr from a French page. */
+export function sponsorHref(id: string, placement: Placement, trade?: string | null, base = "", region?: string | null, lang?: string | null): string {
   const q = new URLSearchParams({ p: placement });
   if (trade) q.set("t", tradeSlug(trade));
   if (region) q.set("r", tradeSlug(region));
+  if (lang === "fr") q.set("l", "fr");
   return `${base}/go/${id}?${q}`;
+}
+
+/** Where a house sponsor's link goes: its French page for a French reader when it has one. */
+export function sponsorUrlFor(s: { url: string; urlFr?: string }, lang?: string | null): string {
+  return lang === "fr" && s.urlFr ? s.urlFr : s.url;
 }
 
 /** Destination with UTM tags so the sponsor sees PMRFP traffic in their own analytics. */

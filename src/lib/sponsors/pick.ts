@@ -40,7 +40,8 @@ export function pickSponsorUnit(ctx: SponsorContext, paid: readonly PaidSponsor[
     headline: creative.headline,
     body: creative.body,
     cta: creative.cta,
-    href: sponsorHref(sponsor.id, ctx.placement, trade || null, base, region || null),
+    // l=fr only for house sponsors: /go knows their French pages; a paid sponsor has one URL.
+    href: sponsorHref(sponsor.id, ctx.placement, trade || null, base, region || null, sponsor.paid ? null : lang),
     paid: sponsor.paid,
     placement: ctx.placement,
     trade,
