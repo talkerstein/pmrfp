@@ -12,6 +12,7 @@ const en = {
     value: "Declared value",
     work: "Work",
     note: "Only contractors that are businesses are shown. Permit values are what the applicant declared to the city.",
+    all: "Every permit and contractor in {city} →",
   },
   active: {
     title: "Most active {trade} contractors in {city}",
@@ -43,6 +44,7 @@ const fr: typeof en = {
     value: "Valeur déclarée",
     work: "Travaux",
     note: "Seuls les entrepreneurs qui sont des entreprises sont affichés. La valeur est celle déclarée par le demandeur à la ville.",
+    all: "Tous les permis et entrepreneurs à {city} →",
   },
   active: {
     title: "Entrepreneurs les plus actifs en {trade} à {city}",

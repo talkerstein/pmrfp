@@ -197,6 +197,7 @@ export const FOOTER_COLS = [
       { label: "Ontario RFPs", href: "/ontario" },
       { label: "Alberta RFPs", href: "/alberta" },
       { label: "Toronto Contract Awards", href: "/toronto-contracts" },
+      { label: "Building Permits by City", href: "/building-permits" },
       { label: "Supplier Directory", href: "/suppliers" },
     ],
   },

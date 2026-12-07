@@ -40,6 +40,7 @@ const SITEMAP_SPLIT_AT = 45_000;
 import { localizePath } from "@/i18n/config";
 import { indexedTranslationsOf } from "@/i18n/translated";
 import { sitemapDate } from "@/lib/seo/sitemap-date";
+import { PERMITS_PATH, isPermitCityIndexable, loadPermitCityStats, permitCityPath } from "@/lib/open-data/permit-pages";
 
 // The standalone release is built without access to the live D1 dataset.
 // Generate the sitemap after the runtime has its database configuration.
@@ -81,6 +82,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/regions", priority: 0.8, freq: "weekly" },
     ...Object.values(PROVINCES).map((p) => ({ path: `/${p.slug}`, priority: 0.8, freq: "daily" as const })),
     { path: "/toronto-contracts", priority: 0.7, freq: "daily" },
+    { path: PERMITS_PATH, priority: 0.7, freq: "weekly" },
     { path: "/vs", priority: 0.7, freq: "monthly" },
     { path: "/for", priority: 0.7, freq: "monthly" },
     { path: "/cost-guides", priority: 0.7, freq: "monthly" },
@@ -144,6 +146,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const w of indexableWinners(rfps)) entries.push({ url: `${base}/contract-winners/${w.slug}`, changeFrequency: "weekly", priority: 0.6 });
   // City of Toronto suppliers: the page's own rule (isTorontoSupplierIndexable); thin
   // ones (one small award) are noindexed, so they stay out.
+  // Building permits by city: only cities with enough permits (the page's own rule, isPermitCityIndexable).
+  for (const c of (await loadPermitCityStats().catch(() => [])).filter((x) => isPermitCityIndexable(x.count)))
+    entries.push({ url: `${base}${permitCityPath(c)}`, lastModified: sitemapDate(c.newest), changeFrequency: "weekly", priority: 0.6 });
   for (const s of torontoContractSlugsForSitemap(toronto, TORONTO_SITEMAP_LIMIT))
     entries.push({ url: `${base}/toronto-contracts/${s.slug}`, lastModified: sitemapDate(s.latest), changeFrequency: "monthly", priority: 0.5 });
   // Only open RFPs are indexable (see isIndexableRfp); everything else stays out.
