@@ -4,7 +4,8 @@
  *   node scripts/run-open-data.mjs <command> [file] [--apply] [--city=key] [--limit=N] [--since=YYYY-MM-DD]
  *
  *   arcgis                   city permit leads (all pilot cities, or --city=surrey)
- *   calgary                  Calgary contractor activity (3 requests)
+ *   red-deer                 Red Deer permit leads (~6 requests)
+ *   calgary                Calgary contractor activity (3 requests)
  *   toronto-pipeline         Toronto capital project pipeline (1 request)
  *   toronto-noncompetitive   Toronto sole-source contracts (3 requests)
  *   vancouver-awards <file>  Vancouver awarded contracts, from a file you downloaded in a browser
@@ -31,6 +32,7 @@ import { collectTorontoNonCompetitive, TORONTO_NC_SOURCE } from "./toronto";
 import { parseVancouverAwards, parseVancouverPermits, vancouverRecords, VANCOUVER_AWARDS_SOURCE, VANCOUVER_PERMITS_SOURCE } from "./vancouver";
 import { FEDERAL_SOURCE } from "./federal-filter.mjs";
 import { permitWindowStart } from "./permits";
+import { REDDEER_SOURCE } from "./reddeer";
 
 function loadEnv(): void {
   for (const p of [".env.local", ".env"]) {
@@ -93,10 +95,11 @@ export async function main(argv: string[]): Promise<void> {
 
   switch (command) {
     case "arcgis":
+    case "red-deer":
     case "calgary":
     case "toronto-pipeline": {
       const city = flag(argv, "city");
-      const wanted = command === "calgary" ? "calgary-trade-permits" : "toronto-capital-pipeline";
+      const wanted = command === "calgary" ? "calgary-trade-permits" : command === "red-deer" ? REDDEER_SOURCE : "toronto-capital-pipeline";
       const jobs = OPEN_DATA_JOBS.filter((j) =>
         command === "arcgis" ? ARCGIS_CITIES.some((c) => c.source === j.key && (!city || c.key === city)) : j.key === wanted,
       );
@@ -153,7 +156,7 @@ export async function main(argv: string[]): Promise<void> {
       return;
     }
     default:
-      console.error("Commands: arcgis | calgary | toronto-pipeline | toronto-noncompetitive | vancouver-awards <file> | vancouver-permits <file> | load-federal-seed <file> | footprint   (add --apply to write)");
+      console.error("Commands: arcgis | red-deer | calgary | toronto-pipeline | toronto-noncompetitive | vancouver-awards <file> | vancouver-permits <file> | load-federal-seed <file> | footprint   (add --apply to write)");
       process.exitCode = 1;
   }
 }

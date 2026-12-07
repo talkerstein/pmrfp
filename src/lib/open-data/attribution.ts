@@ -9,9 +9,12 @@
  *   OGL-Toronto       "Contains information licensed under the Open Government Licence – Toronto."
  *   OGL-Vancouver     "Contains information licensed under the Open Government Licence – Vancouver."
  *   OGL-Calgary       "Contains information licensed under the Open Government Licence – City of Calgary."
+ *   OGL-Red Deer      "Contains information licensed under the Open Government Licence – The City of Red Deer."
+ *                     (the statement data.reddeer.ca/about prescribes, read 2026-12-07)
  * Municipal ArcGIS cities: see ARCGIS_CITIES (arcgis-permits.ts).
  */
 export const OGL_CANADA = "Contains information licensed under the Open Government Licence – Canada.";
 export const OGL_TORONTO = "Contains information licensed under the Open Government Licence – Toronto.";
 export const OGL_VANCOUVER = "Contains information licensed under the Open Government Licence – Vancouver.";
 export const OGL_CALGARY = "Contains information licensed under the Open Government Licence – City of Calgary.";
+export const OGL_RED_DEER = "Contains information licensed under the Open Government Licence – The City of Red Deer.";

@@ -38,7 +38,7 @@ If only one of the two D1 flags were set, the other group would fall back to Sup
 | `award-history/weekly` | Mon 10:05 | SEAO awards, Toronto awards, Toronto non-competitive · (US rows below) | `award_history`, `bid_results` | ON | Upsert only, never deletes. One failed source does not stop the others ✅ | ❓ |
 | `award-history/monthly` | 3rd 10:20 | Montréal contracts, Ottawa contracts | `award_history` | ON | same | ❓ |
 | `award-history/federal` | 5th 10:35 | Government of Canada contracts over $10K (open.canada.ca, ~640 MB) | `award_history` | ON | same | ❓ |
-| `open-data/weekly` | Mon 10:15 | Building permits ≥ $100K: Surrey, Maple Ridge, Airdrie, Grande Prairie, Kitchener (ArcGIS) | `permit_leads`, `open_data_runs` | ON | Upper size check only. Deletes only rows older than the 24-month window, so a short download cannot remove recent rows ✅ | ❓ |
+| `open-data/weekly` | Mon 10:15 | Building permits ≥ $100K: Surrey, Maple Ridge, Airdrie, Grande Prairie, Kitchener (ArcGIS) · Red Deer (data.reddeer.ca, its own JSON API, added Dec 7) | `permit_leads`, `open_data_runs` | ON | Upper size check only. Deletes only rows older than the 24-month window, so a short download cannot remove recent rows ✅ | ❓ |
 | `open-data/monthly` | 2nd 10:50 | Calgary trade contractors (Socrata), Toronto planned procurements (CKAN) | `contractor_activity`, `planned_procurements` | ON | **Was none.** This PR: if a refresh would delete more rows than it keeps, it keeps the old rows and reports "partial" ✅ (test) | ❓ |
 | `major-projects` | Sun 09:26 | BC major projects (WFS), Ontario builds, permits ≥ C$3M in Toronto, Calgary, Edmonton, Mississauga | `major_projects` (+ link groups) | ON | Never deletes. Marks rows stale only if the feed did not shrink by half (MIN_FEED_RATIO 0.5) ✅ | ❓ |
 | `major-projects/funding` | Sun 09:41 | Quebec PQI, Edmonton capital, Manitoba capital | same | ON | same | ❓ |
@@ -76,7 +76,7 @@ If only one of the two D1 flags were set, the other group would fall back to Sup
 | CA | public-tenders | Toronto 11 · SEAO 243 · Toronto awards **0** · Nova Scotia awards 316 · Yukon 2 (CanadaBuys off) |
 | CA | canada-local-tenders | Ontario Northland 1 · Saanich 1 · FVRD 0 · Portage la Prairie 0 · Guelph/Eramosa 0 (Nanaimo, Muskoka skipped: bids&tenders host) |
 | CA | closed-tenders | Yukon closed 82 (CanadaBuys off) |
-| CA | open-data/weekly (permits ≥ $100K, 24 months) | Surrey 881 · Maple Ridge 263 · Airdrie 1,240 · Grande Prairie 298 · Kitchener 842 |
+| CA | open-data/weekly (permits ≥ $100K, 24 months) | Surrey 881 · Maple Ridge 263 · Airdrie 1,240 · Grande Prairie 298 · Kitchener 842 · Red Deer not in this probe (added Dec 7; offline dry run 464) |
 | CA | open-data/monthly | Calgary contractors 150 (3 trades) · Toronto pipeline 46 |
 | CA | major-projects/funding | Quebec PQI 649 · Edmonton capital 97 · Manitoba capital 818 (**0 with a dollar value**) |
 | US | us-state-tenders | Florida VBS 12 · LA County 18 · Delaware 10 |

@@ -17,6 +17,7 @@ import { getCategories } from "@/lib/data/taxonomy";
 import { buyerKey } from "@/lib/contract-history/model";
 import { ARCGIS_CITIES } from "./arcgis-permits";
 import { CALGARY_TRADES } from "./calgary";
+import { REDDEER_CITY } from "./reddeer";
 import { VANCOUVER_ATTRIBUTION, VANCOUVER_AWARDS_SOURCE } from "./vancouver";
 import { isPublishableWinner } from "@/lib/data/winners";
 import { attributionForSource } from "./sources";
@@ -28,7 +29,7 @@ export const OPEN_DATA_TAG = "open-data";
 const DAY = 86_400;
 
 /** Cities that have permit leads (so every other city skips the database). */
-export const PERMIT_CITIES: ReadonlySet<string> = new Set(["Vancouver", ...ARCGIS_CITIES.filter((c) => c.enabled).map((c) => c.city)]);
+export const PERMIT_CITIES: ReadonlySet<string> = new Set(["Vancouver", ...ARCGIS_CITIES.filter((c) => c.enabled).map((c) => c.city), REDDEER_CITY]);
 
 export interface PermitRow {
   issued_on: string;

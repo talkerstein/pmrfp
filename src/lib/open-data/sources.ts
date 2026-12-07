@@ -17,6 +17,15 @@ import { OGL_CANADA as OGL_CANADA_ATTRIBUTION, OGL_TORONTO as TORONTO_ATTRIBUTIO
 import { ARCGIS_CITIES } from "./arcgis-permits";
 import { CALGARY_ATTRIBUTION, CALGARY_LICENCE, CALGARY_SOURCE } from "./calgary";
 import { FEDERAL_SOURCE } from "./federal-filter.mjs";
+import {
+  REDDEER_ATTRIBUTION,
+  REDDEER_CITY,
+  REDDEER_DATASET_URL,
+  REDDEER_ESTIMATED_ROWS,
+  REDDEER_LICENCE,
+  REDDEER_PROVINCE,
+  REDDEER_SOURCE,
+} from "./reddeer";
 import type { SourceEstimate } from "./size-budget";
 import { TORONTO_NC_SOURCE, TORONTO_OGL, TORONTO_PIPELINE_SOURCE } from "./toronto";
 import { VANCOUVER_ATTRIBUTION, VANCOUVER_AWARDS_SOURCE, VANCOUVER_LICENCE, VANCOUVER_PERMITS_SOURCE } from "./vancouver";
@@ -151,6 +160,21 @@ export const OPEN_DATA_SOURCES: OpenDataSource[] = [
       licenceChecked: c.licenceChecked,
     }),
   ),
+  {
+    key: REDDEER_SOURCE,
+    ref: "AB-RD01",
+    label: `${REDDEER_CITY}: building permits (${REDDEER_PROVINCE})`,
+    what: "Permits of the last 24 months worth $100,000 or more with a business contractor (no address, no applicant).",
+    licence: REDDEER_LICENCE,
+    attribution: REDDEER_ATTRIBUTION,
+    url: REDDEER_DATASET_URL,
+    refresh: "Updated by the City; weekly here",
+    how: "cron",
+    group: "weekly",
+    estimates: [{ key: REDDEER_SOURCE, table: "permit_leads", rows: REDDEER_ESTIMATED_ROWS }],
+    licenceChecked: true,
+    note: "Not in the Oct 22 catalogue (found in the December 2026 source hunt). Licence read 2026-12-07 at data.reddeer.ca/about: commercial use allowed, credit required in the City's wording. data.reddeer.ca has no robots.txt.",
+  },
 ];
 
 export const sourceByKey = (key: string): OpenDataSource | undefined => OPEN_DATA_SOURCES.find((s) => s.key === key);

@@ -295,6 +295,12 @@ export const CREDITS: readonly Credit[] = [
     fr: "Contient des informations visées par la Licence du gouvernement ouvert – Ville de Grande Prairie (Open Government Licence – City of Grande Prairie).",
     es: "Contiene información bajo la Open Government Licence – City of Grande Prairie (Licencia de Gobierno Abierto – Ciudad de Grande Prairie).",
   },
+  // ---- Red Deer building permits (2026-12-07), the City's own JSON API
+  {
+    en: "Contains information licensed under the Open Government Licence – The City of Red Deer.",
+    fr: "Contient des informations visées par la Licence du gouvernement ouvert – Ville de Red Deer (Open Government Licence – The City of Red Deer).",
+    es: "Contiene información bajo la Open Government Licence – The City of Red Deer (Licencia de Gobierno Abierto – Ciudad de Red Deer).",
+  },
 ];
 
 const norm = (s: string) => s.replace(/\s+/g, " ").trim();
