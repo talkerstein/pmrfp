@@ -139,6 +139,8 @@ export async function generateMetadata({
     city: rfp.city,
     province: rfp.province ? regionName(rfp.province, lang) : null,
     date: rfp.deadline ? fmt(rfp.deadline, lang) : null,
+    // A province on its own takes its own French preposition ("au Québec"), as on the page.
+    where: frenchProvinceWhere(lang, rfp.city ? null : canonicalProvince(rfp.province)),
   });
   return {
     title,
