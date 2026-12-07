@@ -324,15 +324,17 @@ describe("VPS timer generator", () => {
       expect(refused.status).not.toBe(0);
       expect(refused.stderr).toContain("PMRFP_CRON_CONTAINER");
       const out = join(dir, "units");
-      const ok = spawnSync(process.execPath, [script, out, "/api/cron/public-tenders", "/api/cron/award-history/weekly"], {
+      const ok = spawnSync(process.execPath, [script, out, "/api/cron/public-tenders", "/api/cron/award-history/weekly", "/api/cron/ads-maintenance"], {
         env: { ...env, PMRFP_CRON_CONTAINER: "pmrfp-live-app-1", PMRFP_CRON_PORT: "4323" }, encoding: "utf8",
       });
       expect(ok.status).toBe(0);
-      expect(ok.stdout).toContain("Generated 2 VPS schedules");
+      expect(ok.stdout).toContain("Generated 3 VPS schedules");
       expect(readdirSync(out).sort()).toEqual([
+        "pmrfp-cron-ads-maintenance.service", "pmrfp-cron-ads-maintenance.timer",
         "pmrfp-cron-award-history-weekly.service", "pmrfp-cron-award-history-weekly.timer",
         "pmrfp-cron-public-tenders.service", "pmrfp-cron-public-tenders.timer",
       ]);
+      expect(readFileSync(join(out, "pmrfp-cron-ads-maintenance.timer"), "utf8")).toContain("OnCalendar=*-*-* *:00,15,30,45:00 UTC");
       const service = readFileSync(join(out, "pmrfp-cron-public-tenders.service"), "utf8");
       expect(service).toContain("docker exec pmrfp-live-app-1 node -e");
       expect(service).toContain("http://127.0.0.1:4323");

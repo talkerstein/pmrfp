@@ -84,9 +84,9 @@ export function livePriceId(plan: AdPlan, env: Env = process.env): string | null
 /** Which payment path runs: Stripe test mode, Stripe live, or the local test adapter. */
 export function paymentAdapter(env: Env = process.env): "stripe_test" | "stripe_live" | "test_adapter" | "unavailable" {
   const key = env.STRIPE_SECRET_KEY ?? "";
-  if (adsEnvironment(env) === "live") return key.startsWith("sk_live_") ? "stripe_live" : "unavailable";
+  if (adsEnvironment(env) === "live") return /^(?:sk|rk)_live_/.test(key) ? "stripe_live" : "unavailable";
   if (env.PMRFP_ADS_PAYMENT_ADAPTER === "test_adapter") return isProduction(env) ? "unavailable" : "test_adapter";
-  if (key.startsWith("sk_test_")) return "stripe_test";
+  if (/^(?:sk|rk)_test_/.test(key)) return "stripe_test";
   return isProduction(env) ? "unavailable" : "test_adapter";
 }
 

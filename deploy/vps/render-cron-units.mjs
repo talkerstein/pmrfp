@@ -17,6 +17,11 @@ if (!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(container) || !/^\d{1,5}$/.test(port) || 
 
 function numbers(field, min, max) {
   if (field === "*") return field;
+  const step = /^\*\/(\d{1,2})$/.exec(field);
+  if (step && Number(step[1]) >= 1 && Number(step[1]) <= max - min + 1) {
+    return Array.from({ length: Math.floor((max - min) / Number(step[1])) + 1 },
+      (_, index) => String(min + index * Number(step[1])).padStart(2, "0")).join(",");
+  }
   const parts = field.split(",");
   if (!parts.every(value => /^\d{1,2}$/.test(value) && Number(value) >= min && Number(value) <= max)) {
     throw new Error("Unsupported schedule field: " + field);

@@ -128,3 +128,13 @@ describe("link tags", () => {
     expect(parseLinkTags('[["ref","x"],["",""],["sub",3],[1]]')).toEqual([["ref", "x"], ["sub", "3"]]);
   });
 });
+
+
+it("allows restricted Stripe keys only in their matching ads environment", async () => {
+  const { paymentAdapter } = await import("@/lib/ads/config");
+  const env = { NODE_ENV: "production" };
+  expect(paymentAdapter({ ...env, PMRFP_ADS_ENVIRONMENT: "live", STRIPE_SECRET_KEY: "rk_live_fixture" })).toBe("stripe_live");
+  expect(paymentAdapter({ ...env, PMRFP_ADS_ENVIRONMENT: "live", STRIPE_SECRET_KEY: "rk_test_fixture" })).toBe("unavailable");
+  expect(paymentAdapter({ ...env, STRIPE_SECRET_KEY: "rk_test_fixture" })).toBe("stripe_test");
+  expect(paymentAdapter({ ...env, STRIPE_SECRET_KEY: "rk_live_fixture" })).toBe("unavailable");
+});
