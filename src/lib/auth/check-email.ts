@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { SIGNUP_LINK_MINUTES } from "@/lib/auth/signup-link-expiry";
 
 /**
  * The "check your email" page says where the sign-up link went and can send
@@ -10,8 +11,8 @@ import { cookies } from "next/headers";
  * back in a link.
  */
 export const CHECK_EMAIL_COOKIE = "__Host-pmrfp-check-email";
-/** About as long as the emailed link stays good. */
-export const CHECK_EMAIL_MAX_AGE = 15 * 60;
+/** As long as the emailed link stays good. */
+export const CHECK_EMAIL_MAX_AGE = SIGNUP_LINK_MINUTES * 60;
 
 const ADDRESS = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
