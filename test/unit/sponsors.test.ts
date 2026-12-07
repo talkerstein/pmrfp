@@ -1,7 +1,8 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { PLACEMENTS, SPONSORS, houseTurf, pickSponsor, sponsorDestination, sponsorHref, sponsorById, tradeSlug } from "@/lib/sponsors/registry";
+import { PLACEMENTS, SPONSORS, houseTurf, pickSponsor, sponsorDestination, sponsorHref, sponsorById, sponsorUrlFor, tradeSlug } from "@/lib/sponsors/registry";
+import { pickSponsorUnit } from "@/lib/sponsors/pick";
 import { CA_PROVINCES } from "@/lib/geo";
 
 describe("sponsor placement", () => {
@@ -107,5 +108,53 @@ describe("sponsor placement", () => {
       expect(s.logo, s.id).toMatch(/^\/logos\/[a-z0-9-]+\.png$/);
       expect(existsSync(join(process.cwd(), "public", s.logo!)), s.id).toBe(true);
     }
+  });
+});
+
+describe("house ads on French pages (Dec 6, 2026)", () => {
+  // The French Montreal cleaning page showed Cleverpays's ad in English, and
+  // French readers who clicked Archimat or Kidicare (already in French) landed
+  // on the English page although both publish a French one.
+  const ctxFor = (lang: string, placement: "trade_page" | "rfp_detail") => ({ placement, lang, seed: "s", market: "CA" as const });
+
+  it("every switched-on house ad has its own French copy", () => {
+    for (const s of SPONSORS.filter((x) => !x.off)) {
+      for (const placement of ["trade_page", "rfp_detail"] as const) {
+        const en = s.creative(ctxFor("en", placement), []);
+        const fr = s.creative(ctxFor("fr", placement), []);
+        expect(fr.headline, `${s.id} ${placement}`).not.toBe(en.headline);
+        expect(fr.cta, `${s.id} ${placement}`).not.toBe(en.cta);
+      }
+    }
+  });
+
+  it("Cleverpays on the French Montreal cleaning page", () => {
+    const unit = pickSponsorUnit({ placement: "trade_page", categories: ["Cleaning / Janitorial"], province: "Quebec", seed: "montreal" }, [], "fr");
+    expect(unit?.id).toBe("cleverpays");
+    expect(unit?.headline).toBe("Faites-vous payer avant de quitter le chantier");
+    expect(unit?.href).toBe("/go/cleverpays?p=trade_page&t=cleaning-janitorial&r=quebec&l=fr");
+    const en = pickSponsorUnit({ placement: "trade_page", categories: ["Cleaning / Janitorial"], province: "Quebec", seed: "montreal" }, [], "en");
+    expect(en?.headline).toBe("Get paid before you leave the site");
+    expect(en?.href).toBe("/go/cleverpays?p=trade_page&t=cleaning-janitorial&r=quebec");
+  });
+
+  it("French clicks go to the sponsor's French page when it has one", () => {
+    expect(sponsorUrlFor(sponsorById("cleverpays")!, "fr")).toBe("https://cleverpays.ca/fr/payment-processing");
+    expect(sponsorUrlFor(sponsorById("archimat")!, "fr")).toBe("https://www.archimat.ca/fr/pages/for-contractors");
+    expect(sponsorUrlFor(sponsorById("cleverpays")!, "en")).toBe("https://cleverpays.ca/payment-processing");
+    expect(sponsorUrlFor(sponsorById("talkerstein")!, "fr")).toBe("https://talkerstein.com");
+    for (const s of SPONSORS.filter((x) => x.urlFr)) {
+      expect(new URL(s.urlFr!).host, s.id).toBe(new URL(s.url).host);
+      expect(s.urlFr, s.id).toMatch(/^https:\/\/[^/]+\/fr(\/|$)/);
+    }
+    expect(sponsorHref("maple", "trade_page", "electrical", "", null, "fr")).toBe("/go/maple?p=trade_page&t=electrical&l=fr");
+    expect(sponsorHref("maple", "trade_page", "electrical", "", null, "en")).toBe("/go/maple?p=trade_page&t=electrical");
+  });
+
+  it("the /go redirect reads l=fr and uses the French page", () => {
+    const route = readFileSync("src/app/go/[sponsor]/route.ts", "utf8");
+    expect(route).toMatch(/searchParams\.get\("l"\) === "fr"/);
+    expect(route).toMatch(/sponsorUrlFor\(house, lang\)/);
+    expect(readFileSync("src/lib/sponsors/pick.ts", "utf8")).toMatch(/sponsorHref\([^)]*sponsor\.paid \? null : lang\)/);
   });
 });
