@@ -47,6 +47,8 @@ Written December 6, 2026, by the session that ran the "autonomous company" brief
    - ~~281: signed in as a trade, the dashboard's "Tenders that match you" equals "Your matches (N)" on the feed, each match shows why (trade, region, closing date), and a free trade sees one Trade Pro card with the real count and price.~~ Checked Dec 6, 6:17 PM on Rishon's free test trade: the tile, the feed and the card all say 4, each match shows its reasons, and the card shows the `/pricing` prices and stays hidden on a reload.
    - 282: `/admin/command-center` loads for the admin and refuses everyone else; its paying count and
      MRR match Stripe.
+   - 289: Dev's dry run (`docs/registration/DIGEST-SWITCH-ON.md`) answers 200 with counts, then the first
+     morning email reaches the lead email's inbox (or a quiet day logs `"sent":false`).
 2. After Dev runs the SQL in PR 279: a small code PR that records `rfp_saved` and `alert_signup`.
 3. PR 256 (another session's): move its offer onto the native onboarding path before the founder tests it.
 4. Record `checkout_completed` on the live webhook path (with Dev, for the writer container).
