@@ -119,6 +119,7 @@ const SOURCE_TYPES: Record<string, BuyerType> = {
   "toronto-awards": "municipal",
   nyc: "municipal",
   "la-city": "municipal",
+  "austin-afo": "municipal",
   nanaimo: "municipal",
   muskoka: "regional",
   saanich: "municipal",

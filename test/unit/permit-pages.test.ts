@@ -2,9 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   PERMIT_CITY_PAGES,
   PERMIT_PAGE_MIN_ROWS,
+  RECENT_DAYS,
   isPermitCityIndexable,
+  permitCitiesIn,
   permitCityBySlug,
   permitCityPath,
+  permitsIndexPath,
   summarizePermits,
   type PermitPageRow,
 } from "@/lib/open-data/permit-pages";
@@ -35,6 +38,22 @@ describe("one public page per permit city", () => {
     expect(new Set(PERMIT_CITY_PAGES.map((c) => c.slug)).size).toBe(PERMIT_CITY_PAGES.length);
   });
 
+  it("US cities: their own country, a city-state slug, the US index; Canada stays Canada-only", () => {
+    const sea = permitCityBySlug("seattle-wa");
+    expect(sea).toMatchObject({ city: "Seattle", province: "Washington", country: "US" });
+    expect(permitCityPath(sea!)).toBe("/building-permits/seattle-wa");
+    expect(permitCityBySlug("austin-tx")).toMatchObject({ city: "Austin", province: "Texas", country: "US" });
+    expect(permitCityBySlug("seattle")).toBeUndefined();
+    expect(permitCityBySlug("calgary")).toMatchObject({ country: "CA" });
+    // Chicago is off until its terms are read.
+    expect(permitCityBySlug("chicago-il")).toBeUndefined();
+    expect(permitCitiesIn("US").map((c) => c.city)).toEqual(["Seattle", "Austin"]);
+    expect(permitCitiesIn("CA").some((c) => c.country === "US")).toBe(false);
+    expect(permitCitiesIn("CA").map((c) => c.city)).toContain("Toronto");
+    expect(permitsIndexPath("CA")).toBe("/building-permits");
+    expect(permitsIndexPath("US")).toBe("/building-permits?country=us");
+  });
+
   it("goes to Google only with enough permits to be worth a visit", () => {
     expect(isPermitCityIndexable(PERMIT_PAGE_MIN_ROWS)).toBe(true);
     expect(isPermitCityIndexable(PERMIT_PAGE_MIN_ROWS - 1)).toBe(false);
@@ -59,6 +78,15 @@ describe("summarizePermits", () => {
       ["Small Reno Corp", 1, 120_000, "2025-01-15"],
     ]);
     expect(s.largest?.value_cad).toBe(2_000_000);
+  });
+
+  it("counts what is new: permits issued in the last 30 days", () => {
+    const s = summarizePermits(
+      [row({ issued_on: "2026-12-04" }), row({ issued_on: "2026-11-07" }), row({ issued_on: "2026-11-06" }), row({ issued_on: "2025-01-15" })],
+      "2026-12-07",
+    );
+    expect(s.recent).toBe(2);
+    expect(RECENT_DAYS).toBe(30);
   });
 
   it("is empty without rows", () => {

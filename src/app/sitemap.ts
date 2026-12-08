@@ -40,7 +40,7 @@ const SITEMAP_SPLIT_AT = 45_000;
 import { localizePath } from "@/i18n/config";
 import { indexedTranslationsOf } from "@/i18n/translated";
 import { sitemapDate } from "@/lib/seo/sitemap-date";
-import { PERMITS_PATH, isPermitCityIndexable, loadPermitCityStats, permitCityPath } from "@/lib/open-data/permit-pages";
+import { PERMITS_PATH, isPermitCityIndexable, loadPermitCityStats, permitCityPath, permitsIndexPath } from "@/lib/open-data/permit-pages";
 
 // The standalone release is built without access to the live D1 dataset.
 // Generate the sitemap after the runtime has its database configuration.
@@ -147,8 +147,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // City of Toronto suppliers: the page's own rule (isTorontoSupplierIndexable); thin
   // ones (one small award) are noindexed, so they stay out.
   // Building permits by city: only cities with enough permits (the page's own rule, isPermitCityIndexable).
-  for (const c of (await loadPermitCityStats().catch(() => [])).filter((x) => isPermitCityIndexable(x.count)))
+  const permitCities = (await loadPermitCityStats().catch(() => [])).filter((x) => isPermitCityIndexable(x.count));
+  for (const c of permitCities)
     entries.push({ url: `${base}${permitCityPath(c)}`, lastModified: sitemapDate(c.newest), changeFrequency: "weekly", priority: 0.6 });
+  // The US view of the index (/building-permits?country=us, canonical to itself) once a US city has a page.
+  if (permitCities.some((c) => c.country === "US"))
+    entries.push({ url: `${base}${permitsIndexPath("US")}`, changeFrequency: "weekly", priority: 0.6 });
   for (const s of torontoContractSlugsForSitemap(toronto, TORONTO_SITEMAP_LIMIT))
     entries.push({ url: `${base}/toronto-contracts/${s.slug}`, lastModified: sitemapDate(s.latest), changeFrequency: "monthly", priority: 0.5 });
   // Only open RFPs are indexable (see isIndexableRfp); everything else stays out.
