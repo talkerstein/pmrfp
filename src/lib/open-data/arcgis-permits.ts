@@ -68,6 +68,8 @@ export interface ArcgisCity {
   maxRequests?: number;
   /** Skip values over this: the value is typed by hand and a few rows are impossible (Miami-Dade). */
   maxValue?: number;
+  /** One more where condition for this layer (Miami-Dade: main permits only). */
+  extraWhere?: string;
   /** Tidies the contractor name before the business filter (Miami-Dade: "ACME\\, INC" -> "ACME, INC"). */
   contractorTidy?: (name: string) => string;
   enabled: boolean;
@@ -205,13 +207,16 @@ export const ARCGIS_CITIES: ArcgisCity[] = [
     maxRequests: 20,
     // Dec 8 dry run: $3.05B and two $580M rows (one a landscaping firm) were typos.
     maxValue: 250_000_000,
+    // A trade sub-permit (electrical, plumbing, a fence) carries its master project's whole value
+    // ($114M on a fence firm), so only main permits are read: Dec 8, 6,380 main vs 4,090 sub in 90 days.
+    extraWhere: "MasterPermitNumber = '0000000000'",
     contractorTidy: (n) => n.replace(/\\,/g, ",").trim(),
     attribution: MIAMI_DADE_PERMITS_CREDIT,
     licence: "Miami-Dade County: no licence, \"as is\" disclaimer (shown); Rishon's call Dec 8, 2026",
     licenceChecked: true,
     datasetUrl: "https://www.arcgis.com/home/item.html?id=6db5f56e886446df88313ca279e59120",
-    // Dry run Dec 8 (last 90 days): 12,291 rows, 10,415 kept, 14 requests, 15 s.
-    estimatedRows: 10_500,
+    // Count Dec 8 (last 90 days, main permits, business contractor, $5K to $250M): 6,380.
+    estimatedRows: 6_500,
     enabled: true,
   },
   {
@@ -315,7 +320,8 @@ export function whereClause(c: ArcgisCity, today: string, minValue: number): str
         : `${c.fields.issued} >= '${from}'`;
   const value = c.valueIsText ? `CAST(${c.fields.value} AS FLOAT)` : c.fields.value;
   const cap = c.maxValue ? ` AND ${value} <= ${c.maxValue}` : "";
-  return `${value} >= ${minValue}${cap} AND ${date}`;
+  const where = `${value} >= ${minValue}${cap} AND ${date}`;
+  return c.extraWhere ? `${where} AND (${c.extraWhere})` : where;
 }
 
 export function outFields(c: ArcgisCity): string {

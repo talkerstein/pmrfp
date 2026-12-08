@@ -112,7 +112,9 @@ describe("New York City and Miami-Dade County permits", () => {
   it("Miami-Dade compares its text value as a number over the last 90 days, and skips typed-in values over $250M", () => {
     // Dec 8 dry run: $3.05B and two $580M rows (one a landscaping firm) were typos.
     expect(whereClause(arcgisCity("miami-dade")!, TODAY, 5_000))
-      .toBe("CAST(EstimatedValue AS FLOAT) >= 5000 AND CAST(EstimatedValue AS FLOAT) <= 250000000 AND PermitIssuedDate >= timestamp '2026-09-08 00:00:00'");
+      .toBe("CAST(EstimatedValue AS FLOAT) >= 5000 AND CAST(EstimatedValue AS FLOAT) <= 250000000 AND PermitIssuedDate >= timestamp '2026-09-08 00:00:00'" +
+        // Trade sub-permits repeat the whole project's value (a fence firm at $114M): main permits only.
+        " AND (MasterPermitNumber = '0000000000')");
     expect(whereClause(arcgisCity("columbus")!, TODAY, 5_000)).not.toMatch(/<=/);
   });
 
