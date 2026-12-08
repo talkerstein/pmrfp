@@ -73,14 +73,20 @@ const LOCAL_RULES: [slug: string, pattern: RegExp][] = [
 
 const LOCAL_ALSO_SKIP = /connection rehabilitation|induction melting|prepurchase|pre-purchase|\bnetwork\b|\bmaterials?\b/;
 
-/** PMRFP trade slugs (max 3) for a buyer-website title, or [] to skip. */
-export function classifyLocalTitle(title: string, closing: string | null, today: string): string[] {
-  if (!closing || closing < today) return [];
+/** True when a buyer-website listing is closed, a placeholder date, or not trade work. */
+export function localSkipped(title: string, closing: string | null, today: string): boolean {
+  if (!closing || closing < today) return true;
   // Standing arrangements carry placeholder dates years out (2030, 2034).
   const horizon = new Date(Date.parse(`${today}T00:00:00Z`) + 400 * 86_400_000).toISOString().slice(0, 10);
-  if (closing > horizon) return [];
+  if (closing > horizon) return true;
   const t = title.toLowerCase().replace(/\s+/g, " ").trim();
-  if (t.length < 6 || EXCLUDE.test(t) || CIVIL.test(t) || LOCAL_SKIP.test(t) || LOCAL_ALSO_SKIP.test(t)) return [];
+  return t.length < 6 || EXCLUDE.test(t) || CIVIL.test(t) || LOCAL_SKIP.test(t) || LOCAL_ALSO_SKIP.test(t);
+}
+
+/** PMRFP trade slugs (max 3) for a buyer-website title, or [] to skip. */
+export function classifyLocalTitle(title: string, closing: string | null, today: string): string[] {
+  if (localSkipped(title, closing, today)) return [];
+  const t = title.toLowerCase().replace(/\s+/g, " ").trim();
   const byRule = [...new Set([...RULES, ...LOCAL_RULES].filter(([, p]) => p.test(t)).map(([slug]) => slug))];
   if (byRule.length) return byRule.slice(0, 3);
   return BUILDING_WORK.test(t) ? ["general-contracting"] : [];

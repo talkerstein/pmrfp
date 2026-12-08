@@ -132,6 +132,7 @@ const SOURCE_TYPES: Record<string, BuyerType> = {
   "ontario-northland": "provincial",
   delaware: "provincial",
   "florida-vbs": "provincial",
+  "wa-webs": "provincial",
   "nc-evp": "provincial",
   "unc-system": "provincial",
   scbo: "provincial",

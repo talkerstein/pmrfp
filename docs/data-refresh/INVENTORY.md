@@ -51,7 +51,7 @@ If only one of the two D1 flags were set, the other group would fall back to Sup
 |---|---|---|---|---|---|---|
 | `us-tenders` | daily 12:15 | SAM.gov contract opportunities (~240 MB CSV), NYC City Record (Socrata) | `rfp_posts` etc. | ON | min 100 / 3 | ❓ |
 | `sc-tenders` | daily 12:20 | South Carolina SCBO (HTML, crawl-delay 10 s) | same | ON | min 15 | 🟡 newest live listing posted Nov 24 |
-| `us-state-tenders` | daily 12:30 | Florida VBS, LA County, Delaware (Socrata) | same | ON | min 3 / 3 / 1, 20 s budget each | ❓ |
+| `us-state-tenders` | daily 12:30 | Florida VBS, LA County, Delaware (Socrata), Washington WEBS (state bid calendar) and OMWBE bid board (added Dec 7: 5 of 25 and 17 of 161 kept that day, OMWBE repeats of WEBS dropped; one page each a day, OMWBE crawl-delay 10) | same | ON | min 3 / 3 / 1 / 1 / 3, 20 s budget each | ❓ |
 | `us-local-tenders` | daily 12:40 | North Carolina eVP, City of Los Angeles (Socrata), City of Austin (Austin Finance Online, its own HTML list, added Dec 7; 1 of 25 open kept that day) | same | ON | min 10 / 1 / 1 | ❓ |
 | `unc-system-tenders` | daily 12:42 | UNC System (HTML + detail pages, 1 s apart) | same | ON | min 4, dedupes against NC eVP | ❓ |
 | `periscope-tenders` | daily 12:45 | COMMBUYS Massachusetts (CSV + detail pages, 2.5 s apart) · OregonBuys, Nevada ePro, BidBuy IL, NJSTART, ARBuy | same | COMMBUYS ON (Massachusetts said Oct 9 that no permission is needed). **The other 5 OFF** (`enabled:false`) ✅ | min 20; inserts only bids it could read in full | ❓ |

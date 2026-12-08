@@ -558,6 +558,20 @@ const fr: typeof en = {
         attribution:
           "Source : South Carolina Business Opportunities (SCBO), Division of Procurement Services de la Caroline du Sud — annonce publique.",
       },
+      "wa-webs": {
+        issuer: "un organisme de l'État de Washington",
+        portal: "WEBS, le portail d'appels d'offres de l'État de Washington",
+        bidLabel: "Ouvrir le calendrier WEBS",
+        attribution:
+          "Source : Washington's Electronic Business Solution (WEBS), Department of Enterprise Services de l'État de Washington — calendrier public des appels d'offres.",
+      },
+      "wa-omwbe": {
+        issuer: "un organisme public de l'État de Washington ou son entrepreneur",
+        portal: "le tableau des appels d'offres de l'OMWBE",
+        bidLabel: "Ouvrir l'annonce OMWBE",
+        attribution:
+          "Source : Office of Minority and Women's Business Enterprises (OMWBE) de l'État de Washington, tableau des appels d'offres — annonce telle que publiée; l'OMWBE ne vérifie pas les appels d'offres de tiers.",
+      },
       "austin-afo": {
         issuer: "la Ville d'Austin",
         portal: "Austin Finance Online",
@@ -951,6 +965,20 @@ const es: typeof en = {
         bidLabel: "Abrir el anuncio de SCBO",
         attribution:
           "Fuente: South Carolina Business Opportunities (SCBO), Division of Procurement Services de Carolina del Sur — anuncio público.",
+      },
+      "wa-webs": {
+        issuer: "una agencia del estado de Washington",
+        portal: "WEBS, el portal de licitaciones del estado de Washington",
+        bidLabel: "Abrir el calendario de WEBS",
+        attribution:
+          "Fuente: Washington's Electronic Business Solution (WEBS), Department of Enterprise Services del estado de Washington — calendario público de licitaciones.",
+      },
+      "wa-omwbe": {
+        issuer: "una agencia pública del estado de Washington o su contratista",
+        portal: "el tablero de licitaciones de OMWBE",
+        bidLabel: "Abrir el anuncio de OMWBE",
+        attribution:
+          "Fuente: Office of Minority and Women's Business Enterprises (OMWBE) del estado de Washington, tablero de licitaciones — anuncio tal como se publicó; OMWBE no verifica las licitaciones de terceros.",
       },
       "austin-afo": {
         issuer: "la Ciudad de Austin",
