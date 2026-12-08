@@ -1,7 +1,7 @@
 "use client";
 
 import { useContext, useEffect, useState } from "react";
-import { USD_PER_CAD } from "@/lib/markets";
+import { USD_PER_CAD, priceRate } from "@/lib/markets";
 import { ServerMarketContext } from "./server-market";
 import {
   ACCOUNT_COOKIE,
@@ -107,5 +107,6 @@ export function useUsdPerCad(): number {
       live = false;
     };
   }, [server]);
-  return value;
+  // Once U.S. billing is on, U.S. prices show at the fixed list rate (what Stripe charges).
+  return priceRate(value);
 }

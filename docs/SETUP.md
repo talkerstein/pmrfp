@@ -73,6 +73,9 @@ Without a key, emails are logged, not sent — nothing breaks.
 | `STRIPE_PRICE_TRADE_PRO_ANNUAL` | for billing | $249/yr price ID |
 | `STRIPE_PRICE_TRADE_PRO_MONTHLY` | optional | $29/mo price ID — enables try-before-you-buy. Without it, monthly UI hides and only annual is offered. |
 | `STRIPE_PRICE_FEATURED_ANNUAL` | optional | $599/yr Featured priority placement |
+| `STRIPE_PRICE_TRADE_PRO_ANNUAL_USD` | U.S. billing | $199 USD/yr Trade Pro price ID (same product, USD price) |
+| `STRIPE_PRICE_TRADE_PRO_MONTHLY_USD` | U.S. billing | $23 USD/mo Trade Pro price ID |
+| `STRIPE_PRICE_FEATURED_ANNUAL_USD` | U.S. billing | $479 USD/yr Featured price ID. U.S. billing turns on only when all three are set on the app and billing writer AND `MARKETS.US.hasNativeStripePrices` is flipped in `src/lib/markets.ts`. |
 | `RESEND_API_KEY` | for email | Resend API |
 | `RESEND_FROM_EMAIL` | for email | From address |
 | `NEXT_PUBLIC_SITE_URL` | recommended | Absolute URLs, OG, emails |

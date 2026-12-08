@@ -183,7 +183,7 @@ export async function deliverD1Billing(
   const legacySeo = !session && live && item && d1LegacySeoPrice(item.price.id, env);
   if (sub.id !== subscriptionId || sub.livemode !== live || !UUID.test(organizationId) || !UUID.test(userId) ||
       sub.items.data.length !== 1 || !item || (!plan && !legacySeo) || (!live && plan?.tier !== "pro") ||
-      item.price.currency !== "cad" || !Number.isSafeInteger(item.current_period_end)) {
+      item.price.currency !== (plan?.currency ?? "CAD").toLowerCase() || !Number.isSafeInteger(item.current_period_end)) {
     throw new D1ApiError(live ? 503 : 400, "subscription_mismatch");
   }
   if (session) {

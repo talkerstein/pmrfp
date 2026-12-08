@@ -54,15 +54,31 @@ export const MARKETS: Record<Market["code"], Market> = {
     costGuideQualifier: "in the U.S.",
     // In the US we are the newcomer — "Canada-native" is a negative, suppress it.
     competitorEdge: null,
-    // Flip to true once USD Stripe Price objects + STRIPE_PRICE_*_USD env vars
-    // exist and checkout branches by org country (plan P2).
+    // U.S. billing switch. Flip to true only after the USD Stripe prices exist
+    // and STRIPE_PRICE_TRADE_PRO_ANNUAL_USD / _MONTHLY_USD / FEATURED_ANNUAL_USD
+    // are set on the server (app and billing writer). On: U.S. companies are
+    // charged these USD prices and every U.S. price on the site uses
+    // US_PRICE_PER_CAD. Off: U.S. companies pay CAD, prices show at today's rate.
     hasNativeStripePrices: false,
-    // Placeholders pending founder confirmation (recommended $199 USD/yr).
-    pricing: { proAnnual: 199, proMonthly: 19, featuredAnnual: 479 },
+    // The Canadian ladder x US_PRICE_PER_CAD, rounded (lib/billing/prices, d1-prices).
+    pricing: { proAnnual: 199, proMonthly: 23, featuredAnnual: 479 },
   },
 };
 
 export const DEFAULT_MARKET: Market = MARKETS.CA;
+
+/**
+ * U.S. list prices are the Canadian prices times this fixed rate: $199 a year,
+ * $23 a month, $479 Featured. Fixed (unlike the daily exchange rate) because a
+ * Stripe price cannot float, and one rate keeps every derived amount on the
+ * page (per month, savings) equal to what is charged.
+ */
+export const US_PRICE_PER_CAD = 0.8;
+
+/** The rate U.S. prices are shown at: the fixed list rate once U.S. billing is on, else today's rate. */
+export function priceRate(liveRate: number, usdBilling: boolean = MARKETS.US.hasNativeStripePrices): number {
+  return usdBilling ? US_PRICE_PER_CAD : liveRate;
+}
 
 /** Normalize a free-text country string to a Market (defaults to Canada). */
 export function marketForCountry(country: string | null | undefined): Market {

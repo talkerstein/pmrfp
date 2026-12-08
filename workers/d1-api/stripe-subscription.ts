@@ -119,7 +119,7 @@ export async function applyRecurringSubscriptionState(request: Request, env: Bil
     throw new D1ApiError(400, "invalid_subscription_amount");
   }
   const plan = legacySeo && typeof unitAmount === "number"
-    ? { tier: "seo", amount: String(unitAmount / 100) }
+    ? { tier: "seo", amount: String(unitAmount / 100), currency: "CAD" }
     : d1SubscriptionPlan(priceId, env);
   if (!plan) throw new D1ApiError(400, "unknown_subscription_price");
 
@@ -140,12 +140,12 @@ export async function applyRecurringSubscriptionState(request: Request, env: Bil
       .bind(subscriptionId, eventId, observedEventTime, eventId, organizationId, userId,
         subscriptionId, customerId, plan.tier, plan.tier, stripeStatuses[status]),
     db.prepare(`UPDATE subscriptions SET status=?, current_period_end=?, cancel_at_period_end=?,
-      stripe_price_id=?, amount=?, tier=?, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
+      stripe_price_id=?, amount=?, currency=?, tier=?, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
       WHERE organization_id=? AND stripe_subscription_id=?
       AND EXISTS (SELECT 1 FROM _billing_subscription_state WHERE subscription_id=? AND event_id=?)
       AND NOT EXISTS (SELECT 1 FROM stripe_webhook_events WHERE id=?)`)
       .bind(stripeStatuses[status], new Date(periodEnd).toISOString(), Number(cancelAtPeriodEnd),
-        priceId, plan.amount, plan.tier, organizationId, subscriptionId, subscriptionId, eventId, eventId),
+        priceId, plan.amount, plan.currency, plan.tier, organizationId, subscriptionId, subscriptionId, eventId, eventId),
     db.prepare(`UPDATE organizations SET
       featured=CASE WHEN ?='featured' THEN ? ELSE featured END,
       status=CASE WHEN ? AND status='active' THEN 'suspended' ELSE status END
@@ -213,7 +213,7 @@ export async function applyPaidTradeCheckout(request: Request, env: BillingEnv) 
     db.prepare(`INSERT INTO subscriptions (
       id, organization_id, user_id, stripe_customer_id, stripe_subscription_id, stripe_price_id,
       status, current_period_end, amount, currency, tier
-    ) SELECT ?,?,?,?,?,?,'active',?,?,'CAD',?
+    ) SELECT ?,?,?,?,?,?,'active',?,?,?,?
       WHERE NOT EXISTS (SELECT 1 FROM stripe_webhook_events WHERE id=?)
     ON CONFLICT(organization_id) DO UPDATE SET
       user_id=excluded.user_id, stripe_customer_id=excluded.stripe_customer_id,
@@ -228,7 +228,7 @@ export async function applyPaidTradeCheckout(request: Request, env: BillingEnv) 
         OR subscriptions.current_period_end IS NULL
         OR julianday(subscriptions.current_period_end) <= julianday(excluded.current_period_end))`)
       .bind(crypto.randomUUID(), organizationId, userId, customerId, subscriptionId, priceId,
-        new Date(periodEnd).toISOString(), plan.amount, plan.tier, eventId),
+        new Date(periodEnd).toISOString(), plan.amount, plan.currency, plan.tier, eventId),
     db.prepare(`UPDATE organizations SET
       featured=CASE WHEN ?='featured' THEN 1 ELSE featured END,
       profile_status=CASE WHEN profile_status IN ('pending_review','draft') THEN 'approved' ELSE profile_status END
