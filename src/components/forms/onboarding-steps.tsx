@@ -11,6 +11,7 @@ import "./onboarding-steps.css";
 import { useMemo, useState, type ReactNode } from "react";
 import { fmt } from "@/i18n/format";
 import { localizePath, type Locale } from "@/i18n/config";
+import { PRODUCT_FAMILIES } from "@/lib/ads/taxonomy";
 
 export interface StepRegion {
   slug: string;
@@ -34,6 +35,38 @@ export interface StepsText {
   trades: { title: string; sub: string; search: string; picked: string; need: string };
   area: { title: string; sub: string; subBuyer: string; country: string; CA: string; US: string; provinces: { CA: string; US: string }; cities: string; office: string; need: string };
   boost: { title: string; sub: string; phoneWhy: string; descWhy: string };
+  /** A supplier's own steps: what they sell first, then the trades that buy it. */
+  supplier: {
+    cheers: string[];
+    sell: { title: string; sub: string; none: string };
+    buyers: { title: string; sub: string; search: string; picked: string; need: string };
+    area: { title: string; office: string };
+    desc: { seed: string; label: string; why: string; placeholder: string };
+    contact: string;
+    /** Labels for lib/ads/taxonomy PRODUCT_FAMILIES, by id. */
+    families: Record<string, string>;
+  };
+}
+
+/** The trades a set of product families sells to, limited to trades on the list. */
+export function tradesForFamilies(familyIds: readonly string[], known: readonly string[]): string[] {
+  const out = new Set<string>();
+  for (const f of PRODUCT_FAMILIES) if (familyIds.includes(f.id)) for (const t of f.trades) if (known.includes(t)) out.add(t);
+  return [...out];
+}
+
+/**
+ * Trades after a supplier taps a product family on or off. On: its trades are
+ * added. Off: its trades are removed unless another picked family sells to
+ * them too. Trades the supplier picked by hand are left alone.
+ */
+export function toggleFamily(fams: readonly string[], cats: readonly string[], id: string, known: readonly string[]): { fams: string[]; cats: string[] } {
+  const on = !fams.includes(id);
+  const nextFams = on ? [...fams, id] : fams.filter((x) => x !== id);
+  const mine = tradesForFamilies([id], known);
+  if (on) return { fams: nextFams, cats: [...new Set([...cats, ...mine])] };
+  const kept = new Set(tradesForFamilies(nextFams, known));
+  return { fams: nextFams, cats: cats.filter((c) => !mine.includes(c) || kept.has(c)) };
 }
 
 type Echo = (name: string) => string | undefined;
@@ -47,6 +80,7 @@ export function OnboardingSteps({
   pending,
   error,
   isListing,
+  isSupplier = false,
   isBuyer,
   landlordAllowed,
   orgKind,
@@ -64,6 +98,8 @@ export function OnboardingSteps({
   personName,
   defaultProvince,
 }: {
+  /** A supplier: asked what they sell and who buys it, not what jobs they want. */
+  isSupplier?: boolean;
   s: StepsText;
   /** The existing auth.onboarding labels. */
   t: Record<string, string> & { orgKinds: Record<"property_manager" | "builder" | "landlord", { label: string; hint: string }> };
@@ -109,6 +145,24 @@ export function OnboardingSteps({
   const [email, setEmail] = useState(echoed("email") ?? "");
   const [desc, setDesc] = useState(echoed("shortDescription") ?? "");
   const [q, setQ] = useState("");
+  // What a supplier sells (not saved as such: it picks their trades and starts their one-line description).
+  const [fams, setFams] = useState<string[]>([]);
+  const [seeded, setSeeded] = useState("");
+  const known = useMemo(() => categories.map((c) => c.slug), [categories]);
+  const families = isSupplier ? PRODUCT_FAMILIES.filter((f) => f.trades.some((x) => known.includes(x))) : [];
+  const pickFamily = (id: string) => {
+    const r = toggleFamily(fams, cats, id, known);
+    setFams(r.fams);
+    setCats(r.cats);
+    // Keep the description in step with the picks until the supplier writes their own.
+    if (!desc.trim() || desc === seeded) {
+      const items = r.fams.map((f) => s.supplier.families[f]).filter(Boolean).join(", ");
+      const text = items ? fmt(s.supplier.desc.seed, { items }).slice(0, 300) : "";
+      setDesc(text);
+      setSeeded(text);
+    }
+  };
+  const cheers = isSupplier ? s.supplier.cheers : s.cheers;
 
   const inCountry = useMemo(() => regions.filter((r) => r.country === country), [regions, country]);
   const provinces = inCountry.filter((r) => r.level === "province");
@@ -128,7 +182,7 @@ export function OnboardingSteps({
 
   const problem = (step: (typeof steps)[number]): string => {
     if (step === "you" && (!fullName.trim() || (!name.trim() && !landlord))) return s.needName;
-    if (step === "trades" && cats.length === 0) return s.trades.need;
+    if (step === "trades" && cats.length === 0) return isSupplier ? s.supplier.buyers.need : s.trades.need;
     if (step === "area" && isListing && regs.length === 0) return s.area.need;
     return "";
   };
@@ -179,7 +233,7 @@ export function OnboardingSteps({
         <div className="ob-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={strength} aria-label={isListing ? s.strength : s.profileStrength}>
           <i style={{ width: `${strength}%` }} />
         </div>
-        {i > 0 && <p key={i} className="ob-cheer">{s.cheers[Math.min(i - 1, s.cheers.length - 1)]}</p>}
+        {i > 0 && <p key={i} className="ob-cheer">{cheers[Math.min(i - 1, cheers.length - 1)]}</p>}
       </div>
 
       {(error || warn) && <p role="alert" className="ob-alert">{warn || error}</p>}
@@ -211,11 +265,23 @@ export function OnboardingSteps({
 
       {isListing && (
         <section {...show("trades")}>
-          <h2>{s.trades.title}</h2>
-          <p className="ob-sub">{s.trades.sub}</p>
+          <h2>{isSupplier ? s.supplier.sell.title : s.trades.title}</h2>
+          <p className="ob-sub">{isSupplier ? s.supplier.sell.sub : s.trades.sub}</p>
+          {isSupplier && (
+            <>
+              <div className="ob-chips" data-testid="supplier-families">
+                {families.map((f) => (
+                  <button key={f.id} type="button" className="ob-chip" aria-pressed={fams.includes(f.id)} onClick={() => pickFamily(f.id)}>{s.supplier.families[f.id] ?? f.label}</button>
+                ))}
+              </div>
+              <p className="ob-hint" style={{ marginTop: 10 }}>{s.supplier.sell.none}</p>
+              <div className="ob-label">{s.supplier.buyers.title}</div>
+              <p className="ob-sub">{s.supplier.buyers.sub}</p>
+            </>
+          )}
           <div className="ob-row">
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={s.trades.search} aria-label={s.trades.search} className="ob-search" />
-            <span className="ob-count">{fmt(s.trades.picked, { n: cats.length })}</span>
+            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={isSupplier ? s.supplier.buyers.search : s.trades.search} aria-label={isSupplier ? s.supplier.buyers.search : s.trades.search} className="ob-search" />
+            <span className="ob-count">{fmt(isSupplier ? s.supplier.buyers.picked : s.trades.picked, { n: cats.length })}</span>
           </div>
           <div className="ob-chips">
             {shownCats.map((c) => (
@@ -226,7 +292,7 @@ export function OnboardingSteps({
       )}
 
       <section {...show("area")}>
-        <h2>{s.area.title}</h2>
+        <h2>{isSupplier ? s.supplier.area.title : s.area.title}</h2>
         <p className="ob-sub">{isListing ? s.area.sub : s.area.subBuyer}</p>
         <div className="ob-label">{s.area.country}</div>
         <div className="ob-seg" role="group" aria-label={s.area.country}>
@@ -254,7 +320,7 @@ export function OnboardingSteps({
             </div>
           </>
         )}
-        <div className="ob-label">{s.area.office}</div>
+        <div className="ob-label">{isSupplier ? s.supplier.area.office : s.area.office}</div>
         <div className="ob-two">
           <Field label={t.province}>
             <input name="province" value={province} onChange={(e) => setProvince(e.target.value)} list="ob-provinces" autoComplete="address-level1" />
@@ -278,11 +344,11 @@ export function OnboardingSteps({
             <input name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" autoCapitalize="none" />
           </Field>
         </div>
-        <Field label={t.shortDescription} hint={s.boost.descWhy}>
-          <textarea name="shortDescription" rows={2} maxLength={300} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder={landlord ? t.landlordDescriptionPlaceholder : t.shortDescriptionPlaceholder} />
+        <Field label={isSupplier ? s.supplier.desc.label : t.shortDescription} hint={isSupplier ? s.supplier.desc.why : s.boost.descWhy}>
+          <textarea name="shortDescription" rows={2} maxLength={300} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder={isSupplier ? s.supplier.desc.placeholder : landlord ? t.landlordDescriptionPlaceholder : t.shortDescriptionPlaceholder} />
         </Field>
         {isListing && (
-          <Field label={t.contact}>
+          <Field label={isSupplier ? s.supplier.contact : t.contact}>
             <select name="publicContactVisibility" defaultValue={echoed("publicContactVisibility") ?? "request_intro"}>
               <option value="show_contact">{t.contactShow}</option>
               <option value="request_intro">{t.contactIntro}</option>

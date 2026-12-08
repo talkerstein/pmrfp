@@ -103,6 +103,7 @@ export function OnboardingForm({
       pending={pending}
       error={state.error}
       isListing={isListing}
+      isSupplier={role === "supplier"}
       isBuyer={role === "property_manager"}
       landlordAllowed={role === "property_manager"}
       orgKind={orgKind}

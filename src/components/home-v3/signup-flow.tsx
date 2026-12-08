@@ -98,6 +98,7 @@ export function SignUpFlow(p: SignupProps) {
   const askName = !!p.offer;
 
   const isSeller = role === "" || SELLERS.includes(role);
+  const isSupplier = role === "supplier";
   const pickTrades = isSeller || role === "talent";
   const pro = isSeller && plan === "pro";
   const roleName = role ? t.roles[role].name : t.notPicked;
@@ -251,7 +252,7 @@ export function SignUpFlow(p: SignupProps) {
           {/* 02 · Your details */}
           <div className="v3-su-pane" hidden={step !== 1}>
             {step === 1 && <h1 className="v3-su-h1">{role === "talent" ? t.detailsWorker : isSeller ? t.detailsSeller : t.detailsPoster}</h1>}
-            <p className="v3-su-sub">{isSeller || role === "talent" ? t.subSeller : t.subPoster}</p>
+            <p className="v3-su-sub">{isSupplier ? t.subSupplier : isSeller || role === "talent" ? t.subSeller : t.subPoster}</p>
             {showBiz && (
               <div className="v3-su-biz" role="status">
                 <b>{t.bizHead}</b>
@@ -289,29 +290,30 @@ export function SignUpFlow(p: SignupProps) {
                 <button type="button" className="v3-su-chip" aria-pressed={method === "link"} onClick={() => setMethod("link")}>{t.methodLink}</button>
                 <button type="button" className="v3-su-chip" aria-pressed={method === "password"} onClick={() => setMethod("password")}>{t.methodPassword}</button>
               </div>}
-              <div className="v3-su-note">{t.emailNote} {method === "link" ? t.methodLinkNote : t.passwordHint}</div>
+              <div className="v3-su-note">{isSupplier ? t.emailNoteSupplier : t.emailNote} {method === "link" ? t.methodLinkNote : t.passwordHint}</div>
               {detailsError && <div className="v3-su-note" role="alert" style={{ color: "#9B1C1C", fontWeight: 700 }}>{askName ? t.fillInName : t.fillIn}</div>}
             </div>
 
             {/* Trade + region picks are optional; name and company are asked at onboarding. */}
             {pickTrades && p.trades.length > 0 && (
               <div className="v3-su-block">
-                <div className="hd"><b>{t.yourTrades}</b><span>{trades.length ? fmt(t.tradesCount, { n: num(trades.length), open: num(openInPicked) }) : t.pickSome}</span></div>
+                {/* A supplier sells to these trades: no open-contract counts, which are about bidding. */}
+                <div className="hd"><b>{isSupplier ? t.supplierTrades : t.yourTrades}</b><span>{trades.length ? (isSupplier ? fmt(t.picked, { n: num(trades.length) }) : fmt(t.tradesCount, { n: num(trades.length), open: num(openInPicked) })) : t.pickSome}</span></div>
                 <div className="v3-su-chips">
-                  {chips(shownTrades, trades, setTrades, role === "talent")}
+                  {chips(isSupplier ? shownTrades.map(({ slug, name }) => ({ slug, name })) : shownTrades, trades, setTrades, role === "talent")}
                   {p.trades.length > SHOW_TRADES && (
                     <button type="button" className="v3-su-more" aria-expanded={allTrades} onClick={() => setAllTrades((x) => !x)}>
                       {allTrades ? t.showFewer : fmt(t.seeAllTrades, { n: num(p.trades.length) })}
                     </button>
                   )}
                 </div>
-                <div className="v3-su-note">{t.tradesNote}</div>
+                <div className="v3-su-note">{isSupplier ? t.supplierTradesNote : t.tradesNote}</div>
               </div>
             )}
 
             {p.regions.length > 0 && (
               <div className="v3-su-block">
-                <div className="hd"><b>{isSeller ? t.serviceRegions : t.yourRegions}</b><span>{regions.length ? fmt(t.picked, { n: num(regions.length) }) : t.pickSome}</span></div>
+                <div className="hd"><b>{isSupplier ? t.supplierRegions : isSeller ? t.serviceRegions : t.yourRegions}</b><span>{regions.length ? fmt(t.picked, { n: num(regions.length) }) : t.pickSome}</span></div>
                 <div className="v3-su-chips">
                   {chips(shownRegions, regions, setRegions, false)}
                   {p.regions.length > SHOW_REGIONS && (
