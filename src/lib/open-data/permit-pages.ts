@@ -20,6 +20,7 @@ import { customerAppAuthority } from "../../../workers/d1-api/customer-signup";
 import { ARCGIS_CITIES } from "./arcgis-permits";
 import { SOCRATA_CITIES } from "./socrata-permits";
 import { REGINA_CITY, REGINA_PROVINCE, REGINA_SOURCE } from "./regina";
+import { TORONTO_LEADS_CITY, TORONTO_LEADS_PROVINCE, TORONTO_LEADS_SOURCE } from "./toronto-permits";
 import { REDDEER_CITY, REDDEER_PROVINCE, REDDEER_SOURCE } from "./reddeer";
 import { VANCOUVER_PERMITS_SOURCE } from "./vancouver";
 import { attributionForSource } from "./sources";
@@ -44,6 +45,7 @@ export const PERMIT_CITY_PAGES: readonly PermitCityPage[] = [
   ...SOCRATA_CITIES.filter((c) => c.enabled).map((c) => page(c.city, c.province, c.source)),
   page(REDDEER_CITY, REDDEER_PROVINCE, REDDEER_SOURCE),
   page(REGINA_CITY, REGINA_PROVINCE, REGINA_SOURCE),
+  page(TORONTO_LEADS_CITY, TORONTO_LEADS_PROVINCE, TORONTO_LEADS_SOURCE),
 ];
 
 export const PERMITS_PATH = "/building-permits";

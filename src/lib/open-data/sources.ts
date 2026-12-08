@@ -16,6 +16,15 @@
 import { OGL_CANADA as OGL_CANADA_ATTRIBUTION, OGL_TORONTO as TORONTO_ATTRIBUTION } from "./attribution";
 import { ARCGIS_CITIES } from "./arcgis-permits";
 import { SOCRATA_CITIES } from "./socrata-permits";
+import {
+  TORONTO_LEADS_ATTRIBUTION,
+  TORONTO_LEADS_CITY,
+  TORONTO_LEADS_DATASET_URL,
+  TORONTO_LEADS_ESTIMATED_ROWS,
+  TORONTO_LEADS_LICENCE,
+  TORONTO_LEADS_PROVINCE,
+  TORONTO_LEADS_SOURCE,
+} from "./toronto-permits";
 import { REGINA_ATTRIBUTION, REGINA_CITY, REGINA_DATASET_URL, REGINA_ESTIMATED_ROWS, REGINA_LICENCE, REGINA_PROVINCE, REGINA_SOURCE } from "./regina";
 import { CALGARY_ATTRIBUTION, CALGARY_LICENCE, CALGARY_SOURCE } from "./calgary";
 import { FEDERAL_SOURCE } from "./federal-filter.mjs";
@@ -208,6 +217,21 @@ export const OPEN_DATA_SOURCES: OpenDataSource[] = [
     estimates: [{ key: REGINA_SOURCE, table: "permit_leads", rows: REGINA_ESTIMATED_ROWS }],
     licenceChecked: true,
     note: "Found in the December 2026 source hunt. One .xlsx per year, fetched by CKAN resource id (robots.txt disallows /api/ and sets Crawl-Delay 10). Licence read 2026-12-07 at regina.ca: any lawful purpose, the City's attribution statement. A new year's resource id must be added each January (regina.ts).",
+  },
+  {
+    key: TORONTO_LEADS_SOURCE,
+    ref: "ON-TO-BLD",
+    label: `${TORONTO_LEADS_CITY}: building permits with a builder named (${TORONTO_LEADS_PROVINCE})`,
+    what: "Permits of the last 24 months worth $5,000 or more whose BUILDER_NAME is a business (no address, no description).",
+    licence: TORONTO_LEADS_LICENCE,
+    attribution: TORONTO_LEADS_ATTRIBUTION,
+    url: TORONTO_LEADS_DATASET_URL,
+    refresh: "Daily at the City; weekly here",
+    how: "cron",
+    group: "weekly",
+    estimates: [{ key: TORONTO_LEADS_SOURCE, table: "permit_leads", rows: TORONTO_LEADS_ESTIMATED_ROWS }],
+    licenceChecked: true,
+    note: "Same CKAN resource as the major-projects Toronto reader. The builder is named on about 4% of $5K+ permits (Dec 7, 2026) and is sometimes the owner; the business filter applies.",
   },
 ];
 

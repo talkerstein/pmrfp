@@ -6,7 +6,7 @@
  */
 import { ARCGIS_CITIES } from "./arcgis-permits";
 import { SOCRATA_CITIES } from "./socrata-permits";
-import { OGL_CALGARY, OGL_RED_DEER, OGL_REGINA, OGL_VANCOUVER } from "./attribution";
+import { OGL_CALGARY, OGL_RED_DEER, OGL_REGINA, OGL_TORONTO, OGL_VANCOUVER } from "./attribution";
 
 type Lang = "en" | "fr" | "es";
 interface Entry {
@@ -30,6 +30,7 @@ export function openDataAboutSources(lang: Lang): Entry[] {
     ...ARCGIS_CITIES.filter((c) => c.enabled).map((c) => ({ name: `City of ${c.city}`, what: WHAT.permits[lang], licence: c.attribution })),
     { name: "City of Red Deer", what: WHAT.permits[lang], licence: OGL_RED_DEER },
     { name: "City of Regina", what: WHAT.permits[lang], licence: OGL_REGINA },
+    { name: "City of Toronto", what: WHAT.permits[lang], licence: OGL_TORONTO },
     ...SOCRATA_CITIES.filter((c) => c.enabled && c.attribution !== OGL_CALGARY).map((c) => ({ name: `City of ${c.city}`, what: WHAT.permits[lang], licence: c.attribution })),
   ];
 }

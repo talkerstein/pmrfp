@@ -6,6 +6,7 @@
  *   arcgis                   city permit leads (all pilot cities, or --city=surrey)
  *   socrata                  city permit leads from Socrata portals (all, or --city=calgary)
  *   regina                   Regina permit leads (3 yearly .xlsx files, 10 s apart)
+ *   toronto-permits          Toronto permit leads with a business builder (CKAN, ~2 requests)
  *   red-deer                 Red Deer permit leads (~6 requests)
  *   calgary                Calgary contractor activity (3 requests)
  *   toronto-pipeline         Toronto capital project pipeline (1 request)
@@ -27,6 +28,7 @@ import { coverageOf } from "@/lib/contract-history/coverage";
 import { ARCGIS_CITIES } from "./arcgis-permits";
 import { SOCRATA_CITIES } from "./socrata-permits";
 import { REGINA_SOURCE } from "./regina";
+import { TORONTO_LEADS_SOURCE } from "./toronto-permits";
 import { federalSeedToAward } from "./federal-load";
 import { OPEN_DATA_JOBS, runJobs } from "./run";
 import { allEstimates } from "./sources";
@@ -111,12 +113,13 @@ export async function main(argv: string[]): Promise<void> {
     }
     case "arcgis":
     case "regina":
+    case "toronto-permits":
     case "red-deer":
     case "calgary":
     case "toronto-pipeline": {
       const city = flag(argv, "city");
       const wanted =
-        command === "calgary" ? "calgary-trade-permits" : command === "red-deer" ? REDDEER_SOURCE : command === "regina" ? REGINA_SOURCE : "toronto-capital-pipeline";
+        command === "calgary" ? "calgary-trade-permits" : command === "red-deer" ? REDDEER_SOURCE : command === "regina" ? REGINA_SOURCE : command === "toronto-permits" ? TORONTO_LEADS_SOURCE : "toronto-capital-pipeline";
       const jobs = OPEN_DATA_JOBS.filter((j) =>
         command === "arcgis" ? ARCGIS_CITIES.some((c) => c.source === j.key && (!city || c.key === city)) : j.key === wanted,
       );
@@ -173,7 +176,7 @@ export async function main(argv: string[]): Promise<void> {
       return;
     }
     default:
-      console.error("Commands: arcgis | socrata | regina | red-deer | calgary | toronto-pipeline | toronto-noncompetitive | vancouver-awards <file> | vancouver-permits <file> | load-federal-seed <file> | footprint   (add --apply to write)");
+      console.error("Commands: arcgis | socrata | regina | toronto-permits | red-deer | calgary | toronto-pipeline | toronto-noncompetitive | vancouver-awards <file> | vancouver-permits <file> | load-federal-seed <file> | footprint   (add --apply to write)");
       process.exitCode = 1;
   }
 }
