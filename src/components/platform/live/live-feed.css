@@ -52,6 +52,9 @@
 .lf-award > * { position: relative; z-index: 1; }
 .lf-award .lf-ic { background: var(--pf-navy); color: var(--pf-mint); }
 .lf-award .lf-meta { color: var(--pf-green-ink); }
+/* A win with no published value: the winner's name is the headline. */
+.pf a.lf-big.lf-name, .lf-big.lf-name { font-size: 30px; line-height: 1.08; letter-spacing: -0.5px; color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+.pf a.lf-big.lf-name:hover { text-decoration: underline; }
 
 /* A building permit: white, amber edge, the value first. */
 .lf-permit { background: #fff; border: 1px solid var(--pf-line); border-left: 6px solid #ffd98a; color: var(--pf-card); }
@@ -87,6 +90,7 @@
 }
 @media (max-width: 720px) {
   .lf-big { font-size: 36px; }
+  .pf a.lf-big.lf-name, .lf-big.lf-name { font-size: 26px; }
   .pf a.lf-title, .lf-title { font-size: 19px; }
   .lf-post { padding: 14px 16px 16px; }
 }

@@ -6,6 +6,7 @@ import type { PermitPageRow } from "@/lib/open-data/permit-pages";
 import {
   ALL_MAX,
   KIND_MAX,
+  type AwardPost,
   awardPosts,
   buildFeed,
   closingTenders,
@@ -178,5 +179,28 @@ describe("live feed: real records only", () => {
   it("the menu lists the feed with the market, not with the previews", () => {
     expect(PLATFORM_MORE.find((g) => g.group === "market")?.items.map((i) => i.key)).toContain("feed");
     expect(PLATFORM_MORE.find((g) => g.group === "soon")?.items.map((i) => i.key)).not.toContain("feed");
+  });
+
+  it("the mixed view leads with wins that name their value; the wins filter keeps date order", () => {
+    const win = (slug: string, amount: number | null, date: string): AwardPost => ({ slug, title: slug, winner: "Acme Ltd", winnerSlug: "acme-ltd", amount, date, region: null, categories: [] });
+    const awards = [win("w-a", null, "2026-12-05"), win("w-b", 500_000, "2026-12-04"), win("w-c", null, "2026-12-03"), win("w-d", 90_000, "2026-12-01")];
+    expect(buildFeed("all", { ...none, awards }).map((i) => i.key)).toEqual(["w:w-b", "w:w-d", "w:w-a", "w:w-c"]);
+    expect(buildFeed("winners", { ...none, awards }).map((i) => i.key)).toEqual(["w:w-a", "w:w-b", "w:w-c", "w:w-d"]);
+  });
+
+  it("a win with no published value leads with the winner, never with the missing number", () => {
+    const comp = readFileSync(join(process.cwd(), "src", "components", "platform", "live", "live-feed.tsx"), "utf8");
+    expect(comp).toContain('className="lf-big lf-name">{a.winner}');
+    for (const lang of ["en", "fr", "es"] as const) {
+      expect(Object.keys(platformLive[lang].award), lang).not.toContain("noValue");
+      expect(platformLive[lang].award.wonNoValue, lang).toBeTruthy();
+    }
+  });
+
+  it("no link on the feed prefetches: dozens at once tripped the server's request limit", () => {
+    const comp = readFileSync(join(process.cwd(), "src", "components", "platform", "live", "live-feed.tsx"), "utf8");
+    const links = comp.match(/<Link\b/g)?.length ?? 0;
+    expect(links).toBeGreaterThan(10);
+    expect(comp.match(/<Link prefetch=\{false\}/g)?.length ?? 0).toBe(links);
   });
 });

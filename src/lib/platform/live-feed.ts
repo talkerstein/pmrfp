@@ -161,9 +161,18 @@ export function buildFeed(show: FeedShow, src: { tenders: readonly RfpListItem[]
     case "permits":
       return src.permits.slice(0, KIND_MAX).map(permitItem);
     default:
-      return interleave([src.tenders.map(tenderItem), src.awards.map(awardItem), src.permits.map(permitItem)], ALL_MAX);
+      return interleave([src.tenders.map(tenderItem), valuedFirst(src.awards).map(awardItem), src.permits.map(permitItem)], ALL_MAX);
   }
 }
+
+/**
+ * Wins with a published value first, then the rest, each group in its own (date) order. The mixed
+ * view uses it so a dollar figure leads, not "value not disclosed"; the wins filter stays by date.
+ */
+export const valuedFirst = (awards: readonly AwardPost[]): AwardPost[] => [
+  ...awards.filter((a) => Boolean(a.amount)),
+  ...awards.filter((a) => !a.amount),
+];
 
 export interface TradeRing {
   slug: string;
