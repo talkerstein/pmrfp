@@ -313,6 +313,17 @@ export const CREDITS: readonly Credit[] = [
     fr: "Source : Ville d'Austin, Austin Finance Online (financeonline.austintexas.gov) — avis d'appel d'offres public.",
     es: "Fuente: Ciudad de Austin, Austin Finance Online (financeonline.austintexas.gov) — aviso de licitación pública.",
   },
+  // ---- Washington State bid boards (2026-12-07): WEBS (state portal) and the OMWBE bid board
+  {
+    en: "Source: Washington's Electronic Business Solution (WEBS), Washington State Department of Enterprise Services — public bid calendar.",
+    fr: "Source : Washington's Electronic Business Solution (WEBS), Department of Enterprise Services de l'État de Washington — calendrier public des appels d'offres.",
+    es: "Fuente: Washington's Electronic Business Solution (WEBS), Department of Enterprise Services del estado de Washington — calendario público de licitaciones.",
+  },
+  {
+    en: "Source: Washington State Office of Minority and Women's Business Enterprises (OMWBE), bid board — listing as posted; OMWBE does not verify outside bid information.",
+    fr: "Source : Office of Minority and Women's Business Enterprises (OMWBE) de l'État de Washington, tableau des appels d'offres — annonce telle que publiée; l'OMWBE ne vérifie pas les appels d'offres de tiers.",
+    es: "Fuente: Office of Minority and Women's Business Enterprises (OMWBE) del estado de Washington, tablero de licitaciones — anuncio tal como se publicó; OMWBE no verifica las licitaciones de terceros.",
+  },
   // ---- US building permits (2026-12-07), Socrata portals. Public domain: no licence statement required, credit given anyway.
   {
     en: "Source: City of Seattle Open Data (data.seattle.gov), Building Permits, public domain.",

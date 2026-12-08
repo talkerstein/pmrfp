@@ -93,7 +93,7 @@ describe.skipIf(!LIVE)("live public feeds, dry run (read-only)", () => {
     expect(body.dry).toBe(true);
   }, 300_000);
 
-  it("US state tenders (Florida VBS, LA County, Delaware)", async () => {
+  it("US state tenders (Florida VBS, LA County, Delaware, Washington WEBS and OMWBE)", async () => {
     const { GET } = await import("@/app/api/cron/us-state-tenders/route");
     const body = await report("us-state-tenders", await GET(get("/api/cron/us-state-tenders?dry=1")));
     expect(body.dry).toBe(true);
