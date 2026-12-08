@@ -5,6 +5,7 @@
  * translated), and a short description per language.
  */
 import { ARCGIS_CITIES } from "./arcgis-permits";
+import { SOCRATA_CITIES } from "./socrata-permits";
 import { OGL_CALGARY, OGL_RED_DEER, OGL_VANCOUVER } from "./attribution";
 
 type Lang = "en" | "fr" | "es";
@@ -28,5 +29,6 @@ export function openDataAboutSources(lang: Lang): Entry[] {
     { name: "City of Calgary", what: WHAT.calgary[lang], licence: OGL_CALGARY },
     ...ARCGIS_CITIES.filter((c) => c.enabled).map((c) => ({ name: `City of ${c.city}`, what: WHAT.permits[lang], licence: c.attribution })),
     { name: "City of Red Deer", what: WHAT.permits[lang], licence: OGL_RED_DEER },
+    ...SOCRATA_CITIES.filter((c) => c.enabled && c.attribution !== OGL_CALGARY).map((c) => ({ name: `City of ${c.city}`, what: WHAT.permits[lang], licence: c.attribution })),
   ];
 }

@@ -3,7 +3,8 @@
  *
  *   weekly   city permit leads (ArcGIS pilot: Surrey, Maple Ridge, Airdrie,
  *            Grande Prairie, Kitchener): ~12 requests per city at most;
- *            Red Deer (data.reddeer.ca, its own JSON API): ~6 requests
+ *            Red Deer (data.reddeer.ca, its own JSON API): ~6 requests;
+ *            Socrata cities (Calgary): 1,000 rows a request, ~27 for Calgary
  *   monthly  Calgary contractor activity (3 requests), Toronto capital
  *            project pipeline (1 request)
  *
@@ -16,6 +17,7 @@
 import { ARCGIS_CITIES, arcgisCity, collectArcgisCity } from "./arcgis-permits";
 import { collectCalgary } from "./calgary";
 import { collectRedDeer, REDDEER_CITY, REDDEER_SOURCE } from "./reddeer";
+import { SOCRATA_CITIES, collectSocrataCity, socrataCity } from "./socrata-permits";
 import { recordRun, writeContractorActivity, writePermitLeads, writePlannedProcurements, type ImportDb } from "./store";
 import { assertRunWithinEstimate } from "./size-budget";
 import { collectTorontoPipeline, TORONTO_PIPELINE_SOURCE } from "./toronto";
@@ -52,6 +54,28 @@ export const OPEN_DATA_JOBS: Job[] = [
         return {
           city: c.city,
           serverCountValue100kLast24mo: r.serverCount,
+          read: r.read,
+          kept: r.leads.length,
+          skipped: r.skipped,
+          requests: r.requests,
+          written,
+          sample: r.leads.slice(0, 3).map((l) => ({ issued: l.issued_on, value: l.value_cad, contractor: l.contractor, work: l.work_type })),
+        };
+      },
+    }),
+  ),
+  ...SOCRATA_CITIES.filter((c) => c.enabled).map(
+    (c): Job => ({
+      key: c.source,
+      group: "weekly",
+      run: async ({ today, db, limit }) => {
+        const r = await collectSocrataCity(c, today, { limit });
+        assertRunWithinEstimate(c.source, "permit_leads", r.leads.length, estimatedRows(c.source));
+        const written = db ? await writePermitLeads(db, c.source, r.leads, today) : null;
+        await recordRun(db, { source: c.source, status: db ? "ok" : "dry", read: r.read, kept: r.leads.length, written: written?.written ?? 0 });
+        return {
+          city: c.city,
+          serverCountWithContractor: r.serverCount,
           read: r.read,
           kept: r.leads.length,
           skipped: r.skipped,
@@ -108,7 +132,7 @@ export const OPEN_DATA_JOBS: Job[] = [
 
 export const jobsFor = (group: "weekly" | "monthly", only?: string | null): Job[] => {
   if (only) {
-    const c = arcgisCity(only);
+    const c = arcgisCity(only) ?? socrataCity(only);
     return OPEN_DATA_JOBS.filter((j) => j.key === only || (c && j.key === c.source));
   }
   return OPEN_DATA_JOBS.filter((j) => j.group === group);

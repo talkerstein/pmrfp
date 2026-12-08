@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ city: str
   const { city: slug } = await params;
   const c = permitCityBySlug(slug);
   if (!c) return { title: "City not found" };
-  const s = summarizePermits((await loadCityPermits(c.city).catch(() => ({ rows: [] }))).rows);
+  const s = (await loadCityPermits(c.city).catch(() => null))?.summary ?? summarizePermits([]);
   const top = s.contractors.slice(0, 3).map((x) => x.name);
   return {
     title: `${c.city} building permits: who's building (${minValue}+ projects)`,
@@ -54,13 +54,12 @@ export default async function PermitCityPage({ params }: { params: Promise<{ cit
   const { city: slug } = await params;
   const c = permitCityBySlug(slug);
   if (!c) notFound();
-  const { rows, credits } = await loadCityPermits(c.city).catch(() => ({ rows: [], credits: [] as string[] }));
-  const s = summarizePermits(rows);
+  const { summary: s, latest: rows, credits } = await loadCityPermits(c.city).catch(() => ({ summary: summarizePermits([]), latest: [], credits: [] as string[] }));
   const hub = Object.values(PROVINCES).find((p) => p.name === c.province);
   const openHref = hub ? `/${hub.slug}` : "/rfps";
   const openLabel = hub ? `Open ${hub.name} RFPs` : "Open RFPs and tenders";
   const lead = s.count
-    ? `${n(s.count)} building permits of ${minValue} or more issued in ${c.city} since ${day(s.oldest)}, worth ${compactDollars(s.total)} in declared value, and the ${n(s.contractors.length)} contractor companies behind them.`
+    ? `${n(s.count)} building permits of ${minValue} or more issued in ${c.city} since ${day(s.oldest)}, worth ${compactDollars(s.total)} in declared value, and the ${n(s.contractorCount)} contractor companies behind them.`
     : `Building permits of ${minValue} or more issued in ${c.city}, and the contractor companies behind them. The City's newest permits load here each week.`;
   let no = 0;
 
@@ -87,7 +86,7 @@ export default async function PermitCityPage({ params }: { params: Promise<{ cit
           <div className="s-facts">
             <div><div className="k">Permits ({minValue}+)</div><div className="v" data-stat="permits">{n(s.count)}</div></div>
             <div><div className="k">Declared value</div><div className="v">{compactDollars(s.total)}</div></div>
-            <div><div className="k">Contractors</div><div className="v">{n(s.contractors.length)}</div></div>
+            <div><div className="k">Contractors</div><div className="v">{n(s.contractorCount)}</div></div>
             <div><div className="k">Newest permit</div><div className="v">{day(s.newest)}</div></div>
           </div>
         )}

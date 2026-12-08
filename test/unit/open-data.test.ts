@@ -503,7 +503,9 @@ describe("database size budget", () => {
     const total = assertWithinBudget(allEstimates());
     expect(total).toBe(totalEstimateBytes(allEstimates()));
     expect(total).toBeLessThan(DB_BUDGET_BYTES);
-    expect(total).toBeLessThan(75_000_000);
+    // Soft line under the 150 MB budget: 75 MB until Dec 7, 2026, when Calgary's
+    // ~22,000 permits ($5K+, 28,000 estimated, ~11 MB) took the batch to ~77 MB.
+    expect(total).toBeLessThan(100_000_000);
   });
 
   it("the federal load is the biggest line and stays under 50 MB", () => {

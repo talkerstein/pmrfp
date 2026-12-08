@@ -4,6 +4,7 @@
  *   node scripts/run-open-data.mjs <command> [file] [--apply] [--city=key] [--limit=N] [--since=YYYY-MM-DD]
  *
  *   arcgis                   city permit leads (all pilot cities, or --city=surrey)
+ *   socrata                  city permit leads from Socrata portals (all, or --city=calgary)
  *   red-deer                 Red Deer permit leads (~6 requests)
  *   calgary                Calgary contractor activity (3 requests)
  *   toronto-pipeline         Toronto capital project pipeline (1 request)
@@ -23,6 +24,7 @@ import { applyHistory, prepareAwards } from "@/lib/contract-history/sync";
 import type { AwardHistoryInput, ParsedBatch } from "@/lib/contract-history/model";
 import { coverageOf } from "@/lib/contract-history/coverage";
 import { ARCGIS_CITIES } from "./arcgis-permits";
+import { SOCRATA_CITIES } from "./socrata-permits";
 import { federalSeedToAward } from "./federal-load";
 import { OPEN_DATA_JOBS, runJobs } from "./run";
 import { allEstimates } from "./sources";
@@ -97,6 +99,14 @@ export async function main(argv: string[]): Promise<void> {
   };
 
   switch (command) {
+    case "socrata": {
+      const city = flag(argv, "city");
+      const jobs = OPEN_DATA_JOBS.filter((j) => SOCRATA_CITIES.some((c) => c.source === j.key && (!city || c.key === city)));
+      if (!jobs.length) throw new Error(`no such city: ${city}. Socrata cities: ${SOCRATA_CITIES.map((c) => c.key).join(", ")}`);
+      const { reports, failed } = await runJobs(jobs, { today, db: apply ? connect() : null, limit });
+      print({ today, apply, failed, reports });
+      return;
+    }
     case "arcgis":
     case "red-deer":
     case "calgary":
@@ -159,7 +169,7 @@ export async function main(argv: string[]): Promise<void> {
       return;
     }
     default:
-      console.error("Commands: arcgis | red-deer | calgary | toronto-pipeline | toronto-noncompetitive | vancouver-awards <file> | vancouver-permits <file> | load-federal-seed <file> | footprint   (add --apply to write)");
+      console.error("Commands: arcgis | socrata | red-deer | calgary | toronto-pipeline | toronto-noncompetitive | vancouver-awards <file> | vancouver-permits <file> | load-federal-seed <file> | footprint   (add --apply to write)");
       process.exitCode = 1;
   }
 }

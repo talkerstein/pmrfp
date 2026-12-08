@@ -15,6 +15,7 @@
  */
 import { OGL_CANADA as OGL_CANADA_ATTRIBUTION, OGL_TORONTO as TORONTO_ATTRIBUTION } from "./attribution";
 import { ARCGIS_CITIES } from "./arcgis-permits";
+import { SOCRATA_CITIES } from "./socrata-permits";
 import { CALGARY_ATTRIBUTION, CALGARY_LICENCE, CALGARY_SOURCE } from "./calgary";
 import { FEDERAL_SOURCE } from "./federal-filter.mjs";
 import {
@@ -158,6 +159,23 @@ export const OPEN_DATA_SOURCES: OpenDataSource[] = [
       group: "weekly",
       estimates: [{ key: c.source, table: "permit_leads", rows: c.estimatedRows }],
       licenceChecked: c.licenceChecked,
+    }),
+  ),
+  ...SOCRATA_CITIES.filter((c) => c.enabled).map(
+    (c): OpenDataSource => ({
+      key: c.source,
+      ref: "SOC-permits",
+      label: `${c.city}: building permits (${c.province})`,
+      what: "Permits of the last 24 months worth $5,000 or more with a business contractor (no address, no applicant).",
+      licence: c.licence,
+      attribution: c.attribution,
+      url: c.datasetUrl,
+      refresh: "Daily at the city; weekly here",
+      how: "cron",
+      group: "weekly",
+      estimates: [{ key: c.source, table: "permit_leads", rows: c.estimatedRows }],
+      licenceChecked: c.licenceChecked,
+      note: "Socrata API (lib/open-data/socrata-permits.ts); found in the December 2026 source hunt.",
     }),
   ),
   {

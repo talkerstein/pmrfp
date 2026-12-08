@@ -16,6 +16,7 @@ import { WINDOW_MONTHS, windowStart } from "@/lib/data/price-benchmarks";
 import { getCategories } from "@/lib/data/taxonomy";
 import { buyerKey } from "@/lib/contract-history/model";
 import { ARCGIS_CITIES } from "./arcgis-permits";
+import { SOCRATA_CITIES } from "./socrata-permits";
 import { CALGARY_TRADES } from "./calgary";
 import { REDDEER_CITY } from "./reddeer";
 import { VANCOUVER_ATTRIBUTION, VANCOUVER_AWARDS_SOURCE } from "./vancouver";
@@ -29,7 +30,12 @@ export const OPEN_DATA_TAG = "open-data";
 const DAY = 86_400;
 
 /** Cities that have permit leads (so every other city skips the database). */
-export const PERMIT_CITIES: ReadonlySet<string> = new Set(["Vancouver", ...ARCGIS_CITIES.filter((c) => c.enabled).map((c) => c.city), REDDEER_CITY]);
+export const PERMIT_CITIES: ReadonlySet<string> = new Set([
+  "Vancouver",
+  ...ARCGIS_CITIES.filter((c) => c.enabled).map((c) => c.city),
+  ...SOCRATA_CITIES.filter((c) => c.enabled).map((c) => c.city),
+  REDDEER_CITY,
+]);
 
 export interface PermitRow {
   issued_on: string;

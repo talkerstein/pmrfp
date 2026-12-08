@@ -15,8 +15,10 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { isServiceConfigured } from "@/lib/supabase/config";
 import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
 import { vpsAppDatabase } from "@/lib/d1/http-binding";
+import type { D1Binding } from "@/lib/d1/contracts";
 import { customerAppAuthority } from "../../../workers/d1-api/customer-signup";
 import { ARCGIS_CITIES } from "./arcgis-permits";
+import { SOCRATA_CITIES } from "./socrata-permits";
 import { REDDEER_CITY, REDDEER_PROVINCE, REDDEER_SOURCE } from "./reddeer";
 import { VANCOUVER_PERMITS_SOURCE } from "./vancouver";
 import { attributionForSource } from "./sources";
@@ -38,6 +40,7 @@ const page = (city: string, province: string, source: string): PermitCityPage =>
 export const PERMIT_CITY_PAGES: readonly PermitCityPage[] = [
   page("Vancouver", "British Columbia", VANCOUVER_PERMITS_SOURCE),
   ...ARCGIS_CITIES.filter((c) => c.enabled).map((c) => page(c.city, c.province, c.source)),
+  ...SOCRATA_CITIES.filter((c) => c.enabled).map((c) => page(c.city, c.province, c.source)),
   page(REDDEER_CITY, REDDEER_PROVINCE, REDDEER_SOURCE),
 ];
 
@@ -70,9 +73,16 @@ export interface PermitSummary {
   total: number;
   newest: string | null;
   oldest: string | null;
+  /** Distinct contractor companies in the window. */
+  contractorCount: number;
+  /** Ranked by permits, then value (the D1 read keeps the top CITY_TOP_CONTRACTORS). */
   contractors: PermitContractor[];
   largest: PermitPageRow | null;
 }
+
+/** Contractors the city page can rank, and newest permits it lists. */
+export const CITY_TOP_CONTRACTORS = 50;
+export const CITY_LATEST_ROWS = 60;
 
 /** Totals for a city and its contractors (merged on contractor_key; the newest spelling names the company). */
 export function summarizePermits(rows: readonly PermitPageRow[]): PermitSummary {
@@ -96,40 +106,79 @@ export function summarizePermits(rows: readonly PermitPageRow[]): PermitSummary 
     }
   }
   const contractors = [...by.values()].sort((a, b) => b.permits - a.permits || b.total - a.total || a.name.localeCompare(b.name));
-  return { count: rows.length, total, newest, oldest, contractors, largest };
+  return { count: rows.length, total, newest, oldest, contractorCount: contractors.length, contractors, largest };
 }
 
 export interface CityPermits {
-  rows: PermitPageRow[];
+  summary: PermitSummary;
+  /** The newest CITY_LATEST_ROWS permits, newest first. */
+  latest: PermitPageRow[];
   credits: string[];
 }
 
-/** Rows kept per city (newest first). The biggest feed is ~4,000; the cache entry stays well under 2 MB. */
+const EMPTY: CityPermits = { summary: summarizePermits([]), latest: [], credits: [] };
+
+/** Rows read per city on the Supabase fallback (no GROUP BY there). The live D1 path counts in SQL instead. */
 const CITY_ROW_CAP = 5_000;
 
-/** Every permit lead for one city in the 24-month window, newest first. Empty without a database. */
+const ROW = "issued_on,contractor,contractor_key,CAST(value_cad AS REAL) AS value_cad,work_type,source";
+const KEY = "COALESCE(NULLIF(contractor_key,''),lower(contractor))";
+
+/**
+ * One city's page from D1, counted in SQL: Calgary alone keeps ~25,000
+ * permits, too many to load into a cached page. The contractor name is the
+ * newest row's spelling (SQLite takes bare columns from the MAX() row).
+ */
+export async function readCityPermitsD1(db: D1Binding, city: string): Promise<CityPermits> {
+  const where = `city=? AND ${customerAppAuthority}`;
+  type Totals = { count: number; total: number | null; newest: string | null; oldest: string | null; contractorCount: number };
+  const t = await db.prepare(`SELECT COUNT(*) AS count,SUM(CAST(value_cad AS REAL)) AS total,MAX(issued_on) AS newest,
+      MIN(issued_on) AS oldest,COUNT(DISTINCT ${KEY}) AS contractorCount FROM permit_leads WHERE ${where}`).bind(city).first<Totals>();
+  if (!t || !Number(t.count)) return EMPTY;
+  const contractors = (await db.prepare(`SELECT contractor AS name,COUNT(*) AS permits,SUM(CAST(value_cad AS REAL)) AS total,MAX(issued_on) AS latest
+      FROM permit_leads WHERE ${where} GROUP BY ${KEY} ORDER BY permits DESC,total DESC,name LIMIT ?`).bind(city, CITY_TOP_CONTRACTORS)
+    .all<PermitContractor>()).results.map((c) => ({ ...c, permits: Number(c.permits), total: Number(c.total) }));
+  const num = (r: PermitPageRow) => ({ ...r, value_cad: Number(r.value_cad) });
+  const largest = await db.prepare(`SELECT ${ROW} FROM permit_leads WHERE ${where} ORDER BY CAST(value_cad AS REAL) DESC,issued_on DESC,id LIMIT 1`)
+    .bind(city).first<PermitPageRow>();
+  const latest = (await db.prepare(`SELECT ${ROW} FROM permit_leads WHERE ${where} ORDER BY issued_on DESC,CAST(value_cad AS REAL) DESC,id LIMIT ?`)
+    .bind(city, CITY_LATEST_ROWS).all<PermitPageRow>()).results.map(num);
+  const sources = (await db.prepare(`SELECT DISTINCT source FROM permit_leads WHERE ${where}`).bind(city).all<{ source: string }>()).results;
+  return {
+    summary: {
+      count: Number(t.count),
+      total: Number(t.total ?? 0),
+      newest: t.newest,
+      oldest: t.oldest,
+      contractorCount: Number(t.contractorCount),
+      contractors,
+      largest: largest ? num(largest) : null,
+    },
+    latest,
+    credits: [...new Set(sources.map((x) => attributionForSource(x.source)).filter((c): c is string => Boolean(c)))],
+  };
+}
+
+/** One city's permits in the 24-month window: totals, top contractors, newest rows. Empty without a database. */
 export const loadCityPermits = (city: string): Promise<CityPermits> => {
   const native = isVpsLiveCustomerAuth();
-  if (!PERMIT_CITY_PAGES.some((c) => c.city === city) || (!native && !isServiceConfigured())) return Promise.resolve({ rows: [], credits: [] });
+  if (!PERMIT_CITY_PAGES.some((c) => c.city === city) || (!native && !isServiceConfigured())) return Promise.resolve(EMPTY);
   return unstable_cache(
     async (): Promise<CityPermits> => {
-      const data = native
-        ? (await vpsAppDatabase().prepare(`SELECT issued_on,contractor,contractor_key,value_cad,work_type,source
-            FROM permit_leads WHERE city=? AND ${customerAppAuthority}
-            ORDER BY issued_on DESC,CAST(value_cad AS REAL) DESC,id LIMIT ?`).bind(city, CITY_ROW_CAP).all<PermitPageRow>()).results
-        : (await createServiceClient()
-            .from("permit_leads")
-            .select("issued_on,contractor,contractor_key,value_cad,work_type,source")
-            .eq("city", city)
-            .order("issued_on", { ascending: false })
-            .order("value_cad", { ascending: false })
-            .limit(CITY_ROW_CAP)
-            .returns<PermitPageRow[]>()).data;
+      if (native) return readCityPermitsD1(vpsAppDatabase(), city);
+      const data = (await createServiceClient()
+        .from("permit_leads")
+        .select("issued_on,contractor,contractor_key,value_cad,work_type,source")
+        .eq("city", city)
+        .order("issued_on", { ascending: false })
+        .order("value_cad", { ascending: false })
+        .limit(CITY_ROW_CAP)
+        .returns<PermitPageRow[]>()).data;
       const rows = (data ?? []).map((r) => ({ ...r, value_cad: Number(r.value_cad) }));
       const credits = [...new Set(rows.map((r) => attributionForSource(r.source)).filter((c): c is string => Boolean(c)))];
-      return { rows, credits };
+      return { summary: summarizePermits(rows), latest: rows.slice(0, CITY_LATEST_ROWS), credits };
     },
-    ["open-data", "permit-page", city, String(native)],
+    ["open-data", "permit-page-v2", city, String(native)],
     { revalidate: DAY, tags: [OPEN_DATA_TAG] },
   )();
 };
@@ -155,7 +204,7 @@ export const loadPermitCityStats = (): Promise<PermitCityStat[]> => {
       } else {
         // One read per city: PostgREST has no GROUP BY, and there are only a handful of cities.
         stats = await Promise.all(PERMIT_CITY_PAGES.map(async (c) => {
-          const s = summarizePermits((await loadCityPermits(c.city)).rows);
+          const s = (await loadCityPermits(c.city)).summary;
           return { city: c.city, count: s.count, total: s.total, newest: s.newest };
         }));
       }
