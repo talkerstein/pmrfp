@@ -9,6 +9,8 @@ import { localizePath } from "@/i18n/config";
 import { fmt, formatNumber } from "@/i18n/format";
 import { MemberWall } from "./member-wall";
 import { OpportunityCard } from "./opportunity-card";
+import { compactDollars } from "@/lib/data/fomo";
+import type { VisitorStat } from "@/lib/platform/visitor-stats";
 
 const TILE_ICONS: NavIcon[] = ["compass", "mark", "cup", "bldg", "plus", "chart"];
 const PREVIEW = 3;
@@ -21,12 +23,11 @@ const PREVIEW = 3;
  */
 const FORM_ROLES = ["trade", "property_manager", "real_estate_agent", "supplier", "general_contractor"] as const;
 
-export function VisitorHome({ countryName, open, companies, winners, regions }: { countryName: string; open: RfpListItem[]; companies: number; winners: number; regions: { slug: string; label: string }[] }) {
+export function VisitorHome({ countryName, open, stats, regions }: { countryName: string; open: RfpListItem[]; stats: VisitorStat[]; regions: { slug: string; label: string }[] }) {
   const t = getT("platformGate").home;
   const f = t.form;
   const lang = getLang();
   const L = (p: string) => localizePath(p, lang);
-  const stats = ([[open.length, t.stats.open], [companies, t.stats.companies], [winners, t.stats.winners]] as const).filter(([n]) => n > 0);
   const doors = [
     { ...t.doors.trade, href: ROLE_SIGNUP.contractor, photo: PHOTOS.roof },
     { ...t.doors.pm, href: ROLE_SIGNUP.pm, photo: PHOTOS.lobby },
@@ -65,8 +66,8 @@ export function VisitorHome({ countryName, open, companies, winners, regions }: 
         </form>
         {stats.length > 1 && (
           <dl className="pf-vstats">
-            {stats.map(([n, label]) => (
-              <div key={label}><dt>{formatNumber(n, lang)}</dt><dd>{label}</dd></div>
+            {stats.map(({ key, n }) => (
+              <div key={key}><dt>{key === "awards" ? compactDollars(n, lang) : formatNumber(n, lang)}</dt><dd>{t.stats[key]}</dd></div>
             ))}
           </dl>
         )}

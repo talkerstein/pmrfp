@@ -42,7 +42,7 @@ const en = {
     cta: "Create a free account",
     signIn: "I already have an account",
     note: "Free. No card required.",
-    stats: { open: "open tenders", companies: "trade companies", winners: "companies with contract wins" },
+    stats: { open: "open tenders", closing: "closing this week", awards: "in contract awards on record", permits: "building permits, contractor named" },
     form: {
       title: "Start your free account",
       role: "I am a",
@@ -118,7 +118,7 @@ const fr: typeof en = {
     cta: "Créer un compte gratuit",
     signIn: "J'ai déjà un compte",
     note: "Gratuit. Aucune carte requise.",
-    stats: { open: "appels d'offres ouverts", companies: "entreprises de métiers", winners: "entreprises ayant gagné des contrats" },
+    stats: { open: "appels d'offres ouverts", closing: "ferment cette semaine", awards: "en contrats attribués", permits: "permis de construire, entrepreneur nommé" },
     form: {
       title: "Ouvrez votre compte gratuit",
       role: "Je suis",
@@ -194,7 +194,7 @@ const es: typeof en = {
     cta: "Crear una cuenta gratis",
     signIn: "Ya tengo una cuenta",
     note: "Gratis. Sin tarjeta.",
-    stats: { open: "licitaciones abiertas", companies: "empresas de oficios", winners: "empresas con contratos ganados" },
+    stats: { open: "licitaciones abiertas", closing: "cierran esta semana", awards: "en contratos adjudicados", permits: "permisos de construcción, contratista identificado" },
     form: {
       title: "Abre tu cuenta gratis",
       role: "Soy",
