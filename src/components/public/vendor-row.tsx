@@ -1,6 +1,7 @@
 import Link from "@/i18n/link";
 import Image from "next/image";
 import { publicImageSource } from "@/lib/d1/public-asset-preview";
+import { loadsDirect } from "@/lib/images/direct";
 import { BadgeCheck, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { monoColor, monogram } from "@/components/public/featured-vendor-card";
@@ -49,7 +50,7 @@ export function VendorRow({ vendor }: { vendor: VendorListItem }) {
             fill
             sizes="38px"
             className="object-contain p-0.5"
-            unoptimized={logo.unoptimized || logo.src.endsWith(".svg")}
+            unoptimized={logo.unoptimized || loadsDirect(logo.src)}
           />
         </span>
       ) : (

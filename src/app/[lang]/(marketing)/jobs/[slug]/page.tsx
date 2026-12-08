@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { LogoOrInitials } from "@/components/public/logo-or-initials";
 import Link from "@/i18n/link";
 import { notFound } from "next/navigation";
 import { Briefcase, CalendarClock, DollarSign, MapPin } from "lucide-react";
@@ -168,11 +168,7 @@ export default async function JobPage({ params }: Props) {
           </p>
           <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-4">
             <span className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-white text-sm font-bold text-indigo">
-              {job.company.logoUrl ? (
-                <Image src={job.company.logoUrl} alt="" fill sizes="48px" className="object-contain p-1" unoptimized={job.company.logoUrl.endsWith(".svg")} />
-              ) : (
-                job.company.name.slice(0, 2).toUpperCase()
-              )}
+              <LogoOrInitials src={job.company.logoUrl} sizes="48px" className="object-contain p-1" fallback={job.company.name.slice(0, 2).toUpperCase()} />
             </span>
             <div className="min-w-0">
               <p className="truncate font-semibold">{job.company.name}</p>

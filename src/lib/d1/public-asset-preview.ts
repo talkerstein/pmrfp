@@ -1,6 +1,7 @@
 import { isHostingerCloudflareStaging } from "./staging-config";
 import {createHash} from 'node:crypto';
 import { UUID } from './contracts';
+import { loadsDirect } from '@/lib/images/direct';
 const sourceOrigin='https://tumexryzbzmtijvbloch.supabase.co';
 const assetOrigin='https://pmrfp-verified-public-assets-preview.pmrfp.workers.dev';
 const hex64=/^[a-f0-9]{64}$/;
@@ -27,6 +28,8 @@ export function publicAssetId(source:string):string|null{
 export function publicImageSource(
  source:string,env:Record<string,string|undefined>=process.env,
 ):{src:string;unoptimized?:true}{
+ // Already the migration path (how stored logos reach most pages): the resizer cannot follow its redirect (lib/images/direct).
+ if(source.startsWith('/api/migration/public-asset/') && loadsDirect(source)) return {src:source,unoptimized:true};
  const companyMedia = /^\/api\/company-media\/([^/]+)$/.exec(source);
  if(companyMedia && UUID.test(companyMedia[1])) return {src:source,unoptimized:true};
  if(!publicAssetsEnabled(env))return {src:source};
