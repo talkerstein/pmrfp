@@ -430,6 +430,8 @@
 .v3-su-or::before, .v3-su-or::after { content: ""; flex: 1 1 0; height: 1px; background: var(--rule); }
 
 .v3-su-plans { margin-top: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+.v3-su-plans.one { grid-template-columns: minmax(0, 1fr); }
+.v3-su-plans.one .v3-su-plan:hover { transform: none; }
 .v3-su-plan { font: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; border: 2px solid var(--rule); background: #FFFFFF; color: var(--ink); border-radius: 24px; padding: 24px; transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
 .v3-su-plan:hover { transform: translateY(-4px); }
 .v3-su-plan .hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
