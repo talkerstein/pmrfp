@@ -74,7 +74,7 @@ describe("US permit cities on the Socrata connector", () => {
   });
 
   it("every US city is in a US state, every other in a Canadian province", () => {
-    const us = new Set(["seattle", "austin", "chicago"]);
+    const us = new Set(["seattle", "austin", "chicago", "cincinnati", "baton-rouge"]);
     for (const c of SOCRATA_CITIES) expect(isUsState(c.province), c.key).toBe(us.has(c.key));
   });
 

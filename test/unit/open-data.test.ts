@@ -221,14 +221,18 @@ describe("permit leads: 24 months, >= $5K, business contractor", () => {
 describe("ArcGIS permit connector (5 pilot cities)", () => {
   const features = json<Record<string, { attributes: Record<string, unknown> }[]>>("arcgis-features.json");
 
+  // The five Canadian pilot cities; the US cities (phase 2, Dec 8 2026) are in us-permit-cities.test.ts.
+  const PILOT = ["surrey", "maple-ridge", "airdrie", "grande-prairie", "kitchener"];
+  const pilots = ARCGIS_CITIES.filter((c) => PILOT.includes(c.key));
+
   it("has exactly the five pilot cities, each with the fields it needs and a credit", () => {
-    expect(ARCGIS_CITIES.map((c) => c.key)).toEqual(["surrey", "maple-ridge", "airdrie", "grande-prairie", "kitchener"]);
+    expect(ARCGIS_CITIES.map((c) => c.key)).toEqual([...PILOT, "miami", "columbus", "minneapolis", "las-vegas", "raleigh"]);
     for (const c of ARCGIS_CITIES) {
       expect(c.layerUrl).toMatch(/^https:\/\/.+\/(FeatureServer|MapServer)\/\d+$/);
-      expect(c.attribution).toMatch(/^Contains information licensed under the Open Government Licen[cs]e/);
       expect(c.fields.value && c.fields.contractor && c.fields.issued && c.fields.id).toBeTruthy();
       expect(c.fields.workType.length).toBeGreaterThan(0);
     }
+    for (const c of pilots) expect(c.attribution).toMatch(/^Contains information licensed under the Open Government Licen[cs]e/);
   });
 
   it("builds the server-side filter in each layer's own date type", () => {
@@ -243,7 +247,7 @@ describe("ArcGIS permit connector (5 pilot cities)", () => {
     expect(decodeURIComponent(url)).not.toMatch(/outFields=[^&]*(Applicant|Owner|Address|ADDRESS|Description_)/i);
   });
 
-  for (const c of ARCGIS_CITIES) {
+  for (const c of pilots) {
     it(`${c.city}: real rows become leads with a business contractor, a value, a date and a work type`, () => {
       const f = features[c.key];
       expect(f.length).toBeGreaterThan(0);

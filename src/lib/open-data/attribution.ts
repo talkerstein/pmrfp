@@ -35,3 +35,19 @@ export const AUSTIN_PERMITS_CREDIT = "Source: City of Austin, Texas Open Data (d
 export const CHICAGO_DISCLAIMER =
   "This site provides applications using data that has been modified for use from its original source, www.cityofchicago.org, the official website of the City of Chicago. The City of Chicago makes no claims as to the content, accuracy, timeliness, or completeness of any of the data provided at this site. The data provided at this site is subject to change at any time. It is understood that the data provided at this site is being used at one\u2019s own risk.";
 export const CHICAGO_PERMITS_CREDIT = `Source: City of Chicago Data Portal (data.cityofchicago.org), Building Permits. ${CHICAGO_DISCLAIMER}`;
+
+// US phase 2 (Dec 8, 2026). Licences read on each dataset's metadata or the city's open-data policy.
+/** item 1d6fc60b087c4bcaa22345f429a2ec5a: CC BY 4.0, attribution City of Miami, Department of Innovation and Technology. */
+export const MIAMI_PERMITS_CREDIT = "Source: City of Miami, Department of Innovation and Technology, Building Permits Since 2014, licensed under CC BY 4.0 (creativecommons.org/licenses/by/4.0).";
+/** item f7a785b863454d96a0fe3f5aa5368e7d: dedicated to the public domain (CC0). */
+export const COLUMBUS_PERMITS_CREDIT = "Source: City of Columbus, Ohio Open Data, Building Permits, public domain (CC0).";
+/** item df4bfccbe60b42a6a93fb7bc1fd84cc0: the City waived all copyright and related rights. */
+export const MINNEAPOLIS_PERMITS_CREDIT = "Source: City of Minneapolis Open Data, CCS Permits, public domain (rights waived by the City).";
+/** City of Las Vegas Open Data Policy section 3B: portal datasets are placed into the public domain. */
+export const LAS_VEGAS_PERMITS_CREDIT = "Source: City of Las Vegas Open Data, Building Permits, public domain.";
+/** item bdfad82b15344d37beb28d7f90b6c4be, Open Raleigh Data Policy: as-is, and the City may ask any user to stop using the data. */
+export const RALEIGH_PERMITS_CREDIT = "Source: City of Raleigh Open Data, Building Permits, under the Open Raleigh Data Policy.";
+/** data.cincinnati-oh.gov uhjb-xac9: licence "Public Domain", attribution City of Cincinnati. */
+export const CINCINNATI_PERMITS_CREDIT = "Source: City of Cincinnati Open Data (data.cincinnati-oh.gov), Building Permits, public domain.";
+/** data.brla.gov 7fq7-8j7r: licence "Public Domain", attribution Permits and Inspections. */
+export const BATON_ROUGE_PERMITS_CREDIT = "Source: City of Baton Rouge and Parish of East Baton Rouge Open Data (data.brla.gov), Building Permits, public domain.";

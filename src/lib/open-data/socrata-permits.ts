@@ -26,7 +26,7 @@
  * fields.contractor: the server keeps permits with any contractor contact
  * that is not the owner, and the general contractor is picked first.
  */
-import { AUSTIN_PERMITS_CREDIT, CHICAGO_PERMITS_CREDIT, OGL_CALGARY, SEATTLE_PERMITS_CREDIT } from "./attribution";
+import { AUSTIN_PERMITS_CREDIT, BATON_ROUGE_PERMITS_CREDIT, CHICAGO_PERMITS_CREDIT, CINCINNATI_PERMITS_CREDIT, OGL_CALGARY, SEATTLE_PERMITS_CREDIT } from "./attribution";
 import { openDataJson, RequestBudget } from "./fetch";
 import { PERMIT_MIN_VALUE_CAD, foldPermits, permitDate, permitValue, permitWindowStart, workType, type PermitBatch, type RawPermit } from "./permits";
 
@@ -178,6 +178,46 @@ export const SOCRATA_CITIES: SocrataCity[] = [
     datasetUrl: "https://data.cityofchicago.org/d/ydr8-5enu",
     // Dry run Dec 7, 2026 (last 35 days): 1,823 permits, 1,768 kept ($722M), 3 requests, 32 s.
     estimatedRows: 2_200,
+    enabled: true,
+  },
+  // US phase 2 (Dec 8, 2026): each run reads the last 90 days (new work); the city fills up week by week.
+  {
+    // Building Permits (uhjb-xac9, BLDS layout). Licence "Public Domain". robots.txt: Crawl-delay 1, /resource/ allowed.
+    // 501 in 30 days. companyname arrives wrapped in literal double quotes.
+    key: "cincinnati",
+    source: "permits-lead-cincinnati",
+    city: "Cincinnati",
+    province: "Ohio",
+    resourceUrl: "https://data.cincinnati-oh.gov/resource/uhjb-xac9.json",
+    fields: { id: "permitnum", issued: "issueddate", value: "estprojectcostdec", contractor: "companyname", workType: ["permittypemapped", "workclassmapped"] },
+    valueIsText: true,
+    contractorTidy: (n) => n.replace(/^\s*"+|"+\s*$/g, "").trim(),
+    recentDays: 90,
+    delayMs: 1_000,
+    attribution: CINCINNATI_PERMITS_CREDIT,
+    licence: "Public domain",
+    licenceChecked: true,
+    datasetUrl: "https://data.cincinnati-oh.gov/d/uhjb-xac9",
+    estimatedRows: 1_500,
+    enabled: true,
+  },
+  {
+    // Building Permits (7fq7-8j7r), East Baton Rouge Parish. Licence "Public Domain". robots.txt: Crawl-delay 1.
+    // 228 in 30 days. contractorname often ends " - <person>": the tail is cut; ownername/applicantname never asked for.
+    key: "baton-rouge",
+    source: "permits-lead-baton-rouge",
+    city: "Baton Rouge",
+    province: "Louisiana",
+    resourceUrl: "https://data.brla.gov/resource/7fq7-8j7r.json",
+    fields: { id: "permitnumber", issued: "issueddate", value: "projectvalue", contractor: "contractorname", workType: ["permittype", "designation"] },
+    contractorTidy: (n) => n.replace(/\s+-\s+.*$/, "").trim(),
+    recentDays: 90,
+    delayMs: 1_000,
+    attribution: BATON_ROUGE_PERMITS_CREDIT,
+    licence: "Public domain",
+    licenceChecked: true,
+    datasetUrl: "https://data.brla.gov/d/7fq7-8j7r",
+    estimatedRows: 700,
     enabled: true,
   },
 ];
