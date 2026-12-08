@@ -1,6 +1,8 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-/** The smaller pieces of "earn the link": emails, robots, the proxy matcher, admin gating, the click-out lookup, the agencies page copy. */
+/** The smaller pieces of the link rule (lib/links/policy): emails, robots, the proxy matcher, admin gating, the click-out lookup, the agencies page copy. */
 const h = vi.hoisted(() => ({
   isAdmin: false,
   serviceCalls: 0,
@@ -64,20 +66,39 @@ import {
 
 const CTX = { base: "https://pmrfp.com", unsubscribeUrl: "https://pmrfp.com/api/email/lifecycle-unsubscribe?u=u1&t=abc" };
 
-describe("badge emails carry the one honest line about the followed link", () => {
+/**
+ * The old promise, in the words PMRFP used for it until 2026-12-07: a paid plan
+ * or our badge turns PMRFP's link to a member's site into a followed link.
+ * Google counts both as link spam (paying for a link; "link to me and I'll
+ * link to you"), so none of these may come back, in any language.
+ */
+const FOLLOWED_PROMISE = new RegExp(
+  [
+    "becomes a (normal )?followed link", "make it a followed link", "switches to followed", "unlock(s|ed)? a followed link",
+    "unlocked by (your paid plan|the badge)", "earns? (the|a) followed link", "followed (website )?link is earned", "website link that is earned",
+    "devien(t|ne|nent) (un lien )?suivi", "d[ée]bloque[rz]? (un|le) lien suivi", "m[ée]riter (un|le) lien suivi",
+    'lien suivi[^."]{0,30} se m[ée]rite', "lien vers le site, à m[ée]riter",
+    "pasa a ser un enlace seguido", "activar (un|el) enlace seguido", "ganar (un|el) enlace seguido",
+    'enlace seguido[^."]{0,30} se gana', "enlace a su web que se gana",
+  ].join("|"),
+  "i",
+);
+
+describe("badge emails carry one honest line: the badge doesn't change PMRFP's link", () => {
   const LINE: Record<"en" | "fr" | "es", RegExp> = {
-    en: /Once the badge is on your site and your profile has been live 14 days, your PMRFP link to your website becomes a followed link\./,
-    fr: /Badge sur votre site et profil en ligne depuis 14 jours : le lien de PMRFP vers votre site devient un lien suivi\./,
-    es: /Con la insignia en su sitio y el perfil publicado 14 días, el enlace de PMRFP a su sitio pasa a ser un enlace seguido\./,
+    en: /The badge doesn't change PMRFP's own link to your website\./,
+    fr: /Le badge ne change rien au lien de PMRFP vers votre site\./,
+    es: /La insignia no cambia el enlace de PMRFP a su sitio\./,
   };
   for (const lang of ["en", "fr", "es"] as const) {
     for (const step of ["badge", "welcome_back"] as const) {
       for (const country of ["CA", "US"] as const) {
-        it(`${step}/${lang}/${country}: the line is there, under 150 words, no ranking promise`, () => {
+        it(`${step}/${lang}/${country}: the line is there, under 150 words, no followed-link or ranking promise`, () => {
           const e = renderStep(step, sampleCopyData(step, lang, country, "specialty", { reward: true, website: true }), CTX);
           expect(e.text).toMatch(LINE[lang]);
           expect(e.words).toBeLessThan(150);
-          expect(e.html).toContain("14");
+          expect(e.text).not.toMatch(FOLLOWED_PROMISE);
+          expect(e.html).not.toMatch(FOLLOWED_PROMISE);
           expect(e.text).not.toMatch(/guarante[ée]|garantiz|top of google|first page|more traffic/i);
         });
       }
@@ -85,18 +106,22 @@ describe("badge emails carry the one honest line about the followed link", () =>
   }
 
   it("the strings exist in all three languages", () => {
-    for (const lang of ["en", "fr", "es"] as const) expect(BADGE_STRINGS[lang].badge.why).toContain("14");
+    for (const lang of ["en", "fr", "es"] as const) {
+      expect(BADGE_STRINGS[lang].badge.why, lang).toMatch(LINE[lang]);
+      expect(JSON.stringify(BADGE_STRINGS[lang]), lang).not.toMatch(FOLLOWED_PROMISE);
+    }
   });
 });
 
 describe("agencies page and dashboard copy (en / fr / es)", () => {
-  it("no language still promises a followed link to free sign-ups", () => {
+  it("no language promises a followed link for a paid plan or our badge", () => {
     for (const lang of ["en", "fr", "es"] as const) {
       const a = agencies[lang];
       const all = JSON.stringify(a);
       expect(all, lang).not.toMatch(/we do not add nofollow|no nofollow attribute|sans attribut nofollow|nous n'y ajoutons pas de nofollow|no le añadimos nofollow|sin atributo nofollow/i);
-      expect(a.forAgencies.faq[0].a, lang).toMatch(/14/);
-      expect(a.supplierLink.body, lang).toMatch(/14/);
+      expect(all, lang).not.toMatch(FOLLOWED_PROMISE);
+      expect(a.forAgencies.faq[0].a, lang).toMatch(/nofollow/);
+      expect(a.supplierLink.body, lang).toMatch(/nofollow/);
       expect(a.forAgencies.meta.title, lang).not.toMatch(/backlinks?/i);
     }
   });
@@ -104,12 +129,23 @@ describe("agencies page and dashboard copy (en / fr / es)", () => {
   it("the dashboard 'Your website link' card has every string in all three languages", () => {
     const keys = Object.keys(dash.en.linkCard).sort();
     for (const lang of ["fr", "es"] as const) expect(Object.keys(dash[lang].linkCard).sort()).toEqual(keys);
+    // The card's old "how to unlock it" lines (a plan, the badge, 14 days) stay gone.
+    for (const gone of ["reasonPaid", "reasonBadge", "pendingBody", "stepBadge", "stepPaid", "stepAge", "upgrade", "upgradeCta"]) expect(keys).not.toContain(gone);
     for (const lang of ["en", "fr", "es"] as const) {
       const c = dash[lang].linkCard;
-      expect(c.nofollowBody).toMatch(/14/);
+      expect(c.nofollowBody, lang).toMatch(/nofollow/);
+      expect(c.nofollowBody, lang).toContain("{domain}");
+      expect(JSON.stringify(c), lang).not.toMatch(FOLLOWED_PROMISE);
       expect(c.clicks).toContain("{n}");
       expect(c.followedBody).toContain("{domain}");
     }
+  });
+
+  it("no message file and no lifecycle email copy promises a followed link", () => {
+    const dirs = ["src/i18n/messages", "src/lib/lifecycle"];
+    const files = dirs.flatMap((d) => readdirSync(join(process.cwd(), d)).filter((f) => f.endsWith(".ts")).map((f) => join(d, f)));
+    expect(files.length).toBeGreaterThan(20);
+    for (const f of files) expect(readFileSync(join(process.cwd(), f), "utf8"), f).not.toMatch(FOLLOWED_PROMISE);
   });
 });
 

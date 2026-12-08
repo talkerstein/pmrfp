@@ -241,7 +241,7 @@ export default async function AdminOrganizationsPage({ params, searchParams }: {
                   <form action={setLinkTrustedAction}>
                     <input type="hidden" name="id" value={o.id} />
                     <input type="hidden" name="trusted" value={o.link_trusted ? "0" : "1"} />
-                    <button className="rounded-full border border-border px-3 py-1 text-xs font-semibold hover:bg-secondary" title="Trusted companies get a followed website link from day one">
+                    <button className="rounded-full border border-border px-3 py-1 text-xs font-semibold hover:bg-secondary" title="The only way to a followed website link: for companies PMRFP vouches for itself, never in exchange for a plan or our badge">
                       {o.link_trusted ? "Untrust link" : "Trust link"}
                     </button>
                   </form>

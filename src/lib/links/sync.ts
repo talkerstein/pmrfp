@@ -12,12 +12,13 @@ import { descriptionLength, profileIndexable } from "./indexing";
 import { linkEarned, type LinkOrg } from "./policy";
 
 /**
- * The daily pass behind "earn the link" (cron /api/cron/link-signals). Public
+ * The daily pass behind the link columns (cron /api/cron/link-signals). Public
  * pages must not read subscriptions, badge_hits or users, so this copies the
  * answers onto the organization row where the page can read them cheaply:
  *   link_paid               active paid plan (Trade Pro, Featured, lifetime; not past due, not a trial)
  *   link_badge              badge loaded from the company's own website on 2+ days
- *   link_earned_at          the first time the whole rule (lib/links/policy) held
+ *                           (both recorded only: since 2026-12-07 neither changes a link)
+ *   link_earned_at          the first time the listing's link was followed (lib/links/policy: trusted listings only)
  *   email_domain_verified   the owner's sign-in email is on the company's own website domain
  *   profile_indexable       the quality bar (lib/links/indexing); the sitemap leaves out `false`
  * Only rows whose values changed are written. Writes nothing in a dry run.
@@ -145,7 +146,7 @@ function linkSignalPatch(o: OrgRow, hits: BadgeHitRow[], link_paid: boolean, mem
     badgeInstalled: link_badge,
     riskFlagged: o.risk_flagged,
   };
-  const earned = linkEarned(asLink, now);
+  const earned = linkEarned(asLink);
   const link_earned_at = earned ? (o.link_earned_at ?? now.toISOString()) : null;
   const profile_indexable = profileIndexable({
     approved: o.profile_status === "approved" && o.status === "active",

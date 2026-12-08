@@ -539,7 +539,7 @@ const fr: typeof en = {
         },
         {
           title: "Clics suivis, rapportés chaque mois",
-          body: "Chaque clic passe par un lien suivi et arrive sur votre site avec des balises UTM, pour que vous voyiez aussi les visites dans vos propres statistiques.",
+          body: "Chaque clic passe par un lien de suivi et arrive sur votre site avec des balises UTM, pour que vous voyiez aussi les visites dans vos propres statistiques.",
         },
       ],
     },
