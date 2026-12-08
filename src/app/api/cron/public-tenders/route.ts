@@ -62,7 +62,7 @@ const SOURCES: Source[] = [
         const insert = past.length ? seaoAwardToRfpInsert(r, today) : null;
         return insert ? [{ insert, categories: past, regionSlug: regionForSeao(r) }] : [];
       });
-      return { candidates, archiveHold };
+      return Object.assign(candidates, { archiveHold });
     },
   },
   {

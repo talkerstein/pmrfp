@@ -20,7 +20,7 @@
 import { SEAO_ATTRIBUTION } from "@/lib/tenders/sources";
 import { slugify } from "@/lib/tenders/shared";
 import { politeFetch, politeText } from "../fetch";
-import { SEAO_DATASET_PAGE, resolveSeaoFileList, seaoFilesFromPage } from "./seao-files";
+import { SEAO_DATASET_PAGE, resolveSeaoFileList, seaoFilesFromPage, type SeaoFile } from "./seao-files";
 
 export { SEAO_DATASET_PAGE, savedSeaoFiles, seaoFilesFromPage } from "./seao-files";
 import { businessNameOrNull, buyerKey, clip, emptyBatch, endDateFor, httpsOrNull, isoDay, money, nameKey, skip, winnerFields, type AwardHistoryInput, type BidResultInput, type ParsedBatch } from "../model";

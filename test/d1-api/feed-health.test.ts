@@ -209,10 +209,10 @@ describe("tender refresh on D1", () => {
 
     const lagging: Source = {
       ...seed,
-      collect: async () => ({
-        candidates: [tender("tor", "a"), tender("tor", "c")],
-        archiveHold: "Catalogue is behind",
-      }),
+      collect: async () => Object.assign(
+        [tender("tor", "a"), tender("tor", "c")],
+        { archiveHold: "Catalogue is behind" },
+      ),
     };
     expect(await run(db, [lagging])).toMatchObject({ status: 200, body: { inserted: 1, archived: 0 } });
     expect(count(sqlite, "SELECT count(*) AS n FROM rfp_posts WHERE status='published'")).toBe(3);

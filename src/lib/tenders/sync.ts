@@ -49,11 +49,8 @@ export interface Source {
    * after the tender closed).
    */
   history?: boolean;
-  collect: (today: string) => Promise<Candidate[] | {
-    candidates: Candidate[];
-    /** A valid but lagging catalogue can refresh rows while keeping missing listings. */
-    archiveHold: string | null;
-  }>;
+  /** A lagging catalogue may attach a reason to keep its missing listings. */
+  collect: (today: string) => Promise<Candidate[] & { archiveHold?: string | null }>;
   /**
    * Optional second pass over this run's NEW candidates only (no row yet),
    * e.g. reading each one's detail page. Returns the candidates to insert
@@ -105,11 +102,8 @@ export async function syncPublicSources(
   const results = await Promise.all(
     sources.map(async (src) => {
       try {
-        const collected = await src.collect(today);
-        const { candidates, archiveHold } = Array.isArray(collected)
-          ? { candidates: collected, archiveHold: null }
-          : collected;
-        return { src, candidates, archiveHold, ok: true as const, error: null };
+        const candidates = await src.collect(today);
+        return { src, candidates, archiveHold: candidates.archiveHold, ok: true as const, error: null };
       } catch (err) {
         console.error(`[public-tenders] ${src.key} fetch failed:`, err);
         return { src, candidates: [] as Candidate[], ok: false as const, error: feedNote(err) ?? "fetch failed" };
