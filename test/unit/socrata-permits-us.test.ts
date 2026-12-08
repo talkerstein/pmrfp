@@ -74,14 +74,15 @@ describe("US permit cities on the Socrata connector", () => {
   });
 
   it("every US city is in a US state, every other in a Canadian province", () => {
-    const us = new Set(["seattle", "austin", "chicago"]);
+    const us = new Set(["seattle", "austin", "chicago", "cincinnati", "baton-rouge", "new-york"]);
     for (const c of SOCRATA_CITIES) expect(isUsState(c.province), c.key).toBe(us.has(c.key));
   });
 
   it("never asks for address, owner, applicant, phone or location columns", () => {
     for (const c of SOCRATA_CITIES) {
       const select = new URL(socrataPageUrl(c, TODAY, 5000, 0)).searchParams.get("$select")!;
-      expect(select, c.key).not.toMatch(/applicant|address|owner|description|latitude|longitude|location|phone|zip|_city|_state|full_name/i);
+      // NYC's applicant_business_name is the licensee's company (the contractor), the one applicant column allowed.
+      expect(select.replace(/\bapplicant_business_name\b/, "company"), c.key).not.toMatch(/applicant|address|owner|description|latitude|longitude|location|phone|zip|_city|_state|full_name/i);
     }
   });
 

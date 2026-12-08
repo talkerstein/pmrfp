@@ -26,7 +26,7 @@
  * fields.contractor: the server keeps permits with any contractor contact
  * that is not the owner, and the general contractor is picked first.
  */
-import { AUSTIN_PERMITS_CREDIT, CHICAGO_PERMITS_CREDIT, OGL_CALGARY, SEATTLE_PERMITS_CREDIT } from "./attribution";
+import { AUSTIN_PERMITS_CREDIT, BATON_ROUGE_PERMITS_CREDIT, CHICAGO_PERMITS_CREDIT, CINCINNATI_PERMITS_CREDIT, NEW_YORK_PERMITS_CREDIT, OGL_CALGARY, SEATTLE_PERMITS_CREDIT } from "./attribution";
 import { openDataJson, RequestBudget } from "./fetch";
 import { PERMIT_MIN_VALUE_CAD, foldPermits, permitDate, permitValue, permitWindowStart, workType, type PermitBatch, type RawPermit } from "./permits";
 
@@ -58,6 +58,8 @@ export interface SocrataCity {
   groupBy?: string;
   /** The value column is text on this dataset: compare it as a number. */
   valueIsText?: boolean;
+  /** One more SoQL condition for this dataset (NYC: first permits only, no sheds or scaffolds). */
+  extraWhere?: string;
   /**
    * Read only permits issued in the last N days (a slow server). The weekly write upserts and only
    * prunes leads past the 24-month window, so earlier leads stay and the city fills up week by week.
@@ -65,6 +67,8 @@ export interface SocrataCity {
   recentDays?: number;
   /** Retries after a server error (HTTP 5xx) for a flaky portal; default none. */
   retries?: number;
+  /** Pause before each retry (default 5 s). */
+  retryDelayMs?: number;
   /** Gap between requests to this portal (its robots.txt crawl delay), ms. */
   delayMs?: number;
   /** Request cap for a big city (default SOCRATA_MAX_REQUESTS, never above SOCRATA_REQUEST_CEILING). */
@@ -180,6 +184,77 @@ export const SOCRATA_CITIES: SocrataCity[] = [
     estimatedRows: 2_200,
     enabled: true,
   },
+  // US phase 2 (Dec 8, 2026): each run reads the last 90 days (new work); the city fills up week by week.
+  {
+    // DOB NOW: Build - Approved Permits (rbx6-tga4), updated daily. robots.txt: Crawl-delay 1,
+    // /resource/ allowed. One row per work permit (a job can carry GC, plumbing, mechanical...).
+    // Renewals repeat a permit, and sheds, scaffolds, fences, protection and curb cuts are not
+    // new work, so only first permits for real work are read. applicant_business_name is the
+    // licensee's company; applicant and owner person/address columns are never asked for.
+    // Measured Dec 8: about 5,900 such permits in 35 days. Filtered queries returned
+    // "Service unavailable" on Dec 8 (most reads, even a plain one): retries with long pauses.
+    // A failed run records an error for NYC only; the other cities are unaffected.
+    // Count Dec 8 (90 days, these filters): 17,562.
+    key: "new-york",
+    source: "permits-lead-new-york",
+    city: "New York",
+    province: "New York",
+    resourceUrl: "https://data.cityofnewyork.us/resource/rbx6-tga4.json",
+    fields: { id: "work_permit", issued: "issued_date", value: "estimated_job_costs", contractor: "applicant_business_name", workType: ["work_type"] },
+    valueIsText: true,
+    extraWhere:
+      "filing_reason = 'Initial Permit' AND work_type NOT IN ('Sidewalk Shed', 'Supported Scaffold', 'Construction Fence', 'Protection and Mechanical Methods', 'Curb Cut')",
+    recentDays: 90,
+    delayMs: 1_000,
+    maxRequests: 40,
+    retries: 4,
+    retryDelayMs: 20_000,
+    attribution: NEW_YORK_PERMITS_CREDIT,
+    licence: "NYC Open Data, no licence set; NYC open-data law and portal FAQ: no restrictions on use (Rishon's call Dec 8, 2026)",
+    licenceChecked: true,
+    datasetUrl: "https://data.cityofnewyork.us/d/rbx6-tga4",
+    estimatedRows: 15_000,
+    enabled: true,
+  },
+  {
+    // Building Permits (uhjb-xac9, BLDS layout). Licence "Public Domain". robots.txt: Crawl-delay 1, /resource/ allowed.
+    // 501 in 30 days. companyname arrives wrapped in literal double quotes.
+    key: "cincinnati",
+    source: "permits-lead-cincinnati",
+    city: "Cincinnati",
+    province: "Ohio",
+    resourceUrl: "https://data.cincinnati-oh.gov/resource/uhjb-xac9.json",
+    fields: { id: "permitnum", issued: "issueddate", value: "estprojectcostdec", contractor: "companyname", workType: ["permittypemapped", "workclassmapped"] },
+    valueIsText: true,
+    contractorTidy: (n) => n.replace(/^\s*"+|"+\s*$/g, "").trim(),
+    recentDays: 90,
+    delayMs: 1_000,
+    attribution: CINCINNATI_PERMITS_CREDIT,
+    licence: "Public domain",
+    licenceChecked: true,
+    datasetUrl: "https://data.cincinnati-oh.gov/d/uhjb-xac9",
+    estimatedRows: 1_500,
+    enabled: true,
+  },
+  {
+    // Building Permits (7fq7-8j7r), East Baton Rouge Parish. Licence "Public Domain". robots.txt: Crawl-delay 1.
+    // 228 in 30 days. contractorname often ends " - <person>": the tail is cut; ownername/applicantname never asked for.
+    key: "baton-rouge",
+    source: "permits-lead-baton-rouge",
+    city: "Baton Rouge",
+    province: "Louisiana",
+    resourceUrl: "https://data.brla.gov/resource/7fq7-8j7r.json",
+    fields: { id: "permitnumber", issued: "issueddate", value: "projectvalue", contractor: "contractorname", workType: ["permittype", "designation"] },
+    contractorTidy: (n) => n.replace(/\s+-\s+.*$/, "").trim(),
+    recentDays: 90,
+    delayMs: 1_000,
+    attribution: BATON_ROUGE_PERMITS_CREDIT,
+    licence: "Public domain",
+    licenceChecked: true,
+    datasetUrl: "https://data.brla.gov/d/7fq7-8j7r",
+    estimatedRows: 700,
+    enabled: true,
+  },
 ];
 
 /** "RENOVATION/ALTERATION" -> "Renovation/Alteration". */
@@ -231,7 +306,8 @@ function windowStart(c: SocrataCity, today: string): string {
 export function socrataWhere(c: SocrataCity, today: string, minValue: number): string {
   const value = c.valueIsText ? `${c.fields.value}::number` : c.fields.value;
   const base = `${value} >= ${minValue} AND ${c.fields.issued} >= '${windowStart(c, today)}T00:00:00'`;
-  return c.contacts ? base : `${base} AND ${c.fields.contractor} IS NOT NULL`;
+  const where = c.contacts ? base : `${base} AND ${c.fields.contractor} IS NOT NULL`;
+  return c.extraWhere ? `${where} AND (${c.extraWhere})` : where;
 }
 
 const select = (c: SocrataCity) =>
@@ -316,10 +392,10 @@ export async function collectSocrataCity(
   const minValue = o.minValue ?? PERMIT_MIN_VALUE_CAD;
   const delayMs = o.delayMs ?? c.delayMs;
   const budget = new RequestBudget(Math.min(c.maxRequests ?? SOCRATA_MAX_REQUESTS, SOCRATA_REQUEST_CEILING));
-  const count = await openDataJson<{ n?: string | number }[]>(socrataCountUrl(c, today, minValue), budget, { delayMs, retries: c.retries });
+  const count = await openDataJson<{ n?: string | number }[]>(socrataCountUrl(c, today, minValue), budget, { delayMs, retries: c.retries, retryDelayMs: c.retryDelayMs });
   const raws: RawPermit[] = [];
   for (let offset = 0; ; offset += SOCRATA_PAGE) {
-    const rows = await openDataJson<Row[]>(socrataPageUrl(c, today, minValue, offset), budget, { delayMs, retries: c.retries });
+    const rows = await openDataJson<Row[]>(socrataPageUrl(c, today, minValue, offset), budget, { delayMs, retries: c.retries, retryDelayMs: c.retryDelayMs });
     if (!Array.isArray(rows)) throw new Error(`${c.key}: unexpected response`);
     raws.push(...socrataRawPermits(c, rows));
     if (rows.length < SOCRATA_PAGE) break;
