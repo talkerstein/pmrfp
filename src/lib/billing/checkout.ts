@@ -2,6 +2,7 @@ import { getStripe, isStripeConfigured, SITE_URL } from "@/lib/stripe/server";
 import { EVENT, trackEvent } from "@/lib/analytics";
 import type { SessionContext } from "@/lib/access/access";
 import type { CheckoutAsk, CheckoutFailure } from "@/lib/billing/checkout-flow";
+import { tradePriceId } from "@/lib/billing/prices";
 
 /**
  * Creates the Stripe Checkout page for Trade Pro or Featured, for a signed-in
@@ -28,13 +29,8 @@ export async function createTradeCheckout(
   if (!session) return fail("no_session");
   if (!session.organization) return fail("no_company");
 
-  // Featured is annual-only. Pro supports monthly/annual.
-  const price =
-    plan === "featured"
-      ? process.env.STRIPE_PRICE_FEATURED_ANNUAL
-      : interval === "monthly"
-        ? process.env.STRIPE_PRICE_TRADE_PRO_MONTHLY
-        : process.env.STRIPE_PRICE_TRADE_PRO_ANNUAL;
+  // Featured is annual-only. Pro supports monthly/annual. U.S. companies pay USD once that is on.
+  const price = tradePriceId(plan, interval, session.organization.country);
   if (!price) return fail("plan_unavailable");
 
   const metadata = {

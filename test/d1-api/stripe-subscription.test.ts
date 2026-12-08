@@ -76,7 +76,7 @@ function checkout(overrides: object = {}, mode = "customer-native", key = secret
     MODE: mode, AUTH_ORIGIN: origin, APP_DB: binding, AUTH_DB: binding,
     GATEWAY_SECRET: "", AUTH_SECRET: "",
     STRIPE_BILLING_GATEWAY_SECRET: secret, STRIPE_PRICE_TRADE_PRO_MONTHLY: "price_fixtureMonthly",
-    STRIPE_PRICE_REALTOR_ANNUAL: "price_fixtureRealtor",
+    STRIPE_PRICE_REALTOR_ANNUAL: "price_fixtureRealtor", STRIPE_PRICE_TRADE_PRO_ANNUAL_USD: "price_fixtureAnnualUsd",
   });
 }
 
@@ -116,6 +116,19 @@ it("atomically grants Trade Pro once and exposes it through the existing session
   expect((await readCustomerSession(binding, userId)).hasTradeAccess).toBe(true);
   expect(await (await checkout()).json()).toEqual({ applied: false, duplicate: true });
   expect(db.prepare("SELECT count(*) AS count FROM stripe_webhook_events").get()?.count).toBe(1);
+});
+
+it("records a U.S. checkout in USD at the U.S. price, and a Canadian one in CAD", async () => {
+  activateAuthority();
+  expect(await (await checkout()).json()).toEqual({ applied: true, duplicate: false });
+  expect(db.prepare("SELECT currency,CAST(amount AS REAL) AS amount FROM subscriptions").get())
+    .toEqual({ currency: "CAD", amount: 29 });
+  db.exec("DELETE FROM subscriptions; DELETE FROM stripe_webhook_events;");
+  expect(await (await checkout({ eventId: "evt_fixtureUsd", priceId: "price_fixtureAnnualUsd" })).json())
+    .toEqual({ applied: true, duplicate: false });
+  expect(db.prepare("SELECT tier,currency,CAST(amount AS REAL) AS amount FROM subscriptions").get())
+    .toEqual({ tier: "pro", currency: "USD", amount: 249 });
+  expect((await readCustomerSession(binding, userId)).hasTradeAccess).toBe(true);
 });
 
 it("rejects an unrelated price and rolls back the grant if receipt persistence fails", async () => {
@@ -226,16 +239,18 @@ it("handles signed recurring events inside the VPS process and writes authoritat
   const key = "rk_live_fixture";
   let subscriptionStatus = "active";
   let priceId = "price_fixtureMonthly";
+  let priceCurrency = "cad";
   const stripe = Object.assign(new Stripe(key), {
     subscriptions: { retrieve: async () => ({
       id: "sub_fixture1", livemode: true, status: subscriptionStatus, cancel_at_period_end: false,
       customer: "cus_fixture1", metadata: { organization_id: organizationId, user_id: userId },
       items: { data: [{ current_period_end: Math.floor(Date.now() / 1000) + 86400,
-        price: { id: priceId, currency: "cad", unit_amount: 14900 } }] },
+        price: { id: priceId, currency: priceCurrency, unit_amount: 14900 } }] },
     }) },
   });
   const env = { STRIPE_SECRET_KEY: key, STRIPE_WEBHOOK_SECRET: signing,
     STRIPE_PRICE_TRADE_PRO_MONTHLY: "price_fixtureMonthly",
+    STRIPE_PRICE_TRADE_PRO_ANNUAL_USD: "price_fixtureAnnualUsd",
     STRIPE_PRICE_FEATURED_ANNUAL: "price_fixtureFeatured",
     STRIPE_PRICE_SEO_ANNUAL: "price_fixtureSeo",
     PMRFP_STRIPE_BILLING_GATEWAY_SECRET: secret,
@@ -284,6 +299,12 @@ it("handles signed recurring events inside the VPS process and writes authoritat
   expect((await readCustomerSession(binding, userId)).hasTradeAccess).toBe(false);
   priceId = "price_otherProduct";
   await expect(send("checkout.session.completed", session)).rejects.toThrow("subscription_mismatch");
+  // A USD charge on a CAD price, or a CAD charge on a USD price, is never granted.
+  priceCurrency = "usd";
+  await expect(send("checkout.session.completed", session)).rejects.toThrow("subscription_mismatch");
+  priceId = "price_fixtureAnnualUsd";
+  priceCurrency = "cad";
+  await expect(send("checkout.session.completed", session)).rejects.toThrow("subscription_mismatch");
   priceId = "price_fixtureMonthly";
   expect((await send("checkout.session.completed", session)).applied).toBe(true);
   expect(db.prepare("SELECT profile_status FROM organizations").get()?.profile_status).toBe("approved");
@@ -300,6 +321,15 @@ it("handles signed recurring events inside the VPS process and writes authoritat
   expect((await readCustomerSession(binding, userId)).hasTradeAccess).toBe(true);
   expect((await send("invoice.paid", invoice, true, "evt_recoveredPayment")).duplicate).toBe(true);
 
+  // Moving to the U.S. annual price records USD at the U.S. amount; moving back records CAD.
+  priceId = "price_fixtureAnnualUsd";
+  priceCurrency = "usd";
+  expect((await send("customer.subscription.updated", { id: "sub_fixture1" }, true, "evt_usdSwitch")).applied).toBe(true);
+  expect(db.prepare("SELECT tier,currency,CAST(amount AS REAL) AS amount FROM subscriptions").get())
+    .toEqual({ tier: "pro", currency: "USD", amount: 249 });
+  expect((await readCustomerSession(binding, userId)).hasTradeAccess).toBe(true);
+  priceCurrency = "cad";
+
   db.prepare("UPDATE organizations SET email='billing@example.invalid'").run();
   priceId = "price_fixtureFeatured";
   expect((await send("customer.subscription.updated", { id: "sub_fixture1" }, true, "evt_featuredUpgrade")).applied)
@@ -307,7 +337,7 @@ it("handles signed recurring events inside the VPS process and writes authoritat
   expect((await send("customer.subscription.updated", { id: "sub_fixture1" }, true, "evt_featuredUpgrade")).duplicate).toBe(true);
   expect(syncSubscriptionContact).toHaveBeenCalledTimes(1);
   expect(syncSubscriptionContact).toHaveBeenCalledWith(organizationId, "active", expect.objectContaining({ email: "billing@example.invalid" }));
-  expect(db.prepare("SELECT tier FROM subscriptions").get()?.tier).toBe("featured");
+  expect(db.prepare("SELECT tier,currency FROM subscriptions").get()).toEqual({ tier: "featured", currency: "CAD" });
   expect(db.prepare("SELECT featured FROM organizations").get()?.featured).toBe(1);
   subscriptionStatus = "canceled";
   expect((await send("customer.subscription.deleted", { id: "sub_fixture1" }, true, "evt_featuredCancelled")).applied)

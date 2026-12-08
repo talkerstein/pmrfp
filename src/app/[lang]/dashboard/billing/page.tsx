@@ -7,7 +7,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { ActivateButton, ManageBillingButton } from "@/components/dashboard/billing-actions";
 import { TrialStartForm, canStartTrial } from "@/components/leads/trial";
 import { annualSaving } from "@/lib/pricing/annual";
-import { PRICING } from "@/lib/site";
+import { checkoutPricing, planFromPriceId, type CheckoutPricing } from "@/lib/billing/prices";
 import { parsePlanIntent, type PlanIntent } from "@/lib/billing/plan-intent";
 import type { Metadata } from "next";
 import { getLang, getT, setLangFrom } from "@/i18n/server";
@@ -32,13 +32,13 @@ interface SubRow {
 }
 
 /** The plan-intent price for this page's language (English keeps parsePlanIntent's label). */
-function intentPrice(intent: PlanIntent, perMonth: string, perYear: string): string {
+function intentPrice(intent: PlanIntent, price: CheckoutPricing, perMonth: string, perYear: string): string {
   const monthly = intent.interval === "monthly";
   const amount =
     intent.plan === "featured"
-      ? PRICING.featuredAnnual
-      : monthly ? PRICING.proMonthly : PRICING.proAnnual;
-  return fmt(monthly ? perMonth : perYear, { amount, currency: PRICING.currency });
+      ? price.featuredAnnual
+      : monthly ? price.proMonthly : price.proAnnual;
+  return fmt(monthly ? perMonth : perYear, { amount, currency: price.currency });
 }
 
 export default async function BillingPage({
@@ -68,13 +68,9 @@ export default async function BillingPage({
   const isActive = sub?.status === "active" || sub?.status === "comped";
   const isLifetime = isLifetimeSubscriptionId(sub?.stripe_subscription_id);
   const tf = getT("founding");
-  const isFeatured =
-    !!sub?.stripe_price_id &&
-    sub.stripe_price_id === process.env.STRIPE_PRICE_FEATURED_ANNUAL;
-  const isMonthly =
-    !!sub?.stripe_price_id &&
-    !!process.env.STRIPE_PRICE_TRADE_PRO_MONTHLY &&
-    sub.stripe_price_id === process.env.STRIPE_PRICE_TRADE_PRO_MONTHLY;
+  // A company sees the prices its own checkout charges (USD for a U.S. company once that is on).
+  const PRICING = checkoutPricing(session.organization?.country);
+  const { featured: isFeatured, monthly: isMonthly } = planFromPriceId(sub?.stripe_price_id);
   // SEO Listing is retired but grandfathered: name it as what they pay for,
   // never as Trade Pro (it does not include RFP access).
   const isLegacySeo = isSeoPriceId(sub?.stripe_price_id);
@@ -88,9 +84,9 @@ export default async function BillingPage({
         ? t.plans.proMonthly
         : t.plans.pro;
   const intentName = intent ? (lang === "en" ? intent.name : t.plans[intent.plan]) : "";
-  const intentPriceLabel = intent ? (lang === "en" ? intent.priceLabel : intentPrice(intent, t.perMonth, t.perYear)) : "";
+  const intentPriceLabel = intent ? intentPrice(intent, PRICING, t.perMonth, t.perYear) : "";
   // The real saving from the price constants; null (and no line) unless yearly is actually cheaper.
-  const saving = annualSaving();
+  const saving = annualSaving(PRICING);
   const annualSavingN = saving?.save ?? 0;
   const monthlyEnabled = Boolean(process.env.STRIPE_PRICE_TRADE_PRO_MONTHLY);
 
