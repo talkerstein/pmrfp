@@ -30,7 +30,8 @@ describe("one public page per permit city", () => {
     // Grande Prairie withdrew its permit layer (Dec 7, 2026): no page until it is back.
     expect(permitCityBySlug("grande-prairie")).toBeUndefined();
     expect(permitCityBySlug("Red-Deer")).toBeUndefined();
-    expect(permitCityBySlug("toronto")).toBeUndefined();
+    expect(permitCityBySlug("toronto")?.province).toBe("Ontario");
+    expect(permitCityBySlug("ottawa")).toBeUndefined();
     expect(new Set(PERMIT_CITY_PAGES.map((c) => c.slug)).size).toBe(PERMIT_CITY_PAGES.length);
   });
 

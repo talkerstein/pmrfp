@@ -18,6 +18,7 @@ import { buyerKey } from "@/lib/contract-history/model";
 import { ARCGIS_CITIES } from "./arcgis-permits";
 import { SOCRATA_CITIES } from "./socrata-permits";
 import { REGINA_CITY } from "./regina";
+import { TORONTO_LEADS_CITY } from "./toronto-permits";
 import { CALGARY_TRADES } from "./calgary";
 import { REDDEER_CITY } from "./reddeer";
 import { VANCOUVER_ATTRIBUTION, VANCOUVER_AWARDS_SOURCE } from "./vancouver";
@@ -37,6 +38,7 @@ export const PERMIT_CITIES: ReadonlySet<string> = new Set([
   ...SOCRATA_CITIES.filter((c) => c.enabled).map((c) => c.city),
   REDDEER_CITY,
   REGINA_CITY,
+  TORONTO_LEADS_CITY,
 ]);
 
 export interface PermitRow {
