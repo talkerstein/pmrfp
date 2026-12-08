@@ -6,8 +6,8 @@
  *
  * robots.txt on www.donneesquebec.ca disallows the CKAN API (/recherche/api/,
  * /api/) and query-string dataset URLs, with Crawl-delay 10. So the file
- * list comes from the plain dataset page (allowed) and the files from their
- * /download/ URLs (allowed), one at a time, 10 s apart.
+ * list comes from the plain dataset page or the federal catalogue. Downloads
+ * use Quebec’s /download/ URLs, one at a time, 10 s apart.
  *
  * Kept: competitive calls (open, selective, invitation; not gré à gré) for
  * building-trade work (the board's French trade rules), not goods and not
@@ -20,9 +20,9 @@
 import { SEAO_ATTRIBUTION } from "@/lib/tenders/sources";
 import { slugify } from "@/lib/tenders/shared";
 import { politeFetch, politeText } from "../fetch";
-import { SEAO_DATASET_PAGE, savedSeaoFiles, seaoFilesFromPage, type SeaoFile } from "./seao-files";
+import { SEAO_DATASET_PAGE, resolveSeaoFileList, seaoFilesFromPage, type SeaoFile } from "./seao-files";
 
-export { SEAO_DATASET_PAGE, savedSeaoFiles, seaoFilesFromPage };
+export { SEAO_DATASET_PAGE, savedSeaoFiles, seaoFilesFromPage } from "./seao-files";
 import { businessNameOrNull, buyerKey, clip, emptyBatch, endDateFor, httpsOrNull, isoDay, money, nameKey, skip, winnerFields, type AwardHistoryInput, type BidResultInput, type ParsedBatch } from "../model";
 import { tradesFr } from "../trades";
 
@@ -193,24 +193,11 @@ export function seaoBids(r: Release, names: Map<string, string>, winnerId: strin
 }
 
 
-/**
- * The file list: the live dataset page when it answers with the page, else
- * the saved list. A bot challenge (AWS WAF answers 202 with a script) is
- * never solved or worked around; it just means "use the saved list".
- */
-export async function seaoFileList(): Promise<{ files: SeaoFile[]; from: "page" | "saved" }> {
-  try {
-    const res = await politeFetch(SEAO_DATASET_PAGE, { accept: "text/html" });
-    const html = res.status === 200 ? await res.text() : "";
-    const live = seaoFilesFromPage(html);
-    if (live.length) {
-      const names = new Set(live.map((f) => f.name));
-      return { files: [...live, ...savedSeaoFiles().filter((f) => !names.has(f.name))].sort((a, b) => b.from.localeCompare(a.from) || a.kind.localeCompare(b.kind)), from: "page" };
-    }
-  } catch {
-    // Unreachable page: the saved list below.
-  }
-  return { files: savedSeaoFiles(), from: "saved" };
+export async function seaoFileList() {
+  return resolveSeaoFileList(async () => {
+    const response = await politeFetch(SEAO_DATASET_PAGE, { accept: "text/html", timeoutMs: 15_000 });
+    return response.status === 200 ? response.text() : "";
+  });
 }
 
 /** A /download/ link pasted by an admin (?url=): only Données Québec SEAO JSON files. */
@@ -222,7 +209,7 @@ export function seaoFileFromUrl(url: string): SeaoFile | null {
  * One run: the newest weekly file, or the named files (`files`: names like
  * "mensuel_20250901_20250930.json", or "YYYY-MM" for that month's roll-up).
  */
-export async function collectSeao(opts: { since: string; asOf: string; files?: string[]; weeks?: number; url?: string | null }): Promise<ParsedBatch & { files: string[]; fileList: "page" | "saved" | "url" }> {
+export async function collectSeao(opts: { since: string; asOf: string; files?: string[]; weeks?: number; url?: string | null }): Promise<ParsedBatch & { files: string[]; fileList: "page" | "federated" | "saved" | "url" }> {
   const pasted = opts.url ? seaoFileFromUrl(opts.url) : null;
   const { files: list, from } = pasted ? { files: [pasted], from: "url" as const } : await seaoFileList();
   let pick: typeof list;

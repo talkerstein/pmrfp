@@ -71,11 +71,12 @@ describe("Toronto awards CSV, current format", () => {
 
 describe("SEAO file list", () => {
   const today = "2026-11-29";
-  it("refuses a stale saved list when the dataset page is unreadable", () => {
+  it("holds archiving during short catalogue lag and refuses older files", () => {
     expect(() => assertSeaoListFresh({ livePage: true, newest: "20261005" }, today)).not.toThrow();
-    expect(() => assertSeaoListFresh({ livePage: false, newest: "20261005" }, today)).toThrow(/nothing was refreshed or archived/);
+    expect(assertSeaoListFresh({ livePage: false, newest: "20261113" }, today)).toMatch(/kept listings missing/);
+    expect(() => assertSeaoListFresh({ livePage: false, newest: "20261108" }, today)).toThrow(/nothing was refreshed or archived/);
     expect(() => assertSeaoListFresh({ livePage: false, newest: null }, today)).toThrow();
     const fresh = new Date(Date.parse(`${today}T00:00:00Z`) - (SEAO_SAVED_MAX_AGE_DAYS - 1) * 86_400_000).toISOString().slice(0, 10).replace(/-/g, "");
-    expect(() => assertSeaoListFresh({ livePage: false, newest: fresh }, today)).not.toThrow();
+    expect(assertSeaoListFresh({ livePage: false, newest: fresh }, today)).toBeNull();
   });
 });

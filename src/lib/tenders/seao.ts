@@ -16,10 +16,10 @@
 import type { TenderInsert } from "./canadabuys";
 import { clean, slugify } from "./shared";
 import { SEAO_ATTRIBUTION } from "./sources";
-import { SEAO_DATASET_PAGE, savedSeaoFiles, seaoFilesFromPage, type SeaoFile } from "@/lib/contract-history/sources/seao-files";
+import { SEAO_DATASET_PAGE, resolveSeaoFileList, type SeaoFile } from "@/lib/contract-history/sources/seao-files";
 
 /**
- * The weekly file list comes from the plain dataset page (SEAO_DATASET_PAGE).
+ * Weekly links come from the Quebec dataset page or the federal catalogue.
  * robots.txt on www.donneesquebec.ca (re-checked 2026-10-16) disallows the
  * CKAN API (/recherche/api/, /api/) and query-string dataset URLs, allows the
  * dataset page and the /download/ file URLs, and asks for Crawl-delay: 10.
@@ -321,8 +321,8 @@ export function resetSeaoPacing(): void {
   lastSeaoHit = 0;
 }
 /**
- * Every request this importer makes: dataset-page or /download/ URLs only
- * (never the API, never a query string), one at a time, at least
+ * On Données Québec, only request the dataset page and /download/ URLs,
+ * with no query strings, one at a time, at least
  * SEAO_CRAWL_DELAY_S apart.
  */
 export async function seaoGet(url: string, accept: string): Promise<Response> {
@@ -332,7 +332,11 @@ export async function seaoGet(url: string, accept: string): Promise<Response> {
   const wait = lastSeaoHit + SEAO_CRAWL_DELAY_S * 1000 - Date.now();
   if (lastSeaoHit && wait > 0) await new Promise((r) => setTimeout(r, wait));
   lastSeaoHit = Date.now();
-  return fetch(url, { cache: "no-store", headers: { "User-Agent": SEAO_UA, Accept: accept } });
+  return fetch(url, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(accept === "text/html" ? 15_000 : 30_000),
+    headers: { "User-Agent": SEAO_UA, Accept: accept },
+  });
 }
 
 /** The newest weekly "hebdo" /download/ URLs, newest first, from a file list. */
@@ -344,57 +348,47 @@ export function newestWeekly(files: SeaoFile[], weeks = SEAO_WEEKS): string[] {
     .map((f) => f.url);
 }
 
-/**
- * URLs of the most recent weekly files, newest first: the /download/ links
- * on the dataset page, merged with the saved list (seao-files.ts) when the
- * page can't be read. A bot challenge is never solved or worked around.
- */
+/** URLs of the most recent weekly files, newest first. */
 export async function seaoWeeklyUrls(weeks = SEAO_WEEKS): Promise<string[]> {
   return (await seaoWeeklyFiles(weeks)).urls;
 }
 
-/** As seaoWeeklyUrls, plus whether the live page answered and the newest week's start (YYYYMMDD). */
-export async function seaoWeeklyFiles(weeks = SEAO_WEEKS): Promise<{ urls: string[]; livePage: boolean; newest: string | null }> {
-  let live: SeaoFile[] = [];
-  try {
-    const res = await seaoGet(SEAO_DATASET_PAGE, "text/html");
-    if (res.status === 200) live = seaoFilesFromPage(await res.text());
-  } catch {
-    // Unreachable page: the saved list below.
-  }
-  const names = new Set(live.map((f) => f.name));
-  const files = [...live, ...savedSeaoFiles().filter((f) => !names.has(f.name))];
-  const newest = files.filter((f) => f.kind === "hebdo").map((f) => f.from).sort().at(-1) ?? null;
-  return { urls: newestWeekly(files, weeks), livePage: live.length > 0, newest };
+export async function seaoWeeklyFiles(weeks = SEAO_WEEKS) {
+  const { files, from } = await resolveSeaoFileList(async () => {
+    const response = await seaoGet(SEAO_DATASET_PAGE, "text/html");
+    return response.status === 200 ? response.text() : "";
+  });
+  return {
+    urls: newestWeekly(files, weeks),
+    livePage: from === "page",
+    newest: files.find((file) => file.kind === "hebdo")?.from ?? null,
+  };
 }
 
-/** Saved weekly files older than this can't stand in for the live list. */
+/** The newest listed week may lag briefly while the federal catalogue refreshes. */
 export const SEAO_SAVED_MAX_AGE_DAYS = 14;
+const SEAO_CATALOGUE_GRACE_DAYS = 6;
 
-/**
- * Throws when the dataset page could not be read and the saved list is too
- * old to describe today's open tenders. Re-reading old weeks would make
- * every newer SEAO listing look "gone from the feed" and archive it, so the
- * run fails instead: nothing is refreshed or archived, and feed health
- * records the reason.
- */
-export function assertSeaoListFresh(list: { livePage: boolean; newest: string | null }, today: string): void {
-  if (list.livePage) return;
+export function assertSeaoListFresh(list: { livePage: boolean; newest: string | null }, today: string): string | null {
+  if (list.livePage) return null;
   const newest = list.newest ? `${list.newest.slice(0, 4)}-${list.newest.slice(4, 6)}-${list.newest.slice(6, 8)}` : null;
-  const cutoff = new Date(Date.parse(`${today}T00:00:00Z`) - SEAO_SAVED_MAX_AGE_DAYS * 86_400_000).toISOString().slice(0, 10);
-  if (!newest || newest < cutoff) {
-    throw new Error(`SEAO dataset page unreadable (bot challenge or outage); the saved file list ends with the week of ${newest ?? "unknown"}, so nothing was refreshed or archived`);
+  const age = newest ? (Date.parse(today) - Date.parse(newest)) / 86_400_000 : Infinity;
+  if (!Number.isFinite(age) || age < 0 || age > SEAO_SAVED_MAX_AGE_DAYS + SEAO_CATALOGUE_GRACE_DAYS) {
+    throw new Error(`SEAO catalogue unavailable or stale; newest weekly file starts ${newest ?? "on an unknown date"}, so nothing was refreshed or archived`);
   }
+  return age > SEAO_SAVED_MAX_AGE_DAYS
+    ? `SEAO catalogue is behind (newest weekly file starts ${newest}); kept listings missing from this run`
+    : null;
 }
 
 /**
  * Reads the recent weekly files one at a time (each ~17 MB), 10 s apart,
  * and keeps only tender-bearing releases, so memory stays flat.
  */
-export async function fetchSeaoReleases(today = new Date().toISOString().slice(0, 10)): Promise<OcdsRelease[]> {
+export async function fetchSeaoReleases(today = new Date().toISOString().slice(0, 10)) {
   const kept: OcdsRelease[] = [];
   const list = await seaoWeeklyFiles();
-  assertSeaoListFresh(list, today);
+  const archiveHold = assertSeaoListFresh(list, today);
   for (const url of list.urls) {
     const res = await seaoGet(url, "application/json");
     if (!res.ok) throw new Error(`SEAO weekly fetch failed: HTTP ${res.status}`);
@@ -405,5 +399,5 @@ export async function fetchSeaoReleases(today = new Date().toISOString().slice(0
       }
     }
   }
-  return latestByOcid(kept);
+  return { releases: latestByOcid(kept), archiveHold };
 }
