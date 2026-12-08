@@ -154,9 +154,10 @@ export interface MoreItem {
 const more = (key: MoreKey, href: string, icon: NavIcon): MoreItem => ({ key, href, icon });
 
 export const PLATFORM_MORE: { group: MoreGroup; items: MoreItem[] }[] = [
-  { group: "market", items: [more("buyers", "/buyers", "bldg"), more("projects", "/major-projects", "chart")] },
+  // The feed is real data since Dec 8, 2026 (lib/platform/live-feed), so it sits with the market, not the previews.
+  { group: "market", items: [more("feed", "/platform/feed", "chat"), more("buyers", "/buyers", "bldg"), more("projects", "/major-projects", "chart")] },
   { group: "business", items: [more("passport", "/platform/passport", "doc"), more("shouldBid", "/platform/should-bid", "compass"), more("advertise", "/advertise", "cup")] },
-  { group: "soon", items: [more("feed", "/platform/feed", "chat"), more("automations", "/platform/automations", "grid"), more("ads", "/platform/ads", "chart")] },
+  { group: "soon", items: [more("automations", "/platform/automations", "grid"), more("ads", "/platform/ads", "chart")] },
 ];
 
 /** Pages that need an account. A signed-out visitor sees them locked, and the link goes to sign-up. */

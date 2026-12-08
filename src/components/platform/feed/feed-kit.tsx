@@ -116,33 +116,6 @@ export function Acts({ t }: { t: FeedT }) {
   );
 }
 
-/** One project post card. `to` makes the photo a link (to the post, or the sponsor's page). */
-export function Post({ t, name, meta, photo, body, avatar, cta }: { t: FeedT; name: string; meta: string; photo: Photo; body: string; avatar: ReactNode; cta?: { href: string; label: string } }) {
-  return (
-    <article className="fd-pc">
-      <div className="fd-r" style={{ padding: "12px 16px" }}>
-        {avatar}
-        <span className="fd-g"><strong>{name}</strong><br /><span className="fd-mu">{meta}</span></span>
-        <Ic name="dots" />
-      </div>
-      <Link href="/platform/feed/post" style={{ display: "block" }}>
-        <Image src={photo.src} alt={photo.alt} width={1200} height={800} className="fd-pimg wide" />
-      </Link>
-      {cta && (
-        <Link href={cta.href} className="fd-r" style={{ justifyContent: "space-between", padding: "12px 16px", background: "var(--pf-mint)", color: "var(--pf-card)", fontWeight: 700, textDecoration: "none" }}>
-          {cta.label}<span aria-hidden>›</span>
-        </Link>
-      )}
-      <Acts t={t} />
-      <div style={{ padding: "6px 16px 14px" }}>
-        <strong>{t.home.likes}</strong>
-        <br />
-        <strong>{name}</strong> {body}
-      </div>
-    </article>
-  );
-}
-
 export function Grid3({ photos, href }: { photos: Photo[]; href?: string }) {
   return (
     <div className="fd-g3">
