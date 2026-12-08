@@ -18,6 +18,10 @@ import { regionName, tradeName } from "@/i18n/terms";
  * the builder. No sample company, no stock photo standing in for a job, and no
  * like or follow count (there are none to show). The sponsor is the site's
  * real, labelled sponsor slot.
+ *
+ * Every link here is prefetch={false}: the feed shows dozens of links at once,
+ * and prefetching them all tripped the server's per-visitor request limit
+ * (12 nginx 429s on one signed-out page load, Dec 8, 2026).
  */
 type LiveT = ReturnType<typeof getDictionary>["platformLive"];
 
@@ -82,13 +86,13 @@ function TenderPost({ t, r, save }: { t: LiveT; r: RfpListItem; save?: ReactNode
           <span className="lf-meta">{meta(placeOf(r, lang), posted && fmt(t.tender.posted, { ago: posted }))}</span>
         </span>
       </div>
-      <Link href={`/rfps/${r.slug}`} className="lf-title">{r.title}</Link>
+      <Link prefetch={false} href={`/rfps/${r.slug}`} className="lf-title">{r.title}</Link>
       <div className="pf-wrap" style={{ gap: 6 }}>
         <DeadlineTag t={t} r={r} />
         {trade && <span className="pf-tag">{trade}</span>}
       </div>
       <div className="lf-acts">
-        <Link href={`/rfps/${r.slug}`} className="pf-btn mint sm">{t.tender.open}</Link>
+        <Link prefetch={false} href={`/rfps/${r.slug}`} className="pf-btn mint sm">{t.tender.open}</Link>
         {save}
       </div>
     </article>
@@ -107,12 +111,22 @@ function AwardCard({ t, a }: { t: LiveT; a: AwardPost }) {
           <span className="lf-meta">{meta(a.region && regionName(a.region, lang), trade, a.date && fmt(t.award.awarded, { date: formatDate(a.date, lang) }))}</span>
         </span>
       </div>
-      <strong className="lf-big">{a.amount ? compactDollars(a.amount, lang) : t.award.noValue}</strong>
-      <span className="lf-who">{slot(t.award.line, "winner", <Link href={`/contract-winners/${a.winnerSlug}`}>{a.winner}</Link>)}</span>
-      <Link href={`/rfps/${a.slug}`} className="lf-title sm">{a.title}</Link>
+      {a.amount ? (
+        <>
+          <strong className="lf-big">{compactDollars(a.amount, lang)}</strong>
+          <span className="lf-who">{slot(t.award.line, "winner", <Link prefetch={false} href={`/contract-winners/${a.winnerSlug}`}>{a.winner}</Link>)}</span>
+        </>
+      ) : (
+        // No published value: the winner is the headline, not the missing number.
+        <>
+          <Link prefetch={false} href={`/contract-winners/${a.winnerSlug}`} className="lf-big lf-name">{a.winner}</Link>
+          <span className="lf-who">{t.award.wonNoValue}</span>
+        </>
+      )}
+      <Link prefetch={false} href={`/rfps/${a.slug}`} className="lf-title sm">{a.title}</Link>
       <div className="lf-acts">
-        <Link href={`/rfps/${a.slug}`} className="pf-btn sm">{t.award.seeNotice}</Link>
-        <Link href={`/contract-winners/${a.winnerSlug}`} className="pf-btn out sm">{t.award.seeWins}</Link>
+        <Link prefetch={false} href={`/rfps/${a.slug}`} className="pf-btn sm">{t.award.seeNotice}</Link>
+        <Link prefetch={false} href={`/contract-winners/${a.winnerSlug}`} className="pf-btn out sm">{t.award.seeWins}</Link>
       </div>
     </article>
   );
@@ -134,7 +148,7 @@ function PermitCard({ t, p }: { t: LiveT; p: PermitPost }) {
       <span className="lf-who">{slot(t.permit.line, "contractor", <strong>{p.contractor}</strong>)}</span>
       <span className="lf-meta">{p.work ? fmt(t.permit.work, { work: p.work, city: p.city }) : fmt(t.permit.city, { city: p.city })}</span>
       <div className="lf-acts">
-        <Link href={`/building-permits/${p.citySlug}`} className="pf-btn out sm">{fmt(t.permit.seeCity, { city: p.city })}</Link>
+        <Link prefetch={false} href={`/building-permits/${p.citySlug}`} className="pf-btn out sm">{fmt(t.permit.seeCity, { city: p.city })}</Link>
       </div>
     </article>
   );
@@ -172,13 +186,13 @@ export function LiveFeed({ countryName, show, items, rings, closing, stats, spon
         {(closing.length > 0 || rings.length > 0) && (
           <nav className="lf-rings" aria-label={t.trades}>
             {closing.length > 0 && (
-              <Link href={showHref("closing")} className="lf-ring">
+              <Link prefetch={false} href={showHref("closing")} className="lf-ring">
                 <span className="lf-dot hot"><b>{formatNumber(closing.length, lang)}</b></span>
                 <span>{t.closingRing}</span>
               </Link>
             )}
             {rings.map((r, i) => (
-              <Link key={r.slug} href={`/rfps?category=${encodeURIComponent(r.slug)}`} className="lf-ring">
+              <Link prefetch={false} key={r.slug} href={`/rfps?category=${encodeURIComponent(r.slug)}`} className="lf-ring">
                 <span className="lf-dot" style={{ background: RING_TINTS[i % RING_TINTS.length] }}><b>{formatNumber(r.n, lang)}</b></span>
                 <span>{tradeName(r.name, lang)}</span>
               </Link>
@@ -188,7 +202,7 @@ export function LiveFeed({ countryName, show, items, rings, closing, stats, spon
 
         <nav className="lf-chips" aria-label={t.show.label}>
           {SHOWS.map((s) => (
-            <Link key={s} href={showHref(s)} className={`lf-chip${s === show ? " on" : ""}`} aria-current={s === show ? "page" : undefined}>{t.show[s]}</Link>
+            <Link prefetch={false} key={s} href={showHref(s)} className={`lf-chip${s === show ? " on" : ""}`} aria-current={s === show ? "page" : undefined}>{t.show[s]}</Link>
           ))}
         </nav>
 
@@ -207,8 +221,8 @@ export function LiveFeed({ countryName, show, items, rings, closing, stats, spon
             <strong className="pf-h" style={{ fontSize: 20 }}>{t.end.t}</strong>
             <span className="lf-meta">{t.end.d}</span>
             <div className="lf-acts">
-              <Link href="/rfps" className="pf-btn sm">{t.end.board}</Link>
-              {!signedIn && <Link href={SIGN_UP} className="pf-btn out sm">{t.end.join}</Link>}
+              <Link prefetch={false} href="/rfps" className="pf-btn sm">{t.end.board}</Link>
+              {!signedIn && <Link prefetch={false} href={SIGN_UP} className="pf-btn out sm">{t.end.join}</Link>}
             </div>
           </div>
         )}
@@ -226,13 +240,13 @@ export function LiveFeed({ countryName, show, items, rings, closing, stats, spon
           <span className="lf-eyebrow"><Glyph name="clock" size={14} /> {t.rail.closing}</span>
           {closing.length === 0 && <span className="lf-meta">{t.rail.none}</span>}
           {closing.slice(0, 3).map((r) => (
-            <Link key={r.slug} href={`/rfps/${r.slug}`} className="lf-railrow">
+            <Link prefetch={false} key={r.slug} href={`/rfps/${r.slug}`} className="lf-railrow">
               <strong>{r.title}</strong>
               <span className="lf-meta">{meta(placeOf(r, lang), r.categories[0] && tradeName(r.categories[0], lang))}</span>
               <DeadlineTag t={t} r={r} />
             </Link>
           ))}
-          {closing.length > 3 && <Link href={showHref("closing")} className="pf-btn mint sm" style={{ alignSelf: "flex-start" }}>{t.rail.seeClosing}</Link>}
+          {closing.length > 3 && <Link prefetch={false} href={showHref("closing")} className="pf-btn mint sm" style={{ alignSelf: "flex-start" }}>{t.rail.seeClosing}</Link>}
         </div>
         {stats.length > 0 && (
           <div className="lf-railbox">

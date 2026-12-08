@@ -25,7 +25,7 @@ const en = {
   award: {
     tag: "Contract won",
     line: "{winner} won this contract",
-    noValue: "Value not disclosed",
+    wonNoValue: "Won this contract. Value not disclosed.",
     awarded: "Awarded {date}",
     seeNotice: "See the contract",
     seeWins: "All their wins",
@@ -65,7 +65,7 @@ const fr: typeof en = {
   award: {
     tag: "Contrat octroyé",
     line: "{winner} a remporté ce contrat",
-    noValue: "Valeur non divulguée",
+    wonNoValue: "A remporté ce contrat. Valeur non divulguée.",
     awarded: "Octroyé le {date}",
     seeNotice: "Voir le contrat",
     seeWins: "Tous ses contrats",
@@ -105,7 +105,7 @@ const es: typeof en = {
   award: {
     tag: "Contrato ganado",
     line: "{winner} ganó este contrato",
-    noValue: "Valor no divulgado",
+    wonNoValue: "Ganó este contrato. Valor no divulgado.",
     awarded: "Adjudicado el {date}",
     seeNotice: "Ver el contrato",
     seeWins: "Todos sus contratos",
