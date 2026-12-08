@@ -4,6 +4,8 @@ import { ReferBanner } from "@/components/public/refer-banner";
 import { EmailCapture } from "@/components/public/email-capture";
 import { DigestBand } from "@/components/v3-pages/digest";
 import { AdSlot } from "@/components/ads/ad-slot";
+import { SponsorSlot } from "@/components/sponsors/sponsor-slot";
+import { rotationSeed } from "@/lib/sponsors/model";
 import { listContext } from "@/lib/ads/context";
 import { PriceLine } from "@/components/v3-pages/price";
 import { SubmitSelect } from "@/components/v3-pages/submit-select";
@@ -615,6 +617,19 @@ export default async function RfpsPage({
                   </div>
                 </div>
               </div>
+            )}
+            {/* One labelled sponsor card under the list (never above it); it changes every hour. Not shown to Trade Pro members. */}
+            {!access && (
+              <SponsorSlot
+                className="v3-tw mt-8 max-w-md"
+                ctx={{
+                  placement: "rfp_board",
+                  market: country === "us" || (country === "all" && market === "US") ? "US" : "CA",
+                  province: region ? (region.province ?? region.name) : null,
+                  categories: category ? [category.slug] : [],
+                  seed: rotationSeed(`board|${category?.slug ?? ""}|${region?.slug ?? ""}`),
+                }}
+              />
             )}
           </div>
         </div>

@@ -11,6 +11,7 @@ import { listWinners, type Winner } from "@/lib/data/winners";
 import type { RfpListItem, VendorListItem } from "@/lib/data/types";
 import { PHOTOS } from "@/lib/photos";
 import { VisitorHome } from "@/components/platform/visitor-home";
+import { HomeSponsor } from "@/components/sponsors/home-sponsor";
 import { visitorStats } from "@/lib/platform/visitor-stats";
 import { awardsOnRecord } from "@/lib/data/site-counters";
 import { listAllRfpsCached } from "@/lib/data/trade-city";
@@ -60,7 +61,7 @@ export default async function PlatformHomePage({ params, searchParams }: { param
       loadPermitCityStats().then((cities) => cities.filter((c) => c.country === country).reduce((a, c) => a + c.count, 0)).catch(() => 0),
     ]);
     const stats = visitorStats({ open, awardsValue, permits });
-    return <VisitorHome countryName={t.country[country]} open={frenchLast(open, lang)} stats={stats} regions={regions.map((r) => ({ slug: r.slug, label: regionName(r.name, lang) }))} />;
+    return <VisitorHome countryName={t.country[country]} open={frenchLast(open, lang)} stats={stats} regions={regions.map((r) => ({ slug: r.slug, label: regionName(r.name, lang) }))} sponsor={<HomeSponsor market={country} />} />;
   }
 
   // A member's side comes from their account, so the role question never opens on its own.

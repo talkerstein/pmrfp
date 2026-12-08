@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "@/i18n/link";
 import type { RfpListItem } from "@/lib/data/types";
@@ -23,7 +24,7 @@ const PREVIEW = 3;
  */
 const FORM_ROLES = ["trade", "property_manager", "real_estate_agent", "supplier", "general_contractor"] as const;
 
-export function VisitorHome({ countryName, open, stats, regions }: { countryName: string; open: RfpListItem[]; stats: VisitorStat[]; regions: { slug: string; label: string }[] }) {
+export function VisitorHome({ countryName, open, stats, regions, sponsor }: { countryName: string; open: RfpListItem[]; stats: VisitorStat[]; regions: { slug: string; label: string }[]; /** One labelled sponsor tile after the doors (components/sponsors/home-sponsor). */ sponsor?: ReactNode }) {
   const t = getT("platformGate").home;
   const f = t.form;
   const lang = getLang();
@@ -112,6 +113,7 @@ export function VisitorHome({ countryName, open, stats, regions }: { countryName
               <span className="pf-btn sm" style={{ alignSelf: "flex-start" }}>{d.cta}</span>
             </a>
           ))}
+          {sponsor}
         </div>
       </section>
 
