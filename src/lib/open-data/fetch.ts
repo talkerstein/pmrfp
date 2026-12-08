@@ -18,6 +18,14 @@ export interface OpenDataFetchOpts {
   /** Minimum gap between two requests to the same host. */
   delayMs?: number;
   timeoutMs?: number;
+  /**
+   * Retries after a server error (HTTP 5xx) only; default none. Chicago's portal answered 500/503
+   * to about one request in three on Dec 7, 2026 and the same request worked seconds later.
+   * Each attempt counts against the run's RequestBudget and keeps the per-host gap.
+   */
+  retries?: number;
+  /** Pause before a retry (default 5 s). */
+  retryDelayMs?: number;
 }
 
 /** Counts requests per run; throws past `max` (a runaway pagination loop). */
@@ -30,6 +38,18 @@ export class RequestBudget {
 }
 
 async function politeGet(url: string, budget: RequestBudget, accept: string, opts: OpenDataFetchOpts): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await politeGetOnce(url, budget, accept, opts);
+    } catch (err) {
+      const serverError = err instanceof Error && / HTTP 5\d\d$/.test(err.message);
+      if (!serverError || attempt >= (opts.retries ?? 0)) throw err;
+      await wait(opts.retryDelayMs ?? 5_000);
+    }
+  }
+}
+
+async function politeGetOnce(url: string, budget: RequestBudget, accept: string, opts: OpenDataFetchOpts): Promise<Response> {
   budget.take();
   const host = new URL(url).hostname;
   const gap = opts.delayMs ?? 1100;

@@ -11,6 +11,8 @@ import {
 } from "@/lib/open-data/socrata-permits";
 import { foldPermits } from "@/lib/open-data/permits";
 import { isUsState } from "@/lib/geo";
+import { CHICAGO_PERMITS_CREDIT } from "@/lib/open-data/attribution";
+import { creditFor } from "@/lib/data-credits";
 
 const TODAY = "2026-12-07";
 
@@ -46,10 +48,25 @@ describe("US permit cities on the Socrata connector", () => {
     expect(c.attribution).toMatch(/City of Austin/);
   });
 
-  it("Chicago stays off until the City's terms of use are read (its terms page refuses automated readers)", () => {
+  it("Chicago is on: the City's Data Terms of Use were read in a browser on Dec 7, 2026 (reuse allowed)", () => {
     const c = socrataCity("chicago")!;
-    expect(c).toMatchObject({ city: "Chicago", province: "Illinois", enabled: false, licenceChecked: false, source: "permits-lead-chicago" });
+    expect(c).toMatchObject({ city: "Chicago", province: "Illinois", enabled: true, licenceChecked: true, source: "permits-lead-chicago" });
     expect(c.resourceUrl).toBe("https://data.cityofchicago.org/resource/ydr8-5enu.json");
+    expect(c.licence).toMatch(/Data Terms of Use/);
+  });
+
+  it("Chicago's credit carries the disclaimer its terms require, word for word, in every language", () => {
+    const required =
+      "This site provides applications using data that has been modified for use from its original source, www.cityofchicago.org, " +
+      "the official website of the City of Chicago. The City of Chicago makes no claims as to the content, accuracy, timeliness, or " +
+      "completeness of any of the data provided at this site. The data provided at this site is subject to change at any time. " +
+      "It is understood that the data provided at this site is being used at one\u2019s own risk.";
+    expect(socrataCity("chicago")!.attribution).toBe(CHICAGO_PERMITS_CREDIT);
+    expect(CHICAGO_PERMITS_CREDIT).toContain(required);
+    const credit = creditFor(CHICAGO_PERMITS_CREDIT)!;
+    expect(credit.fr).toContain(required);
+    expect(credit.es).toContain(required);
+    expect(credit.fr).not.toBe(credit.en);
   });
 
   it("no city runs before its licence is checked", () => {
@@ -112,6 +129,8 @@ describe("estimates match the live dry runs (a run keeping over twice its estima
     // Austin 1,611 permits, 790 projects kept after grouping by master permit ($6.3B).
     ["seattle", 808],
     ["austin", 790],
+    // Chicago reads the last 35 days: 1,823 permits on the server, 1,768 kept ($722M), 3 requests, 32 s.
+    ["chicago", 1_768],
   ] as const)("%s", (key, kept) => {
     const c = socrataCity(key)!;
     expect(c.estimatedRows).toBeGreaterThanOrEqual(kept);
@@ -122,12 +141,14 @@ describe("estimates match the live dry runs (a run keeping over twice its estima
 describe("Chicago: the contractor is one of up to 15 numbered contacts", () => {
   const c = socrataCity("chicago")!;
 
-  it("filters on the server to permits with a contractor contact that is not the owner", () => {
-    const where = socrataWhere(c, TODAY, 5000);
-    expect(where).toMatch(/^reported_cost >= 5000 AND issue_date >= '2024-12-07T00:00:00' AND \(/);
-    expect(where).toContain("(contact_1_type like '%CONTRACTOR%' AND contact_1_type not like 'OWNER%')");
-    expect(where).toContain("(contact_15_type like '%CONTRACTOR%' AND contact_15_type not like 'OWNER%')");
-    expect(where).not.toContain("contact_16_");
+  it("asks the City's slow server for the last 35 days only, with no contact filter (993 of 1,000 permits have a contractor)", () => {
+    // Dec 7, 2026: a 15-contact LIKE filter got HTTP 503; a two-year read is ~40 pages at 5-24 s each.
+    // The weekly upsert keeps earlier leads, so Chicago fills up week by week.
+    expect(c.recentDays).toBe(35);
+    expect(socrataWhere(c, TODAY, 5000)).toBe("reported_cost >= 5000 AND issue_date >= '2026-11-02T00:00:00'");
+    const seattle = socrataCity("seattle")!;
+    expect(seattle.recentDays).toBeUndefined();
+    expect(socrataWhere(seattle, TODAY, 5000)).toBe("estprojectcost >= 5000 AND issueddate >= '2024-12-07T00:00:00' AND contractorcompanyname IS NOT NULL");
   });
 
   it("asks for each contact's type and name only, never its city, state or zip", () => {

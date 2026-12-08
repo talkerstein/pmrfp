@@ -10,9 +10,10 @@
  * shown; test/unit/data-credits.test.ts fails if any registered source's
  * credit is missing here or lacks a French or Spanish version.
  *
- * Pure: its one import (the city-flow config) is pure data, so it's safe anywhere.
+ * Pure: its imports (the city-flow config, the open-data credit strings) are pure data, so it's safe anywhere.
  */
 import { cityCredits } from "@/lib/tenders/city-sources";
+import { CHICAGO_DISCLAIMER } from "@/lib/open-data/attribution";
 
 export type CreditLang = "en" | "fr" | "es";
 export interface Credit {
@@ -323,6 +324,13 @@ export const CREDITS: readonly Credit[] = [
     en: "Source: Washington State Office of Minority and Women's Business Enterprises (OMWBE), bid board — listing as posted; OMWBE does not verify outside bid information.",
     fr: "Source : Office of Minority and Women's Business Enterprises (OMWBE) de l'État de Washington, tableau des appels d'offres — annonce telle que publiée; l'OMWBE ne vérifie pas les appels d'offres de tiers.",
     es: "Fuente: Office of Minority and Women's Business Enterprises (OMWBE) del estado de Washington, tablero de licitaciones — anuncio tal como se publicó; OMWBE no verifica las licitaciones de terceros.",
+  },
+  // ---- Chicago building permits (2026-12-07). The City's terms require its disclaimer word for word,
+  // so French and Spanish keep it in English after the translated source line.
+  {
+    en: `Source: City of Chicago Data Portal (data.cityofchicago.org), Building Permits. ${CHICAGO_DISCLAIMER}`,
+    fr: `Source : portail de données de la Ville de Chicago (data.cityofchicago.org), permis de construire. Avis de la Ville (en anglais) : ${CHICAGO_DISCLAIMER}`,
+    es: `Fuente: portal de datos de la Ciudad de Chicago (data.cityofchicago.org), permisos de construcción. Aviso de la Ciudad (en inglés): ${CHICAGO_DISCLAIMER}`,
   },
   // ---- US building permits (2026-12-07), Socrata portals. Public domain: no licence statement required, credit given anyway.
   {

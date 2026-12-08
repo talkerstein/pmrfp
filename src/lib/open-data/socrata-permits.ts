@@ -58,6 +58,13 @@ export interface SocrataCity {
   groupBy?: string;
   /** The value column is text on this dataset: compare it as a number. */
   valueIsText?: boolean;
+  /**
+   * Read only permits issued in the last N days (a slow server). The weekly write upserts and only
+   * prunes leads past the 24-month window, so earlier leads stay and the city fills up week by week.
+   */
+  recentDays?: number;
+  /** Retries after a server error (HTTP 5xx) for a flaky portal; default none. */
+  retries?: number;
   /** Gap between requests to this portal (its robots.txt crawl delay), ms. */
   delayMs?: number;
   /** Request cap for a big city (default SOCRATA_MAX_REQUESTS, never above SOCRATA_REQUEST_CEILING). */
@@ -145,11 +152,13 @@ export const SOCRATA_CITIES: SocrataCity[] = [
   {
     // Building Permits (ydr8-5enu), updated daily. The contractor is one of up
     // to 15 numbered contacts; contact_N_city/state/zipcode are never asked for.
-    // Measured Dec 7, 2026: 15,632 permits of $5K+ since 2024-12-07 have a
-    // contact typed CONTRACTOR-* (more with "ELECTRICAL CONTRACTOR"-style types).
-    // OFF: the dataset's licence is "See Terms of Use" and the City's terms page
-    // (chicago.gov .../data_disclaimer.html) refused automated readers (HTTP 403).
-    // Read the terms in a browser, then set licenceChecked and enabled.
+    // Measured Dec 7, 2026: 39,908 permits of $5K+ since 2024-12-07; 993 of the
+    // first 1,000 name a contractor contact that is not the owner.
+    // Licence "See Terms of Use": the City's Data Terms of Use, read in a browser Dec 7,
+    // 2026 (it refuses automated readers). Reuse allowed with the City's disclaimer shown
+    // (part of the credit); Rishon, Dec 7: "If chicago allows reuse, turn it on."
+    // The server is slow (5-24 s a page; a count takes ~20 s), so a run reads the last
+    // 35 days (~2 pages) and the city fills up week by week.
     key: "chicago",
     source: "permits-lead-chicago",
     city: "Chicago",
@@ -161,11 +170,15 @@ export const SOCRATA_CITIES: SocrataCity[] = [
     delayMs: 1_000,
     maxRequests: 40,
     attribution: CHICAGO_PERMITS_CREDIT,
-    licence: "City of Chicago Data Portal terms of use (not yet read)",
-    licenceChecked: false,
+    licence: "City of Chicago Data Terms of Use (chicago.gov/city/en/narr/foia/data_disclaimer.html): reuse allowed, disclaimer shown, City may require us to stop",
+    licenceChecked: true,
+    recentDays: 35,
+    // 500/503 on about one request in three on Dec 7; the same request worked seconds later.
+    retries: 2,
     datasetUrl: "https://data.cityofchicago.org/d/ydr8-5enu",
-    estimatedRows: 25_000,
-    enabled: false,
+    // Dry run Dec 7, 2026 (last 35 days): 1,823 permits, 1,768 kept ($722M), 3 requests, 32 s.
+    estimatedRows: 2_200,
+    enabled: true,
   },
 ];
 
@@ -201,16 +214,24 @@ function pickContact(c: SocrataCity, r: Row): { name: unknown; type: string } | 
 
 export const socrataCity = (key: string): SocrataCity | undefined => SOCRATA_CITIES.find((c) => c.key === key);
 
-/** value >= min AND issued on/after the window start (floating timestamps compare as ISO text) AND a contractor. */
+/** The first issue date a run asks for: the 24-month window, or the last `recentDays` for a slow server. */
+function windowStart(c: SocrataCity, today: string): string {
+  const full = permitWindowStart(today);
+  if (!c.recentDays) return full;
+  const recent = new Date(Date.parse(`${today}T00:00:00Z`) - c.recentDays * 86_400_000).toISOString().slice(0, 10);
+  return recent > full ? recent : full;
+}
+
+/**
+ * value >= min AND issued on/after the window start (floating timestamps compare as ISO text) AND a
+ * contractor. A numbered-contacts city is not filtered on its contacts on the server (Chicago:
+ * a 15-column LIKE filter got HTTP 503, and 993 of 1,000 permits have one anyway); pickContact
+ * picks the contractor from the row and the shared filter drops rows without one.
+ */
 export function socrataWhere(c: SocrataCity, today: string, minValue: number): string {
   const value = c.valueIsText ? `${c.fields.value}::number` : c.fields.value;
-  const contractor = c.contacts
-    ? `(${slots(c.contacts.slots).map((n) => {
-        const t = slotField(c.contacts!.type, n);
-        return `(${t} like '%CONTRACTOR%' AND ${t} not like 'OWNER%')`;
-      }).join(" OR ")})`
-    : `${c.fields.contractor} IS NOT NULL`;
-  return `${value} >= ${minValue} AND ${c.fields.issued} >= '${permitWindowStart(today)}T00:00:00' AND ${contractor}`;
+  const base = `${value} >= ${minValue} AND ${c.fields.issued} >= '${windowStart(c, today)}T00:00:00'`;
+  return c.contacts ? base : `${base} AND ${c.fields.contractor} IS NOT NULL`;
 }
 
 const select = (c: SocrataCity) =>
@@ -295,10 +316,10 @@ export async function collectSocrataCity(
   const minValue = o.minValue ?? PERMIT_MIN_VALUE_CAD;
   const delayMs = o.delayMs ?? c.delayMs;
   const budget = new RequestBudget(Math.min(c.maxRequests ?? SOCRATA_MAX_REQUESTS, SOCRATA_REQUEST_CEILING));
-  const count = await openDataJson<{ n?: string | number }[]>(socrataCountUrl(c, today, minValue), budget, { delayMs });
+  const count = await openDataJson<{ n?: string | number }[]>(socrataCountUrl(c, today, minValue), budget, { delayMs, retries: c.retries });
   const raws: RawPermit[] = [];
   for (let offset = 0; ; offset += SOCRATA_PAGE) {
-    const rows = await openDataJson<Row[]>(socrataPageUrl(c, today, minValue, offset), budget, { delayMs });
+    const rows = await openDataJson<Row[]>(socrataPageUrl(c, today, minValue, offset), budget, { delayMs, retries: c.retries });
     if (!Array.isArray(rows)) throw new Error(`${c.key}: unexpected response`);
     raws.push(...socrataRawPermits(c, rows));
     if (rows.length < SOCRATA_PAGE) break;

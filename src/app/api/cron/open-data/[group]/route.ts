@@ -7,7 +7,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { isServiceConfigured } from "@/lib/supabase/config";
 import { jobsFor, runJobs } from "@/lib/open-data/run";
 
-// Weekly: 6 cities x a few requests each, plus Calgary (~27 requests at one a
+// Weekly: 6 cities x a few requests each, Chicago (3 requests, ~30 s: the last 35 days), plus Calgary (~27 requests at one a
 // second and ~22,000 rows to write) and Regina (3 files, 10 s apart). Monthly: 4 small requests.
 export const maxDuration = 300;
 
