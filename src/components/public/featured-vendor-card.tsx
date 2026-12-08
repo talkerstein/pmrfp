@@ -1,6 +1,7 @@
 import Link from "@/i18n/link";
 import Image from "next/image";
 import { publicImageSource } from "@/lib/d1/public-asset-preview";
+import { loadsDirect } from "@/lib/images/direct";
 import { BadgeCheck } from "lucide-react";
 import type { VendorListItem } from "@/lib/data/types";
 import { getLang, getT } from "@/i18n/server";
@@ -48,7 +49,7 @@ export function FeaturedVendorCard({ vendor }: { vendor: VendorListItem }) {
               fill
               sizes="46px"
               className="object-contain p-1"
-              unoptimized={logo.unoptimized || logo.src.endsWith(".svg")}
+              unoptimized={logo.unoptimized || loadsDirect(logo.src)}
             />
           </span>
         ) : (

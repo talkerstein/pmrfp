@@ -8,6 +8,7 @@ import { SaveTradeButton } from "@/components/trusted/save-trade-button";
 import { ProjectDeck } from "@/components/home-v3/project-deck";
 import { AddProjectTile } from "@/components/projects/add-project-tile";
 import { monogram } from "@/components/home-v3/directory-list";
+import { LogoOrInitials } from "@/components/public/logo-or-initials";
 import { LevelBadge } from "@/components/karma/level-badge";
 import { getRecommendedBy } from "@/lib/trusted/data";
 import { JsonLd, breadcrumbSchema, localBusinessSchema } from "@/lib/seo/jsonld";
@@ -196,7 +197,7 @@ export default async function VendorProfilePage({ params }: { params: Promise<{ 
 
             <div className="v3-cp-head fadeup">
               <div className="v3-cp-logo">
-                {logo ? <Image src={logo.src} alt={v.name} fill sizes="148px" unoptimized={logo.unoptimized || logo.src.endsWith(".svg")} /> : monogram(v.name)}
+                <LogoOrInitials src={logo?.src} alt={v.name} sizes="148px" fallback={monogram(v.name)} />
               </div>
               <div style={{ minWidth: 0 }}>
                 {badges.length > 0 && (

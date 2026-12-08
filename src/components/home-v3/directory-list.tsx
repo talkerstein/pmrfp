@@ -3,6 +3,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { localizePath, type Locale } from "@/i18n/config";
 import { formatNumber } from "@/i18n/format";
+import { LogoOrInitials } from "@/components/public/logo-or-initials";
 import type { Messages } from "@/i18n/dictionaries";
 import { regionName, tradeName } from "@/i18n/terms";
 import type { VendorListItem } from "@/lib/data/types";
@@ -133,7 +134,7 @@ function Card({ c, i, cta }: { c: DLCard; i: number; cta: string }) {
     <a className="v3-dl-card lift" href={c.href}>
       <span className="top">
         <span className="mono" style={{ background: p[0], color: p[1] }}>
-          {c.logo ? <Image src={c.logo} alt="" fill sizes="56px" unoptimized={c.logo.endsWith(".svg")} /> : monogram(c.name)}
+          <LogoOrInitials src={c.logo} sizes="56px" fallback={monogram(c.name)} />
         </span>
         {(c.badge || c.metaN) && (
           <span className="side">
