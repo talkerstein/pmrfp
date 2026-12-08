@@ -76,3 +76,34 @@ export async function provisionVpsGoogleProfile(auth: D1Binding, app: D1Binding,
   if (writes.length !== 4 || writes.some(write => !write.success)) throw new D1ApiError(503, "google_profile_unavailable");
   return email;
 }
+
+/** Called after Google has proved control of this exact Gmail or Workspace address. */
+export async function findOrLinkGoogleAccount(auth: D1Binding, email: string, subject: string) {
+  const account = "google:" + subject;
+  const eligible = `u.email=? AND
+    (u.banned=0 OR (u.banned=1 AND julianday(u.banExpires)<=julianday('now')))`;
+  const linked = `SELECT u.id FROM account a JOIN user u ON u.id=a.userId
+    WHERE a.id=? AND a.accountId=? AND a.providerId='google' AND ${eligible} AND ${nativeAuthAuthority}`;
+  const newlyVerified = `${linked} AND u.emailVerified=0`;
+  const stamp = new Date().toISOString();
+
+  // The link, verification and credential cleanup commit in one transaction.
+  // A password set before the mailbox owner proved control must stay unusable.
+  const results = await auth.batch<{ email: string }>([
+    auth.prepare(`INSERT INTO account(id,accountId,providerId,userId,createdAt,updatedAt)
+      SELECT ?,?,'google',u.id,?,? FROM user u WHERE ${eligible} AND ${nativeAuthAuthority}
+        AND NOT EXISTS (SELECT 1 FROM account a WHERE a.providerId='google' AND a.userId=u.id)
+      ON CONFLICT(id) DO NOTHING`).bind(account, subject, stamp, stamp, email),
+    auth.prepare(`UPDATE account SET password=NULL,updatedAt=? WHERE providerId='credential' AND password IS NOT NULL
+      AND userId=(${newlyVerified})`).bind(stamp, account, subject, email),
+    auth.prepare(`DELETE FROM session WHERE userId=(${newlyVerified})`).bind(account, subject, email),
+    auth.prepare(`UPDATE user SET emailVerified=1,updatedAt=? WHERE id=(${newlyVerified})`)
+      .bind(stamp, account, subject, email),
+    auth.prepare(`SELECT email FROM user WHERE id=(${linked}) AND emailVerified=1`)
+      .bind(account, subject, email),
+  ]);
+  if (results.length !== 5 || results.some((result) => !result.success)) {
+    throw new D1ApiError(503, "google_account_link_unavailable");
+  }
+  return results[4].results[0]?.email ?? null;
+}
