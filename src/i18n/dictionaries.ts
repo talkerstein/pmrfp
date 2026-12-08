@@ -84,6 +84,7 @@ import platformAudience from "./messages/platformAudience";
 import platformMoney from "./messages/platformMoney";
 import platformBets from "./messages/platformBets";
 import platformFeed from "./messages/platformFeed";
+import platformLive from "./messages/platformLive";
 import platformAuto from "./messages/platformAuto";
 import platformAds from "./messages/platformAds";
 import platformGate from "./messages/platformGate";
@@ -168,6 +169,7 @@ const NAMESPACES = {
   platformMoney,
   platformBets,
   platformFeed,
+  platformLive,
   platformAuto,
   platformAds,
   platformGate,
