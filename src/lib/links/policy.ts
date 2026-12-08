@@ -1,23 +1,24 @@
 /**
  * "Earn the link": PMRFP's link to a member's own website is a normal,
- * followed link only once the member has given PMRFP something real back.
+ * followed link for a paying member or a listing PMRFP vouches for.
  * Everyone else's website link is rel="nofollow ugc". Pure and unit-tested
  * (test/unit/link-policy.test.ts); every page that prints a member's website
  * goes through websiteLink() so the rule lives in one place.
  *
- * A member's link is earned when ALL of these hold:
+ * A member's link is followed when ALL of these hold:
  *   1. the listing is approved, not suspended and not held by the spam check;
  *   2. it has been live at least LINK_MIN_AGE_DAYS since approval;
- *   3. it has given PMRFP something back: an active paid plan (Trade Pro,
- *      Featured, lifetime / Founding 500; past-due and trials do not count),
- *      or our badge is detected on the member's own website
- *      (lib/badge/install: the badge loaded from that domain on 2+ days).
+ *   3. it has an active paid plan (Trade Pro, Featured, lifetime / Founding
+ *      500; past-due and trials do not count).
  * An admin can also mark a listing trusted (organizations.link_trusted:
- * house and sister companies). Trusted skips the age and "gave back" tests
+ * house, sister and partner companies). Trusted skips the age and plan tests
  * but never overrides a suspended, rejected or unapproved listing.
  *
- * No copy anywhere promises rankings: this is a value exchange, not a deal
- * for search results.
+ * Our badge on the member's own website no longer counts (since 2026-12-07):
+ * a followed link in return for a link to PMRFP is a link swap. The daily
+ * sync still records it (organizations.link_badge); it changes nothing here.
+ *
+ * No copy anywhere promises rankings.
  */
 
 /** Days a listing must have been live before its website link can be followed. */
@@ -40,7 +41,7 @@ export interface LinkOrg {
   linkTrusted?: boolean | null;
   /** Active paid plan (organizations.link_paid, kept in step by lib/links/sync). */
   paid?: boolean | null;
-  /** Badge detected on the member's own website (organizations.link_badge). */
+  /** Badge detected on the member's own website (organizations.link_badge). Recorded only: since 2026-12-07 it never changes a link. */
   badgeInstalled?: boolean | null;
   /** The spam check flagged this listing (organizations.risk_flagged). */
   riskFlagged?: boolean | null;
@@ -64,13 +65,13 @@ export function isBlockedOrg(org: Pick<LinkOrg, "profileStatus" | "status">): bo
   return org.status === "suspended" || org.status === "deleted" || org.profileStatus === "suspended" || org.profileStatus === "rejected";
 }
 
-export type LinkReason = "trusted" | "paid" | "badge";
+export type LinkReason = "trusted" | "paid";
 
 export interface LinkStatus {
   earned: boolean;
-  /** Why it is followed (trusted wins, then paid, then badge). Null when not earned. */
+  /** Why it is followed (trusted wins over paid). Null when not earned. */
   reason: LinkReason | null;
-  /** What is still missing when not earned, in the order a member should fix it. */
+  /** What is still missing when not earned, in the order a member should fix it ("signal": no active paid plan). */
   missing: ("approval" | "age" | "signal" | "review")[];
   /** Days left until the age rule is met (0 when met or not approved). */
   daysToGo: number;
@@ -88,7 +89,7 @@ export function linkStatus(org: LinkOrg, now: Date = new Date()): LinkStatus {
   const live = daysLive(org, now);
   const daysToGo = live == null ? LINK_MIN_AGE_DAYS : Math.max(0, LINK_MIN_AGE_DAYS - live);
   if (live == null || live < LINK_MIN_AGE_DAYS) missing.push("age");
-  const signal: LinkReason | null = org.paid ? "paid" : org.badgeInstalled ? "badge" : null;
+  const signal: LinkReason | null = org.paid ? "paid" : null;
   if (!signal) missing.push("signal");
   if (missing.length) return { earned: false, reason: null, missing, daysToGo };
   return { earned: true, reason: signal, missing: [], daysToGo: 0 };

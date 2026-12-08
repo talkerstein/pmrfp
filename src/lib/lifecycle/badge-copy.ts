@@ -7,8 +7,9 @@
  *
  * Honest by rule: the badge helps visitors verify the listing and links to
  * the PMRFP profile; links from relevant directories "can help search engines
- * understand your business", and no copy here promises rankings, traffic or
- * results. The reward line exists only while BADGE_REWARD_ENABLED is on
+ * understand your business"; the badge never changes PMRFP's own link to the
+ * company's site (lib/links/policy); and no copy here promises rankings,
+ * traffic or results. The reward line exists only while BADGE_REWARD_ENABLED is on
  * (CopyData.badge.reward is null otherwise). The code in the email is the
  * /badge page's own snippet (lib/badge/snippet badgeHtml) with the company's
  * real slug; nothing is generated twice. Canada and U.S. share this copy: it
@@ -63,7 +64,7 @@ const EN: BadgeStrings = {
     subject: "Put your PMRFP badge on your website (2 minutes)",
     intro: (c) => `${c} is listed on PMRFP. Here's a small PMRFP badge for your website footer or contact page.`,
     imgAlt: "The PMRFP badge: Listed on pmrfp.com",
-    why: "Why add it: visitors can check that you're listed and click through to your projects and reviews. Links from relevant directories can help search engines understand your business, but we can't promise rankings. Once the badge is on your site and your profile has been live 14 days, your PMRFP link to your website becomes a followed link.",
+    why: "Why add it: visitors can check that you're listed and click through to your projects and reviews. Links from relevant directories can help search engines understand your business, but we can't promise rankings. The badge doesn't change PMRFP's own link to your website.",
     install: "It takes about two minutes. Paste this code where you want the badge to show:",
     platforms: ["WordPress: Appearance, Widgets, Custom HTML", "Wix: Add, Embed Code, Embed HTML", "Squarespace: edit footer, add a Code block", "Shopify: Themes, Edit code, footer"],
     noSite: "Your profile doesn't list a website yet. Add it, and we'll tell you when we see the badge on it.",
@@ -102,7 +103,7 @@ const FR: BadgeStrings = {
     subject: "Mettez votre badge PMRFP sur votre site Web (2 minutes)",
     intro: (c) => `${c} figure au répertoire PMRFP. Voici un petit badge pour le pied de page ou la page de contact de votre site.`,
     imgAlt: "Le badge PMRFP : Listed on pmrfp.com",
-    why: "Pourquoi : les visiteurs voient que vous êtes inscrit et accèdent à vos projets et avis. Les liens de répertoires pertinents peuvent aider les moteurs de recherche à comprendre votre entreprise, sans garantie de classement. Badge sur votre site et profil en ligne depuis 14 jours : le lien de PMRFP vers votre site devient un lien suivi.",
+    why: "Pourquoi : les visiteurs voient que vous êtes inscrit et accèdent à vos projets et avis. Les liens de répertoires pertinents peuvent aider les moteurs de recherche à comprendre votre entreprise, sans garantie de classement. Le badge ne change rien au lien de PMRFP vers votre site.",
     install: "Deux minutes. Collez ce code là où le badge doit s'afficher :",
     platforms: ["WordPress : Apparence, Widgets, HTML personnalisé", "Wix : Ajouter, Code d'intégration, HTML", "Squarespace : pied de page, bloc Code", "Shopify : Thèmes, Modifier le code, pied de page"],
     noSite: "Votre profil n'indique pas encore de site Web. Ajoutez-le, et nous vous dirons quand le badge y apparaît.",
@@ -141,7 +142,7 @@ const ES: BadgeStrings = {
     subject: "Ponga la insignia de PMRFP en su sitio web (2 minutos)",
     intro: (c) => `${c} está en PMRFP. Aquí tiene una pequeña insignia para el pie de página o la página de contacto de su sitio.`,
     imgAlt: "La insignia de PMRFP: Listed on pmrfp.com",
-    why: "Por qué: los visitantes comprueban que usted está registrado y ven sus proyectos y reseñas. Los enlaces de directorios relevantes pueden ayudar a los buscadores a entender su negocio, pero no prometemos posiciones. Con la insignia en su sitio y el perfil publicado 14 días, el enlace de PMRFP a su sitio pasa a ser un enlace seguido.",
+    why: "Por qué: los visitantes comprueban que usted está registrado y ven sus proyectos y reseñas. Los enlaces de directorios relevantes pueden ayudar a los buscadores a entender su negocio, pero no prometemos posiciones. La insignia no cambia el enlace de PMRFP a su sitio.",
     install: "Dos minutos. Pegue este código donde quiera la insignia:",
     platforms: ["WordPress: Apariencia, Widgets, HTML personalizado", "Wix: Agregar, Código para insertar, HTML", "Squarespace: pie de página, bloque de Código", "Shopify: Temas, Editar código, pie de página"],
     noSite: "Su perfil todavía no tiene un sitio web. Agréguelo y le avisaremos cuando veamos la insignia.",

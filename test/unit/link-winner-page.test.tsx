@@ -71,6 +71,13 @@ describe("contract-winner claimed page: the company's website", () => {
     expect(a).toContain('rel="noopener noreferrer"');
   });
 
+  it("our badge alone: still nofollow ugc through /out/<org slug>", async () => {
+    h.org = signals({ badgeInstalled: true });
+    const a = anchor(await render());
+    expect(a).toContain('href="/out/acme-paving-ab12"');
+    expect(a).toContain("nofollow ugc");
+  });
+
   it("the company's signals can't be read: nofollow (the safe answer)", async () => {
     h.org = null;
     expect(anchor(await render())).toContain("nofollow ugc");

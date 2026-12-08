@@ -1,7 +1,6 @@
 import Link from "@/i18n/link";
 import { CircleDashed, Globe, Link2 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { getOrgBadgeStatus } from "@/lib/badge/server";
 import { getOrgClickStats } from "@/lib/links/clicks";
 import { LINK_MIN_AGE_DAYS, daysLive, linkStatus, type LinkOrg } from "@/lib/links/policy";
 import { websiteDomain } from "@/lib/badge/install";
@@ -12,18 +11,19 @@ import type { Organization } from "@/types/db";
 
 /**
  * "Your website link" on the trade dashboard: is PMRFP's link to the
- * company's own website followed (lib/links/policy), what unlocks it, since
+ * company's own website followed (lib/links/policy), what unlocks it (an
+ * active paid plan and 14 days live; our badge no longer counts), since
  * when, and how many visits PMRFP sent (lib/links/clicks). Server component:
- * reads the company's own columns, its badge status and its click counts
- * with the service role for THIS company only (the caller passes the
- * signed-in member's own organization). The status shown is what the public
- * pages print today (the columns kept by the daily sync); if the live badge
- * or plan already meets the rule, it says the link switches over at the next
- * daily update.
+ * reads the company's own columns and its click counts with the service role
+ * for THIS company only (the caller passes the signed-in member's own
+ * organization). The status shown is what the public pages print today (the
+ * columns kept by the daily sync); if a plan bought since the last sync
+ * already meets the rule, it says the link switches over at the next daily
+ * update.
  */
 export async function WebsiteLinkCard({ org, lang, paid }: { org: Organization; lang: Locale; paid: boolean }) {
   const t = getT("dash").linkCard;
-  const [badge, clicks] = await Promise.all([getOrgBadgeStatus({ id: org.id, slug: org.slug, website: org.website }), getOrgClickStats(org.id)]);
+  const clicks = await getOrgClickStats(org.id);
   const domain = websiteDomain(org.website);
 
   const published: LinkOrg = {
@@ -32,16 +32,15 @@ export async function WebsiteLinkCard({ org, lang, paid }: { org: Organization; 
     approvedAt: org.approved_at,
     linkTrusted: org.link_trusted,
     paid: org.link_paid,
-    badgeInstalled: org.link_badge,
     riskFlagged: org.risk_flagged,
   };
   const now = new Date();
   const shown = linkStatus(published, now);
-  const live = linkStatus({ ...published, paid: paid || org.link_paid, badgeInstalled: Boolean(badge?.install.detected) || org.link_badge }, now);
+  const live = linkStatus({ ...published, paid: paid || org.link_paid }, now);
   const pending = !shown.earned && live.earned;
   const days = daysLive(published, now);
 
-  const reasonText = shown.reason === "trusted" ? t.reasonTrusted : shown.reason === "paid" ? t.reasonPaid : shown.reason === "badge" ? t.reasonBadge : "";
+  const reasonText = shown.reason === "trusted" ? t.reasonTrusted : shown.reason === "paid" ? t.reasonPaid : "";
 
   return (
     <section className="mt-6 rounded-lg border border-border bg-card p-6" data-section="website-link" data-status={!domain ? "no-website" : shown.earned ? "followed" : "nofollow"}>
@@ -89,10 +88,6 @@ export async function WebsiteLinkCard({ org, lang, paid }: { org: Organization; 
       ) : (
         <div className="mt-3 text-sm text-muted-foreground">
           <p>{fmt(t.nofollowBody, { domain })}</p>
-          <ul className="mt-2 list-disc space-y-1 pl-5">
-            <li>{t.stepBadge}</li>
-            <li>{t.stepPaid}</li>
-          </ul>
           <p className="mt-2">
             {shown.missing.includes("approval")
               ? t.stepApproval
