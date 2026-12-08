@@ -3,8 +3,10 @@
  * when no PAID sponsor (lib/sponsors/model, sold on /advertise) holds it.
  * A paid sponsor always wins its slot; these are the fallback. Rules:
  *   - At most one sponsor unit per page or email.
- *   - Only where it's useful to the reader: a trade-specific sponsor beats a
- *     general one, and a sponsor with nothing relevant to say isn't shown.
+ *   - A trade-specific sponsor beats a general one. The general ones share
+ *     every other page by rotation (owner's call, 8 Dec 2026): payments
+ *     (Cleverpays, MondialPay) and marketing (Talkerstein) everywhere, Maple
+ *     across Canada, Archimat across Quebec. U.S. pages: Talkerstein only.
  *   - Always labelled ("Sponsored" / "From our sister company"), rel=sponsored.
  *   - Never on dashboards, a company's own profile, sign-up, pricing or
  *     billing pages (model.EXCLUDED_ROUTES).
@@ -18,6 +20,7 @@ import { hash, matchPaidSponsor, normalizeRegion, sponsorCopy, tradeSlug } from 
 
 export type { Placement } from "./model";
 export { PLACEMENTS, tradeSlug } from "./model";
+import { PLACEMENTS as ALL_PLACEMENTS } from "./model";
 
 export interface SponsorContext {
   placement: Placement;
@@ -119,6 +122,8 @@ export function houseTurf(ctx: SponsorContext, trades: string[]): HouseTurf | nu
 }
 
 const fr = (ctx: SponsorContext) => ctx.lang === "fr";
+/** Every page and email that has a sponsor slot. */
+const EVERYWHERE: Placement[] = [...ALL_PLACEMENTS];
 
 export const SPONSORS: Sponsor[] = [
   {
@@ -129,12 +134,13 @@ export const SPONSORS: Sponsor[] = [
     urlFr: "https://mapleelectricsupply.ca/fr",
     label: "Sponsored",
     markets: ["CA"],
-    placements: ["rfp_detail", "trade_page", "alerts_email", "digest_email"],
-    // Only for trades that buy what Maple sells.
-    score: (_ctx, trades) => (overlaps(trades, MAPLE_TRADES) ? 3 : 0),
-    creative: (ctx) =>
+    placements: EVERYWHERE,
+    // Wins the trades that buy what Maple sells; a general sponsor on every other Canadian page.
+    score: (_ctx, trades) => (overlaps(trades, MAPLE_TRADES) ? 3 : 1),
+    // "Pricing the materials on this job?" only on electrical work.
+    creative: (ctx, trades) =>
       fr(ctx)
-        ? ctx.placement === "rfp_detail"
+        ? ctx.placement === "rfp_detail" && overlaps(trades, MAPLE_TRADES)
           ? {
               headline: "Vous chiffrez le matériel de ce projet?",
               body: "Maple Electric Supply livre partout au Canada l'éclairage, les disjoncteurs, les dispositifs de câblage, les bornes de recharge et les commandes, pour les électriciens et les entrepreneurs.",
@@ -145,7 +151,7 @@ export const SPONSORS: Sponsor[] = [
               body: "Éclairage, disjoncteurs et dispositifs de câblage, automatisation et commandes, recharge de véhicules électriques, outils et EPI de Maple Electric Supply, un distributeur canadien.",
               cta: "Voir Maple Electric",
             }
-        : ctx.placement === "rfp_detail"
+        : ctx.placement === "rfp_detail" && overlaps(trades, MAPLE_TRADES)
         ? {
             headline: "Pricing the materials on this job?",
             body: "Maple Electric Supply ships lighting, breakers, wiring devices, EV chargers and controls Canada-wide, for electricians and contractors.",
@@ -165,12 +171,10 @@ export const SPONSORS: Sponsor[] = [
     urlFr: "https://cleverpays.ca/fr/payment-processing",
     label: "Sponsored",
     markets: ["CA"],
-    placements: ["rfp_detail", "trade_page", "alerts_email", "digest_email"],
-    score: (ctx, trades) => {
-      // Governments pay by cheque or EFT: card payments don't help on a public tender.
-      if (ctx.placement === "rfp_detail" && ctx.publicTender) return 0;
-      return overlaps(trades, CARD_HEAVY) ? 2 : 1;
-    },
+    placements: EVERYWHERE,
+    // Site-wide; ahead of the other general sponsors where a trade bills customers on site.
+    // Not on a public tender for those trades: governments pay by cheque or EFT, so it rotates as a general one there.
+    score: (ctx, trades) => (overlaps(trades, CARD_HEAVY) && !(ctx.placement === "rfp_detail" && ctx.publicTender) ? 2 : 1),
     creative: (ctx) =>
       fr(ctx)
         ? {
@@ -191,10 +195,10 @@ export const SPONSORS: Sponsor[] = [
     url: "https://talkerstein.com",
     label: "From our sister company",
     markets: ["CA", "US"],
-    // Not on tender pages: open public tenders already carry Talkerstein's
+    placements: EVERYWHERE,
+    // Site-wide, except public tender pages: those already carry Talkerstein's
     // bid-help card (components/public/bid-help-card), so a slot would repeat it.
-    placements: ["trade_page", "digest_email"],
-    score: () => 1,
+    score: (ctx) => (ctx.placement === "rfp_detail" && ctx.publicTender ? 0 : 1),
     // talkerstein.com has no French version, so French readers land on the English site.
     creative: (ctx) =>
       fr(ctx)
@@ -217,10 +221,10 @@ export const SPONSORS: Sponsor[] = [
     urlFr: "https://mondialpay.ca/fr/",
     label: "Sponsored",
     markets: ["CA"],
-    placements: ["rfp_detail", "trade_page"],
-    // A general sponsor: shares pages with Cleverpays and Talkerstein by rotation,
-    // and stays below Cleverpays on the trades that bill customers on site.
-    score: (ctx) => (ctx.placement === "rfp_detail" && ctx.publicTender ? 0 : 1),
+    placements: EVERYWHERE,
+    // Site-wide general sponsor: shares pages with the other general ones by
+    // rotation, and stays below Cleverpays on the trades that bill customers on site.
+    score: () => 1,
     // Claims from mondialpay.ca (read 8 Dec 2026): it sells Square point of sale.
     creative: (ctx) =>
       fr(ctx)
@@ -243,18 +247,23 @@ export const SPONSORS: Sponsor[] = [
     urlFr: "https://www.archimat.ca/fr/pages/for-contractors",
     label: "Sponsored",
     markets: ["CA"],
-    placements: ["rfp_detail", "trade_page", "benchmark", "major_projects", "forum"],
-    // Trade-specific, like Maple: it wins its Quebec pages over general sponsors.
-    score: (ctx, trades) => (houseTurf(ctx, trades) === "archimat" ? 3 : 0),
-    creative: (ctx) =>
+    placements: EVERYWHERE,
+    // Wins Quebec flooring, kitchen and bath work; a general sponsor on every other Quebec page.
+    score: (ctx, trades) => {
+      const turf = houseTurf(ctx, trades);
+      if (turf === "archimat") return 3;
+      // Kidicare and Inspera are related companies: their pages are never Archimat's.
+      return !turf && normalizeRegion(ctx.province) === "Quebec" ? 1 : 0;
+    },
+    creative: (ctx, trades) =>
       fr(ctx)
         ? {
-            headline: ctx.placement === "rfp_detail" ? "Vous chiffrez la céramique et les planchers de ce projet?" : "Céramique et planchers pour vos chantiers au Québec",
+            headline: ctx.placement === "rfp_detail" && houseTurf(ctx, trades) === "archimat" ? "Vous chiffrez la céramique et les planchers de ce projet?" : "Céramique et planchers pour vos chantiers au Québec",
             body: "Archimat, à Montréal : céramique, planchers, cuisine et salle de bain, avec un programme pour entrepreneurs : prix de volume, soumissions sur mesure, calcul des matériaux et livraison au chantier.",
             cta: "Voir le programme entrepreneurs",
           }
         : {
-            headline: ctx.placement === "rfp_detail" ? "Pricing the tile and flooring on this job?" : "Tile and flooring for Quebec jobs",
+            headline: ctx.placement === "rfp_detail" && houseTurf(ctx, trades) === "archimat" ? "Pricing the tile and flooring on this job?" : "Tile and flooring for Quebec jobs",
             body: "Archimat in Montreal sells tile, flooring, kitchen and bath, with a contractor program: volume pricing, custom quotes, material calculations and job site delivery.",
             cta: "See the contractor program",
           },

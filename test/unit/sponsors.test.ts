@@ -14,10 +14,12 @@ describe("sponsor placement", () => {
     }
   });
 
-  it("shows nothing on a public tender that isn't electrical work (no card payments, no repeat of the bid-help card)", () => {
-    for (const seed of ["a", "b", "c", "d"]) {
-      expect(pickSponsor({ placement: "rfp_detail", categories: ["Roofing"], publicTender: true, seed })).toBeNull();
-    }
+  it("shares a non-electrical public tender among the general sponsors, never Talkerstein (its bid-help card is already there)", () => {
+    const ids = new Set(Array.from({ length: 60 }, (_, i) => pickSponsor({ placement: "rfp_detail", categories: ["Roofing"], province: "Ontario", publicTender: true, seed: `r${i}` })?.sponsor.id));
+    expect(ids).toEqual(new Set(["maple", "cleverpays", "mondialpay"]));
+    // Maple's "pricing the materials on this job" line is for electrical work only.
+    const roof = SPONSORS.find((s) => s.id === "maple")!.creative({ placement: "rfp_detail" }, ["roofing"]);
+    expect(roof.headline).not.toMatch(/on this job/);
   });
 
   it("prefers Cleverpays for trades that bill customers directly", () => {
@@ -62,16 +64,28 @@ describe("sponsor placement", () => {
     expect(pickSponsor({ placement: "trade_page", categories: ["general-contracting"], province: "Ontario", topics: ["daycare"], seed: "t" })?.sponsor.id).not.toBe("kidicare");
   });
 
-  it("rotates MondialPay with the general sponsors, below Cleverpays on card-heavy trades and off public tenders", () => {
+  it("runs payments and marketing site-wide, Maple across Canada and Archimat across Quebec only", () => {
+    const seen = (ctx: Parameters<typeof pickSponsor>[0]) => new Set(Array.from({ length: 80 }, (_, i) => pickSponsor({ ...ctx, seed: `m${i}` })?.sponsor.id));
     const general = { placement: "trade_page" as const, categories: ["concrete-and-asphalt"] };
-    const ids = new Set(Array.from({ length: 60 }, (_, i) => pickSponsor({ ...general, seed: `m${i}` })?.sponsor.id));
-    expect(ids).toEqual(new Set(["cleverpays", "talkerstein", "mondialpay"]));
-    for (const seed of ["a", "b", "c", "d"]) {
-      expect(pickSponsor({ placement: "trade_page", categories: ["plumbing"], seed })?.sponsor.id).toBe("cleverpays");
-      expect(pickSponsor({ placement: "rfp_detail", categories: ["Concrete and Asphalt"], publicTender: true, seed })).toBeNull();
-      expect(pickSponsor({ placement: "trade_page", categories: ["concrete-and-asphalt"], market: "US", seed })?.sponsor.id).not.toBe("mondialpay");
-      expect(pickSponsor({ placement: "digest_email", categories: ["concrete-and-asphalt"], seed })?.sponsor.id).not.toBe("mondialpay");
+    expect(seen({ ...general, province: "Ontario" })).toEqual(new Set(["cleverpays", "talkerstein", "mondialpay", "maple"]));
+    expect(seen({ ...general, province: "Quebec" })).toEqual(new Set(["cleverpays", "talkerstein", "mondialpay", "maple", "archimat"]));
+    expect(seen(general)).toEqual(new Set(["cleverpays", "talkerstein", "mondialpay", "maple"]));
+    // Every page and email that has a slot.
+    for (const placement of PLACEMENTS) {
+      expect(seen({ placement, categories: ["concrete-and-asphalt"], province: "Quebec" }).size).toBeGreaterThanOrEqual(4);
     }
+    // U.S. pages: Talkerstein only.
+    expect(seen({ ...general, market: "US", province: "New York" })).toEqual(new Set(["talkerstein"]));
+    // Specific still beats general.
+    for (const seed of ["a", "b", "c", "d"]) {
+      expect(pickSponsor({ placement: "trade_page", categories: ["plumbing"], province: "Quebec", seed })?.sponsor.id).toBe("cleverpays");
+      expect(pickSponsor({ placement: "trade_page", categories: ["electrical"], province: "Quebec", seed })?.sponsor.id).toBe("maple");
+      expect(pickSponsor({ placement: "trade_page", categories: ["flooring"], province: "Quebec", seed })?.sponsor.id).toBe("archimat");
+    }
+    // Archimat's general card doesn't claim the job is tile work.
+    const arch = SPONSORS.find((s) => s.id === "archimat")!;
+    expect(arch.creative({ placement: "rfp_detail", province: "Quebec" }, ["roofing"]).headline).not.toMatch(/on this job/);
+    expect(arch.creative({ placement: "rfp_detail", province: "Quebec" }, ["flooring"]).headline).toMatch(/on this job/);
     const mp = sponsorById("mondialpay")!;
     expect(existsSync(join(process.cwd(), "public", mp.logo!))).toBe(true);
     expect(sponsorUrlFor(mp, "fr")).toBe("https://mondialpay.ca/fr/");
@@ -81,7 +95,12 @@ describe("sponsor placement", () => {
   it("keeps Inspera off while its store is unavailable, including its /go link", () => {
     const office = { placement: "rfp_detail" as const, categories: ["General Contracting"], province: "Ontario", publicTender: true, topics: ["Office fit-out, floors 4 to 6"], seed: "o" };
     expect(houseTurf(office, ["general-contracting"])).toBe("inspera");
-    expect(pickSponsor(office)).toBeNull();
+    for (const seed of ["a", "b", "c", "d"]) {
+      const id = pickSponsor({ ...office, seed })?.sponsor.id;
+      expect(id).not.toBe("inspera");
+      // A related company's page is never Archimat's, even in Quebec.
+      expect(pickSponsor({ ...office, province: "Quebec", seed })?.sponsor.id).not.toBe("archimat");
+    }
     expect(sponsorById("inspera")).toBeUndefined();
     expect(SPONSORS.find((s) => s.id === "inspera")?.off).toBeTruthy();
   });
