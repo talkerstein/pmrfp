@@ -8,7 +8,10 @@ import { describe, expect, it } from "vitest";
  * It must only fill an empty logo, and every path it sets must exist.
  */
 const SQL = readFileSync("deploy/vps/member-logos-2026-12-08.sql", "utf8");
-const SLUGS = ["brickstone-construction", "orbit-landscaping", "pelican-painters", "riaboy-mechanical", "smart-choice-windows-and-doors"];
+const SLUGS = [
+  "brickstone-construction", "orbit-landscaping", "pelican-painters", "riaboy-mechanical", "smart-choice-windows-and-doors", "waterworks-plumbing",
+  "bsd-renovations", "imperial-windows-and-doors", "baths-only", "blueprint-cabinets-bwjl", "wepower-electric-inc-glyk",
+];
 
 function db(rows: Array<[string, string | null]>) {
   const sqlite = new DatabaseSync(":memory:");
@@ -25,7 +28,16 @@ describe("member logo reconnect SQL", () => {
   it("every logo it sets is a file in public/logos", () => {
     const paths = [...SQL.matchAll(/'(\/logos\/[^']+)'/g)].map((m) => m[1]);
     expect(paths).toHaveLength(SLUGS.length);
-    for (const p of paths) expect(existsSync(`public${p}`), p).toBe(true);
+    for (const p of paths) {
+      expect(existsSync(`public${p}`), p).toBe(true);
+      // A real PNG, so the image resizer and every browser can read it.
+      expect(readFileSync(`public${p}`).subarray(0, 8).toString("hex"), p).toBe("89504e470d0a1a0a");
+    }
+  });
+
+  it("the closing check lists every listing it changes", () => {
+    const check = SQL.slice(SQL.lastIndexOf("select slug, logo_url"));
+    for (const slug of SLUGS) expect(check, slug).toContain(`'${slug}'`);
   });
 
   it("fills an empty logo (null or blank) for each listing", () => {
