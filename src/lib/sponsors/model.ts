@@ -26,6 +26,9 @@ export type Placement =
   | "benchmark"
   | "major_projects"
   | "forum"
+  | "home"
+  | "rfp_board"
+  | "directory"
   | "alerts_email"
   | "digest_email";
 
@@ -35,6 +38,9 @@ export const PLACEMENTS: readonly Placement[] = [
   "benchmark",
   "major_projects",
   "forum",
+  "home",
+  "rfp_board",
+  "directory",
   "alerts_email",
   "digest_email",
 ];
@@ -238,6 +244,18 @@ export interface PaidContext {
 
 export function torontoDay(now = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}
+
+/** How often the sponsor on a page with no listing of its own (home, tender board, directory) changes. */
+export const ROTATE_EVERY_MS = 60 * 60 * 1000;
+
+/**
+ * Seed for those pages: the same for everyone within one hour, different the
+ * next, so the equally good sponsors take turns through the day without the
+ * card changing on a reload.
+ */
+export function rotationSeed(page: string, now: number = Date.now()): string {
+  return `${page}|${Math.floor(now / ROTATE_EVERY_MS)}`;
 }
 
 export function hash(s: string): number {

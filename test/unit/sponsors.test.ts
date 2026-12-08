@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { PLACEMENTS, SPONSORS, houseTurf, pickSponsor, sponsorDestination, sponsorHref, sponsorById, sponsorUrlFor, tradeSlug } from "@/lib/sponsors/registry";
 import { pickSponsorUnit } from "@/lib/sponsors/pick";
 import { CA_PROVINCES } from "@/lib/geo";
+import { ROTATE_EVERY_MS, isPlacement, rotationSeed } from "@/lib/sponsors/model";
 
 describe("sponsor placement", () => {
   it("puts Maple on electrical work and nowhere near a roofing page", () => {
@@ -191,5 +192,50 @@ describe("house ads on French pages (Dec 6, 2026)", () => {
     expect(route).toMatch(/searchParams\.get\("l"\) === "fr"/);
     expect(route).toMatch(/sponsorUrlFor\(house, lang\)/);
     expect(readFileSync("src/lib/sponsors/pick.ts", "utf8")).toMatch(/sponsorHref\([^)]*sponsor\.paid \? null : lang\)/);
+  });
+});
+
+describe("home page, tender board and directory slots", () => {
+  const HOUR0 = Date.UTC(2026, 11, 8, 14);
+  const overDay = (ctx: Omit<Parameters<typeof pickSponsor>[0], "seed">, page: string) =>
+    new Set(Array.from({ length: 72 }, (_, h) => pickSponsor({ ...ctx, seed: rotationSeed(page, HOUR0 + h * ROTATE_EVERY_MS) })?.sponsor.id));
+
+  it("are real placements the click link accepts", () => {
+    for (const p of ["home", "rfp_board", "directory"]) {
+      expect(isPlacement(p)).toBe(true);
+      expect(PLACEMENTS).toContain(p);
+    }
+  });
+
+  it("keep the same sponsor for an hour, then give the others their turn", () => {
+    expect(rotationSeed("home", HOUR0)).toBe(rotationSeed("home", HOUR0 + ROTATE_EVERY_MS - 1));
+    expect(rotationSeed("home", HOUR0)).not.toBe(rotationSeed("home", HOUR0 + ROTATE_EVERY_MS));
+    expect(overDay({ placement: "home" }, "home")).toEqual(new Set(["maple", "cleverpays", "talkerstein", "mondialpay"]));
+    expect(overDay({ placement: "rfp_board" }, "board||")).toEqual(new Set(["maple", "cleverpays", "talkerstein", "mondialpay"]));
+    expect(overDay({ placement: "directory", province: "Quebec" }, "directory||quebec")).toEqual(new Set(["maple", "cleverpays", "talkerstein", "mondialpay", "archimat"]));
+  });
+
+  it("stay country-separate and let a trade match win", () => {
+    expect(overDay({ placement: "home", market: "US" }, "home")).toEqual(new Set(["talkerstein"]));
+    expect(overDay({ placement: "rfp_board", categories: ["electrical"] }, "board|electrical|")).toEqual(new Set(["maple"]));
+    expect(overDay({ placement: "directory", categories: ["plumbing"] }, "directory|plumbing|")).toEqual(new Set(["cleverpays"]));
+  });
+
+  it("send the click through /go with the placement as the UTM campaign", () => {
+    const unit = pickSponsorUnit({ placement: "home", seed: rotationSeed("home", HOUR0) }, [], "en")!;
+    expect(unit.href).toMatch(/^\/go\/[a-z]+\?p=home$/);
+    const dest = new URL(sponsorDestination(sponsorById(unit.id)!, "home", null));
+    expect(Object.fromEntries(dest.searchParams)).toMatchObject({ utm_source: "pmrfp", utm_medium: "sponsored", utm_campaign: "home" });
+    expect(new URL(sponsorDestination(sponsorById("maple")!, "rfp_board", "electrical")).searchParams.get("utm_content")).toBe("electrical");
+  });
+
+  it("are wired into the three pages, off for Trade Pro members on the board", () => {
+    expect(readFileSync("src/app/[lang]/platform/page.tsx", "utf8")).toMatch(/sponsor=\{<HomeSponsor market=\{country\} \/>\}/);
+    const home = readFileSync("src/components/sponsors/home-sponsor.tsx", "utf8");
+    expect(home).toMatch(/rel="sponsored noopener"/);
+    expect(home).toMatch(/<SponsorSeen /);
+    expect(home).toMatch(/sponsor\[unit\.label\]/);
+    expect(readFileSync("src/app/[lang]/(v3)/rfps/page.tsx", "utf8")).toMatch(/\{!access && \(\s*<SponsorSlot[\s\S]{0,200}placement: "rfp_board"/);
+    expect(readFileSync("src/app/[lang]/(v3)/directory/page.tsx", "utf8")).toMatch(/<SponsorSlot[\s\S]{0,120}placement: "directory"/);
   });
 });

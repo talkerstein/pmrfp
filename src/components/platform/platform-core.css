@@ -337,6 +337,12 @@
 .pf .pf-vdoor { display: flex; flex-direction: column; gap: 8px; padding: 14px 14px 18px; border-radius: 20px; text-decoration: none; color: inherit; transition: transform 0.15s ease, box-shadow 0.15s ease; }
 .pf .pf-vdoor:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(22, 24, 52, 0.12); }
 .pf-vdoor img { width: 100%; height: 150px; object-fit: cover; border-radius: 12px; }
+/* The home page's sponsor tile: same shape as a door, a logo panel where the photo goes. */
+.pf-vad-art { position: relative; height: 150px; border-radius: 12px; background: #f3f5f8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.pf-vdoor .pf-vad-art img, .pf-vad-mono { width: 72px; height: 72px; object-fit: contain; border-radius: 16px; background: #fff; border: 1px solid var(--pf-line); padding: 8px; }
+.pf-vad-mono { display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--pf-indigo); }
+.pf-vad-name { font-weight: 700; color: var(--pf-card); }
+.pf-vad-label { position: absolute; top: 10px; left: 12px; font-family: var(--pf-fm); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--pf-sub); }
 .pf-wall { position: relative; display: flex; flex-direction: column; }
 .pf-wall-ghost { display: flex; flex-direction: column; gap: 10px; max-height: 150px; overflow: hidden; filter: blur(3px); opacity: 0.7; -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); }
 .pf-wall-ghost .pf-card { gap: 16px; padding: 18px; }

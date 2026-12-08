@@ -18,6 +18,9 @@ const PLACEMENT_LABEL: Record<string, string> = {
   benchmark: "Price benchmarks",
   major_projects: "Major projects",
   forum: "Forum",
+  home: "Home page",
+  rfp_board: "Tender board",
+  directory: "Directory",
   alerts_email: "Daily match email (sent)",
   digest_email: "Weekly digest (sent)",
 };
