@@ -199,7 +199,7 @@ export const PERMIT_FIELDS = {
   contractor: ["buildingcontractor", "building_contractor", "contractor"],
 };
 
-/** Vancouver issued building permits -> permit leads (24 months, >= $100K, business contractor). The applicant and address are never read. */
+/** Vancouver issued building permits -> permit leads (24 months, >= PERMIT_MIN_VALUE_CAD, business contractor). The applicant and address are never read. */
 export function parseVancouverPermits(records: Rec[], today: string): PermitBatch {
   requireColumns(records, { permitnumber: PERMIT_FIELDS.id, issuedate: PERMIT_FIELDS.issued, projectvalue: PERMIT_FIELDS.value, buildingcontractor: PERMIT_FIELDS.contractor });
   const raws: RawPermit[] = records.map((r) => ({

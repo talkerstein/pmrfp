@@ -171,7 +171,7 @@ describe("federal contracts over $10,000 (CA-F06): the filter", () => {
   });
 });
 
-describe("permit leads: 24 months, >= $100K, business contractor", () => {
+describe("permit leads: 24 months, >= $5K, business contractor", () => {
   const raw = (over: Record<string, unknown> = {}) => ({ source: "permits-lead-test", id: "P-1", city: "Testville", province: "Ontario", issued: "2026-05-01", value: 250_000, contractor: "Acme Roofing Ltd", workType: "New", ...over });
 
   it("accepts a good row", () => {
@@ -179,8 +179,10 @@ describe("permit leads: 24 months, >= $100K, business contractor", () => {
   });
 
   it("applies each filter", () => {
-    expect(toPermitLead(raw({ value: 99_999 }), TODAY)).toBe("below-min-value");
-    expect(toPermitLead(raw({ value: PERMIT_MIN_VALUE_CAD }), TODAY)).toMatchObject({ value_cad: 100000 });
+    // Rishon, Dec 7, 2026: "$5k or more" (was $100K, then $10K).
+    expect(PERMIT_MIN_VALUE_CAD).toBe(5_000);
+    expect(toPermitLead(raw({ value: 4_999 }), TODAY)).toBe("below-min-value");
+    expect(toPermitLead(raw({ value: PERMIT_MIN_VALUE_CAD }), TODAY)).toMatchObject({ value_cad: 5000 });
     expect(toPermitLead(raw({ value: null }), TODAY)).toBe("no-value");
     expect(toPermitLead(raw({ issued: "2024-10-22" }), TODAY)).toBe("too-old");
     expect(toPermitLead(raw({ issued: "2024-10-23" }), TODAY)).toMatchObject({ issued_on: "2024-10-23" });
@@ -397,12 +399,12 @@ describe("Vancouver (BC-V01 awards, BC-V02 permits): local files, never fetched"
   const permitsCsv = [
     "permitnumber;issuedate;projectvalue;typeofwork;propertyuse;buildingcontractor;applicant;address",
     "BP-2026-1;2026-09-01;1250000;New Building;Multiple Dwelling;Concord Pacific Builders Ltd;Some Owner;100 Main St",
-    "BP-2026-2;2026-09-02;50000;Addition / Alteration;Office;Acme Construction Ltd;X;1 Y St",
+    "BP-2026-2;2026-09-02;4999;Addition / Alteration;Office;Acme Construction Ltd;X;1 Y St",
     "BP-2026-3;2026-09-03;300000;New Building;Dwelling Uses;JOHN SMITH;X;1 Y St",
     "BP-2022-4;2022-01-03;900000;New Building;Office;Old Builders Ltd;X;1 Y St",
   ].join("\n");
 
-  it("keeps the last 24 months, >= $100K, business contractors only, and no address or applicant", async () => {
+  it("keeps the last 24 months, >= $5K, business contractors only, and no address or applicant", async () => {
     const b = parseVancouverPermits(await vancouverRecords(permitsCsv), TODAY);
     expect(b.read).toBe(4);
     expect(b.leads).toHaveLength(1);
@@ -501,7 +503,9 @@ describe("database size budget", () => {
     const total = assertWithinBudget(allEstimates());
     expect(total).toBe(totalEstimateBytes(allEstimates()));
     expect(total).toBeLessThan(DB_BUDGET_BYTES);
-    expect(total).toBeLessThan(75_000_000);
+    // Soft line under the 150 MB budget: 75 MB until Dec 7, 2026, when Calgary's
+    // ~22,000 permits ($5K+, 28,000 estimated, ~11 MB) took the batch to ~77 MB.
+    expect(total).toBeLessThan(100_000_000);
   });
 
   it("the federal load is the biggest line and stays under 50 MB", () => {
@@ -523,13 +527,18 @@ describe("database size budget", () => {
     for (const l of leads) expect(measureRowBytes(l as unknown as Record<string, unknown>, 110)).toBeLessThan(ROW_BYTES.permit_leads);
   });
 
-  it("each source's estimate matches what the pilot dry runs measured (24-month filtered)", () => {
-    // Dry runs on 2026-10-23: Surrey 792, Maple Ridge 257, Airdrie 1,252, Grande Prairie 280, Kitchener 824 leads.
-    const measured: Record<string, number> = { surrey: 792, "maple-ridge": 257, airdrie: 1252, "grande-prairie": 280, kitchener: 824 };
-    for (const c of ARCGIS_CITIES) {
+  it("each source's estimate matches what the dry runs measured (24-month filtered)", () => {
+    // Dry runs at $5K on 2026-12-07: Surrey 1,242, Maple Ridge 441, Airdrie 3,508, Kitchener 909 leads.
+    const measured: Record<string, number> = { surrey: 1242, "maple-ridge": 441, airdrie: 3508, kitchener: 909 };
+    for (const c of ARCGIS_CITIES.filter((x) => x.key in measured)) {
       expect(c.estimatedRows, c.key).toBeGreaterThanOrEqual(measured[c.key]);
       expect(c.estimatedRows, c.key).toBeLessThanOrEqual(measured[c.key] * 1.8);
     }
+    // Grande Prairie is off (its layer was withdrawn; query failed Dec 7). It kept 280 at $100K
+    // on 2026-10-23; the estimate stays scaled for the day the City republishes it.
+    const gp = ARCGIS_CITIES.find((c) => c.key === "grande-prairie")!;
+    expect(gp.estimatedRows).toBeGreaterThanOrEqual(Math.ceil(280 * 2.3));
+    expect(gp.estimatedRows).toBeLessThanOrEqual(280 * 2.3 * 1.8);
   });
 });
 

@@ -16,7 +16,7 @@
  * pages), one a second.
  *
  * The usual permit-lead filter then applies (permits.ts: 24 months,
- * >= $100,000, business contractor), after cancelled and expired permits are
+ * >= $5,000 since Dec 7, 2026, business contractor), after cancelled and expired permits are
  * set aside (no work is done under them). Offline dry run of this code on
  * the newest 5,000 permits, 2026-12-07: 464 leads (2,687 too old, 1,532
  * under $100,000 and 77 with no value, 173 cancelled or expired, 67 without
@@ -44,7 +44,7 @@ export const REDDEER_PAGE = 1000;
 /** 6 requests measured; the cap leaves room for a busier year and stops a runaway loop. */
 export const REDDEER_MAX_REQUESTS = 12;
 /** Leads expected after the filter (464 in the offline dry run of 2026-12-07). */
-export const REDDEER_ESTIMATED_ROWS = 600;
+export const REDDEER_ESTIMATED_ROWS = 1_100; // 829 kept at $5K, dry run Dec 7, 2026 (464 at $100K)
 
 /** The fields read from each permit the API sends. */
 export interface RedDeerPermit {

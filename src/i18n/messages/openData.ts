@@ -6,12 +6,13 @@
 const en = {
   permits: {
     title: "Recent building permits in {city}",
-    lead: "Permits worth $100,000 or more issued in {city} in the last 24 months, with the contractor named on the permit. A sign of who is building and who is busy.",
+    lead: "Permits worth $5,000 or more issued in {city} in the last 24 months, with the contractor named on the permit. A sign of who is building and who is busy.",
     issued: "Issued",
     contractor: "Contractor",
     value: "Declared value",
     work: "Work",
     note: "Only contractors that are businesses are shown. Permit values are what the applicant declared to the city.",
+    all: "Every permit and contractor in {city} →",
   },
   active: {
     title: "Most active {trade} contractors in {city}",
@@ -37,12 +38,13 @@ const en = {
 const fr: typeof en = {
   permits: {
     title: "Permis de construction récents à {city}",
-    lead: "Permis de 100 000 $ ou plus délivrés à {city} au cours des 24 derniers mois, avec l'entrepreneur nommé sur le permis. Un indice de qui construit et de qui est occupé.",
+    lead: "Permis de 5 000 $ ou plus délivrés à {city} au cours des 24 derniers mois, avec l'entrepreneur nommé sur le permis. Un indice de qui construit et de qui est occupé.",
     issued: "Délivré",
     contractor: "Entrepreneur",
     value: "Valeur déclarée",
     work: "Travaux",
     note: "Seuls les entrepreneurs qui sont des entreprises sont affichés. La valeur est celle déclarée par le demandeur à la ville.",
+    all: "Tous les permis et entrepreneurs à {city} →",
   },
   active: {
     title: "Entrepreneurs les plus actifs en {trade} à {city}",

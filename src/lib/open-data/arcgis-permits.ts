@@ -3,7 +3,7 @@
  *
  * One config entry per city turns a municipal ArcGIS FeatureServer /
  * MapServer permit layer into permit leads (permits.ts): the server filters
- * to value >= $100K and the last 24 months BEFORE any row is sent, we page
+ * to value >= PERMIT_MIN_VALUE_CAD and the last 24 months BEFORE any row is sent, we page
  * through the result 1,000 rows at a time with one request a second, and a
  * run is capped at ARCGIS_MAX_REQUESTS requests per city.
  *
@@ -26,7 +26,7 @@
  * work-type columns.
  */
 import { openDataJson, RequestBudget } from "./fetch";
-import { foldPermits, permitWindowStart, workType, type PermitBatch, type RawPermit } from "./permits";
+import { PERMIT_MIN_VALUE_CAD, foldPermits, permitWindowStart, workType, type PermitBatch, type RawPermit } from "./permits";
 
 export const ARCGIS_PAGE = 1000;
 export const ARCGIS_MAX_REQUESTS = 12;
@@ -50,7 +50,11 @@ export interface ArcgisCity {
   /** false = the clause text was not read yet (listed for counsel). */
   licenceChecked: boolean;
   datasetUrl: string;
-  /** Expected leads after the filter (24 months, >= $100K, business contractor). */
+  /**
+   * Expected leads after the filter (24 months, >= $5K, business contractor).
+   * Measured Dec 7, 2026 at $5K (dry run): Surrey 1,242, Maple Ridge 441,
+   * Airdrie 3,508, Kitchener 909. A run keeping over twice this fails.
+   */
   estimatedRows: number;
   enabled: boolean;
 }
@@ -69,7 +73,7 @@ export const ARCGIS_CITIES: ArcgisCity[] = [
     licence: "Open Government Licence – City of Surrey",
     licenceChecked: false,
     datasetUrl: "https://opendata-surrey.hub.arcgis.com/datasets/f3ec200f59a342e38c52248f07fe610d",
-    estimatedRows: 850,
+    estimatedRows: 1_600,
     enabled: true,
   },
   {
@@ -85,7 +89,7 @@ export const ARCGIS_CITIES: ArcgisCity[] = [
     licence: "Open Government Licence – Maple Ridge",
     licenceChecked: false,
     datasetUrl: "https://data-mapleridge.opendata.arcgis.com/",
-    estimatedRows: 300,
+    estimatedRows: 600,
     enabled: true,
   },
   {
@@ -101,7 +105,7 @@ export const ARCGIS_CITIES: ArcgisCity[] = [
     licence: "Open Government Licence – City of Airdrie",
     licenceChecked: false,
     datasetUrl: "https://data-airdrie.opendata.arcgis.com/",
-    estimatedRows: 1_400,
+    estimatedRows: 4_500,
     enabled: true,
   },
   {
@@ -117,8 +121,12 @@ export const ARCGIS_CITIES: ArcgisCity[] = [
     licence: "Open Government Licence – City of Grande Prairie",
     licenceChecked: false,
     datasetUrl: "https://opendata.cityofgp.com/",
-    estimatedRows: 300,
-    enabled: true,
+    estimatedRows: 1_000,
+    // Off Dec 7, 2026: the City withdrew this layer. Every query answers
+    // "Invalid URL" (it last worked Oct 23), and no permit dataset is left on
+    // its ArcGIS Online account, its own map server (services.gpgis.com) or
+    // opendata.cityofgp.com. Turn back on if the City republishes it.
+    enabled: false,
   },
   {
     key: "kitchener",
@@ -133,7 +141,7 @@ export const ARCGIS_CITIES: ArcgisCity[] = [
     licence: "Open Government Licence – City of Kitchener",
     licenceChecked: false,
     datasetUrl: "https://open-kitchenergis.opendata.arcgis.com/datasets/KitchenerGIS::building-permits",
-    estimatedRows: 900,
+    estimatedRows: 1_200,
     enabled: true,
   },
 ];
@@ -199,7 +207,7 @@ export interface ArcgisResult extends PermitBatch {
 
 /** Fetch and filter one city. `limit` stops paging after that many raw rows (dry runs, tests). */
 export async function collectArcgisCity(c: ArcgisCity, today: string, o: { minValue?: number; limit?: number } = {}): Promise<ArcgisResult> {
-  const minValue = o.minValue ?? 100_000;
+  const minValue = o.minValue ?? PERMIT_MIN_VALUE_CAD;
   const budget = new RequestBudget(ARCGIS_MAX_REQUESTS);
   const count = await openDataJson<{ count?: number; error?: { message?: string } }>(queryUrl(c, today, minValue, { count: true }), budget);
   if (count.error) throw new Error(`${c.key}: ${count.error.message ?? "query error"}`);

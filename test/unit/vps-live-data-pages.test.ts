@@ -23,6 +23,9 @@ const LIVE_DATA_ROUTES = [
   "alberta",
   "toronto-contracts",
   "toronto-contracts/[slug]",
+  // Weekly permit imports (Dec 7, 2026).
+  "building-permits",
+  "building-permits/[city]",
   "trades/[category]/[city]",
   // Showed "0 awarded contracts" on production Dec 4, 2026 (empty build copy).
   "reports/public-building-contracts",

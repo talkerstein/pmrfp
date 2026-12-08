@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { fetchOpenTenders } from "@/lib/tenders/canadabuys";
-import { CANADABUYS_OFF_NOTE, allowedSources, canadabuysFetchAllowed } from "@/lib/tenders/canadabuys-access";
+import { CANADABUYS_OFF_NOTE, allowedSources, canadabuysFetchMode } from "@/lib/tenders/canadabuys-access";
 import { openTendersSource, pastAwardsSource } from "@/lib/tenders/canadabuys-feeds";
 import {
   classifyToronto,
@@ -143,7 +143,7 @@ export async function GET(request: Request) {
         return "error";
       });
   }
-  const canadabuys = canadabuysFetchAllowed() ? "on" : CANADABUYS_OFF_NOTE;
+  const canadabuys = canadabuysFetchMode() === "off" ? CANADABUYS_OFF_NOTE : canadabuysFetchMode();
   const forumFailed = "prepare" in db && autoThreadsEnabled() && status === 200 &&
     (forum === "error" || (typeof forum === "object" && forum !== null && "ready" in forum && !forum.ready));
   return NextResponse.json({ ...body, forum, canadabuys }, { status: forumFailed ? 503 : status });

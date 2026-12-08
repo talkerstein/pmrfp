@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { fetchClosedTenderData } from "@/lib/tenders/canadabuys-closed";
-import { CANADABUYS_OFF_NOTE, allowedSources, canadabuysFetchAllowed } from "@/lib/tenders/canadabuys-access";
+import { CANADABUYS_OFF_NOTE, allowedSources, canadabuysFetchMode } from "@/lib/tenders/canadabuys-access";
 import { closedTendersSource } from "@/lib/tenders/canadabuys-feeds";
 import { classifyYukonClosed, fetchYukonClosedTenders, yukonClosedToRfpInsert } from "@/lib/tenders/yukon-closed";
 import { syncPublicSources, tenderSyncDatabase, type Source } from "@/lib/tenders/sync";
@@ -51,5 +51,5 @@ export async function GET(request: Request) {
     dry,
     off: SOURCES.filter((s) => !allowed.includes(s)).map((s) => ({ feed: s.key, note: CANADABUYS_OFF_NOTE })),
   });
-  return NextResponse.json({ ...body, canadabuys: canadabuysFetchAllowed() ? "on" : CANADABUYS_OFF_NOTE }, { status });
+  return NextResponse.json({ ...body, canadabuys: canadabuysFetchMode() === "off" ? CANADABUYS_OFF_NOTE : canadabuysFetchMode() }, { status });
 }
