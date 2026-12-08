@@ -7,9 +7,8 @@ import { safeNextPath } from "./next";
 import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
 import { vpsDatabase } from "@/lib/d1/http-binding";
 import { isVpsNativeAccountSignup } from "@/lib/d1/staging-config";
-import { provisionVpsGoogleProfile } from "./vps-google-provision";
+import { findOrLinkGoogleAccount, provisionVpsGoogleProfile } from "./vps-google-provision";
 import { validPersonName } from "@/lib/registration/person-name";
-import { nativeAuthAuthority } from "../../../workers/d1-api/customer-password-reset";
 import { isServiceConfigured } from "@/lib/supabase/config";
 
 export const googleOrigin = "https://pmrfp.com";
@@ -108,7 +107,7 @@ export async function finishGoogleSignIn(code: string, state: NonNullable<Return
     return { dashboardEmail: email } as const;
   }
   const rehearsalEmail = process.env.PMRFP_GOOGLE_OAUTH_REHEARSAL_EMAIL;
-  const existing = await findOrLinkGoogleAccount(email, subject);
+  const existing = await findOrLinkGoogleAccount(vpsDatabase("auth"), email, subject);
   if (rehearsalEmail) return existing ? { nativeEmail: existing } as const : null;
   if (existing || state.signup) {
     const provisioned = await provisionVpsGoogleProfile(vpsDatabase("auth"), vpsDatabase("app"), {
@@ -118,22 +117,4 @@ export async function finishGoogleSignIn(code: string, state: NonNullable<Return
     return nativeEmail ? { nativeEmail } as const : null;
   }
   return null;
-}
-
-async function findOrLinkGoogleAccount(email: string, sub: string) {
-  const db = vpsDatabase("auth");
-  const account = "google:" + sub;
-  const eligible = `u.email=? AND u.emailVerified=1 AND
-    (u.banned=0 OR (u.banned=1 AND julianday(u.banExpires)<=julianday('now')))`;
-  const stamp = new Date().toISOString();
-  const [write, read] = await db.batch<{ email: string }>([
-    db.prepare(`INSERT INTO account(id,accountId,providerId,userId,createdAt,updatedAt)
-      SELECT ?,?,'google',u.id,?,? FROM user u WHERE ${eligible} AND ${nativeAuthAuthority}
-       AND NOT EXISTS (SELECT 1 FROM account a WHERE a.providerId='google' AND a.userId=u.id)
-      ON CONFLICT(id) DO NOTHING`).bind(account, sub, stamp, stamp, email),
-    db.prepare(`SELECT u.email FROM account a JOIN user u ON u.id=a.userId
-      WHERE a.id=? AND a.accountId=? AND a.providerId='google' AND ${eligible} AND ${nativeAuthAuthority}`)
-      .bind(account, sub, email),
-  ]);
-  return write?.success && read?.success && read.results.length === 1 ? read.results[0].email : null;
 }

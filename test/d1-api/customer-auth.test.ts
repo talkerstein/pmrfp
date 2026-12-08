@@ -5,7 +5,7 @@ import sharp from "sharp";
 import { customerAuthBootstrap, mapMigrationAccount, refreshCustomerAuthStatements } from "../../scripts/d1-auth/import-plan.mjs";
 import { handleCustomerAuth } from "../../workers/d1-api/customer-auth";
 import { readVpsBillingAccount } from "../../src/lib/d1/vps-billing-account";
-import { provisionVpsGoogleProfile } from "../../src/lib/auth/vps-google-provision";
+import { findOrLinkGoogleAccount, provisionVpsGoogleProfile } from "../../src/lib/auth/vps-google-provision";
 import { callVpsCustomer } from "../../src/lib/d1/vps-customer";
 import { readVpsCompanySelections, updateVpsCompanyProfile } from "../../src/lib/d1/vps-company-profile";
 import { companyProfileSchema, interestSchema } from "../../src/lib/validations";
@@ -300,6 +300,68 @@ it("recomputes directory signals from D1 without writing during a dry run", asyn
     expect(await syncD1LinkSignals(binding)).toMatchObject({ considered: 1, changed: 1 });
     expect(db.prepare("SELECT link_paid,email_domain_verified FROM organizations").get()).toMatchObject({ link_paid: 1, email_domain_verified: 1 });
     expect(await syncD1LinkSignals(binding)).toMatchObject({ considered: 1, changed: 0 });
+  } finally {
+    db.close();
+  }
+});
+
+it("links a verified Google identity to the original unconfirmed customer and opens their session", async () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    db.exec(readFileSync("workers/auth-preview/schema.sql", "utf8").split("-- Explicit sandbox marker")[0]);
+    db.exec(readFileSync("deploy/vps/customer-auth-authority.sql", "utf8"));
+    db.exec("INSERT INTO _auth_native_authority VALUES(1,'native-v1')");
+    db.exec(readFileSync("d1/production-staging-copy-2026-11-05.sql", "utf8"));
+    const auth = d1(db);
+    const userId = "b91b7c26-3f35-4328-b2bb-397eff208ca7";
+    const otherId = "4fe9478c-3061-4777-a9da-6abe2d798493";
+    const email = "existing@company.example";
+    const otherEmail = "existing@gmail.com";
+    const addUser = db.prepare("INSERT INTO user(id,name,email,emailVerified,createdAt,updatedAt,role,banned) VALUES(?,'Customer',?,?,1,1,'user',0)");
+    const addPassword = db.prepare("INSERT INTO account(id,accountId,providerId,userId,password,createdAt,updatedAt) VALUES(?,?,'credential',?,'fixture-password',1,1)");
+    addUser.run(userId, email, 0);
+    addUser.run(otherId, otherEmail, 1);
+    addPassword.run("credential:" + userId, userId, userId);
+    addPassword.run("credential:" + otherId, otherId, otherId);
+    db.prepare("INSERT INTO session(id,token,userId,expiresAt,createdAt,updatedAt) VALUES('old','fixture-token',?,'2099-01-01',1,1)").run(userId);
+    db.prepare("INSERT INTO _auth_users VALUES(?)").run(userId);
+    db.prepare("INSERT INTO users_profile(id,email,primary_role,onboarding_completed) VALUES(?,?,'supplier',1)").run(userId, email);
+
+    db.exec("CREATE TRIGGER fail_google BEFORE DELETE ON session BEGIN SELECT RAISE(ABORT,'fixture failure'); END");
+    await expect(findOrLinkGoogleAccount(auth, email, "100")).rejects.toThrow("fixture failure");
+    expect(db.prepare("SELECT emailVerified FROM user WHERE id=?").get(userId)?.emailVerified).toBe(0);
+    expect(db.prepare("SELECT password FROM account WHERE userId=?").get(userId)?.password).toBe("fixture-password");
+    expect(db.prepare("SELECT count(*) AS n FROM account WHERE providerId='google'").get()?.n).toBe(0);
+    db.exec("DROP TRIGGER fail_google");
+
+    db.prepare("UPDATE user SET banned=1 WHERE id=?").run(userId);
+    await expect(findOrLinkGoogleAccount(auth, email, "100")).resolves.toBeNull();
+    db.prepare("UPDATE user SET banned=0 WHERE id=?").run(userId);
+    await expect(findOrLinkGoogleAccount(auth, email, "100")).resolves.toBe(email);
+    await expect(findOrLinkGoogleAccount(auth, email, "100")).resolves.toBe(email);
+    await expect(findOrLinkGoogleAccount(auth, email, "101")).resolves.toBeNull();
+    await expect(findOrLinkGoogleAccount(auth, otherEmail, "100")).resolves.toBeNull();
+    await expect(findOrLinkGoogleAccount(auth, otherEmail, "101")).resolves.toBe(otherEmail);
+    await expect(findOrLinkGoogleAccount(auth, "missing@company.example", "102")).resolves.toBeNull();
+    expect(db.prepare("SELECT count(*) AS n FROM user").get()?.n).toBe(2);
+    expect(db.prepare("SELECT emailVerified FROM user WHERE id=?").get(userId)?.emailVerified).toBe(1);
+    expect(db.prepare("SELECT password FROM account WHERE id=?").get("credential:" + userId)?.password).toBeNull();
+    expect(db.prepare("SELECT password FROM account WHERE id=?").get("credential:" + otherId)?.password).toBe("fixture-password");
+    expect(db.prepare("SELECT id FROM session WHERE id='old'").get()).toBeUndefined();
+
+    const { requestCustomerLoginLink, finishCustomerLoginLink } = await import("../../workers/d1-api/customer-login-link");
+    const origin = "https://google-link-fixture.test";
+    const secret = "google-link-cookie-secret-fixture-only";
+    const proof = "a".repeat(64);
+    const request = (body: object) => new Request(origin, {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
+    });
+    const { token } = await requestCustomerLoginLink(request({ email, proof }), auth, secret, origin);
+    expect(token).toMatch(/^[a-f0-9]{64}$/);
+    expect((await finishCustomerLoginLink(request({ token, proof }), auth, secret, origin)).status).toBe(204);
+    expect(db.prepare("SELECT userId FROM session").get()?.userId).toBe(userId);
+    expect(db.prepare("SELECT primary_role,onboarding_completed FROM users_profile WHERE id=?").get(userId))
+      .toEqual({ primary_role: "supplier", onboarding_completed: 1 });
   } finally {
     db.close();
   }
