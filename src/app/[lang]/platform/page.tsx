@@ -11,6 +11,10 @@ import { listWinners, type Winner } from "@/lib/data/winners";
 import type { RfpListItem, VendorListItem } from "@/lib/data/types";
 import { PHOTOS } from "@/lib/photos";
 import { VisitorHome } from "@/components/platform/visitor-home";
+import { visitorStats } from "@/lib/platform/visitor-stats";
+import { awardsOnRecord } from "@/lib/data/site-counters";
+import { listAllRfpsCached } from "@/lib/data/trade-city";
+import { loadPermitCityStats } from "@/lib/open-data/permit-pages";
 import { frenchLast, openTenders, platformContext } from "@/lib/platform/feed";
 import { PLATFORM_HOME } from "@/lib/platform/nav";
 import { ALL_REGION, INTEL_TOPICS, ROLE_KIND, ROLE_SIGNUP, isPersonalized, roleFromAccount, splitMatches, type PlatformPrefs } from "@/lib/platform/prefs";
@@ -49,12 +53,14 @@ export default async function PlatformHomePage({ params, searchParams }: { param
 
   // Signed out: the preview and the push to a free account. Nobody is asked what they are here.
   if (!session) {
-    const [open, companies, winnerRows] = await Promise.all([
+    // Activity, not size (Rishon, Dec 8 2026): award dollars as /rfps counts them, permits as /building-permits does.
+    const [open, awardsValue, permits] = await Promise.all([
       openTenders(country),
-      listVendors({ country }).then((v) => v.length).catch(() => 0),
-      listWinners(country).catch(() => [] as Winner[]),
+      listAllRfpsCached().then((rows) => awardsOnRecord(rows, country).value).catch(() => 0),
+      loadPermitCityStats().then((cities) => cities.filter((c) => c.country === country).reduce((a, c) => a + c.count, 0)).catch(() => 0),
     ]);
-    return <VisitorHome countryName={t.country[country]} open={frenchLast(open, lang)} companies={companies} winners={winnerRows.length} regions={regions.map((r) => ({ slug: r.slug, label: regionName(r.name, lang) }))} />;
+    const stats = visitorStats({ open, awardsValue, permits });
+    return <VisitorHome countryName={t.country[country]} open={frenchLast(open, lang)} stats={stats} regions={regions.map((r) => ({ slug: r.slug, label: regionName(r.name, lang) }))} />;
   }
 
   // A member's side comes from their account, so the role question never opens on its own.
