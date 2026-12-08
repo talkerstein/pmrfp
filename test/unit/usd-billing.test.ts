@@ -21,7 +21,7 @@ describe("U.S. prices", () => {
       proMonthly: Math.round(ca.proMonthly * US_PRICE_PER_CAD),
       featuredAnnual: Math.round(ca.featuredAnnual * US_PRICE_PER_CAD),
     });
-    expect(us).toEqual({ proAnnual: 199, proMonthly: 23, featuredAnnual: 479 });
+    expect(us).toEqual({ proAnnual: 249, proMonthly: 29, featuredAnnual: 599 });
   });
 
   it("show today's rate while U.S. billing is off, and the fixed U.S. rate once it is on", () => {
@@ -61,7 +61,7 @@ describe("signed-in billing page", () => {
   it("shows a company the prices its checkout will charge", () => {
     expect(checkoutPricing("Canada", true)).toEqual({ proAnnual: 249, proMonthly: 29, featuredAnnual: 599, currency: "CAD" });
     expect(checkoutPricing("United States", false)).toEqual({ proAnnual: 249, proMonthly: 29, featuredAnnual: 599, currency: "CAD" });
-    expect(checkoutPricing("United States", true)).toEqual({ proAnnual: 199, proMonthly: 23, featuredAnnual: 479, currency: "USD" });
+    expect(checkoutPricing("United States", true)).toEqual({ proAnnual: 249, proMonthly: 29, featuredAnnual: 599, currency: "USD" });
   });
 
   it("names a USD subscription's plan the same as its CAD twin", () => {
@@ -75,9 +75,9 @@ describe("signed-in billing page", () => {
 
 describe("billing writer plans", () => {
   it("records each USD price at its U.S. amount and currency", () => {
-    expect(d1SubscriptionPlan("price_usAnnual", env)).toEqual({ tier: "pro", amount: "199", currency: "USD" });
-    expect(d1SubscriptionPlan("price_usMonthly", env)).toEqual({ tier: "pro", amount: "23", currency: "USD" });
-    expect(d1SubscriptionPlan("price_usFeatured", env)).toEqual({ tier: "featured", amount: "479", currency: "USD" });
+    expect(d1SubscriptionPlan("price_usAnnual", env)).toEqual({ tier: "pro", amount: "249", currency: "USD" });
+    expect(d1SubscriptionPlan("price_usMonthly", env)).toEqual({ tier: "pro", amount: "29", currency: "USD" });
+    expect(d1SubscriptionPlan("price_usFeatured", env)).toEqual({ tier: "featured", amount: "599", currency: "USD" });
   });
 
   it("keeps the Canadian prices in CAD", () => {

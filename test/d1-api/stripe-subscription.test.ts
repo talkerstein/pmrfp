@@ -127,7 +127,7 @@ it("records a U.S. checkout in USD at the U.S. price, and a Canadian one in CAD"
   expect(await (await checkout({ eventId: "evt_fixtureUsd", priceId: "price_fixtureAnnualUsd" })).json())
     .toEqual({ applied: true, duplicate: false });
   expect(db.prepare("SELECT tier,currency,CAST(amount AS REAL) AS amount FROM subscriptions").get())
-    .toEqual({ tier: "pro", currency: "USD", amount: 199 });
+    .toEqual({ tier: "pro", currency: "USD", amount: 249 });
   expect((await readCustomerSession(binding, userId)).hasTradeAccess).toBe(true);
 });
 
@@ -326,7 +326,7 @@ it("handles signed recurring events inside the VPS process and writes authoritat
   priceCurrency = "usd";
   expect((await send("customer.subscription.updated", { id: "sub_fixture1" }, true, "evt_usdSwitch")).applied).toBe(true);
   expect(db.prepare("SELECT tier,currency,CAST(amount AS REAL) AS amount FROM subscriptions").get())
-    .toEqual({ tier: "pro", currency: "USD", amount: 199 });
+    .toEqual({ tier: "pro", currency: "USD", amount: 249 });
   expect((await readCustomerSession(binding, userId)).hasTradeAccess).toBe(true);
   priceCurrency = "cad";
 

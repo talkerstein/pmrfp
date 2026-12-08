@@ -60,20 +60,21 @@ export const MARKETS: Record<Market["code"], Market> = {
     // charged these USD prices and every U.S. price on the site uses
     // US_PRICE_PER_CAD. Off: U.S. companies pay CAD, prices show at today's rate.
     hasNativeStripePrices: false,
-    // The Canadian ladder x US_PRICE_PER_CAD, rounded (lib/billing/prices, d1-prices).
-    pricing: { proAnnual: 199, proMonthly: 23, featuredAnnual: 479 },
+    // Same numbers as Canada, in USD (Rishon, Dec 8 2026: "same pricing in usd").
+    pricing: { proAnnual: 249, proMonthly: 29, featuredAnnual: 599 },
   },
 };
 
 export const DEFAULT_MARKET: Market = MARKETS.CA;
 
 /**
- * U.S. list prices are the Canadian prices times this fixed rate: $199 a year,
- * $23 a month, $479 Featured. Fixed (unlike the daily exchange rate) because a
+ * U.S. list prices are the Canadian prices times this fixed rate. It is 1: the
+ * same numbers in USD, $249 a year, $29 a month, $599 Featured (Rishon, Dec 8
+ * 2026: "same pricing in usd"). Fixed (unlike the daily exchange rate) because a
  * Stripe price cannot float, and one rate keeps every derived amount on the
  * page (per month, savings) equal to what is charged.
  */
-export const US_PRICE_PER_CAD = 0.8;
+export const US_PRICE_PER_CAD = 1;
 
 /** The rate U.S. prices are shown at: the fixed list rate once U.S. billing is on, else today's rate. */
 export function priceRate(liveRate: number, usdBilling: boolean = MARKETS.US.hasNativeStripePrices): number {

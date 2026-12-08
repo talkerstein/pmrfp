@@ -31,8 +31,8 @@ export function d1SubscriptionPlan(priceId: string, prices: D1BillingPrices): D1
   if (priceId === prices.STRIPE_PRICE_TRADE_PRO_ANNUAL) return { tier: "pro", amount: "249", currency: "CAD" };
   if (priceId === prices.STRIPE_PRICE_FEATURED_ANNUAL) return { tier: "featured", amount: "599", currency: "CAD" };
   if (priceId === prices.STRIPE_PRICE_REALTOR_ANNUAL) return { tier: "realtor", amount: "249", currency: "CAD" };
-  if (priceId === prices.STRIPE_PRICE_TRADE_PRO_MONTHLY_USD) return { tier: "pro", amount: "23", currency: "USD" };
-  if (priceId === prices.STRIPE_PRICE_TRADE_PRO_ANNUAL_USD) return { tier: "pro", amount: "199", currency: "USD" };
-  if (priceId === prices.STRIPE_PRICE_FEATURED_ANNUAL_USD) return { tier: "featured", amount: "479", currency: "USD" };
+  if (priceId === prices.STRIPE_PRICE_TRADE_PRO_MONTHLY_USD) return { tier: "pro", amount: "29", currency: "USD" };
+  if (priceId === prices.STRIPE_PRICE_TRADE_PRO_ANNUAL_USD) return { tier: "pro", amount: "249", currency: "USD" };
+  if (priceId === prices.STRIPE_PRICE_FEATURED_ANNUAL_USD) return { tier: "featured", amount: "599", currency: "USD" };
   return undefined;
 }
