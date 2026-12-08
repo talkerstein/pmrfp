@@ -11,7 +11,7 @@ import "./onboarding-steps.css";
 import { useMemo, useState, type ReactNode } from "react";
 import { fmt } from "@/i18n/format";
 import { localizePath, type Locale } from "@/i18n/config";
-import { PRODUCT_FAMILIES } from "@/lib/ads/taxonomy";
+import { familiesFor, toggleFamily } from "@/lib/onboarding/supplier-families";
 
 export interface StepRegion {
   slug: string;
@@ -43,30 +43,10 @@ export interface StepsText {
     area: { title: string; office: string };
     desc: { seed: string; label: string; why: string; placeholder: string };
     contact: string;
-    /** Labels for lib/ads/taxonomy PRODUCT_FAMILIES, by id. */
+    /** Labels for lib/onboarding/supplier-families SUPPLIER_FAMILIES, by id. */
     families: Record<string, string>;
+    groups: { materials: string; services: string; servicesNote: string };
   };
-}
-
-/** The trades a set of product families sells to, limited to trades on the list. */
-export function tradesForFamilies(familyIds: readonly string[], known: readonly string[]): string[] {
-  const out = new Set<string>();
-  for (const f of PRODUCT_FAMILIES) if (familyIds.includes(f.id)) for (const t of f.trades) if (known.includes(t)) out.add(t);
-  return [...out];
-}
-
-/**
- * Trades after a supplier taps a product family on or off. On: its trades are
- * added. Off: its trades are removed unless another picked family sells to
- * them too. Trades the supplier picked by hand are left alone.
- */
-export function toggleFamily(fams: readonly string[], cats: readonly string[], id: string, known: readonly string[]): { fams: string[]; cats: string[] } {
-  const on = !fams.includes(id);
-  const nextFams = on ? [...fams, id] : fams.filter((x) => x !== id);
-  const mine = tradesForFamilies([id], known);
-  if (on) return { fams: nextFams, cats: [...new Set([...cats, ...mine])] };
-  const kept = new Set(tradesForFamilies(nextFams, known));
-  return { fams: nextFams, cats: cats.filter((c) => !mine.includes(c) || kept.has(c)) };
 }
 
 type Echo = (name: string) => string | undefined;
@@ -149,9 +129,12 @@ export function OnboardingSteps({
   const [fams, setFams] = useState<string[]>([]);
   const [seeded, setSeeded] = useState("");
   const known = useMemo(() => categories.map((c) => c.slug), [categories]);
-  const families = isSupplier ? PRODUCT_FAMILIES.filter((f) => f.trades.some((x) => known.includes(x))) : [];
+  const families = isSupplier ? familiesFor(known) : [];
+  // Trades the supplier tapped themselves: taking a family off never removes these.
+  // Starts with the ones picked on the sign-up page.
+  const [byHand, setByHand] = useState<string[]>(cats);
   const pickFamily = (id: string) => {
-    const r = toggleFamily(fams, cats, id, known);
+    const r = toggleFamily(fams, cats, id, known, byHand);
     setFams(r.fams);
     setCats(r.cats);
     // Keep the description in step with the picks until the supplier writes their own.
@@ -269,11 +252,17 @@ export function OnboardingSteps({
           <p className="ob-sub">{isSupplier ? s.supplier.sell.sub : s.trades.sub}</p>
           {isSupplier && (
             <>
-              <div className="ob-chips" data-testid="supplier-families">
-                {families.map((f) => (
-                  <button key={f.id} type="button" className="ob-chip" aria-pressed={fams.includes(f.id)} onClick={() => pickFamily(f.id)}>{s.supplier.families[f.id] ?? f.label}</button>
-                ))}
-              </div>
+              {(["materials", "services"] as const).map((g) => (
+                <div key={g} data-testid={`supplier-families-${g}`}>
+                  <div className="ob-label">{s.supplier.groups[g]}</div>
+                  {g === "services" && <p className="ob-hint">{s.supplier.groups.servicesNote}</p>}
+                  <div className="ob-chips">
+                    {families.filter((f) => f.group === g).map((f) => (
+                      <button key={f.id} type="button" className="ob-chip" aria-pressed={fams.includes(f.id)} onClick={() => pickFamily(f.id)}>{s.supplier.families[f.id] ?? f.id}</button>
+                    ))}
+                  </div>
+                </div>
+              ))}
               <p className="ob-hint" style={{ marginTop: 10 }}>{s.supplier.sell.none}</p>
               <div className="ob-label">{s.supplier.buyers.title}</div>
               <p className="ob-sub">{s.supplier.buyers.sub}</p>
@@ -285,7 +274,7 @@ export function OnboardingSteps({
           </div>
           <div className="ob-chips">
             {shownCats.map((c) => (
-              <button key={c.slug} type="button" className="ob-chip" aria-pressed={cats.includes(c.slug)} onClick={() => toggle(setCats, c.slug)}>{c.name}</button>
+              <button key={c.slug} type="button" className="ob-chip" aria-pressed={cats.includes(c.slug)} onClick={() => { toggle(setCats, c.slug); if (isSupplier) setByHand((l) => (cats.includes(c.slug) ? l.filter((x) => x !== c.slug) : [...l, c.slug])); }}>{c.name}</button>
             ))}
           </div>
         </section>
