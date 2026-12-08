@@ -71,4 +71,23 @@ describe("supplier set-up: what you sell picks the trades that buy it", () => {
       expect(t.supplierTrades && t.supplierTradesNote && t.supplierRegions && t.subSupplier).toBeTruthy();
     }
   });
+
+  it("offers a supplier a free listing at sign-up, not a Trade Pro pick", () => {
+    const flow = readFileSync("src/components/home-v3/signup-flow.tsx", "utf8");
+    // A supplier without a paid-plan link never carries the Trade Pro pick to checkout.
+    expect(flow).toContain("const supplierFree = isSupplier && !p.intent;");
+    expect(flow).toContain('plan === "pro" && !supplierFree');
+    // The two-plan picker is for trades only; the supplier pane links to ads and keeps Trade Pro one link away.
+    expect(flow).toContain("{isSeller && !p.intent && !supplierFree && (");
+    expect(flow).toContain('href={L("/advertise")}');
+    expect(flow).toContain('href={L("/pricing")}');
+    for (const lang of ["en", "fr", "es"] as const) {
+      const s = getDictionary(lang).v3Pages.signup.supplierPlan;
+      expect(s.points).toHaveLength(3);
+      for (const k of ["head", "sub", "adTitle", "adBody", "adLink", "proNote", "proLink", "cont", "sum"] as const) expect(s[k], `${lang} ${k}`).toBeTruthy();
+      // No bid or RFP promises in what a supplier gets, and no traffic claim for the ad spots.
+      expect(s.points.join(" ")).not.toMatch(/RFP|bids?\b|appels d'offres|licitaciones/i);
+      expect(`${s.adTitle} ${s.adBody}`).not.toMatch(/\d/);
+    }
+  });
 });
