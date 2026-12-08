@@ -45,9 +45,9 @@ describe("one public page per permit city", () => {
     expect(permitCityBySlug("austin-tx")).toMatchObject({ city: "Austin", province: "Texas", country: "US" });
     expect(permitCityBySlug("seattle")).toBeUndefined();
     expect(permitCityBySlug("calgary")).toMatchObject({ country: "CA" });
-    // Chicago is off until its terms are read.
-    expect(permitCityBySlug("chicago-il")).toBeUndefined();
-    expect(permitCitiesIn("US").map((c) => c.city)).toEqual(["Seattle", "Austin"]);
+    // Chicago is on since its terms were read (Dec 7, 2026).
+    expect(permitCityBySlug("chicago-il")).toMatchObject({ city: "Chicago", province: "Illinois", country: "US" });
+    expect(permitCitiesIn("US").map((c) => c.city)).toEqual(["Seattle", "Austin", "Chicago"]);
     expect(permitCitiesIn("CA").some((c) => c.country === "US")).toBe(false);
     expect(permitCitiesIn("CA").map((c) => c.city)).toContain("Toronto");
     expect(permitsIndexPath("CA")).toBe("/building-permits");

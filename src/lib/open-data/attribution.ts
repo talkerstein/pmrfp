@@ -26,5 +26,12 @@ export const OGL_REGINA = "Contains information licensed under the Open Governme
 export const SEATTLE_PERMITS_CREDIT = "Source: City of Seattle Open Data (data.seattle.gov), Building Permits, public domain.";
 /** data.austintexas.gov 3syk-w9eu: licence "Public Domain U.S. Government" (usa.gov/government-works). */
 export const AUSTIN_PERMITS_CREDIT = "Source: City of Austin, Texas Open Data (data.austintexas.gov), Issued Construction Permits, public domain.";
-/** data.cityofchicago.org ydr8-5enu: licence "See Terms of Use"; the terms page was not readable on Dec 7, 2026, so Chicago is off. */
-export const CHICAGO_PERMITS_CREDIT = "Source: City of Chicago Data Portal (data.cityofchicago.org), Building Permits.";
+/**
+ * data.cityofchicago.org ydr8-5enu: licence "See Terms of Use", the City's Data Terms of Use
+ * (chicago.gov/city/en/narr/foia/data_disclaimer.html, read in a browser Dec 7, 2026). Reuse is
+ * allowed; a site using the data must show the disclaimer below word for word, so it is part of
+ * the credit and shows wherever Chicago permits do. The City may also ask us to stop at any time.
+ */
+export const CHICAGO_DISCLAIMER =
+  "This site provides applications using data that has been modified for use from its original source, www.cityofchicago.org, the official website of the City of Chicago. The City of Chicago makes no claims as to the content, accuracy, timeliness, or completeness of any of the data provided at this site. The data provided at this site is subject to change at any time. It is understood that the data provided at this site is being used at one\u2019s own risk.";
+export const CHICAGO_PERMITS_CREDIT = `Source: City of Chicago Data Portal (data.cityofchicago.org), Building Permits. ${CHICAGO_DISCLAIMER}`;
