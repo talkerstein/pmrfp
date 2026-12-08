@@ -25,7 +25,7 @@
  * fields. outFields lists only the id, date, value, contractor and
  * work-type columns.
  */
-import { COLUMBUS_PERMITS_CREDIT, LAS_VEGAS_PERMITS_CREDIT, MIAMI_PERMITS_CREDIT, MINNEAPOLIS_PERMITS_CREDIT, RALEIGH_PERMITS_CREDIT } from "./attribution";
+import { COLUMBUS_PERMITS_CREDIT, LAS_VEGAS_PERMITS_CREDIT, MIAMI_DADE_PERMITS_CREDIT, MIAMI_PERMITS_CREDIT, MINNEAPOLIS_PERMITS_CREDIT, RALEIGH_PERMITS_CREDIT } from "./attribution";
 import { openDataJson, RequestBudget } from "./fetch";
 import { PERMIT_MIN_VALUE_CAD, foldPermits, permitWindowStart, workType, type PermitBatch, type RawPermit } from "./permits";
 
@@ -66,6 +66,10 @@ export interface ArcgisCity {
   recentDays?: number;
   /** Request cap for this city (default ARCGIS_MAX_REQUESTS). */
   maxRequests?: number;
+  /** Skip values over this: the value is typed by hand and a few rows are impossible (Miami-Dade). */
+  maxValue?: number;
+  /** Tidies the contractor name before the business filter (Miami-Dade: "ACME\\, INC" -> "ACME, INC"). */
+  contractorTidy?: (name: string) => string;
   enabled: boolean;
 }
 
@@ -183,6 +187,34 @@ export const ARCGIS_CITIES: ArcgisCity[] = [
     enabled: true,
   },
   {
+    // Building Permits Issued By Miami-Dade County, 2 previous years to present (item
+    // 6db5f56e886446df88313ca279e59120), updated about daily. Unincorporated county and
+    // county-permitted work. No licence, an "as is" disclaimer only, shown in the credit.
+    // About 21% of rows name the literal "OWNER" (owner-builder): the business filter drops them.
+    // Names escape commas with a backslash. EstimatedValue is text. Dec 8: 12,520 rows >= $5K in 90 days.
+    key: "miami-dade",
+    source: "permits-lead-miami-dade",
+    city: "Miami-Dade County",
+    province: "Florida",
+    layerUrl: "https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/arcgis/rest/services/miamidade_permit_data/FeatureServer/0",
+    fields: { id: "PermitNumber", issued: "PermitIssuedDate", value: "EstimatedValue", contractor: "ContractorName", workType: ["ResidentialCommercial", "ApplicationTypeDescription", "ProposedUseDescription"] },
+    dateKind: "date",
+    oidField: "ObjectId",
+    valueIsText: true,
+    recentDays: US_RECENT_DAYS,
+    maxRequests: 20,
+    // Dec 8 dry run: $3.05B and two $580M rows (one a landscaping firm) were typos.
+    maxValue: 250_000_000,
+    contractorTidy: (n) => n.replace(/\\,/g, ",").trim(),
+    attribution: MIAMI_DADE_PERMITS_CREDIT,
+    licence: "Miami-Dade County: no licence, \"as is\" disclaimer (shown); Rishon's call Dec 8, 2026",
+    licenceChecked: true,
+    datasetUrl: "https://www.arcgis.com/home/item.html?id=6db5f56e886446df88313ca279e59120",
+    // Dry run Dec 8 (last 90 days): 12,291 rows, 10,415 kept, 14 requests, 15 s.
+    estimatedRows: 10_500,
+    enabled: true,
+  },
+  {
     // Building Permits. Public domain (CC0). 812 in 30 days. The company is APPLICANT_BUS_NAME
     // (in practice the contractor); APPLICANT_FULL_NAME is a person and is never asked for.
     key: "columbus",
@@ -282,7 +314,8 @@ export function whereClause(c: ArcgisCity, today: string, minValue: number): str
         ? `${c.fields.issued} >= '${from.replace(/-/g, "")}'`
         : `${c.fields.issued} >= '${from}'`;
   const value = c.valueIsText ? `CAST(${c.fields.value} AS FLOAT)` : c.fields.value;
-  return `${value} >= ${minValue} AND ${date}`;
+  const cap = c.maxValue ? ` AND ${value} <= ${c.maxValue}` : "";
+  return `${value} >= ${minValue}${cap} AND ${date}`;
 }
 
 export function outFields(c: ArcgisCity): string {
@@ -317,7 +350,7 @@ export function rawPermits(c: ArcgisCity, features: { attributes?: Attrs }[]): R
       province: c.province,
       issued: a[c.fields.issued],
       value: a[c.fields.value],
-      contractor: a[c.fields.contractor],
+      contractor: c.contractorTidy && typeof a[c.fields.contractor] === "string" ? c.contractorTidy(a[c.fields.contractor] as string) : a[c.fields.contractor],
       workType: workType(...c.fields.workType.map((f2) => a[f2])),
     };
   });

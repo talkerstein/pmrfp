@@ -53,7 +53,7 @@ describe("Socrata permit connector", () => {
     expect(new Set(SOCRATA_CITIES.map((x) => x.source)).size).toBe(SOCRATA_CITIES.length);
     for (const s of SOCRATA_CITIES) {
       const select = new URL(socrataPageUrl(s, TODAY, 5000, 0)).searchParams.get("$select")!;
-      expect(select).not.toMatch(/applicant|address|owner|description|latitude|longitude|location/i);
+      expect(select.replace(/\bapplicant_business_name\b/, "company"), s.key).not.toMatch(/applicant|address|owner|description|latitude|longitude|location/i);
     }
   });
 

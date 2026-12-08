@@ -13,7 +13,7 @@
  * Pure: its imports (the city-flow config, the open-data credit strings) are pure data, so it's safe anywhere.
  */
 import { cityCredits } from "@/lib/tenders/city-sources";
-import { CHICAGO_DISCLAIMER } from "@/lib/open-data/attribution";
+import { CHICAGO_DISCLAIMER, MIAMI_DADE_DISCLAIMER } from "@/lib/open-data/attribution";
 
 export type CreditLang = "en" | "fr" | "es";
 export interface Credit {
@@ -378,6 +378,16 @@ export const CREDITS: readonly Credit[] = [
     en: "Source: City of Baton Rouge and Parish of East Baton Rouge Open Data (data.brla.gov), Building Permits, public domain.",
     fr: "Source : données ouvertes de la Ville de Baton Rouge et de la paroisse d'East Baton Rouge (data.brla.gov), permis de construire, domaine public.",
     es: "Fuente: datos abiertos de la Ciudad de Baton Rouge y la Parroquia de East Baton Rouge (data.brla.gov), permisos de construcción, dominio público.",
+  },
+  {
+    en: "Source: NYC Open Data (data.cityofnewyork.us), NYC Department of Buildings, DOB NOW: Build \u2013 Approved Permits.",
+    fr: "Source : données ouvertes de New York (data.cityofnewyork.us), Department of Buildings de New York, permis approuvés DOB NOW: Build.",
+    es: "Fuente: datos abiertos de Nueva York (data.cityofnewyork.us), Department of Buildings de Nueva York, permisos aprobados DOB NOW: Build.",
+  },
+  {
+    en: `Source: Miami-Dade County Open Data, Building Permits Issued By Miami-Dade County. ${MIAMI_DADE_DISCLAIMER}`,
+    fr: `Source : données ouvertes du comté de Miami-Dade, permis de construire délivrés par le comté. Avis du comté (en anglais) : ${MIAMI_DADE_DISCLAIMER}`,
+    es: `Fuente: datos abiertos del condado de Miami-Dade, permisos de construcción emitidos por el condado. Aviso del condado (en inglés): ${MIAMI_DADE_DISCLAIMER}`,
   },
 ];
 

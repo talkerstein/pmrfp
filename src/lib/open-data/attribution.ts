@@ -51,3 +51,16 @@ export const RALEIGH_PERMITS_CREDIT = "Source: City of Raleigh Open Data, Buildi
 export const CINCINNATI_PERMITS_CREDIT = "Source: City of Cincinnati Open Data (data.cincinnati-oh.gov), Building Permits, public domain.";
 /** data.brla.gov 7fq7-8j7r: licence "Public Domain", attribution Permits and Inspections. */
 export const BATON_ROUGE_PERMITS_CREDIT = "Source: City of Baton Rouge and Parish of East Baton Rouge Open Data (data.brla.gov), Building Permits, public domain.";
+/**
+ * data.cityofnewyork.us rbx6-tga4: attribution "Department of Buildings (DOB)", no licence set. NYC's
+ * open-data law (Admin Code 23-502) and the portal FAQ put no restriction on use; nyc.gov's site
+ * terms reserve rights in site content. Rishon's call, Dec 8 2026: "NYC OK".
+ */
+export const NEW_YORK_PERMITS_CREDIT = "Source: NYC Open Data (data.cityofnewyork.us), NYC Department of Buildings, DOB NOW: Build \u2013 Approved Permits.";
+/**
+ * arcgis.com item 6db5f56e886446df88313ca279e59120: no licence, a disclaimer only (sentences quoted
+ * word for word below, so they show wherever these permits do). Rishon, Dec 8 2026: "Miami dade perfect".
+ */
+export const MIAMI_DADE_DISCLAIMER =
+  'Miami-Dade County provides this data for use "as is". Information found here should not be used for making financial or any other commitments. Miami-Dade County provides this information with the understanding that it is not guaranteed to be accurate, correct or complete and conclusions drawn from such information are the sole responsibility of the user.';
+export const MIAMI_DADE_PERMITS_CREDIT = `Source: Miami-Dade County Open Data, Building Permits Issued By Miami-Dade County. ${MIAMI_DADE_DISCLAIMER}`;

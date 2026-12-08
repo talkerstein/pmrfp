@@ -48,11 +48,13 @@ describe("one public page per permit city", () => {
     // Chicago is on since its terms were read (Dec 7, 2026).
     expect(permitCityBySlug("chicago-il")).toMatchObject({ city: "Chicago", province: "Illinois", country: "US" });
     expect(permitCitiesIn("US").map((c) => c.city).sort()).toEqual(
-      ["Austin", "Baton Rouge", "Chicago", "Cincinnati", "Columbus", "Las Vegas", "Miami", "Minneapolis", "Raleigh", "Seattle"]);
+      ["Austin", "Baton Rouge", "Chicago", "Cincinnati", "Columbus", "Las Vegas", "Miami", "Miami-Dade County", "Minneapolis", "New York", "Raleigh", "Seattle"]);
     // Phase 2 (Dec 8, 2026): the state's two-letter code in the slug, as for phase 1.
     expect(permitCityBySlug("las-vegas-nv")).toMatchObject({ city: "Las Vegas", province: "Nevada", country: "US" });
     expect(permitCityBySlug("baton-rouge-la")).toMatchObject({ city: "Baton Rouge", country: "US" });
     expect(permitCityBySlug("miami-fl")).toMatchObject({ city: "Miami", country: "US" });
+    expect(permitCityBySlug("new-york-ny")).toMatchObject({ city: "New York", country: "US" });
+    expect(permitCityBySlug("miami-dade-county-fl")).toMatchObject({ city: "Miami-Dade County", country: "US" });
     expect(permitCitiesIn("CA").some((c) => c.country === "US")).toBe(false);
     expect(permitCitiesIn("CA").map((c) => c.city)).toContain("Toronto");
     expect(permitsIndexPath("CA")).toBe("/building-permits");

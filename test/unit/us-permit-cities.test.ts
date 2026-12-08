@@ -10,8 +10,8 @@ const TODAY = "2026-12-07";
 // US phase 2 (Rishon, Dec 7 2026: "more US cities"). Hunted Dec 8 with a
 // robots-first brief; only cities whose licence puts no condition on reuse
 // beyond credit (or a stop-if-asked clause) are on.
-const ARC = ["miami", "columbus", "minneapolis", "las-vegas", "raleigh"];
-const SOC = ["cincinnati", "baton-rouge"];
+const ARC = ["miami", "columbus", "minneapolis", "las-vegas", "raleigh", "miami-dade"];
+const SOC = ["cincinnati", "baton-rouge", "new-york"];
 
 describe("US phase 2 permit cities", () => {
   it("are on, licence read, in a U.S. state, each with its own source key", () => {
@@ -91,5 +91,52 @@ describe("US phase 2 permit cities", () => {
 
   it("no new US city on Socrata changed a Canadian one", () => {
     for (const c of SOCRATA_CITIES) if (!["seattle", "austin", "chicago", ...SOC].includes(c.key)) expect(isUsState(c.province), c.key).toBe(false);
+  });
+});
+
+// Rishon, Dec 8 2026: "NYC OK", "Miami dade perfect". NYC: the open-data law says use is
+// unrestricted; Miami-Dade: no licence, only an "as is" note, carried in the credit.
+describe("New York City and Miami-Dade County permits", () => {
+  it("are on, licence read, in their state", () => {
+    expect(socrataCity("new-york")).toMatchObject({ enabled: true, licenceChecked: true, source: "permits-lead-new-york", city: "New York", province: "New York" });
+    expect(arcgisCity("miami-dade")).toMatchObject({ enabled: true, licenceChecked: true, source: "permits-lead-miami-dade", city: "Miami-Dade County", province: "Florida" });
+  });
+
+  it("NYC reads only first permits for real work, not renewals, sheds, scaffolds or fences", () => {
+    expect(socrataWhere(socrataCity("new-york")!, TODAY, 5_000)).toBe(
+      "estimated_job_costs::number >= 5000 AND issued_date >= '2026-09-08T00:00:00' AND applicant_business_name IS NOT NULL" +
+        " AND (filing_reason = 'Initial Permit' AND work_type NOT IN ('Sidewalk Shed', 'Supported Scaffold', 'Construction Fence', 'Protection and Mechanical Methods', 'Curb Cut'))",
+    );
+  });
+
+  it("Miami-Dade compares its text value as a number over the last 90 days, and skips typed-in values over $250M", () => {
+    // Dec 8 dry run: $3.05B and two $580M rows (one a landscaping firm) were typos.
+    expect(whereClause(arcgisCity("miami-dade")!, TODAY, 5_000))
+      .toBe("CAST(EstimatedValue AS FLOAT) >= 5000 AND CAST(EstimatedValue AS FLOAT) <= 250000000 AND PermitIssuedDate >= timestamp '2026-09-08 00:00:00'");
+    expect(whereClause(arcgisCity("columbus")!, TODAY, 5_000)).not.toMatch(/<=/);
+  });
+
+  it("NYC waits longer between retries: its portal answered 503 to most reads on Dec 8", () => {
+    expect(socrataCity("new-york")).toMatchObject({ retries: 4, retryDelayMs: 20_000 });
+  });
+
+  it("Miami-Dade un-escapes commas and never shows an owner-builder", () => {
+    const c = arcgisCity("miami-dade")!;
+    const base = { PermitIssuedDate: "2026-12-01", EstimatedValue: "167430", PermitType: "BLDG", ResidentialCommercial: "C", ApplicationTypeDescription: "REPAIR" };
+    const leads = foldPermits(rawPermits(c, [
+      { attributes: { ...base, PermitNumber: "1", ContractorName: "BISCAYNE BUILDERS\, INC" } },
+      { attributes: { ...base, PermitNumber: "2", ContractorName: "OWNER" } },
+    ]), TODAY).leads;
+    expect(leads.map((l) => l.contractor)).toEqual(["Biscayne Builders, Inc"]);
+    expect(leads[0]).toMatchObject({ city: "Miami-Dade County", province: "Florida", issued_on: "2026-12-01" });
+  });
+
+  it("each credit is translated, and Miami-Dade's carries the County's as-is note", () => {
+    for (const a of [socrataCity("new-york")!.attribution, arcgisCity("miami-dade")!.attribution]) {
+      const credit = creditFor(a);
+      expect(credit).not.toBeNull();
+      expect(credit!.fr).not.toBe(credit!.en);
+    }
+    expect(arcgisCity("miami-dade")!.attribution).toMatch(/Miami-Dade County.*"as is"/);
   });
 });

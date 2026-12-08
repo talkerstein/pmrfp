@@ -226,7 +226,7 @@ describe("ArcGIS permit connector (5 pilot cities)", () => {
   const pilots = ARCGIS_CITIES.filter((c) => PILOT.includes(c.key));
 
   it("has exactly the five pilot cities, each with the fields it needs and a credit", () => {
-    expect(ARCGIS_CITIES.map((c) => c.key)).toEqual([...PILOT, "miami", "columbus", "minneapolis", "las-vegas", "raleigh"]);
+    expect(ARCGIS_CITIES.map((c) => c.key)).toEqual([...PILOT, "miami", "miami-dade", "columbus", "minneapolis", "las-vegas", "raleigh"]);
     for (const c of ARCGIS_CITIES) {
       expect(c.layerUrl).toMatch(/^https:\/\/.+\/(FeatureServer|MapServer)\/\d+$/);
       expect(c.fields.value && c.fields.contractor && c.fields.issued && c.fields.id).toBeTruthy();
