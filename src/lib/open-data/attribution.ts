@@ -21,3 +21,10 @@ export const OGL_VANCOUVER = "Contains information licensed under the Open Gover
 export const OGL_CALGARY = "Contains information licensed under the Open Government Licence – City of Calgary.";
 export const OGL_RED_DEER = "Contains information licensed under the Open Government Licence – The City of Red Deer.";
 export const OGL_REGINA = "Contains information licensed under the Open Government Licence – City of Regina.";
+// US cities (Dec 7, 2026). Licences read on each dataset's metadata (data.<city>/api/views/<id>.json).
+/** data.seattle.gov 76t5-zqzr: licence "Public Domain", attribution "City of Seattle". */
+export const SEATTLE_PERMITS_CREDIT = "Source: City of Seattle Open Data (data.seattle.gov), Building Permits, public domain.";
+/** data.austintexas.gov 3syk-w9eu: licence "Public Domain U.S. Government" (usa.gov/government-works). */
+export const AUSTIN_PERMITS_CREDIT = "Source: City of Austin, Texas Open Data (data.austintexas.gov), Issued Construction Permits, public domain.";
+/** data.cityofchicago.org ydr8-5enu: licence "See Terms of Use"; the terms page was not readable on Dec 7, 2026, so Chicago is off. */
+export const CHICAGO_PERMITS_CREDIT = "Source: City of Chicago Data Portal (data.cityofchicago.org), Building Permits.";

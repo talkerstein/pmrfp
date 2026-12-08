@@ -22,6 +22,8 @@ export const SCBO_ATTRIBUTION =
   "Source: South Carolina Business Opportunities (SCBO), SC Division of Procurement Services — public advertisement.";
 export const LA_CITY_ATTRIBUTION =
   "Source: City of Los Angeles Open Data (data.lacity.org) — RAMP Open Bid Opportunities, CC0 1.0 public domain.";
+export const AUSTIN_AFO_ATTRIBUTION =
+  "Source: City of Austin, Austin Finance Online (financeonline.austintexas.gov) — public solicitation notice.";
 
 // Suffixes end in the source's own id, so a title word can't match.
 export const US_STATE_SOURCES: [suffix: RegExp, source: PublicTenderSource][] = [
@@ -29,6 +31,7 @@ export const US_STATE_SOURCES: [suffix: RegExp, source: PublicTenderSource][] = 
   [/-uncs-\d+$/, { key: "unc-system", past: false, badge: "Public tender · UNC System", issuer: "a University of North Carolina campus", portal: "the UNC System opportunities board", bidLabel: "Open the UNC System notice", attribution: UNC_SYSTEM_ATTRIBUTION }],
   [/-scbo-\d+$/, { key: "scbo", past: false, badge: "Public tender · South Carolina", issuer: "a South Carolina public body", portal: "SC Business Opportunities", bidLabel: "Open the SCBO ad", attribution: SCBO_ATTRIBUTION }],
   [/-lacr-\d+$/, { key: "la-city", past: false, badge: "Public tender · City of Los Angeles", issuer: "a City of Los Angeles agency", portal: "RAMP LA", bidLabel: "Open on RAMP LA", attribution: LA_CITY_ATTRIBUTION }],
+  [/-afo-\d+$/, { key: "austin-afo", past: false, badge: "Public tender · City of Austin", issuer: "the City of Austin", portal: "Austin Finance Online", bidLabel: "Open on Austin Finance Online", attribution: AUSTIN_AFO_ATTRIBUTION }],
   [/-flvbs-\d+$/, { key: "florida-vbs", past: false, badge: "Public tender · State of Florida", issuer: "a Florida state agency", portal: "the Florida Vendor Bid System", bidLabel: "Open on Florida VBS", attribution: FL_VBS_ATTRIBUTION }],
   [/-lacb-\d+$/, { key: "la-county", past: false, badge: "Public tender · Los Angeles County", issuer: "Los Angeles County", portal: "the LA County bid site", bidLabel: "Open on LA County bids", attribution: LA_COUNTY_ATTRIBUTION }],
   ...PERISCOPE_SOURCES,

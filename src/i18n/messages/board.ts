@@ -558,6 +558,13 @@ const fr: typeof en = {
         attribution:
           "Source : South Carolina Business Opportunities (SCBO), Division of Procurement Services de la Caroline du Sud — annonce publique.",
       },
+      "austin-afo": {
+        issuer: "la Ville d'Austin",
+        portal: "Austin Finance Online",
+        bidLabel: "Ouvrir sur Austin Finance Online",
+        attribution:
+          "Source : Ville d'Austin, Austin Finance Online (financeonline.austintexas.gov) — avis d'appel d'offres public.",
+      },
       "la-city": {
         issuer: "un service de la Ville de Los Angeles",
         portal: "RAMP LA",
@@ -944,6 +951,13 @@ const es: typeof en = {
         bidLabel: "Abrir el anuncio de SCBO",
         attribution:
           "Fuente: South Carolina Business Opportunities (SCBO), Division of Procurement Services de Carolina del Sur — anuncio público.",
+      },
+      "austin-afo": {
+        issuer: "la Ciudad de Austin",
+        portal: "Austin Finance Online",
+        bidLabel: "Abrir en Austin Finance Online",
+        attribution:
+          "Fuente: Ciudad de Austin, Austin Finance Online (financeonline.austintexas.gov) — aviso de licitación pública.",
       },
       "la-city": {
         issuer: "un departamento de la Ciudad de Los Ángeles",

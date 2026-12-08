@@ -307,6 +307,23 @@ export const CREDITS: readonly Credit[] = [
     fr: "Contient des informations visées par la Licence du gouvernement ouvert – Ville de Regina (Open Government Licence – City of Regina).",
     es: "Contiene información bajo la Open Government Licence – City of Regina (Licencia de Gobierno Abierto – Ciudad de Regina).",
   },
+  // ---- City of Austin open solicitations (2026-12-07), the City's own bid list
+  {
+    en: "Source: City of Austin, Austin Finance Online (financeonline.austintexas.gov) — public solicitation notice.",
+    fr: "Source : Ville d'Austin, Austin Finance Online (financeonline.austintexas.gov) — avis d'appel d'offres public.",
+    es: "Fuente: Ciudad de Austin, Austin Finance Online (financeonline.austintexas.gov) — aviso de licitación pública.",
+  },
+  // ---- US building permits (2026-12-07), Socrata portals. Public domain: no licence statement required, credit given anyway.
+  {
+    en: "Source: City of Seattle Open Data (data.seattle.gov), Building Permits, public domain.",
+    fr: "Source : données ouvertes de la Ville de Seattle (data.seattle.gov), permis de construire, domaine public.",
+    es: "Fuente: datos abiertos de la Ciudad de Seattle (data.seattle.gov), permisos de construcción, dominio público.",
+  },
+  {
+    en: "Source: City of Austin, Texas Open Data (data.austintexas.gov), Issued Construction Permits, public domain.",
+    fr: "Source : données ouvertes de la Ville d'Austin, Texas (data.austintexas.gov), permis de construction délivrés, domaine public.",
+    es: "Fuente: datos abiertos de la Ciudad de Austin, Texas (data.austintexas.gov), permisos de construcción emitidos, dominio público.",
+  },
 ];
 
 const norm = (s: string) => s.replace(/\s+/g, " ").trim();

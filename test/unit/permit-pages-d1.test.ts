@@ -1,6 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { CITY_LATEST_ROWS, readCityPermitsD1, summarizePermits, type PermitPageRow } from "@/lib/open-data/permit-pages";
+import { CITY_LATEST_ROWS, readCityPermitsD1, readPermitCityStatsD1, summarizePermits, type PermitPageRow } from "@/lib/open-data/permit-pages";
 import type { D1Binding, D1Statement } from "@/lib/d1/contracts";
 
 // Calgary alone keeps ~25,000 permits: the city page must count them in the
@@ -64,5 +64,27 @@ describe("city permit page from D1", () => {
     const got = await readCityPermitsD1(binding(), "Nowhere");
     expect(got.summary).toMatchObject({ count: 0, total: 0, newest: null, oldest: null, contractorCount: 0, contractors: [], largest: null });
     expect(got.latest).toEqual([]);
+  });
+
+  it("keeps a city to its own province or state (Vancouver BC is not Vancouver WA)", async () => {
+    db.prepare("INSERT INTO permit_leads VALUES(?,?,?,?,?,?,?,?,?,?)")
+      .run("wa1", "permits-lead-x", "x1", "Calgary", "Washington", "2026-12-01", "Elsewhere Builders LLC", "elsewhere builders", "777", null);
+    const ab = await readCityPermitsD1(binding(), "Calgary", { province: "Alberta" });
+    expect(ab.summary.count).toBe(rows.filter((r) => r.city === "Calgary").length);
+    const wa = await readCityPermitsD1(binding(), "Calgary", { province: "Washington" });
+    expect(wa.summary).toMatchObject({ count: 1, total: 777 });
+  });
+
+  it("counts permits issued in the last 30 days", async () => {
+    const got = await readCityPermitsD1(binding(), "Calgary", { province: "Alberta", today: "2026-12-07" });
+    expect(got.summary.recent).toBe(summarizePermits(rows.filter((r) => r.city === "Calgary"), "2026-12-07").recent);
+    expect(got.summary.recent).toBe(1); // 2026-12-04 only
+  });
+
+  it("gives every city its count, value, newest and new-in-30-days in one read", async () => {
+    const stats = await readPermitCityStatsD1(binding(), "2026-12-07");
+    const calgary = stats.find((s) => s.city === "Calgary" && s.province === "Alberta")!;
+    expect(calgary).toMatchObject({ count: rows.filter((r) => r.city === "Calgary").length, newest: "2026-12-04", recent: 1 });
+    expect(stats.find((s) => s.city === "Red Deer")).toMatchObject({ count: 1, total: 9_000_000, recent: 1 });
   });
 });
