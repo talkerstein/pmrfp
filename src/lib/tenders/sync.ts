@@ -49,7 +49,11 @@ export interface Source {
    * after the tender closed).
    */
   history?: boolean;
-  collect: (today: string) => Promise<Candidate[]>;
+  collect: (today: string) => Promise<Candidate[] | {
+    candidates: Candidate[];
+    /** A valid but lagging catalogue can refresh rows while keeping missing listings. */
+    archiveHold: string | null;
+  }>;
   /**
    * Optional second pass over this run's NEW candidates only (no row yet),
    * e.g. reading each one's detail page. Returns the candidates to insert
@@ -101,7 +105,11 @@ export async function syncPublicSources(
   const results = await Promise.all(
     sources.map(async (src) => {
       try {
-        return { src, candidates: await src.collect(today), ok: true as const, error: null };
+        const collected = await src.collect(today);
+        const { candidates, archiveHold } = Array.isArray(collected)
+          ? { candidates: collected, archiveHold: null }
+          : collected;
+        return { src, candidates, archiveHold, ok: true as const, error: null };
       } catch (err) {
         console.error(`[public-tenders] ${src.key} fetch failed:`, err);
         return { src, candidates: [] as Candidate[], ok: false as const, error: feedNote(err) ?? "fetch failed" };
@@ -241,7 +249,7 @@ export async function syncPublicSources(
   // number of tenders may archive their own rows that left the open feed.
   const archivable = new Map(
     results
-      .filter((r) => r.ok && (matchedBySource.get(r.src.key) ?? 0) >= r.src.minMatchesToArchive)
+      .filter((r) => r.ok && !r.archiveHold && (matchedBySource.get(r.src.key) ?? 0) >= r.src.minMatchesToArchive)
       .map(({ src }) => [src.key, src.archiveMissingBefore]),
   );
   const archiveRows = existing
@@ -288,9 +296,8 @@ export async function syncPublicSources(
           feed: r.src.key, job, country: sourceCountry(r.src),
           status: writeError ? "error" : heldBack ? "partial" : "ok",
           seen, added: done.inserted, updated: done.refreshed, removed: done.archived,
-          note: writeError ? `write failed: ${writeError}` : heldBack
-            ? `${seen} rows, below the ${r.src.minMatchesToArchive} needed to trust the feed: nothing archived`
-            : null,
+          note: writeError ? `write failed: ${writeError}` : r.archiveHold ??
+            (heldBack ? `${seen} rows, below the ${r.src.minMatchesToArchive} needed to trust the feed: nothing archived` : null),
           ms: Date.now() - started,
         };
       }),

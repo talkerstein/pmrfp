@@ -50,8 +50,9 @@ const SOURCES: Source[] = [
     archiveMissingBefore: (today, row) => publicTenderSource(row.slug).past ? seaoAwardCutoff(today) : today,
     // Same files, two outputs: open calls, and past contracts (who won,
     // for how much) from award releases.
-    collect: async (today) =>
-      (await fetchSeaoReleases(today)).flatMap((r) => {
+    collect: async (today) => {
+      const { releases, archiveHold } = await fetchSeaoReleases(today);
+      const candidates = releases.flatMap((r) => {
         const open = classifySeao(r, today);
         if (open.length) {
           const insert = seaoToRfpInsert(r, today);
@@ -60,7 +61,9 @@ const SOURCES: Source[] = [
         const past = classifySeaoAward(r, today);
         const insert = past.length ? seaoAwardToRfpInsert(r, today) : null;
         return insert ? [{ insert, categories: past, regionSlug: regionForSeao(r) }] : [];
-      }),
+      });
+      return { candidates, archiveHold };
+    },
   },
   {
     // Toronto past contracts (winner; value on a minority of rows).

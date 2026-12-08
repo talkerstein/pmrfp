@@ -201,6 +201,26 @@ describe("tender refresh on D1", () => {
     expect(healthOf(sqlite, "toronto").last_status).toBe("error");
   });
 
+  it("reports catalogue lag and keeps missing listings even when the match count is high enough", async () => {
+    const sqlite = productionDb();
+    const db = d1(sqlite);
+    const seed = source("toronto", () => [tender("tor", "a"), tender("tor", "b")], 1);
+    await run(db, [seed]);
+
+    const lagging: Source = {
+      ...seed,
+      collect: async () => ({
+        candidates: [tender("tor", "a"), tender("tor", "c")],
+        archiveHold: "Catalogue is behind",
+      }),
+    };
+    expect(await run(db, [lagging])).toMatchObject({ status: 200, body: { inserted: 1, archived: 0 } });
+    expect(count(sqlite, "SELECT count(*) AS n FROM rfp_posts WHERE status='published'")).toBe(3);
+    expect(healthOf(sqlite, "toronto")).toMatchObject({
+      last_status: "partial", last_note: "Catalogue is behind", rows_seen: 2, rows_removed: 0,
+    });
+  });
+
   it("leaves a failed source's rows alone while the others refresh, and reports switched-off feeds", async () => {
     const sqlite = productionDb();
     const db = d1(sqlite);
