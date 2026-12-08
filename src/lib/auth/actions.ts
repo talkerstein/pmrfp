@@ -60,7 +60,8 @@ import { isMissingRelation, orderedPair } from "@/lib/dedupe/review";
 import type { MatchReason } from "@/lib/dedupe/company";
 import { logAudit } from "@/lib/audit";
 import { getDictionary } from "@/i18n/dictionaries";
-import { authEmailLabel, authEmailNote, type AccountEmailKind } from "@/lib/auth/account-email-label";
+import type { AccountEmailKind } from "@/lib/auth/account-email-label";
+import { accountEmail } from "@/lib/auth/account-email";
 import { SIGNUP_LINK_MINUTES } from "@/lib/auth/signup-link-expiry";
 import { fmt } from "@/i18n/format";
 
@@ -185,14 +186,8 @@ async function sendNativeAccountLink(
     if (next) url.searchParams.set("next", next);
   }
   url.hash = token;
-  const label: string = authEmailLabel(kind, lang);
-  const note = authEmailNote(kind, lang);
-  await sendHostingerMail({
-    to: email,
-    subject: "PMRFP · " + label,
-    html: `<p><a href="${url.href.replace(/&/g, "&amp;")}">${label}</a></p>` +
-      (note ? `<p>${note.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>` : ""),
-  });
+  const { subject, html, text } = accountEmail(kind, { url: url.href, lang, email });
+  await sendHostingerMail({ to: email, subject, html, text });
 }
 
 export async function signUpAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
