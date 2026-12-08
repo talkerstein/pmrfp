@@ -301,6 +301,12 @@ export const CREDITS: readonly Credit[] = [
     fr: "Contient des informations visées par la Licence du gouvernement ouvert – Ville de Red Deer (Open Government Licence – The City of Red Deer).",
     es: "Contiene información bajo la Open Government Licence – The City of Red Deer (Licencia de Gobierno Abierto – Ciudad de Red Deer).",
   },
+  // ---- Regina building permits (2026-12-07), openregina.ca yearly .xlsx
+  {
+    en: "Contains information licensed under the Open Government Licence – City of Regina.",
+    fr: "Contient des informations visées par la Licence du gouvernement ouvert – Ville de Regina (Open Government Licence – City of Regina).",
+    es: "Contiene información bajo la Open Government Licence – City of Regina (Licencia de Gobierno Abierto – Ciudad de Regina).",
+  },
 ];
 
 const norm = (s: string) => s.replace(/\s+/g, " ").trim();

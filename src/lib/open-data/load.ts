@@ -17,6 +17,7 @@ import { getCategories } from "@/lib/data/taxonomy";
 import { buyerKey } from "@/lib/contract-history/model";
 import { ARCGIS_CITIES } from "./arcgis-permits";
 import { SOCRATA_CITIES } from "./socrata-permits";
+import { REGINA_CITY } from "./regina";
 import { CALGARY_TRADES } from "./calgary";
 import { REDDEER_CITY } from "./reddeer";
 import { VANCOUVER_ATTRIBUTION, VANCOUVER_AWARDS_SOURCE } from "./vancouver";
@@ -35,6 +36,7 @@ export const PERMIT_CITIES: ReadonlySet<string> = new Set([
   ...ARCGIS_CITIES.filter((c) => c.enabled).map((c) => c.city),
   ...SOCRATA_CITIES.filter((c) => c.enabled).map((c) => c.city),
   REDDEER_CITY,
+  REGINA_CITY,
 ]);
 
 export interface PermitRow {

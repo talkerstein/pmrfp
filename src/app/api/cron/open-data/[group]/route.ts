@@ -8,12 +8,12 @@ import { isServiceConfigured } from "@/lib/supabase/config";
 import { jobsFor, runJobs } from "@/lib/open-data/run";
 
 // Weekly: 6 cities x a few requests each, plus Calgary (~27 requests at one a
-// second and ~22,000 rows to write). Monthly: 4 small requests.
+// second and ~22,000 rows to write) and Regina (3 files, 10 s apart). Monthly: 4 small requests.
 export const maxDuration = 300;
 
 /**
  * Open-data imports (Vercel cron), batch 1. Groups:
- *   weekly   city permit leads (ArcGIS pilot cities, Calgary on Socrata, Red Deer)
+ *   weekly   city permit leads (ArcGIS pilot cities, Calgary on Socrata, Red Deer, Regina)
  *   monthly  Calgary contractor activity + Toronto capital project pipeline
  * Options: ?dry=1 (fetch and report, write nothing, works without the
  * service key), ?source=<source key or city key>, ?limit=N (raw rows per city).

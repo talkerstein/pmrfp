@@ -19,6 +19,7 @@ import type { D1Binding } from "@/lib/d1/contracts";
 import { customerAppAuthority } from "../../../workers/d1-api/customer-signup";
 import { ARCGIS_CITIES } from "./arcgis-permits";
 import { SOCRATA_CITIES } from "./socrata-permits";
+import { REGINA_CITY, REGINA_PROVINCE, REGINA_SOURCE } from "./regina";
 import { REDDEER_CITY, REDDEER_PROVINCE, REDDEER_SOURCE } from "./reddeer";
 import { VANCOUVER_PERMITS_SOURCE } from "./vancouver";
 import { attributionForSource } from "./sources";
@@ -42,6 +43,7 @@ export const PERMIT_CITY_PAGES: readonly PermitCityPage[] = [
   ...ARCGIS_CITIES.filter((c) => c.enabled).map((c) => page(c.city, c.province, c.source)),
   ...SOCRATA_CITIES.filter((c) => c.enabled).map((c) => page(c.city, c.province, c.source)),
   page(REDDEER_CITY, REDDEER_PROVINCE, REDDEER_SOURCE),
+  page(REGINA_CITY, REGINA_PROVINCE, REGINA_SOURCE),
 ];
 
 export const PERMITS_PATH = "/building-permits";
