@@ -72,7 +72,7 @@ export interface Sponsor {
   creative(ctx: SponsorContext, trades: string[]): Creative;
 }
 
-export type SponsorId = "maple" | "cleverpays" | "talkerstein" | "kidicare" | "archimat" | "inspera";
+export type SponsorId = "maple" | "cleverpays" | "talkerstein" | "kidicare" | "archimat" | "inspera" | "mondialpay";
 
 const MAPLE_TRADES = ["electrical", "lighting", "ev-charging", "building-automation", "energy-efficiency"];
 /** Trades that bill homeowners and small businesses directly, where card payments on site matter most. */
@@ -210,6 +210,32 @@ export const SPONSORS: Sponsor[] = [
           },
   },
   {
+    id: "mondialpay",
+    name: "MondialPay",
+    logo: "/logos/mondialpay.png",
+    url: "https://mondialpay.ca/",
+    urlFr: "https://mondialpay.ca/fr/",
+    label: "Sponsored",
+    markets: ["CA"],
+    placements: ["rfp_detail", "trade_page"],
+    // A general sponsor: shares pages with Cleverpays and Talkerstein by rotation,
+    // and stays below Cleverpays on the trades that bill customers on site.
+    score: (ctx) => (ctx.placement === "rfp_detail" && ctx.publicTender ? 0 : 1),
+    // Claims from mondialpay.ca (read 8 Dec 2026): it sells Square point of sale.
+    creative: (ctx) =>
+      fr(ctx)
+        ? {
+            headline: "Un point de vente qui tient dans la poche",
+            body: "MondialPay offre le point de vente Square : acceptez les paiements en personne et en ligne, planifiez les quarts et suivez les heures de votre équipe.",
+            cta: "Parler à un expert",
+          }
+        : {
+            headline: "A point of sale that fits in your pocket",
+            body: "MondialPay offers Square point of sale: take payments in person and online, schedule shifts and track your team's hours.",
+            cta: "Talk to an expert",
+          },
+  },
+  {
     id: "archimat",
     name: "Archimat",
     logo: "/logos/archimat.png",
@@ -265,7 +291,7 @@ export const SPONSORS: Sponsor[] = [
     label: "Sponsored",
     markets: ["CA"],
     placements: ["rfp_detail", "major_projects"],
-    off: 'inspera.ca shows "store unavailable" (checked 2 Dec 2026). Recheck this copy against the live site before turning it on.',
+    off: 'inspera.ca shows "store unavailable" (checked 2 Dec and again 8 Dec 2026). Recheck this copy against the live site before turning it on.',
     score: (ctx, trades) => (houseTurf(ctx, trades) === "inspera" ? 2.5 : 0),
     creative: (ctx) =>
       fr(ctx)

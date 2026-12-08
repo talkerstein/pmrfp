@@ -62,6 +62,22 @@ describe("sponsor placement", () => {
     expect(pickSponsor({ placement: "trade_page", categories: ["general-contracting"], province: "Ontario", topics: ["daycare"], seed: "t" })?.sponsor.id).not.toBe("kidicare");
   });
 
+  it("rotates MondialPay with the general sponsors, below Cleverpays on card-heavy trades and off public tenders", () => {
+    const general = { placement: "trade_page" as const, categories: ["concrete-and-asphalt"] };
+    const ids = new Set(Array.from({ length: 60 }, (_, i) => pickSponsor({ ...general, seed: `m${i}` })?.sponsor.id));
+    expect(ids).toEqual(new Set(["cleverpays", "talkerstein", "mondialpay"]));
+    for (const seed of ["a", "b", "c", "d"]) {
+      expect(pickSponsor({ placement: "trade_page", categories: ["plumbing"], seed })?.sponsor.id).toBe("cleverpays");
+      expect(pickSponsor({ placement: "rfp_detail", categories: ["Concrete and Asphalt"], publicTender: true, seed })).toBeNull();
+      expect(pickSponsor({ placement: "trade_page", categories: ["concrete-and-asphalt"], market: "US", seed })?.sponsor.id).not.toBe("mondialpay");
+      expect(pickSponsor({ placement: "digest_email", categories: ["concrete-and-asphalt"], seed })?.sponsor.id).not.toBe("mondialpay");
+    }
+    const mp = sponsorById("mondialpay")!;
+    expect(existsSync(join(process.cwd(), "public", mp.logo!))).toBe(true);
+    expect(sponsorUrlFor(mp, "fr")).toBe("https://mondialpay.ca/fr/");
+    expect(mp.creative({ placement: "trade_page", lang: "fr" }, []).headline).toMatch(/point de vente/);
+  });
+
   it("keeps Inspera off while its store is unavailable, including its /go link", () => {
     const office = { placement: "rfp_detail" as const, categories: ["General Contracting"], province: "Ontario", publicTender: true, topics: ["Office fit-out, floors 4 to 6"], seed: "o" };
     expect(houseTurf(office, ["general-contracting"])).toBe("inspera");
