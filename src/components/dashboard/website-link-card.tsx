@@ -2,7 +2,7 @@ import Link from "@/i18n/link";
 import { CircleDashed, Globe, Link2 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { getOrgClickStats } from "@/lib/links/clicks";
-import { linkStatus } from "@/lib/links/policy";
+import { LINK_MIN_AGE_DAYS, daysLive, linkStatus, type LinkOrg } from "@/lib/links/policy";
 import { websiteDomain } from "@/lib/badge/install";
 import { getT } from "@/i18n/server";
 import type { Locale } from "@/i18n/config";
@@ -10,22 +10,40 @@ import { fmt, formatDate, formatNumber } from "@/i18n/format";
 import type { Organization } from "@/types/db";
 
 /**
- * "Your website link" on the trade dashboard: how PMRFP links to the
- * company's own website (lib/links/policy: nofollow ugc for every company,
- * followed only for a listing PMRFP marks trusted) and how many visits PMRFP
- * sent (lib/links/clicks). Server component: reads the company's own columns
- * and click counts with the service role for THIS company only (the caller
- * passes the signed-in member's own organization). No plan and no badge
- * changes the link, so the card never offers one as a way to a followed link.
+ * "Your website link" on the trade dashboard: is PMRFP's link to the
+ * company's own website followed (lib/links/policy), what unlocks it (an
+ * active paid plan and 14 days live; our badge no longer counts), since
+ * when, and how many visits PMRFP sent (lib/links/clicks). Server component:
+ * reads the company's own columns and its click counts with the service role
+ * for THIS company only (the caller passes the signed-in member's own
+ * organization). The status shown is what the public pages print today (the
+ * columns kept by the daily sync); if a plan bought since the last sync
+ * already meets the rule, it says the link switches over at the next daily
+ * update.
  */
-export async function WebsiteLinkCard({ org, lang }: { org: Organization; lang: Locale }) {
+export async function WebsiteLinkCard({ org, lang, paid }: { org: Organization; lang: Locale; paid: boolean }) {
   const t = getT("dash").linkCard;
   const clicks = await getOrgClickStats(org.id);
   const domain = websiteDomain(org.website);
-  const link = linkStatus({ profileStatus: org.profile_status, status: org.status, linkTrusted: org.link_trusted, riskFlagged: org.risk_flagged });
+
+  const published: LinkOrg = {
+    profileStatus: org.profile_status,
+    status: org.status,
+    approvedAt: org.approved_at,
+    linkTrusted: org.link_trusted,
+    paid: org.link_paid,
+    riskFlagged: org.risk_flagged,
+  };
+  const now = new Date();
+  const shown = linkStatus(published, now);
+  const live = linkStatus({ ...published, paid: paid || org.link_paid }, now);
+  const pending = !shown.earned && live.earned;
+  const days = daysLive(published, now);
+
+  const reasonText = shown.reason === "trusted" ? t.reasonTrusted : shown.reason === "paid" ? t.reasonPaid : "";
 
   return (
-    <section className="mt-6 rounded-lg border border-border bg-card p-6" data-section="website-link" data-status={!domain ? "no-website" : link.earned ? "followed" : "nofollow"}>
+    <section className="mt-6 rounded-lg border border-border bg-card p-6" data-section="website-link" data-status={!domain ? "no-website" : shown.earned ? "followed" : "nofollow"}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
           <Link2 className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
@@ -37,14 +55,12 @@ export async function WebsiteLinkCard({ org, lang }: { org: Organization; lang: 
                   <Globe className="size-4 text-amber-600" aria-hidden />
                   <span className="text-amber-700">{t.statusNoSite}</span>
                 </>
-              ) : link.earned ? (
+              ) : shown.earned ? (
                 <span className="text-teal-700">{t.statusFollowed}</span>
-              ) : link.approved ? (
-                <span className="text-teal-700">{t.statusNofollow}</span>
               ) : (
                 <>
                   <CircleDashed className="size-4 text-muted-foreground" aria-hidden />
-                  <span className="text-muted-foreground">{t.statusHidden}</span>
+                  <span className="text-muted-foreground">{t.statusNofollow}</span>
                 </>
               )}
             </p>
@@ -59,20 +75,28 @@ export async function WebsiteLinkCard({ org, lang }: { org: Organization; lang: 
 
       {!domain ? (
         <p className="mt-3 text-sm text-muted-foreground">{t.noSiteBody}</p>
-      ) : link.earned ? (
+      ) : shown.earned ? (
         <div className="mt-3 space-y-1 text-sm text-muted-foreground">
           <p>{fmt(t.followedBody, { domain })}</p>
           <p>
-            {t.reasonTrusted}
+            {reasonText}
             {org.link_earned_at ? ` ${fmt(t.followedSince, { date: formatDate(org.link_earned_at, lang, { year: "numeric", month: "long", day: "numeric" }) })}` : ""}
           </p>
         </div>
-      ) : !link.approved ? (
-        <p className="mt-3 text-sm text-muted-foreground">{t.stepApproval}</p>
+      ) : pending ? (
+        <p className="mt-3 text-sm text-muted-foreground">{t.pendingBody}</p>
       ) : (
-        <div className="mt-3 space-y-2 text-sm text-muted-foreground">
+        <div className="mt-3 text-sm text-muted-foreground">
           <p>{fmt(t.nofollowBody, { domain })}</p>
-          {link.underReview && <p>{t.stepReview}</p>}
+          <p className="mt-2">
+            {shown.missing.includes("approval")
+              ? t.stepApproval
+              : shown.missing.includes("review")
+                ? t.stepReview
+                : shown.missing.includes("age")
+                  ? fmt(t.stepAge, { live: formatNumber(Math.min(days ?? 0, LINK_MIN_AGE_DAYS), lang) })
+                  : ""}
+          </p>
         </div>
       )}
       {domain && <p className="mt-2 text-xs text-muted-foreground">{t.note}</p>}
@@ -86,6 +110,14 @@ export async function WebsiteLinkCard({ org, lang }: { org: Organization; lang: 
             </p>
           ) : (
             <p className="text-muted-foreground">{t.clicksNone}</p>
+          )}
+          {!paid && (
+            <p className="mt-1 text-muted-foreground">
+              {t.upgrade}{" "}
+              <Link href="/pricing" className="font-medium text-teal-700 hover:underline">
+                {t.upgradeCta} →
+              </Link>
+            </p>
           )}
         </div>
       )}

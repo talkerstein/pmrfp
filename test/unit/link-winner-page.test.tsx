@@ -64,18 +64,18 @@ describe("contract-winner claimed page: the company's website", () => {
     expect(a).toContain('rel="noopener noreferrer nofollow ugc"');
   });
 
-  it("a paying member with our badge: still nofollow ugc through /out/<org slug>", async () => {
-    h.org = signals({ paid: true, badgeInstalled: true, approvedAt: h.daysAgo(400) });
-    const a = anchor(await render());
-    expect(a).toContain('href="/out/acme-paving-ab12"');
-    expect(a).toContain('rel="noopener noreferrer nofollow ugc"');
-  });
-
-  it("a trusted listing: the site itself, normal rel", async () => {
-    h.org = signals({ linkTrusted: true });
+  it("a paying member: the site itself, normal rel", async () => {
+    h.org = signals({ paid: true });
     const a = anchor(await render());
     expect(a).toContain('href="https://acmepaving.ca/"');
     expect(a).toContain('rel="noopener noreferrer"');
+  });
+
+  it("our badge alone: still nofollow ugc through /out/<org slug>", async () => {
+    h.org = signals({ badgeInstalled: true });
+    const a = anchor(await render());
+    expect(a).toContain('href="/out/acme-paving-ab12"');
+    expect(a).toContain("nofollow ugc");
   });
 
   it("the company's signals can't be read: nofollow (the safe answer)", async () => {

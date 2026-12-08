@@ -255,7 +255,7 @@ export default async function TradeDashboardHome({
       )}
 
       {org?.profile_status === "approved" && org.slug && (
-        <WebsiteLinkCard org={org} lang={lang} />
+        <WebsiteLinkCard org={org} lang={lang} paid={Boolean(session.paid)} />
       )}
 
       {!session.hasTradeAccess && (

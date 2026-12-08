@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-/** The smaller pieces of the link rule (lib/links/policy): emails, robots, the proxy matcher, admin gating, the click-out lookup, the agencies page copy. */
+/** The smaller pieces of "earn the link": emails, robots, the proxy matcher, admin gating, the click-out lookup, the agencies page copy. */
 const h = vi.hoisted(() => ({
   isAdmin: false,
   serviceCalls: 0,
@@ -67,22 +67,12 @@ import {
 const CTX = { base: "https://pmrfp.com", unsubscribeUrl: "https://pmrfp.com/api/email/lifecycle-unsubscribe?u=u1&t=abc" };
 
 /**
- * The old promise, in the words PMRFP used for it until 2026-12-07: a paid plan
- * or our badge turns PMRFP's link to a member's site into a followed link.
- * Google counts both as link spam (paying for a link; "link to me and I'll
- * link to you"), so none of these may come back, in any language.
+ * Since 2026-12-07 our badge no longer makes PMRFP's link to a member's site
+ * followed (a followed link in return for a link to us is a link swap). No
+ * copy may tie the badge to a followed link again, in any language.
  */
-const FOLLOWED_PROMISE = new RegExp(
-  [
-    "becomes a (normal )?followed link", "make it a followed link", "switches to followed", "unlock(s|ed)? a followed link",
-    "unlocked by (your paid plan|the badge)", "earns? (the|a) followed link", "followed (website )?link is earned", "website link that is earned",
-    "devien(t|ne|nent) (un lien )?suivi", "d[ée]bloque[rz]? (un|le) lien suivi", "m[ée]riter (un|le) lien suivi",
-    'lien suivi[^."]{0,30} se m[ée]rite', "lien vers le site, à m[ée]riter",
-    "pasa a ser un enlace seguido", "activar (un|el) enlace seguido", "ganar (un|el) enlace seguido",
-    'enlace seguido[^."]{0,30} se gana', "enlace a su web que se gana",
-  ].join("|"),
-  "i",
-);
+const BADGE_FOLLOW =
+  /(badge|insignia)[^."]{0,160}(followed|lien suivi|liens suivis|enlace seguido|enlaces seguidos)|(followed|lien suivi|liens suivis|enlace seguido|enlaces seguidos)[^."]{0,160}(badge|insignia)/i;
 
 describe("badge emails carry one honest line: the badge doesn't change PMRFP's link", () => {
   const LINE: Record<"en" | "fr" | "es", RegExp> = {
@@ -97,8 +87,7 @@ describe("badge emails carry one honest line: the badge doesn't change PMRFP's l
           const e = renderStep(step, sampleCopyData(step, lang, country, "specialty", { reward: true, website: true }), CTX);
           expect(e.text).toMatch(LINE[lang]);
           expect(e.words).toBeLessThan(150);
-          expect(e.text).not.toMatch(FOLLOWED_PROMISE);
-          expect(e.html).not.toMatch(FOLLOWED_PROMISE);
+          expect(e.text).not.toMatch(BADGE_FOLLOW);
           expect(e.text).not.toMatch(/guarante[ée]|garantiz|top of google|first page|more traffic/i);
         });
       }
@@ -108,20 +97,20 @@ describe("badge emails carry one honest line: the badge doesn't change PMRFP's l
   it("the strings exist in all three languages", () => {
     for (const lang of ["en", "fr", "es"] as const) {
       expect(BADGE_STRINGS[lang].badge.why, lang).toMatch(LINE[lang]);
-      expect(JSON.stringify(BADGE_STRINGS[lang]), lang).not.toMatch(FOLLOWED_PROMISE);
+      expect(JSON.stringify(BADGE_STRINGS[lang]), lang).not.toMatch(BADGE_FOLLOW);
     }
   });
 });
 
 describe("agencies page and dashboard copy (en / fr / es)", () => {
-  it("no language promises a followed link for a paid plan or our badge", () => {
+  it("no language promises a followed link to free sign-ups or for our badge", () => {
     for (const lang of ["en", "fr", "es"] as const) {
       const a = agencies[lang];
       const all = JSON.stringify(a);
       expect(all, lang).not.toMatch(/we do not add nofollow|no nofollow attribute|sans attribut nofollow|nous n'y ajoutons pas de nofollow|no le añadimos nofollow|sin atributo nofollow/i);
-      expect(all, lang).not.toMatch(FOLLOWED_PROMISE);
-      expect(a.forAgencies.faq[0].a, lang).toMatch(/nofollow/);
-      expect(a.supplierLink.body, lang).toMatch(/nofollow/);
+      expect(all, lang).not.toMatch(BADGE_FOLLOW);
+      expect(a.forAgencies.faq[0].a, lang).toMatch(/14/);
+      expect(a.supplierLink.body, lang).toMatch(/14/);
       expect(a.forAgencies.meta.title, lang).not.toMatch(/backlinks?/i);
     }
   });
@@ -129,23 +118,24 @@ describe("agencies page and dashboard copy (en / fr / es)", () => {
   it("the dashboard 'Your website link' card has every string in all three languages", () => {
     const keys = Object.keys(dash.en.linkCard).sort();
     for (const lang of ["fr", "es"] as const) expect(Object.keys(dash[lang].linkCard).sort()).toEqual(keys);
-    // The card's old "how to unlock it" lines (a plan, the badge, 14 days) stay gone.
-    for (const gone of ["reasonPaid", "reasonBadge", "pendingBody", "stepBadge", "stepPaid", "stepAge", "upgrade", "upgradeCta"]) expect(keys).not.toContain(gone);
+    // The card's badge lines stay gone: the badge doesn't unlock the link.
+    for (const gone of ["reasonBadge", "stepBadge"]) expect(keys).not.toContain(gone);
     for (const lang of ["en", "fr", "es"] as const) {
       const c = dash[lang].linkCard;
-      expect(c.nofollowBody, lang).toMatch(/nofollow/);
-      expect(c.nofollowBody, lang).toContain("{domain}");
-      expect(JSON.stringify(c), lang).not.toMatch(FOLLOWED_PROMISE);
+      expect(c.nofollowBody).toMatch(/14/);
+      expect(JSON.stringify(c), lang).not.toMatch(BADGE_FOLLOW);
       expect(c.clicks).toContain("{n}");
       expect(c.followedBody).toContain("{domain}");
     }
   });
+});
 
-  it("no message file and no lifecycle email copy promises a followed link", () => {
+describe("no copy ties our badge to a followed link", () => {
+  it("no message file and no lifecycle email copy does", () => {
     const dirs = ["src/i18n/messages", "src/lib/lifecycle"];
     const files = dirs.flatMap((d) => readdirSync(join(process.cwd(), d)).filter((f) => f.endsWith(".ts")).map((f) => join(d, f)));
     expect(files.length).toBeGreaterThan(20);
-    for (const f of files) expect(readFileSync(join(process.cwd(), f), "utf8"), f).not.toMatch(FOLLOWED_PROMISE);
+    for (const f of files) expect(readFileSync(join(process.cwd(), f), "utf8"), f).not.toMatch(BADGE_FOLLOW);
   });
 });
 

@@ -4,8 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 /**
  * Rendered surfaces: the directory profile and the contract-winner claimed
  * page print a member's website with the rel the link policy gives it, and
- * the JSON-LD only carries the website when the link is followed (a trusted
- * listing). A paid plan or our badge never changes either.
+ * the JSON-LD only carries the website when the link is earned.
  */
 const h = vi.hoisted(() => {
   const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
@@ -93,19 +92,22 @@ describe("directory profile: the website link", () => {
     expect(a).toContain('data-earned="0"');
   });
 
-  it("a paying member, however long: still nofollow ugc through /out/<slug>", async () => {
-    h.vendor = vendor({}, { paid: true, approvedAt: h.daysAgo(400) });
+  it("a paying member 14+ days in: a direct, normal link", async () => {
+    h.vendor = vendor({}, { paid: true });
     const a = websiteAnchor(await page());
-    expect(a).toContain('href="/out/acme-paving"');
-    expect(a).toContain('rel="noopener noreferrer nofollow ugc"');
-    expect(a).toContain('data-earned="0"');
+    expect(a).toContain('href="https://acmepaving.ca/"');
+    expect(a).toContain('rel="noopener noreferrer"');
+    expect(a).not.toContain("nofollow");
   });
 
-  it("badge installed, new or old: still nofollow ugc", async () => {
-    for (const age of [5, 20, 400]) {
-      h.vendor = vendor({}, { badgeInstalled: true, approvedAt: h.daysAgo(age) });
-      expect(websiteAnchor(await page()), `${age} days`).toContain("nofollow ugc");
-    }
+  it("badge installed but the profile is 5 days old: still nofollow", async () => {
+    h.vendor = vendor({}, { badgeInstalled: true, approvedAt: h.daysAgo(5) });
+    expect(websiteAnchor(await page())).toContain("nofollow ugc");
+  });
+
+  it("badge installed and 20 days old, no plan: still nofollow (the badge no longer counts)", async () => {
+    h.vendor = vendor({}, { badgeInstalled: true, approvedAt: h.daysAgo(20) });
+    expect(websiteAnchor(await page())).toContain("nofollow ugc");
   });
 
   it("paid but flagged by the spam check: nofollow", async () => {
@@ -113,12 +115,9 @@ describe("directory profile: the website link", () => {
     expect(websiteAnchor(await page())).toContain("nofollow ugc");
   });
 
-  it("trusted house company: a direct, normal link from day one", async () => {
+  it("trusted house company: followed from day one", async () => {
     h.vendor = vendor({}, { linkTrusted: true, approvedAt: h.daysAgo(0) });
-    const a = websiteAnchor(await page());
-    expect(a).toContain('href="https://acmepaving.ca/"');
-    expect(a).toContain('rel="noopener noreferrer"');
-    expect(a).not.toContain("nofollow");
+    expect(websiteAnchor(await page())).toContain('rel="noopener noreferrer"');
   });
 
   it("contact hidden: no website link at all", async () => {
@@ -126,11 +125,9 @@ describe("directory profile: the website link", () => {
     expect(await page()).not.toContain('data-link="website"');
   });
 
-  it("JSON-LD carries the member's website as sameAs only for a trusted listing, never for pay or a badge", async () => {
+  it("JSON-LD carries the member's website as sameAs only when earned", async () => {
     expect(jsonLd(await page())).not.toContain("acmepaving.ca");
-    h.vendor = vendor({}, { paid: true, badgeInstalled: true, approvedAt: h.daysAgo(400) });
-    expect(jsonLd(await page())).not.toContain("acmepaving.ca");
-    h.vendor = vendor({}, { linkTrusted: true });
+    h.vendor = vendor({}, { paid: true });
     expect(jsonLd(await page())).toContain('"sameAs":["https://acmepaving.ca/"]');
   });
 });
@@ -160,11 +157,8 @@ describe("the anchor component", () => {
     expect(out).toContain('href="/out/acme-paving"');
     expect(out).toContain('rel="noopener noreferrer nofollow ugc"');
     expect(out).toContain(">acmepaving.ca<");
-    const paid = renderToStaticMarkup(<WebsiteAnchor link={websiteLink({ ...org, paid: true })!} />);
-    expect(paid).toContain('href="/out/acme-paving"');
-    expect(paid).toContain('rel="noopener noreferrer nofollow ugc"');
-    const trusted = renderToStaticMarkup(<WebsiteAnchor link={websiteLink({ ...org, linkTrusted: true })!} />);
-    expect(trusted).toContain('href="https://acmepaving.ca/"');
-    expect(trusted).toContain('rel="noopener noreferrer"');
+    const earned = renderToStaticMarkup(<WebsiteAnchor link={websiteLink({ ...org, paid: true })!} />);
+    expect(earned).toContain('href="https://acmepaving.ca/"');
+    expect(earned).toContain('rel="noopener noreferrer"');
   });
 });

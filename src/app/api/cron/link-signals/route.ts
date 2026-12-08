@@ -8,11 +8,10 @@ export const maxDuration = 60;
 export const dynamic = "force-dynamic";
 
 /**
- * Daily link-columns pass (Vercel cron, 08:25): copies each directory
+ * Daily "earn the link" pass (Vercel cron, 08:25): copies each directory
  * company's paid-plan, badge-installed and indexable answers onto its
- * organization row so public pages never read subscriptions or badge hits.
- * Since 2026-12-07 neither the plan nor the badge changes a link
- * (lib/links/policy); only an admin's "trusted" mark does. `?dry=1` reports what would change and writes nothing. Protect with
+ * organization row so public pages can print the right rel without extra
+ * reads. `?dry=1` reports what would change and writes nothing. Protect with
  * CRON_SECRET if set. The report has counts only.
  */
 export async function GET(request: Request) {
