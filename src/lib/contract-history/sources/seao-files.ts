@@ -1,7 +1,7 @@
 /**
  * SEAO JSON files on Données Québec as listed on the dataset page on
- * 2026-10-16, with weekly links refreshed on 2026-12-01 (file name → resource id). The dataset page sometimes answers
- * scripted clients with a bot challenge (AWS WAF), which the importer never
+ * 2026-10-16, with weekly links refreshed on 2026-12-08 (file name → resource ID).
+ * The dataset page sometimes answers scripted clients with a bot challenge (AWS WAF), which the importer never
  * tries to pass. When the live page can't be read, the importer uses this
  * list, so the monthly backfill (2021-03 → 2026-09) keeps working; newer
  * files are picked up whenever the page is readable, or an admin passes
@@ -10,6 +10,7 @@
 export const SEAO_DATASET_ID = "d23b2e02-085d-43e5-9e6e-e1d558ebfdd5";
 
 export const SEAO_SAVED_FILES: readonly (readonly [name: string, resourceId: string])[] = [
+  ["hebdo_20261130_20261206.json", "de7f15ee-d877-40ad-848f-ce197bba0d78"],
   ["hebdo_20261123_20261129.json", "c172ada8-b250-4be2-8cf2-a0c3686f9bb5"],
   ["hebdo_20261116_20261122.json", "99716a50-368b-45fa-b7a2-36c4ca503b69"],
   ["hebdo_20261109_20261115.json", "53b16aa1-6747-482b-b6e1-9c56387a1116"],

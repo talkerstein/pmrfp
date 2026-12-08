@@ -114,24 +114,38 @@ export const maxDuration = 300;
  * source_type='public_source' with the official notice link and the matching
  * Open Government Licence attribution. See syncPublicSources for the rules.
  * `?dry=1` reports what would change without writing anything.
- * Protect with CRON_SECRET if set.
+ * `?source=seao` retries only Quebec, with no forum writes. It requires CRON_SECRET.
+ * Protect scheduled full runs with CRON_SECRET if set.
  */
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
   if (secret && request.headers.get("authorization") !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  const params = new URL(request.url).searchParams;
+  const source = params.get("source");
+  if (source !== null && source !== "seao") {
+    return NextResponse.json({ error: "Unsupported source" }, { status: 400 });
+  }
+  const seaoOnly = source === "seao";
+  if (seaoOnly && !secret) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const db = tenderSyncDatabase();
   if (!db) return NextResponse.json({ skipped: "no service client" });
 
-  const dry = new URL(request.url).searchParams.get("dry") === "1";
-  const allowed = allowedSources(SOURCES);
+  const dry = params.get("dry") === "1";
+  const selected = seaoOnly ? SOURCES.filter((s) => s.key === "seao") : SOURCES;
+  const allowed = seaoOnly ? selected : allowedSources(selected);
   const { status, body } = await syncPublicSources(db, allowed, {
     today: new Date().toISOString().slice(0, 10),
     job: "public-tenders",
     dry,
-    off: SOURCES.filter((s) => !allowed.includes(s)).map((s) => ({ feed: s.key, note: CANADABUYS_OFF_NOTE })),
+    off: selected.filter((s) => !allowed.includes(s)).map((s) => ({ feed: s.key, note: CANADABUYS_OFF_NOTE })),
   });
+  if (seaoOnly) return NextResponse.json(body, { status });
+
   // New tenders/awards → one automatic "PMRFP Board" forum thread each
   // (idempotent; no-ops until the auto-threads migration is applied).
   let forum: unknown = "off";
