@@ -912,6 +912,11 @@ it("uses each authenticated account's D1 data and revokes access on suspension o
       return response.headers.getSetCookie().find(cookie => cookie.startsWith("__Secure-better-auth.session_token="))!.split(";")[0];
     };
     const [cookieA, cookieB] = await Promise.all([logIn(0), logIn(1)]);
+    // A sign-in lasts 30 days, not the rehearsal's hour (members were signed out mid-visit until Dec 9, 2026).
+    for (const row of auth.prepare("SELECT expiresAt FROM session").all() as { expiresAt: string | number }[]) {
+      const left = new Date(typeof row.expiresAt === "string" && /^\d+$/.test(row.expiresAt) ? Number(row.expiresAt) : row.expiresAt).getTime() - Date.now();
+      expect(left).toBeGreaterThan(29 * 24 * 3600 * 1000);
+    }
     const profile = (cookie: string) => call("/api/auth/get-session", undefined, cookie);
     expect(await (await profile(cookieA)).json()).toMatchObject({ userId: a, profile: { primary_role: "trade" }, organization: { name: "Company 0" }, hasTradeAccess: true });
     expect(await (await profile(cookieB)).json()).toMatchObject({ userId: b, organization: { name: "Company 1" }, hasTradeAccess: false });
