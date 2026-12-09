@@ -24,7 +24,7 @@ export interface PricingPlansCopy {
   forever: string;
   freeNote: string;
   annualOnly: string;
-  annualPlan: string;
+  featuredYearly: string;
   monthlyNote: string;
   annualNote: string;
   plans: { name: string; blurb: string; cta: string; features: string[] }[];
@@ -106,9 +106,10 @@ export function PricingPlans({
     },
     {
       i: 2, offset: 48, cls: " feat",
-      price: price(PRICING.featuredAnnual), per: per(false),
-      note: monthly ? t.annualOnly : t.annualPlan,
-      href: signUpHrefForPlan("featured"), btn: "mintline", swap: false,
+      // Featured leads with its monthly price on either switch; the yearly price is the note.
+      price: price(PRICING.featuredMonthly), per: per(true),
+      note: note(t.featuredYearly, { yearly: PRICING.featuredAnnual }),
+      href: signUpHrefForPlan("featured", "monthly"), btn: "mintline", swap: false,
     },
   ];
   const cards = all.filter((c) => show.includes(c.i as PlanCard));

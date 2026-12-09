@@ -104,7 +104,7 @@ const H = {
   advertise: "/advertise",
   proAnnual: signUpHrefForPlan("pro", "annual"),
   proMonthly: signUpHrefForPlan("pro", "monthly"),
-  featured: signUpHrefForPlan("featured", "annual"),
+  featured: signUpHrefForPlan("featured", "monthly"),
 };
 
 /** One link per t.doors.tools. */
@@ -389,7 +389,7 @@ export function HomeV3({
   const plans = [
     { ...t.plans.items[0], price: known ? (lang === "fr" ? "0 $" : "$0") : null, per: t.plans.forever, href: H.joinTrade, pop: false, w: "3ch" },
     { ...t.plans.items[1], price: known ? money(PRICING.proAnnual) : null, per: known ? fmt(t.plans.perYearOr, { currency, monthly: money(PRICING.proMonthly) }) : null, href: H.proAnnual, pop: true, w: "4ch" },
-    { ...t.plans.items[2], price: known ? money(PRICING.featuredAnnual) : null, per: known ? fmt(t.plans.perYear, { currency }) : null, href: H.featured, pop: false, w: "4ch" },
+    { ...t.plans.items[2], price: known ? money(PRICING.featuredMonthly) : null, per: known ? fmt(t.plans.perMonth, { currency }) : null, href: H.featured, pop: false, w: "4ch" },
   ];
 
   const onSearch = (e: FormEvent<HTMLFormElement>) => {

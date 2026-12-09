@@ -95,7 +95,7 @@ export default async function PlatformTradeProPage({ params }: { params: Promise
         </div>
         <div className="pf-card pf-stack" style={{ padding: 20, gap: 6 }}>
           <strong className="pf-h md" style={{ fontSize: 18 }}>{t.featuredName}</strong>
-          <div className="pf-h" style={{ fontSize: 26 }}><PriceLine tpl={t.featuredPrice} cad={{ featured: PRICING.featuredAnnual }} lang={lang} w="8em" /></div>
+          <div className="pf-h" style={{ fontSize: 26 }}><PriceLine tpl={t.featuredPrice} cad={{ featured: PRICING.featuredMonthly }} lang={lang} w="8em" /></div>
           <span className="pf-mu">{t.featuredBody}</span>
         </div>
       </section>

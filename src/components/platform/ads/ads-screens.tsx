@@ -121,7 +121,7 @@ function Featured({ t, lang }: AdsProps) {
           <div className="fd-r"><Av size={44} letter={i === 0 ? "Y" : "C"} bg={i === 0 ? TINT.mint : TINT.grey} /><span><strong>{i === 0 ? t.you : t.company}</strong><br /><span className="fd-mu">{r}</span></span></div>
         </div>
       ))}
-      <div className="fd-soft"><strong>{a}<Money cad={PRICING.featuredAnnual} lang={lang} />{b}</strong><span className="fd-mu">{f.priceNote}</span></div>
+      <div className="fd-soft"><strong>{a}<Money cad={PRICING.featuredMonthly} lang={lang} />{b}</strong><span className="fd-mu">{f.priceNote}</span></div>
       <Link href="/platform/checkout?plan=featured" className="pf-btn" style={{ minHeight: 48 }}>{f.cta}</Link>
       <Link href="/platform/trade-pro" className="pf-btn out" style={{ minHeight: 48 }}>{f.more}</Link>
     </Frame>

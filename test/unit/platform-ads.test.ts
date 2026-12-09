@@ -24,7 +24,7 @@ describe("platform redesign: advertise with us", () => {
     expect(AD_FORMATS.filter((f) => f.live).map((f) => f.slug)).toEqual(["slot", "featured"]);
     // Sponsorship slots and prices stay on the live sponsor page; Featured uses the real price and checkout.
     expect(src).toContain('href="/platform/advertise"');
-    expect(src).toContain("PRICING.featuredAnnual");
+    expect(src).toContain("PRICING.featuredMonthly");
     expect(src).toContain('href="/platform/checkout?plan=featured"');
   });
 

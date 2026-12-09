@@ -29,6 +29,7 @@ export interface Market {
   pricing: {
     proAnnual: number;
     proMonthly: number;
+    featuredMonthly: number;
     featuredAnnual: number;
   };
 }
@@ -43,7 +44,7 @@ export const MARKETS: Record<Market["code"], Market> = {
     costGuideQualifier: "in Canada",
     competitorEdge: "Canada-native",
     hasNativeStripePrices: true,
-    pricing: { proAnnual: 249, proMonthly: 29, featuredAnnual: 599 },
+    pricing: { proAnnual: 249, proMonthly: 29, featuredMonthly: 129, featuredAnnual: 1290 },
   },
   US: {
     code: "US",
@@ -54,14 +55,15 @@ export const MARKETS: Record<Market["code"], Market> = {
     costGuideQualifier: "in the U.S.",
     // In the US we are the newcomer — "Canada-native" is a negative, suppress it.
     competitorEdge: null,
-    // U.S. billing switch. Flip to true only after the USD Stripe prices exist
-    // and STRIPE_PRICE_TRADE_PRO_ANNUAL_USD / _MONTHLY_USD / FEATURED_ANNUAL_USD
-    // are set on the server (app and billing writer). On: U.S. companies are
+    // U.S. billing switch, ON (Rishon, Dec 8 2026). It needs the USD Stripe
+    // prices set on the server (app and billing writer):
+    // STRIPE_PRICE_TRADE_PRO_ANNUAL_USD / _MONTHLY_USD and
+    // STRIPE_PRICE_FEATURED_MONTHLY_USD / _ANNUAL_USD. On: U.S. companies are
     // charged these USD prices and every U.S. price on the site uses
-    // US_PRICE_PER_CAD. Off: U.S. companies pay CAD, prices show at today's rate.
-    hasNativeStripePrices: false,
+    // US_PRICE_PER_CAD. A missing USD price refuses checkout, never charges CAD.
+    hasNativeStripePrices: true,
     // Same numbers as Canada, in USD (Rishon, Dec 8 2026: "same pricing in usd").
-    pricing: { proAnnual: 249, proMonthly: 29, featuredAnnual: 599 },
+    pricing: { proAnnual: 249, proMonthly: 29, featuredMonthly: 129, featuredAnnual: 1290 },
   },
 };
 
@@ -69,7 +71,7 @@ export const DEFAULT_MARKET: Market = MARKETS.CA;
 
 /**
  * U.S. list prices are the Canadian prices times this fixed rate. It is 1: the
- * same numbers in USD, $249 a year, $29 a month, $599 Featured (Rishon, Dec 8
+ * same numbers in USD, $249 a year, $29 a month, Featured $129 a month (Rishon, Dec 8
  * 2026: "same pricing in usd"). Fixed (unlike the daily exchange rate) because a
  * Stripe price cannot float, and one rate keeps every derived amount on the
  * page (per month, savings) equal to what is charged.

@@ -171,7 +171,7 @@ export default async function DirectoryPage({
         }
         featured={
           vendors.length
-            ? { title: t.featTitle, card: featCard, slotPrice: <V3PriceParts lang={lang} cad={PRICING.featuredAnnual} suffix={all.slot.price} />, slotHref: signUpHrefForPlan("featured", "annual") }
+            ? { title: t.featTitle, card: featCard, slotPrice: <V3PriceParts lang={lang} cad={PRICING.featuredMonthly} suffix={all.slot.price} />, slotHref: signUpHrefForPlan("featured", "monthly") }
             : null
         }
         list={

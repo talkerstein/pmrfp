@@ -1,11 +1,13 @@
 import { MARKETS, marketForCountry } from "@/lib/markets";
 import type { PlanId, PlanInterval } from "@/lib/billing/plan-intent";
+import { FEATURED_PRICE_SETTINGS, MONTHLY_PRICE_SETTINGS } from "@/lib/stripe/d1-prices";
 
 /**
- * The Stripe price a company's checkout uses. Featured is annual only.
- * A U.S. company pays the USD price once U.S. billing is on
- * (MARKETS.US.hasNativeStripePrices); a missing USD price returns undefined
- * ("plan unavailable") instead of charging CAD next to a USD price on the page.
+ * The Stripe price a company's checkout uses. Trade Pro and Featured each have
+ * a monthly and a yearly price. A U.S. company pays the USD price while U.S.
+ * billing is on (MARKETS.US.hasNativeStripePrices). A missing price returns
+ * undefined ("plan unavailable"): never another plan's price, never the other
+ * interval, never CAD next to a USD price on the page.
  */
 export function tradePriceId(
   plan: PlanId,
@@ -14,8 +16,7 @@ export function tradePriceId(
   env: Record<string, string | undefined> = process.env,
   usdBilling: boolean = MARKETS.US.hasNativeStripePrices,
 ): string | undefined {
-  const name = plan === "featured" ? "STRIPE_PRICE_FEATURED_ANNUAL"
-    : interval === "monthly" ? "STRIPE_PRICE_TRADE_PRO_MONTHLY" : "STRIPE_PRICE_TRADE_PRO_ANNUAL";
+  const name = `STRIPE_PRICE_${plan === "featured" ? "FEATURED" : "TRADE_PRO"}_${interval === "monthly" ? "MONTHLY" : "ANNUAL"}`;
   const usd = usdBilling && marketForCountry(country).code === "US";
   return env[usd ? `${name}_USD` : name] || undefined;
 }
@@ -23,6 +24,7 @@ export function tradePriceId(
 export interface CheckoutPricing {
   proAnnual: number;
   proMonthly: number;
+  featuredMonthly: number;
   featuredAnnual: number;
   currency: "CAD" | "USD";
 }
@@ -36,11 +38,11 @@ export function checkoutPricing(
   return { ...market.pricing, currency: market.currency };
 }
 
-/** Which plan a subscription's Stripe price is, counting the USD prices as their CAD twins. */
+/** Which plan a subscription's Stripe price is: Featured or not, billed monthly or yearly. */
 export function planFromPriceId(
   priceId: string | null | undefined,
   env: Record<string, string | undefined> = process.env,
 ): { featured: boolean; monthly: boolean } {
-  const is = (name: string) => !!priceId && (priceId === env[name] || priceId === env[`${name}_USD`]);
-  return { featured: is("STRIPE_PRICE_FEATURED_ANNUAL"), monthly: is("STRIPE_PRICE_TRADE_PRO_MONTHLY") };
+  const among = (names: readonly string[]) => !!priceId && names.some((n) => priceId === env[n]);
+  return { featured: among(FEATURED_PRICE_SETTINGS), monthly: among(MONTHLY_PRICE_SETTINGS) };
 }

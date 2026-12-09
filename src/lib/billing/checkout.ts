@@ -29,7 +29,7 @@ export async function createTradeCheckout(
   if (!session) return fail("no_session");
   if (!session.organization) return fail("no_company");
 
-  // Featured is annual-only. Pro supports monthly/annual. U.S. companies pay USD once that is on.
+  // Trade Pro and Featured both sell monthly or yearly. U.S. companies pay USD.
   const price = tradePriceId(plan, interval, session.organization.country);
   if (!price) return fail("plan_unavailable");
 
@@ -37,7 +37,7 @@ export async function createTradeCheckout(
     organization_id: session.organization.id,
     user_id: session.userId,
     plan,
-    interval: plan === "featured" ? "annual" : interval,
+    interval,
   };
 
   let url: string | null = null;

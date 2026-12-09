@@ -278,7 +278,7 @@ const en = {
     perMonth: "${amount} {currency}/month",
     perYear: "${amount} {currency}/year",
     switchAnnual: "Switch to annual and save ${n} — manage your subscription to update your plan.",
-    upgradeFeatured: "Upgrade to Featured — ${n}/yr",
+    upgradeFeatured: "Upgrade to Featured — ${n}/mo",
     free: "Free",
     freeBody: "Upgrade to Trade Pro to unlock full RFP details, express interest, and rank higher in the directory.",
     price: "${n}",
@@ -712,7 +712,7 @@ const fr: typeof en = {
     perMonth: "{amount} $ {currency}/mois",
     perYear: "{amount} $ {currency}/an",
     switchAnnual: "Passez à l'annuel et économisez {n} $ — gérez votre abonnement pour changer de forfait.",
-    upgradeFeatured: "Passer au forfait En vedette — {n} $/an",
+    upgradeFeatured: "Passer au forfait En vedette — {n} $/mois",
     free: "Gratuit",
     freeBody:
       "Passez à Trade Pro pour débloquer tous les détails des appels d'offres, manifester votre intérêt et être mieux classé dans le répertoire.",
@@ -1147,7 +1147,7 @@ const es: typeof en = {
     perMonth: "${amount} {currency} al mes",
     perYear: "${amount} {currency} al año",
     switchAnnual: "Cámbiese al plan anual y ahorre ${n}: administre su suscripción para cambiar de plan.",
-    upgradeFeatured: "Mejorar a Destacado — ${n} al año",
+    upgradeFeatured: "Mejorar a Destacado — ${n} al mes",
     free: "Gratis",
     freeBody:
       "Mejore a Trade Pro para desbloquear todos los detalles de las RFP, expresar interés y aparecer más arriba en el directorio.",
