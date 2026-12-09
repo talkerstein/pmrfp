@@ -79,14 +79,28 @@ describe("live feed ads: who shows", () => {
     expect(planFeedAds(posts(40), { ...CA, seed: seedAt(2), max: 1 })).toHaveLength(1);
   });
 
-  it("puts a different sponsor in the side column than the list opens with", () => {
-    for (let h = 0; h < 24; h++) {
-      const o = { ...CA, seed: seedAt(h) };
-      const ads = planFeedAds(posts(24), o);
-      const rail = planRailAd(o, ads)!;
-      expect(rail.placement).toBe("feed_rail");
-      expect(rail.id).not.toBe(ads[0].unit.id);
+  it("keeps the twice-a-page cap with the side column counted in", () => {
+    let fresh = 0;
+    for (const n of [24, 32, 40]) {
+      for (let h = 0; h < 48; h++) {
+        const o = { ...CA, seed: seedAt(h) };
+        const ads = planFeedAds(posts(n), o);
+        const ids = ads.map((a) => a.unit.id);
+        const rail = planRailAd(o, ads);
+        if (!rail) continue;
+        expect(rail.placement).toBe("feed_rail");
+        // Never the sponsor the list opens with, and never a third showing of anyone.
+        expect(rail.id, `${n} posts, hour ${h}`).not.toBe(ids[0]);
+        expect(ids.filter((x) => x === rail.id).length, `${n} posts, hour ${h}`).toBeLessThan(PER_SPONSOR_MAX);
+        if (!ids.includes(rail.id)) fresh++;
+      }
     }
+    // A sponsor the list does not show at all is preferred whenever one exists.
+    expect(fresh).toBeGreaterThan(0);
+    const o = { ...CA, seed: seedAt(1) };
+    const short = planFeedAds(posts(24), o);
+    const unused = ["maple", "cleverpays", "talkerstein", "mondialpay"].filter((id) => !short.some((a) => a.unit.id === id));
+    if (unused.length) expect(unused).toContain(planRailAd(o, short)!.id);
   });
 });
 
