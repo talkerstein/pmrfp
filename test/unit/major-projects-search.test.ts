@@ -58,6 +58,17 @@ describe("reading a plain-language search", () => {
 });
 
 describe("searching projects", () => {
+  // Dec 8 live check: "Montréal logements" found 0, though Quebec titles say "352 logements à Montréal".
+  it("a French or Spanish word still finds titles written in that language", () => {
+    const quebec = [
+      p("q1", { name: "Immeuble Angus, 352 logements à Montréal", city: "Montréal", province: "Quebec", status: "approved" }),
+      p("q2", { name: "Hôpital de Lachine, complexe hospitalier", city: "Montréal", province: "Quebec", status: "approved" }),
+    ];
+    expect(searchProjects(quebec, parseProjectQuery("logements")).map((r) => r.id)).toEqual(["q1"]);
+    expect(searchProjects(quebec, parseProjectQuery("housing")).map((r) => r.id)).toEqual(["q1"]);
+    expect(searchProjects(quebec, parseProjectQuery("condo")).map((r) => r.id)).toEqual(["q1"]);
+  });
+
   it("finds a hospital by meaning (health, medical), not only the exact word, best match first", () => {
     const hits = searchProjects(ROWS, parseProjectQuery("hospital")).map((r) => r.id);
     expect(hits[0]).toBe("a"); // "Hospital" in the name

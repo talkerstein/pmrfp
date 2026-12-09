@@ -48,7 +48,7 @@ const SYNONYMS: Record<string, string[]> = {
   health: ["hospital", "healthcare", "medical", "clinic"],
   school: ["education", "elementary", "secondary", "high school"],
   university: ["college", "campus", "post secondary"],
-  condo: ["condominium", "apartment", "rental", "residential", "housing"],
+  condo: ["condominium", "apartment", "rental", "residential", "housing", "logement", "copropriete", "residentiel", "habitation"],
   apartment: ["condominium", "condo", "rental", "residential"],
   housing: ["residential", "affordable", "apartment", "condominium"],
   transit: ["lrt", "subway", "rail", "metro", "bus", "light rail"],
@@ -86,6 +86,10 @@ const ALIAS: Record<string, string> = {
   mina: "mine", aeroport: "airport", aeropuerto: "airport", bureau: "office", oficina: "office",
   transport: "transit", transporte: "transit", centrale: "power", energie: "power", energia: "power", tour: "tower", torre: "tower", centro: "centre",
 };
+
+/** The French and Spanish words that were read as each English word, so their titles still match. */
+const ALIAS_FROM: Record<string, string[]> = {};
+for (const [from, to] of Object.entries(ALIAS)) (ALIAS_FROM[to] ??= []).push(from);
 
 const STOP = new Set(["project", "the", "a", "an", "and", "of", "in", "on", "at", "to", "for", "with", "near", "new", "all", "de", "la", "le", "du", "des", "et", "en", "commun", "el", "los", "las", "y", "del", "projet", "proyecto"]);
 
@@ -202,7 +206,7 @@ export function scoreProject(p: MajorProject, terms: readonly string[]): number 
   const hay = FIELDS.map(([f, w]) => [stemText(p[f] ?? ""), w] as const);
   let total = 0;
   for (const term of terms) {
-    const alts = (SYNONYMS[term] ?? []).map(stemText);
+    const alts = [...(SYNONYMS[term] ?? []), ...(ALIAS_FROM[term] ?? [])].map(stemText);
     let best = 0;
     for (const [text, weight] of hay) {
       if (!text) continue;
