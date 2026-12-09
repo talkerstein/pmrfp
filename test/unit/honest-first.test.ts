@@ -151,8 +151,8 @@ describe("the trade dashboard shows real numbers or nothing", () => {
     expect(page).toMatch(/from\("saved_rfps"\)/);
     expect(page).toMatch(/from\("rfp_interests"\)/);
     // A count we could not read is left out of the hero, never shown as 0.
-    expect(page).toMatch(/activity\.saved != null \? \[\{ label: t\.saved/);
-    expect(page).toMatch(/activity\.interests != null \? \[\{ label: t\.interests/);
+    // Since Dec 8, 2026 a 0 is left out too (activityTiles, test/unit/dashboard-first-screen.test.tsx).
+    expect(page).toMatch(/\.\.\.activityTiles\(activity, \{ saved: t\.saved, interests: t\.interests \}/);
     // Profile views are not tracked: no views tile, not even a demo one.
     expect(page).not.toMatch(/t\.views/);
   });

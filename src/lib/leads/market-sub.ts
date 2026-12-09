@@ -9,7 +9,7 @@ import type { Locale } from "@/i18n/config";
 import { fmt, formatNumber, plural } from "@/i18n/format";
 import { regionName, tradeName } from "@/i18n/terms";
 import type { CountryCode } from "@/lib/visitor-geo";
-import type { LeadArea, MarketScope } from "./match";
+import type { LeadArea, MarketCounts, MarketScope } from "./match";
 
 type T = (typeof leadsMessages)["en"];
 
@@ -33,6 +33,20 @@ export function marketSubLine(t: T, lang: Locale, country: CountryCode, tradeNam
   const trades = marketTradesLabel(t, lang, tradeNames);
   const area = marketAreaLabel(t, lang, country, scope);
   return area ? fmt(t.market.sub, { trades, area }) : fmt(t.market.subNoArea, { trades });
+}
+
+/**
+ * The count tiles under the heading, without the empty ones: a new account
+ * should not read "Sub-trade packages 0". Projects and permits are Canada only.
+ */
+export function marketTiles(t: T, counts: MarketCounts, country: CountryCode): { label: string; n: number; hint: string; href?: string }[] {
+  const c = t.market.counts;
+  return [
+    { label: c.bids, n: counts.openBids, hint: c.bidsHint, href: "/dashboard/rfps" },
+    { label: c.projects, n: country === "CA" ? counts.projects : 0, hint: c.projectsHint },
+    { label: c.winners, n: counts.winners, hint: c.winnersHint },
+    { label: c.packages, n: counts.packages, hint: c.packagesHint },
+  ].filter((x) => x.n > 0);
 }
 
 const lc = (s: string | null | undefined) => (s ?? "").trim().toLowerCase();

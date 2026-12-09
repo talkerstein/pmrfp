@@ -50,6 +50,7 @@ const ready = (n: number, country: "CA" | "US" = "CA"): CompanyMatches => ({
   state: "ready",
   country,
   matches: Array.from({ length: n }, (_, i) => match(`t${i}`)),
+  criteria: { trades: 1, regions: 1 },
 });
 
 const session = (over: Record<string, unknown> = {}) =>

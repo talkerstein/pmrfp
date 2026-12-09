@@ -27,13 +27,14 @@ export interface MatchedTender {
 /**
  * What the dashboard can honestly say about a company's matches:
  *  - ready: every open tender in its country that matches (closing soonest
- *    first); `matches.length` is the true count, 0 included.
+ *    first); `matches.length` is the true count, 0 included. `criteria` is
+ *    how many trades and regions it saved (the dashboard's "bid criteria").
  *  - needs_profile: it has no trades or no regions saved, so nothing can
  *    match yet. Show a prompt, never a 0.
  *  - unavailable: something could not be read. Show nothing.
  */
 export type CompanyMatches =
-  | { state: "ready"; country: CountryCode; matches: MatchedTender[] }
+  | { state: "ready"; country: CountryCode; matches: MatchedTender[]; criteria: { trades: number; regions: number } }
   | { state: "needs_profile"; missing: { trades: boolean; regions: boolean } }
   | { state: "unavailable" };
 
@@ -101,7 +102,8 @@ export async function loadCompanyMatches(
         region: m.regionId ? regionName.get(m.regionId) ?? null : null,
       });
     }
-    return { state: "ready", country, matches };
+    // What the company saved, as it ticked it (a province and its cities each count).
+    return { state: "ready", country, matches, criteria: { trades: saved.categoryIds.length, regions: saved.regionIds.length } };
   } catch (e) {
     console.warn("[matches] unavailable", e instanceof Error ? e.message : e);
     return UNAVAILABLE;

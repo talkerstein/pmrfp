@@ -9,7 +9,7 @@ import type { SessionContext } from "@/lib/access/access";
 import type { CountryCode } from "@/lib/visitor-geo";
 import { getLang, getT } from "@/i18n/server";
 import { fmt, formatNumber, plural } from "@/i18n/format";
-import { marketAreaLabel, marketTradesLabel } from "@/lib/leads/market-sub";
+import { marketAreaLabel, marketTiles, marketTradesLabel } from "@/lib/leads/market-sub";
 
 /**
  * "Your market this month" on the trade dashboard: honest counts in the
@@ -30,6 +30,7 @@ export function MarketPanel({ market, session, country }: { market: MemberMarket
   const home = { city: session.organization?.city, province: session.organization?.province };
   const thin = isThinMarket(counts);
   const nameBySlug = market.profile.nameBySlug;
+  const tiles = marketTiles(t, counts, country);
 
   if (market.missing.trades || market.missing.areas) {
     return (
@@ -51,16 +52,12 @@ export function MarketPanel({ market, session, country }: { market: MemberMarket
         <Link href="/dashboard/company" className="text-sm font-medium text-teal-700 hover:underline">{t.market.widen}</Link>
       </div>
 
-      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label={t.market.counts.bids} value={num(counts.openBids)} hint={t.market.counts.bidsHint} href="/dashboard/rfps" />
-        <StatCard
-          label={t.market.counts.projects}
-          value={country === "CA" ? num(counts.projects) : "–"}
-          hint={country === "CA" ? t.market.counts.projectsHint : t.market.projectsCanadaOnly}
-        />
-        <StatCard label={t.market.counts.winners} value={num(counts.winners)} hint={t.market.counts.winnersHint} />
-        <StatCard label={t.market.counts.packages} value={num(counts.packages)} hint={t.market.counts.packagesHint} />
-      </div>
+      {/* Only counts with something behind them: a tile that reads 0 (or "–") is left out. */}
+      {tiles.length > 0 && (
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-section="market-counts">
+          {tiles.map((s) => <StatCard key={s.label} label={s.label} value={num(s.n)} hint={s.hint} href={s.href} />)}
+        </div>
+      )}
 
       {thin && (
         <div className="mt-4 rounded-lg border border-border bg-muted/40 p-5" data-section="thin-market">
