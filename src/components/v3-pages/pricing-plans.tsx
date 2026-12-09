@@ -7,6 +7,8 @@ import { signUpHrefForPlan } from "@/lib/billing/plan-intent";
 import { localizePath, type Locale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { Sk, useMoney } from "./price";
+import { useMe } from "@/lib/auth/me-client";
+import { MEMBER_BILLING_PATH, MEMBER_DASHBOARD_PATH } from "@/components/auth/member-links";
 
 export interface PricingPlansCopy {
   interval: string;
@@ -17,6 +19,10 @@ export interface PricingPlansCopy {
   noteMonthly: string;
   joinFree: string;
   postFree: string;
+  /** For a signed-in member: replaces the Free card's "Join free". */
+  memberDashboard?: string;
+  /** For a Trade Pro member: replaces the paid cards' sign-up buttons (no second checkout). */
+  memberBilling?: string;
   step: string;
   popular: string;
   perYear: string;
@@ -68,6 +74,7 @@ export function PricingPlans({
   steps?: boolean;
 }) {
   const m = useMoney(lang);
+  const me = useMe();
   const [monthly, setMonthly] = useState(false);
   const [tick, setTick] = useState(0);
   const L = (p: string) => localizePath(p, lang);
@@ -154,7 +161,13 @@ export function PricingPlans({
                 <div className="pr">{c.swap ? <span key={tick} className={swap}>{c.price}</span> : c.price}</div>
                 <div className="per">{c.per}</div>
                 <div className="nt">{c.note}</div>
-                <a href={L(c.href)} className={`cta ${c.btn}`}>{p.cta}</a>
+                {me?.pro && c.i > 0 && t.memberBilling ? (
+                  <a href={L(MEMBER_BILLING_PATH)} className={`cta ${c.btn}`}>{t.memberBilling}</a>
+                ) : me?.signedIn && c.i === 0 && t.memberDashboard ? (
+                  <a href={L(MEMBER_DASHBOARD_PATH)} className={`cta ${c.btn}`}>{t.memberDashboard}</a>
+                ) : (
+                  <a href={L(c.href)} className={`cta ${c.btn}`}>{p.cta}</a>
+                )}
                 <ul className="ft">
                   {p.features.map((f, k) => (
                     <li key={f} className={c.i > 0 && k === 0 ? "b" : undefined}><Tick stroke={c.i === 1 ? "#1B1D3A" : c.i === 2 ? "#91F2CF" : "#282B59"} />{f}</li>

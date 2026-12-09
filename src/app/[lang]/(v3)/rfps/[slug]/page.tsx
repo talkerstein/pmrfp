@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { BidHelpCard } from "@/components/public/bid-help-card";
 import { TrustDisclaimer } from "@/components/public/trust-disclaimer";
 import { SaveButton } from "@/components/dashboard/save-button";
+import { loadSavedRfps } from "@/lib/d1/saved-page";
 import { ExpressInterestDialog } from "@/components/forms/express-interest-dialog";
 import { BidChecklist } from "@/components/public/bid-checklist";
 import { GcPackageCta } from "@/components/public/gc-package-cta";
@@ -381,6 +382,8 @@ export default async function RfpDetailPage({
   // Free with an account (lib/access/free-actions): save, and a public tender's official notice.
   const viewer = viewerOf(session);
   const canSave = configured && canSaveRfps(viewer);
+  // The member's own saved list, so a tender they saved reads "Saved" on every visit, not "Save".
+  const savedHere = canSave && session ? await loadSavedRfps(session.userId).then((rows) => rows.some((r) => r.slug === teaser.slug)).catch(() => false) : false;
   const freeNoticeHref = locked && configured && canOpenOfficialLink(viewer, teaser.sourceType, Boolean(permission)) ? await getPublicTenderNoticeUrl(teaser.slug) : null;
   const bidHref = showFull && full && isPublicTender ? full.sourceUrl : freeNoticeHref;
 
@@ -581,7 +584,7 @@ export default async function RfpDetailPage({
     ) : null;
   const saveLink = (cls: string, stroke?: string) =>
     canSave ? (
-      <span className="v3-tw vp-tw-btn"><SaveButton rfpSlug={teaser.slug} /></span>
+      <span className="v3-tw vp-tw-btn"><SaveButton rfpSlug={teaser.slug} rfpId={full?.id} initialSaved={savedHere} /></span>
     ) : (
       <a href={L(session ? upgradeHref : freeSignupHref)} className={cls}><Bookmark stroke={stroke} />{v.save}</a>
     );
@@ -691,7 +694,7 @@ export default async function RfpDetailPage({
                         <span className="v3-tw vp-tw-btn"><ExpressInterestDialog rfpId={full.id} rfpTitle={full.title} currency={respond?.currency} /></span>
                       )
                     ) : null}
-                    {full && <span className="v3-tw vp-tw-btn"><SaveButton rfpId={full.id} /></span>}
+                    {full && <span className="v3-tw vp-tw-btn"><SaveButton rfpId={full.id} rfpSlug={teaser.slug} initialSaved={savedHere} /></span>}
                   </>
                 )}
               </div>
@@ -1042,7 +1045,7 @@ export default async function RfpDetailPage({
                 ) : (
                   <span className="v3-tw"><ExpressInterestDialog rfpId={full.id} rfpTitle={full.title} currency={respond?.currency} /></span>
                 )}
-                <span className="v3-tw"><SaveButton rfpId={full.id} /></span>
+                <span className="v3-tw"><SaveButton rfpId={full.id} rfpSlug={teaser.slug} initialSaved={savedHere} /></span>
               </div>
             ) : !isClosed && freeRespond ? (
               <>

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildDigests, type DigestRfp } from "@/lib/alerts/digest";
 import { listingCountry, orgCountries, regionCountryMap } from "@/lib/alerts/country";
 import { companyMatches, isOpenTender, matchProfile, tenderMatches, type OpenTender } from "@/lib/alerts/match";
-import { expandRegionIds } from "@/lib/data/region-tree";
+import { servedRegionIds } from "@/lib/data/region-tree";
 
 // canada > ontario > gta > toronto, canada > quebec > montreal, united-states > us-texas
 const TREE = [
@@ -47,8 +47,14 @@ describe("the one match rule (lib/alerts/match)", () => {
     expect(tenderMatches(tender("toronto", { regionId: "toronto" }), hvacOntario.profile)).toBe(true);
     expect(tenderMatches(tender("ontario", { regionId: "ontario" }), hvacOntario.profile)).toBe(true);
     expect(tenderMatches(tender("montreal", { regionId: "montreal" }), hvacOntario.profile)).toBe(false);
-    // The national region is not "under" Ontario: like the paid email, no match.
-    expect(tenderMatches(tender("national", { regionId: "canada" }), hvacOntario.profile)).toBe(false);
+    // Filed for all of Canada (federal source lists): open to a trade anywhere in Canada,
+    // as in the free weekly digest. Dec 8: 46 of 483 open tenders reached no one's matches.
+    expect(tenderMatches(tender("national", { regionId: "canada" }), hvacOntario.profile)).toBe(true);
+    // Still in the company's trades only.
+    expect(tenderMatches(tender("national-roof", { regionId: "canada", categoryIds: ["roofing"] }), hvacOntario.profile)).toBe(false);
+    // A U.S.-wide listing never reaches a Canadian, and a Canada-wide one never reaches a U.S. trade.
+    expect(tenderMatches(tender("us-national", { regionId: "united-states" }), hvacOntario.profile)).toBe(false);
+    expect(tenderMatches(tender("national", { regionId: "canada" }), company(["hvac"], ["us-texas"]).profile)).toBe(false);
     // No region at all reaches everyone in the trade, in the company's country.
     expect(tenderMatches(tender("none", { regionId: null, province: "Ontario" }), hvacOntario.profile)).toBe(true);
   });
@@ -145,7 +151,7 @@ describe("the email and the dashboard agree", () => {
       rfps,
       paidOrgIds: ["org"],
       catsByOrg: new Map([["org", new Set(categoryIds)]]),
-      regionsByOrg: new Map([["org", expandRegionIds(ownRegionIds, TREE)]]),
+      regionsByOrg: new Map([["org", servedRegionIds(ownRegionIds, TREE)]]),
       countriesByOrg: new Map([["org", orgCountries({}, ownRegionIds, BY_REGION)]]),
       usersByOrg: new Map([["org", new Set(["u1"])]]),
       emailByUser: new Map([["u1", "a@example.com"]]),
