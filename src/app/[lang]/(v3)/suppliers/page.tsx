@@ -106,8 +106,8 @@ export default async function SuppliersPage({
                       desc: feat.shortDescription,
                     }
                   : null,
-                slotPrice: <V3PriceParts lang={lang} cad={PRICING.featuredAnnual} suffix={all.slot.price} />,
-                slotHref: signUpHrefForPlan("featured", "annual"),
+                slotPrice: <V3PriceParts lang={lang} cad={PRICING.featuredMonthly} suffix={all.slot.price} />,
+                slotHref: signUpHrefForPlan("featured", "monthly"),
               }
             : null
         }

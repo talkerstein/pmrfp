@@ -144,7 +144,7 @@ export default async function PlatformForTradesPage({ params }: { params: Promis
           </div>
           <div className="pf-card pf-stack" style={{ borderRadius: 20, padding: 24, gap: 6 }}>
             <strong className="pf-h md">{t.ladder.featured}</strong>
-            <div><span className="pf-h" style={{ fontSize: 32 }}><Money cad={PRICING.featuredAnnual} lang={lang} /></span> <span className="pf-mu"><PriceLine tpl={t.ladder.perYear} cad={{}} lang={lang} w="6em" /></span></div>
+            <div><span className="pf-h" style={{ fontSize: 32 }}><Money cad={PRICING.featuredMonthly} lang={lang} /></span> <span className="pf-mu"><PriceLine tpl={t.ladder.perMonth} cad={{}} lang={lang} w="6em" /></span></div>
             <span>- {t.ladder.x1}</span><span>- {t.ladder.x2}</span><span>- {t.ladder.x3}</span><span>- {t.ladder.x4}</span>
           </div>
         </div>

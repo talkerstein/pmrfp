@@ -285,7 +285,7 @@ export default async function PricingPage({ params }: { params: Promise<object> 
                 <th scope="col" className="lbl">{v.compare.included}</th>
                 <th scope="col"><b>{p[0].name}</b><span>{lang === "fr" ? "0 $" : "$0"} · {v.plans.forever}</span></th>
                 <th scope="col" className="pro"><b>{p[1].name}</b><span><PriceLine tpl={v.compare.perYear} cad={{ price: PRICING.proAnnual }} lang={lang} w="7em" /></span></th>
-                <th scope="col"><b>{p[2].name}</b><span><PriceLine tpl={v.compare.perYear} cad={{ price: PRICING.featuredAnnual }} lang={lang} w="7em" /></span></th>
+                <th scope="col"><b>{p[2].name}</b><span><PriceLine tpl={v.compare.perMonth} cad={{ price: PRICING.featuredMonthly }} lang={lang} w="7em" /></span></th>
               </tr>
             </thead>
             <tbody>
@@ -310,7 +310,7 @@ export default async function PricingPage({ params }: { params: Promise<object> 
                 <th scope="row" className="note">{v.compare.cumulative} <PriceLine tpl={v.compare.currencyNote} cad={{}} lang={lang} w="16em" /></th>
                 <td><a href={joinFreeHref}>{p[0].cta} →</a></td>
                 <td className="pro"><a href={proHref} className="v3-pill ink">{p[1].cta}</a></td>
-                <td><a href={L(signUpHrefForPlan("featured"))}>{p[2].cta} →</a></td>
+                <td><a href={L(signUpHrefForPlan("featured", "monthly"))}>{p[2].cta} →</a></td>
               </tr>
             </tfoot>
           </table>

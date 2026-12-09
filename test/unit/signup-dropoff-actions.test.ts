@@ -326,10 +326,22 @@ describe("Stripe checkout events", () => {
     expect(h.events).toEqual([expect.objectContaining({ name: "checkout_started", props: { plan: "pro", interval: "monthly", where: "link" } })]);
   });
 
-  it("Featured is annual whatever was asked", async () => {
+  it("Featured sells monthly or yearly, each on its own price", async () => {
+    process.env.STRIPE_PRICE_FEATURED_MONTHLY = "price_featured_monthly";
     await createTradeCheckout(session as never, { plan: "featured", interval: "monthly" }, "api");
-    expect(h.stripeCreate.mock.calls[0][0].line_items[0].price).toBe("price_featured");
-    expect(h.events[0].props).toMatchObject({ plan: "featured", interval: "annual" });
+    expect(h.stripeCreate.mock.calls[0][0].line_items[0].price).toBe("price_featured_monthly");
+    expect(h.events[0].props).toMatchObject({ plan: "featured", interval: "monthly" });
+    await createTradeCheckout(session as never, { plan: "featured", interval: "annual" }, "api");
+    expect(h.stripeCreate.mock.calls[1][0].line_items[0].price).toBe("price_featured");
+  });
+
+  it("Featured monthly with no monthly price set is refused, never sold at another price", async () => {
+    delete process.env.STRIPE_PRICE_FEATURED_MONTHLY;
+    // A Stripe test key gets no built-in live prices.
+    vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_x");
+    expect(await createTradeCheckout(session as never, { plan: "featured", interval: "monthly" }, "api")).toEqual({ ok: false, reason: "plan_unavailable" });
+    expect(h.stripeCreate).not.toHaveBeenCalled();
+    vi.unstubAllEnvs();
   });
 
   it("every way it can fail leaves a checkout_failed with the reason, and no checkout_started", async () => {

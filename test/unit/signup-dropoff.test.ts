@@ -134,13 +134,14 @@ describe("an upgrade link resumes checkout", () => {
   const ready: CheckoutWho = { signedIn: true, onboarded: true, role: "trade", hasOrganization: true, paid: false, stripeConfigured: true };
   const ask = parseCheckoutAsk("pro", "monthly");
 
-  it("only valid plans are asked for; Featured is annual-only; the retired SEO plan is steered to Pro", () => {
+  it("only valid plans are asked for; Featured sells monthly or yearly; the retired SEO plan is steered to Pro", () => {
     expect(ask).toEqual({ plan: "pro", interval: "monthly" });
-    expect(parseCheckoutAsk("featured", "monthly")).toEqual({ plan: "featured", interval: "annual" });
+    expect(parseCheckoutAsk("featured", "monthly")).toEqual({ plan: "featured", interval: "monthly" });
+    expect(parseCheckoutAsk("featured", "weekly")).toEqual({ plan: "featured", interval: "annual" });
     expect(parseCheckoutAsk("seo", "annual")).toEqual({ plan: "pro", interval: "annual" });
     expect(parseCheckoutAsk("free", "annual")).toBeNull();
     expect(parseCheckoutAsk(undefined, undefined)).toBeNull();
-    expect(checkoutPath("featured", "monthly")).toBe("/checkout?plan=featured&interval=annual");
+    expect(checkoutPath("featured", "monthly")).toBe("/checkout?plan=featured&interval=monthly");
   });
 
   it("signed out: sign-up for that plan; the sign-up page comes back here after the emailed link", () => {
@@ -165,7 +166,7 @@ describe("an upgrade link resumes checkout", () => {
 
   it("a signed-in visitor who opens /sign-up with a plan goes to /checkout, not a second sign-up form", () => {
     expect(signedInSignUpRedirect(parseCheckoutAsk("pro", "annual"), true)).toBe("/checkout?plan=pro&interval=annual");
-    expect(signedInSignUpRedirect(parseCheckoutAsk("featured", "monthly"), true)).toBe("/checkout?plan=featured&interval=annual");
+    expect(signedInSignUpRedirect(parseCheckoutAsk("featured", "monthly"), true)).toBe("/checkout?plan=featured&interval=monthly");
     expect(signedInSignUpRedirect(parseCheckoutAsk("pro", "annual"), false)).toBeNull();
     expect(signedInSignUpRedirect(parseCheckoutAsk(undefined, undefined), true)).toBeNull();
     // /checkout sends a signed-out visitor back to /sign-up with the plan, where this returns null: no loop.

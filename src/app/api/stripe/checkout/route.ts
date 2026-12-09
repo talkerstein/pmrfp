@@ -30,9 +30,9 @@ export async function POST(request: Request) {
       : body?.plan === "realtor"
         ? "realtor"
         : "pro";
-  // Featured and Realtor Pro are annual-only. Pro supports monthly/annual.
+  // Realtor Pro is annual-only. Trade Pro and Featured sell monthly or yearly.
   const interval: "monthly" | "annual" =
-    plan !== "featured" && plan !== "realtor" && body?.interval === "monthly" ? "monthly" : "annual";
+    plan !== "realtor" && body?.interval === "monthly" ? "monthly" : "annual";
 
   if (plan !== "realtor") {
     // Trade Pro and Featured: shared with the /checkout page (lib/billing/checkout).

@@ -272,6 +272,7 @@ const en = {
     popular: "Recommended",
     forever: "no card needed",
     perYear: "{currency} per year",
+    perMonth: "{currency} per month",
     perYearOr: "{currency} per year, or {monthly}/month",
     items: [
       { name: "Free", what: "Directory listing, basic company profile, and you appear in vendor search.", whatShort: "Directory listing, basic company profile, and you appear in vendor search.", cta: "Join free" },
@@ -643,6 +644,7 @@ const fr: typeof en = {
     popular: "Recommandé",
     forever: "sans carte",
     perYear: "{currency} par année",
+    perMonth: "{currency} par mois",
     perYearOr: "{currency} par année, ou {monthly}/mois",
     items: [
       { name: "Gratuit", what: "Fiche au répertoire, profil d'entreprise de base et présence dans la recherche de fournisseurs.", whatShort: "Fiche au répertoire, profil d'entreprise de base et présence dans la recherche de fournisseurs.", cta: "S'inscrire gratuitement" },
@@ -1013,6 +1015,7 @@ const es: typeof en = {
     popular: "Recomendado",
     forever: "sin tarjeta",
     perYear: "{currency} al año",
+    perMonth: "{currency} al mes",
     perYearOr: "{currency} al año, o {monthly} al mes",
     items: [
       { name: "Gratis", what: "Ficha en el directorio, perfil básico de la empresa y aparición en la búsqueda de proveedores.", whatShort: "Ficha en el directorio, perfil básico de la empresa y aparición en la búsqueda de proveedores.", cta: "Registrarse gratis" },

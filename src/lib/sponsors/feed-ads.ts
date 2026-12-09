@@ -90,8 +90,15 @@ export function planFeedAds(posts: readonly FeedPostContext[], o: FeedAdOptions)
   return ads;
 }
 
-/** The side column's one ad: a house sponsor the list does not open with. */
+/**
+ * The side column's one ad. A house sponsor the list does not show at all;
+ * failing that, one the list shows once (never the one it opens with, which
+ * sits beside it). The page-wide cap holds: no sponsor more than
+ * PER_SPONSOR_MAX times, list and side column together.
+ */
 export function planRailAd(o: Omit<FeedAdOptions, "max">, listAds: readonly FeedAd[]): SponsorUnit | null {
-  const exclude = listAds.slice(0, 1).map((a) => a.unit.id);
-  return pickSponsorUnit({ placement: "feed", market: o.market, seed: `${o.seed}|rail`, exclude }, [], o.lang, "", "feed_rail");
+  const ids = listAds.map((a) => a.unit.id);
+  const pick = (exclude: string[]) => pickSponsorUnit({ placement: "feed", market: o.market, seed: `${o.seed}|rail`, exclude }, [], o.lang, "", "feed_rail");
+  const capped = ids.filter((id) => ids.filter((x) => x === id).length >= PER_SPONSOR_MAX);
+  return pick(ids) ?? pick([...new Set([...capped, ...ids.slice(0, 1)])]);
 }
