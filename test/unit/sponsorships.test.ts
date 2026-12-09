@@ -15,7 +15,9 @@ import {
   type PaidSponsor,
 } from "@/lib/sponsors/model";
 import { currencyFor, lowestSponsorPrice, parseTierParam, sponsorPrice, sponsorStripePrice, SPONSOR_PRICES } from "@/lib/sponsors/pricing";
-import { pickSponsorUnit } from "@/lib/sponsors/pick";
+import { pickSponsorUnit, pickSponsorUnits } from "@/lib/sponsors/pick";
+import { pickSponsor } from "@/lib/sponsors/registry";
+import { EXTRA_SPOTS, isPlacement } from "@/lib/sponsors/model";
 import { sponsorEmailBlock } from "@/lib/sponsors/email";
 import { buildAudience } from "@/lib/sponsors/audience";
 import { buildReport, monthRange, reportCsv } from "@/lib/sponsors/report";
@@ -46,6 +48,45 @@ function sponsor(p: Partial<PaidSponsor> & Pick<PaidSponsor, "slug">): PaidSpons
     ...p,
   };
 }
+
+describe("tender page: up to three ad spots, each a different sponsor", () => {
+  const ctx = { placement: "rfp_detail" as const, categories: ["Roofing"], province: "Ontario", publicTender: true, seed: "t1" };
+
+  it("fills the extra spots with different house sponsors, counted under each spot's own name", () => {
+    const units = pickSponsorUnits(ctx, [], "en");
+    expect(units.map((u) => u.placement)).toEqual(["rfp_detail", "rfp_detail_mid", "rfp_detail_end"]);
+    expect(new Set(units.map((u) => u.id))).toEqual(new Set(["maple", "cleverpays", "mondialpay"]));
+    // Each click link carries its spot, so the UTM campaign says which spot earned it.
+    for (const u of units) {
+      expect(u.href).toContain(`/go/${u.id}?p=${u.placement}`);
+      expect(isPlacement(u.placement)).toBe(true);
+    }
+    // The first spot is the same sponsor the page showed before.
+    expect(units[0].id).toBe(pickSponsorUnit(ctx, [], "en")!.id);
+  });
+
+  it("never invents a sponsor: fewer relevant sponsors means fewer spots", () => {
+    // US pages have one house sponsor on a private RFP, none on a public tender.
+    expect(pickSponsorUnits({ ...ctx, market: "US", publicTender: false }, [], "en").map((u) => u.id)).toEqual(["talkerstein"]);
+    expect(pickSponsorUnits({ ...ctx, market: "US" }, [], "en")).toEqual([]);
+  });
+
+  it("leaves a paid sponsor alone on the page it bought", () => {
+    const paid = [sponsor({ slug: "roofco", trades: ["roofing"], regions: ["Ontario"] })];
+    const units = pickSponsorUnits({ ...ctx, paid }, paid, "en");
+    expect(units.map((u) => u.id)).toEqual(["roofco"]);
+  });
+
+  it("keeps the extra spot names out of what a sponsor can be matched on", () => {
+    for (const p of EXTRA_SPOTS) expect(pickSponsor({ ...ctx, placement: p })).toBeNull();
+  });
+
+  it("is wired into the tender page, extra spots off for Trade Pro members", () => {
+    const page = readFileSync("src/app/[lang]/(v3)/rfps/[slug]/page.tsx", "utf8");
+    expect(page).toMatch(/\{!access && <SponsorSlot ctx=\{sponsorCtx\} spot=\{1\}/);
+    expect(page).toMatch(/\{!access && <div className="v3-tw"><SponsorSlot ctx=\{sponsorCtx\} spot=\{2\} \/>/);
+  });
+});
 
 describe("slot matching: trade × province/state × country", () => {
   const onElectrical = sponsor({ slug: "on-elec" });

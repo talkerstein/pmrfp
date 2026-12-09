@@ -20,7 +20,7 @@ import { hash, matchPaidSponsor, normalizeRegion, sponsorCopy, tradeSlug } from 
 
 export type { Placement } from "./model";
 export { PLACEMENTS, tradeSlug } from "./model";
-import { PLACEMENTS as ALL_PLACEMENTS } from "./model";
+import { EXTRA_SPOTS, PLACEMENTS as ALL_PLACEMENTS } from "./model";
 
 export interface SponsorContext {
   placement: Placement;
@@ -46,6 +46,8 @@ export interface SponsorContext {
    * sponsor; never stored or logged. Leave out anything that isn't public.
    */
   topics?: (string | null | undefined)[];
+  /** House sponsor ids already shown on this page: a second spot never repeats one. */
+  exclude?: readonly string[];
 }
 
 export interface Creative {
@@ -123,7 +125,8 @@ export function houseTurf(ctx: SponsorContext, trades: string[]): HouseTurf | nu
 
 const fr = (ctx: SponsorContext) => ctx.lang === "fr";
 /** Every page and email that has a sponsor slot. */
-const EVERYWHERE: Placement[] = [...ALL_PLACEMENTS];
+// The extra tender-page spots are counting names, never matched on (model EXTRA_SPOTS).
+const EVERYWHERE: Placement[] = ALL_PLACEMENTS.filter((p) => !EXTRA_SPOTS.includes(p));
 
 export const SPONSORS: Sponsor[] = [
   {
@@ -364,7 +367,7 @@ export function pickSponsor(ctx: SponsorContext): PickedSponsor | null {
 export function pickHouseSponsor(ctx: SponsorContext): { sponsor: Sponsor; creative: Creative } | null {
   const market = ctx.market ?? "CA";
   const trades = (ctx.categories ?? []).map(tradeSlug);
-  const scored = SPONSORS.filter((s) => !s.off && s.placements.includes(ctx.placement) && s.markets.includes(market))
+  const scored = SPONSORS.filter((s) => !s.off && !ctx.exclude?.includes(s.id) && s.placements.includes(ctx.placement) && s.markets.includes(market))
     .map((s) => ({ s, score: s.score({ ...ctx, market }, trades) }))
     .filter((x) => x.score > 0);
   if (!scored.length) return null;

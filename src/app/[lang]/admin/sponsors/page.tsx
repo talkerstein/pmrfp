@@ -14,6 +14,8 @@ export const metadata: Metadata = { title: "Sponsors · Admin · PMRFP" };
 
 const PLACEMENT_LABEL: Record<string, string> = {
   rfp_detail: "Tender pages",
+  rfp_detail_mid: "Tender pages, middle spot",
+  rfp_detail_end: "Tender pages, bottom spot",
   trade_page: "Trade pages",
   benchmark: "Price benchmarks",
   major_projects: "Major projects",

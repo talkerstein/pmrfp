@@ -978,6 +978,9 @@ export default async function RfpDetailPage({
             signedIn={Boolean(session)}
           />
 
+          {/* Second ad spot, mid-page: a different house sponsor from the side column's. Not shown to Trade Pro members. */}
+          {!access && <SponsorSlot ctx={sponsorCtx} spot={1} className="v3-tw mt-8" />}
+
           {isPublicTender && !isAward && !isClosed && (
             <div className="v3-tw vp-tw-gap">
               <BidHelpCard rfpSlug={teaser.slug} rfpTitle={teaser.title} trade={firstTrade} portal={tenderSource.portal} />
@@ -1129,6 +1132,8 @@ export default async function RfpDetailPage({
               />
             </div>
           )}
+          {/* Third ad spot, under "Who can do this job". Not shown to Trade Pro members. */}
+          {!access && <div className="v3-tw"><SponsorSlot ctx={sponsorCtx} spot={2} /></div>}
         </aside>
       </section>
 

@@ -9,7 +9,8 @@
  *    (web pages or emails). A province sponsor holds its province; the
  *    national sponsor of a trade fills every province nobody holds, plus
  *    country-wide pages (the trade's forum). The digest tier holds emails only.
- *  - At most one sponsor unit per page or email, always labelled
+ *  - One sponsor unit per page or email (a tender page may add up to two
+ *    more house units, each a different sponsor: EXTRA_SPOTS), always labelled
  *    "Sponsored", links rel="sponsored noopener", clicks via /go/<slug>.
  *  - Never on dashboards' work areas, sign-up/sign-in, pricing, billing or
  *    checkout (EXCLUDED_ROUTES).
@@ -22,6 +23,8 @@ export type SponsorCountry = "CA" | "US";
 /** Where a sponsor unit can appear. Paid sponsors never appear on dashboards. */
 export type Placement =
   | "rfp_detail"
+  | "rfp_detail_mid"
+  | "rfp_detail_end"
   | "trade_page"
   | "benchmark"
   | "major_projects"
@@ -34,6 +37,10 @@ export type Placement =
 
 export const PLACEMENTS: readonly Placement[] = [
   "rfp_detail",
+  // Extra spots on a tender page (middle of the page, end of the side column).
+  // Counting names only: sponsors are matched as "rfp_detail" (EXTRA_SPOTS).
+  "rfp_detail_mid",
+  "rfp_detail_end",
   "trade_page",
   "benchmark",
   "major_projects",
@@ -44,6 +51,14 @@ export const PLACEMENTS: readonly Placement[] = [
   "alerts_email",
   "digest_email",
 ];
+
+/**
+ * Extra spots on a tender page. A unit there is picked as "rfp_detail" (same
+ * relevance rules) and only COUNTED under the spot's own name, so clicks and
+ * views say which spot earned them. Each shows a different house sponsor; a
+ * paid sponsor holding the page keeps it alone (lib/sponsors/pick pickSponsorUnits).
+ */
+export const EXTRA_SPOTS: readonly Placement[] = ["rfp_detail_mid", "rfp_detail_end"];
 
 export const EMAIL_PLACEMENTS: readonly Placement[] = ["alerts_email", "digest_email"];
 export const WEB_PLACEMENTS: readonly Placement[] = PLACEMENTS.filter((p) => !EMAIL_PLACEMENTS.includes(p));

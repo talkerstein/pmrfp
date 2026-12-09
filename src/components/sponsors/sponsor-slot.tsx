@@ -1,5 +1,5 @@
 import { getSponsorSnapshot } from "@/lib/sponsors/data";
-import { pickSponsorUnit } from "@/lib/sponsors/pick";
+import { pickSponsorUnit, pickSponsorUnits } from "@/lib/sponsors/pick";
 import type { SponsorContext } from "@/lib/sponsors/registry";
 import { getLang, getT } from "@/i18n/server";
 import { SponsorCard } from "./sponsor-card";
@@ -13,9 +13,10 @@ import { SponsorSeen } from "./sponsor-seen";
  * Never render it on dashboards, auth, pricing, billing or checkout pages
  * (lib/sponsors/model EXCLUDED_ROUTES).
  */
-export async function SponsorSlot({ ctx, className }: { ctx: SponsorContext; className?: string }) {
+export async function SponsorSlot({ ctx, className, spot = 0 }: { ctx: SponsorContext; className?: string; /** 0 = the page's sponsor; 1, 2 = a tender page's extra spots (pickSponsorUnits). */ spot?: number }) {
   const lang = getLang();
-  const unit = pickSponsorUnit(ctx, ctx.paid ?? (await getSponsorSnapshot()), lang);
+  const paid = ctx.paid ?? (await getSponsorSnapshot());
+  const unit = spot ? pickSponsorUnits(ctx, paid, lang)[spot] : pickSponsorUnit(ctx, paid, lang);
   if (!unit) return null;
   const label = getT("common").sponsor[unit.label];
   return (
