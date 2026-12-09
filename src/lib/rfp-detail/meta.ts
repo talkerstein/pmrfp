@@ -64,6 +64,12 @@ export interface MetaInput {
   province: string | null;
   /** Closing (or award) date, already formatted, or null. */
   date: string | null;
+  /**
+   * Ready-made " in <place>" text that replaces `t.where`, or null to use it.
+   * French needs this for a province on its own: "au Québec", not "à Québec",
+   * which reads as Quebec City (lib/tenders/summary-lang, Dec 6, 2026).
+   */
+  where?: string | null;
 }
 
 /** Longest tender name kept in a <title>; Google shows about 60 characters and searchers type the name. */
@@ -78,7 +84,7 @@ export function buildRfpMeta(i: MetaInput): { title: string; description: string
   const cut = cutAtWord(name, TITLE_NAME_MAX);
   const title = named ? fmt(t.titlePlace, { title: cut, place }) : cut;
 
-  const where = place ? fmt(t.where, { place }) : "";
+  const where = i.where ?? (place ? fmt(t.where, { place }) : "");
   const lead = i.buyer ? fmt(t.lead[kind], { buyer: i.buyer, where }) : fmt(t.leadNoBuyer[kind], { where });
   const when = i.date ? fmt(t.date[kind], { date: i.date }) : "";
   const body = cutAtWord(name, 120).replace(/[.…]+$/, "");

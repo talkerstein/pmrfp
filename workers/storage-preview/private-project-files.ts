@@ -8,25 +8,30 @@ const privateHeaders = { "cache-control": "private, no-store", "x-content-type-o
 type FileRecord = { bytes: number; etag: string; sha256: string };
 const maxJpegBytes = 10 * 1024 * 1024;
 
-async function managedMedia(request: Request, db: D1Binding, bucket: SandboxBucket, id: string, kind: "company" | "marketplace" | "forum") {
+async function managedMedia(request: Request, db: D1Binding, bucket: SandboxBucket, id: string, kind: "company" | "marketplace" | "forum" | "ad") {
   if (!UUID.test(id) || !["PUT", "GET", "HEAD", "DELETE"].includes(request.method)) throw new D1ApiError(404, "not_found");
-  const jpeg = kind !== "company";
+  const ad = kind === "ad";
+  const jpeg = kind === "marketplace" || kind === "forum";
+  const maxBytes = jpeg ? maxJpegBytes : (ad ? 8 : 5) * 1024 * 1024;
   const mime = jpeg ? "image/jpeg" : "image/webp";
   const table = kind === "company" ? "_company_media" : kind === "forum" ? "_forum_media" : "_marketplace_media";
-  const record = await db.prepare(`SELECT bytes,sha256,ready,created_at FROM ${table} WHERE id=?`)
-    .bind(id).first<{ bytes: number; sha256: string; ready: number; created_at: number }>();
-  const key = `${kind}-media/${id}`;
+  const query = ad
+    ? "SELECT bytes,sha256,(status='ready') AS ready,unixepoch(created_at)*1000 AS created_at FROM ad_creative_assets WHERE id=?"
+    : `SELECT bytes,sha256,ready,created_at FROM ${table} WHERE id=?`;
+  const record = await db.prepare(query).bind(id)
+    .first<{ bytes: number; sha256: string; ready: number; created_at: number | null }>();
+  const key = ad ? `ad-assets/${id}` : `${kind}-media/${id}`;
   if (request.method === "DELETE") {
-    if (record || !bucket.delete) throw new D1ApiError(404, "not_found");
+    if (ad || record || !bucket.delete) throw new D1ApiError(404, "not_found");
     await bucket.delete(key);
     return new Response(null, { status: 204, headers: privateHeaders });
   }
   if (!record || !digestPattern.test(record.sha256) ||
-    record.bytes < (jpeg ? 4 : 12) || record.bytes > (jpeg ? maxJpegBytes : 5 * 1024 * 1024)) {
+    record.bytes < (jpeg ? 4 : 12) || record.bytes > maxBytes) {
     throw new D1ApiError(404, "not_found");
   }
   if (request.method === "PUT") {
-    if (record.ready || record.created_at <= Date.now() - 15 * 60_000) throw new D1ApiError(404, "not_found");
+    if (record.ready || record.created_at === null || record.created_at <= Date.now() - 15 * 60_000) throw new D1ApiError(404, "not_found");
     if (!bucket.put || !request.body || request.headers.get("content-type") !== mime) {
       throw new D1ApiError(415, jpeg ? "jpeg_required" : "webp_required");
     }
@@ -172,6 +177,8 @@ export default {
       if (authority?.id !== 1) throw new D1ApiError(503, "storage_unavailable");
       const attachment = /^\/v1\/private-attachments\/([^/]+)$/.exec(url.pathname);
       if (attachment) return await privateAttachment(request, env.APP_DB, env.PRIVATE_FILES, attachment[1]);
+      const adAsset = /^\/v1\/ad-assets\/([^/]+)$/.exec(url.pathname);
+      if (adAsset) return await managedMedia(request, env.APP_DB, env.PRIVATE_FILES, adAsset[1], "ad");
       const media = /^\/v1\/(company|marketplace|forum)-media\/([^/]+)$/.exec(url.pathname);
       if (media) {
         const kind = media[1] === "company" ? "company" : media[1] === "forum" ? "forum" : "marketplace";

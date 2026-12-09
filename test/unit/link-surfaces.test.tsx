@@ -105,9 +105,9 @@ describe("directory profile: the website link", () => {
     expect(websiteAnchor(await page())).toContain("nofollow ugc");
   });
 
-  it("badge installed and 20 days old: followed", async () => {
+  it("badge installed and 20 days old, no plan: still nofollow (the badge no longer counts)", async () => {
     h.vendor = vendor({}, { badgeInstalled: true, approvedAt: h.daysAgo(20) });
-    expect(websiteAnchor(await page())).not.toContain("nofollow");
+    expect(websiteAnchor(await page())).toContain("nofollow ugc");
   });
 
   it("paid but flagged by the spam check: nofollow", async () => {

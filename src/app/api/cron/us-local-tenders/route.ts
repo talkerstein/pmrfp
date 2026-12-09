@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { classifyNcEvp, fetchNcEvpOpen, ncEvpToRfpInsert } from "@/lib/tenders/nc-evp";
 import { classifyLaCity, fetchLaCityOpenBids, laCityToRfpInsert } from "@/lib/tenders/la-city";
+import { afoToRfpInsert, classifyAfo, fetchAfoSolicitations } from "@/lib/tenders/austin-afo";
 import { syncPublicSources, tenderSyncDatabase, type Candidate, type Source } from "@/lib/tenders/sync";
 
 /** Each source gets its own time budget; a slow one fails alone (sync skips it). */
@@ -42,6 +43,21 @@ const SOURCES: Source[] = [
           const categories = classifyLaCity(r, today);
           const insert = categories.length ? laCityToRfpInsert(r, today) : null;
           return insert ? [{ insert, categories, regionSlug: "us-california" }] : [];
+        }),
+      ),
+  },
+  {
+    // City of Austin open solicitations: the City's own list (Austin Finance Online), one page a day.
+    // A handful of building listings at a time, so one match is enough to archive closed ones.
+    key: "austin-afo",
+    minMatchesToArchive: 1,
+    fallbackRegion: "united-states",
+    collect: async (today) =>
+      withBudget("austin-afo", async (signal) =>
+        (await fetchAfoSolicitations(signal)).flatMap((r): Candidate[] => {
+          const categories = classifyAfo(r, today);
+          const insert = categories.length ? afoToRfpInsert(r, today) : null;
+          return insert ? [{ insert, categories, regionSlug: "us-texas" }] : [];
         }),
       ),
   },

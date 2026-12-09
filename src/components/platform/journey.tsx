@@ -10,11 +10,15 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ALL_REGION, MAX_PICKS, PREFS_COOKIE, ROLE_ICON, ROLE_IDS, ROLE_KIND, serializePrefs, type PlatformPrefs, type RoleId } from "@/lib/platform/prefs";
 import type { RoleKind } from "@/lib/platform/nav";
+import { PickSearch, type PickSearchText } from "@/components/platform/pick-search";
 
 export interface Option {
   slug: string;
   label: string;
 }
+
+/** How many common choices show as one-tap buttons under a search box. */
+const QUICK = 8;
 
 export interface JourneyText {
   welcomeLabel: string;
@@ -29,6 +33,7 @@ export interface JourneyText {
   back: string;
   step: string;
   pickAll: string;
+  find: PickSearchText & { trade: string; region: string };
   cta: Record<RoleKind, string>;
 }
 
@@ -126,17 +131,18 @@ export function Journey({
         </div>
         <h2 className="pf-h" style={{ fontSize: 28, lineHeight: 1.1 }}>{r.q1}</h2>
         <p className="pf-mu" style={{ margin: 0 }}>{t.pickAll}</p>
-        <div className="pf-wrap" style={{ gap: 8 }}>
-          {options.map((o) => (
-            <button key={o.slug} type="button" className="pf-chip" aria-pressed={chosen.includes(o.slug)} onClick={() => toggle(o.slug)}>{o.label}</button>
-          ))}
-        </div>
+        {options.length > QUICK ? (
+          // A long list (about 50 trades): type to search, with the common ones one tap away.
+          <PickSearch label={r.q1} placeholder={t.find.trade} options={options} quick={options.slice(0, QUICK)} selected={chosen} onChange={setPicks} max={MAX_PICKS} t={t.find} />
+        ) : (
+          <div className="pf-wrap" style={{ gap: 8 }}>
+            {options.map((o) => (
+              <button key={o.slug} type="button" className="pf-chip" aria-pressed={chosen.includes(o.slug)} onClick={() => toggle(o.slug)}>{o.label}</button>
+            ))}
+          </div>
+        )}
         <h3 className="pf-h md" style={{ marginTop: 8 }}>{r.q2}</h3>
-        <div className="pf-wrap" style={{ gap: 8 }}>
-          {regions.map((o) => (
-            <button key={o.slug} type="button" className="pf-chip" aria-pressed={region === o.slug} onClick={() => setRegion(o.slug)}>{o.label}</button>
-          ))}
-        </div>
+        <PickSearch label={r.q2} placeholder={t.find.region} options={regions} quick={regions.slice(0, QUICK)} selected={region ? [region] : []} onChange={(next) => setRegion(next[0] ?? "")} max={1} t={t.find} />
         <button
           type="button"
           className="pf-btn"

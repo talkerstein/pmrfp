@@ -2,6 +2,7 @@
  * Shared by every public-tender source: which PMRFP trade a piece of work is,
  * and which work a trade can't bid on at all.
  */
+import { cleanTenderText, repairText } from "./text-repair";
 
 // Ordered: title/commodity-code matches win. Word boundaries matter —
 // "Defence" must not read as fencing.
@@ -51,18 +52,18 @@ export function slugify(s: string): string {
 }
 
 export function clean(s: string): string {
-  return repairFeedText(s).replace(/\r/g, "").replace(/ | /g, " ").replace(/\n{3,}/g, "\n\n").trim();
+  return cleanTenderText(s);
 }
 
 /**
- * Some feeds (Nova Scotia's awards CSV) ship U+FFFD where the source had a
- * dash or a curly quote. On the page it shows as a box; in an OG image it makes
- * the renderer fetch a font for it and fail. A spaced one was a dash.
+ * Feed text with its broken characters repaired: U+FFFD (Nova Scotia's awards
+ * CSV ships it where the source had a dash or curly quote), Word's private-use
+ * bullets, and Windows-1252 control codes. On the page they show as a box; in
+ * an OG image the renderer fetches a font for them and fails. See text-repair.ts.
  */
 export function repairFeedText(s: string): string {
-  return s.replace(/\s\uFFFD\s/g, " – ").replace(/\uFFFD/g, "");
+  return repairText(s);
 }
-
 
 /**
  * Building work the trade RULES miss because the title names the building,
@@ -114,6 +115,35 @@ export function cutTitle(title: string, max: number): string {
 /** Public-works infrastructure — not work a building trade bids on. */
 export const CIVIL =
   /culvert|bridge|watermain|sewer|road (re)?construction|resurfacing|transit|pedestrian bridge|creek|trenchless|pipe lining|red light camera|highway|ditching|dredg|runway|student transportation|transportation of students|school bus|roadway|overpass|shoulder gravel|paving of roads|repairs to roads|\broute \d+|\btrunk \d+|\bbr\d{3,}/i;
+
+/**
+ * Never a building trade's bid, whatever else the title says: dredging and
+ * other waterway works, ships, rolling stock. (Dec 8, 2026: about 40 Army Corps
+ * dredging contracts sat on the U.S. board under a building code.)
+ */
+export const NEVER_BUILDING =
+  /dredg|\bjett(?:y|ies)\b|\blevees?\b|breakwater|spillway|navigation (?:channel|lock)|\block and dam\b|rail ?cars?\b|rolling stock|locomotive|\bvessels?\b|\bcutters?\b|dry-?dock/;
+
+/**
+ * Sites where the work is usually civil: a dam, a tunnel, a cave, a mine, a
+ * trail, a road. Off the board unless the title names a trade outright (see
+ * specificTrades): "Hoover Dam Visitor Center HVAC Replacement" is HVAC work.
+ * A utility or steam tunnel is part of a building's plant, so it is not listed.
+ */
+export const CIVIL_SITE =
+  /\bdams?\b|(?<!utility |steam |service |pedestrian )\btunnels?\b|\bcaves?\b|\bcaverns?\b|\bmines?\b|\btrails?\b|\broads? (?:maintenance|repairs?|reconstruction|resurfacing|improvements?|grading)/;
+
+/** The catch-all trades: they say "building work", not which trade. */
+const CATCH_ALL = new Set(["general-contracting", "property-maintenance"]);
+
+/**
+ * The trades a (lower-cased) title names outright: roofing, HVAC, janitorial…
+ * Never the catch-alls, since "rehabilitation" and "maintenance" describe a
+ * tunnel or a harbour as readily as a building.
+ */
+export function specificTrades(title: string): string[] {
+  return [...new Set(RULES.filter(([slug, p]) => !CATCH_ALL.has(slug) && p.test(title)).map(([slug]) => slug))];
+}
 
 /** Placeholders some buyers publish in the "awarded to" field. */
 const JUNK = /^(no bids?|multiple bidders|info only|n\/?a|none|cancel+ed|various|tbd|not awarded)$/i;

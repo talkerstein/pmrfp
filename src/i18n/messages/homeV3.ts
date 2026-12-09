@@ -37,6 +37,8 @@ const en = {
     writer: "Write an RFP",
     writerHint: "Free. Drafted in about two minutes",
     signIn: "Sign in",
+    /** Shown instead of "Sign in" to a signed-in member. */
+    account: "Account",
     listBusiness: "List your business",
     join: "Join free",
     joinShort: "Join",
@@ -71,7 +73,7 @@ const en = {
       label: "public tenders open {where}",
       closing: "{n} close in the next 7 days.",
       /** Shown instead of a count when live data can't load (never a made-up number). */
-      empty: "Public tenders and property-manager RFPs, updated every morning.",
+      empty: "Public tenders updated every morning, plus private RFPs when property managers post them.",
       cta: "See the work",
     },
     toolsHead: "Free tools for managing vendors",
@@ -84,7 +86,7 @@ const en = {
         head: "If you do the work",
         steps: [
           { t: "Tell us your trade and area", b: "Join free. Your company gets a listing in the trade directory." },
-          { t: "See what's open", b: "Public tenders and property-manager RFPs, updated every morning." },
+          { t: "See what's open", b: "Public tenders updated every morning, plus private RFPs when property managers post them." },
           { t: "Bid on what fits", b: "Trade Pro adds full scope, documents, buyer contact and a morning email of your matches." },
         ],
       },
@@ -272,6 +274,7 @@ const en = {
     popular: "Recommended",
     forever: "no card needed",
     perYear: "{currency} per year",
+    perMonth: "{currency} per month",
     perYearOr: "{currency} per year, or {monthly}/month",
     items: [
       { name: "Free", what: "Directory listing, basic company profile, and you appear in vendor search.", whatShort: "Directory listing, basic company profile, and you appear in vendor search.", cta: "Join free" },
@@ -410,6 +413,7 @@ const fr: typeof en = {
     writer: "Rédiger un appel d'offres",
     writerHint: "Gratuit. Prêt en environ deux minutes",
     signIn: "Se connecter",
+    account: "Compte",
     listBusiness: "Inscrire votre entreprise",
     join: "S'inscrire gratuitement",
     joinShort: "S'inscrire",
@@ -443,7 +447,7 @@ const fr: typeof en = {
       label: "appels d'offres publics ouverts {where}",
       closing: "{n} se terminent dans les 7 prochains jours.",
       /** Shown instead of a count when live data can't load (never a made-up number). */
-      empty: "Appels d'offres publics et de gestionnaires immobiliers, mis à jour chaque matin.",
+      empty: "Appels d'offres publics mis à jour chaque matin, plus les appels d'offres privés que publient les gestionnaires immobiliers.",
       cta: "Voir les contrats",
     },
     toolsHead: "Outils gratuits pour gérer vos fournisseurs",
@@ -456,7 +460,7 @@ const fr: typeof en = {
         head: "Si vous faites le travail",
         steps: [
           { t: "Indiquez votre métier et votre région", b: "Inscription gratuite. Votre entreprise obtient une fiche dans le répertoire." },
-          { t: "Voyez ce qui est ouvert", b: "Appels d'offres publics et de gestionnaires immobiliers, mis à jour chaque matin." },
+          { t: "Voyez ce qui est ouvert", b: "Appels d'offres publics mis à jour chaque matin, plus les appels d'offres privés que publient les gestionnaires immobiliers." },
           {
             t: "Soumissionnez sur ce qui vous convient",
             b: "Trade Pro ajoute la portée complète, les documents, les coordonnées de l'acheteur et un courriel matinal de vos correspondances.",
@@ -643,6 +647,7 @@ const fr: typeof en = {
     popular: "Recommandé",
     forever: "sans carte",
     perYear: "{currency} par année",
+    perMonth: "{currency} par mois",
     perYearOr: "{currency} par année, ou {monthly}/mois",
     items: [
       { name: "Gratuit", what: "Fiche au répertoire, profil d'entreprise de base et présence dans la recherche de fournisseurs.", whatShort: "Fiche au répertoire, profil d'entreprise de base et présence dans la recherche de fournisseurs.", cta: "S'inscrire gratuitement" },
@@ -780,6 +785,7 @@ const es: typeof en = {
     writer: "Redactar una RFP",
     writerHint: "Gratis. Lista en unos dos minutos",
     signIn: "Iniciar sesión",
+    account: "Cuenta",
     listBusiness: "Publique su negocio",
     join: "Registrarse gratis",
     joinShort: "Registrarse",
@@ -813,7 +819,7 @@ const es: typeof en = {
       label: "licitaciones públicas abiertas {where}",
       closing: "{n} cierran en los próximos 7 días.",
       /** Shown instead of a count when live data can't load (never a made-up number). */
-      empty: "Licitaciones públicas y RFP de administradores, actualizadas cada mañana.",
+      empty: "Licitaciones públicas actualizadas cada mañana, más las RFP privadas que publiquen los administradores.",
       cta: "Ver el trabajo",
     },
     toolsHead: "Herramientas gratuitas para gestionar proveedores",
@@ -826,7 +832,7 @@ const es: typeof en = {
         head: "Si usted hace el trabajo",
         steps: [
           { t: "Indique su oficio y su zona", b: "Registro gratis. Su empresa obtiene una ficha en el directorio de oficios." },
-          { t: "Vea lo que está abierto", b: "Licitaciones públicas y RFP de administradores, actualizadas cada mañana." },
+          { t: "Vea lo que está abierto", b: "Licitaciones públicas actualizadas cada mañana, más las RFP privadas que publiquen los administradores." },
           {
             t: "Oferte en lo que le convenga",
             b: "Trade Pro añade el alcance completo, los documentos, el contacto del comprador y un correo matutino con sus coincidencias.",
@@ -1013,6 +1019,7 @@ const es: typeof en = {
     popular: "Recomendado",
     forever: "sin tarjeta",
     perYear: "{currency} al año",
+    perMonth: "{currency} al mes",
     perYearOr: "{currency} al año, o {monthly} al mes",
     items: [
       { name: "Gratis", what: "Ficha en el directorio, perfil básico de la empresa y aparición en la búsqueda de proveedores.", whatShort: "Ficha en el directorio, perfil básico de la empresa y aparición en la búsqueda de proveedores.", cta: "Registrarse gratis" },

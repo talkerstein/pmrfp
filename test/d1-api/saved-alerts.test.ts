@@ -1,7 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
 import type { D1Binding, D1Statement } from "../../src/lib/d1/contracts";
-import { claimD1SavedAlerts, readD1SavedAlerts, unsubscribeD1Opportunities } from "../../src/lib/d1/saved-alerts";
+import { claimD1SavedAlerts, readD1SavedAlerts, releaseAlertReceipts, unsubscribeD1Opportunities } from "../../src/lib/d1/saved-alerts";
 
 it("checks current preferences when recording each alert and preserves existing unsubscribe settings", async () => {
   const sqlite = new DatabaseSync(":memory:");
@@ -14,6 +14,8 @@ it("checks current preferences when recording each alert and preserves existing 
       CREATE TABLE saved_rfps(user_id TEXT,rfp_id TEXT);
       CREATE TABLE users_profile(id TEXT PRIMARY KEY,email TEXT,status TEXT);
       CREATE TABLE notification_preferences(user_id TEXT PRIMARY KEY,new_rfps TEXT,channel_email INTEGER DEFAULT 1,channel_inapp INTEGER DEFAULT 1);
+      CREATE TABLE email_suppressions(email_key TEXT);
+      CREATE TABLE digest_subscribers(email_key TEXT,status TEXT);
       CREATE TABLE notifications(id TEXT PRIMARY KEY,user_id TEXT,type TEXT,title TEXT,message TEXT,link_url TEXT,created_at TEXT);
       CREATE TABLE _legacy_opportunity_unsubscribe(user_id TEXT,token_sha256 TEXT,PRIMARY KEY(user_id,token_sha256));
       INSERT INTO rfp_posts VALUES
@@ -54,9 +56,16 @@ it("checks current preferences when recording each alert and preserves existing 
     const { candidates, digests } = await readD1SavedAlerts(db, now);
     expect(candidates).toBe(2);
     expect(digests).toMatchObject([{ userId: member, items: [{ kind: "closing", rfp: { id: "a" } }] }]);
-    expect((await claimD1SavedAlerts(db, digests[0], now)).items).toHaveLength(1);
+    const claimed = await claimD1SavedAlerts(db, digests[0], now);
+    expect(claimed.items).toHaveLength(1);
     expect((await claimD1SavedAlerts(db, digests[0], now)).items).toHaveLength(0);
-    sqlite.exec("DELETE FROM notifications WHERE type='saved_closing'");
+    await releaseAlertReceipts(db, member, claimed.receiptIds);
+    expect(sqlite.prepare("SELECT id FROM notifications").all()).toEqual([{ id: "old" }]);
+    sqlite.prepare("INSERT INTO email_suppressions VALUES (?)").run("member@example.invalid");
+    expect((await claimD1SavedAlerts(db, digests[0], now)).items).toHaveLength(0);
+    expect((await readD1SavedAlerts(db, now)).digests).toHaveLength(0);
+    sqlite.exec("DELETE FROM email_suppressions");
+    expect((await readD1SavedAlerts(db, now)).digests).toHaveLength(1);
     sqlite.prepare("INSERT INTO _legacy_opportunity_unsubscribe VALUES (?,?)").run(member, "a".repeat(64));
     expect(await unsubscribeD1Opportunities(db, member, "b".repeat(64))).toBe(false);
     expect(await unsubscribeD1Opportunities(db, other, "a".repeat(64))).toBe(false);

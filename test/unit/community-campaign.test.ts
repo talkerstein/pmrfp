@@ -25,6 +25,15 @@ describe("community campaign links", () => {
     expect(readFileSync("src/app/sitemap.ts", "utf8")).not.toMatch(/welcome/);
   });
 
+  it("the landing page offers the free trial only while trials can start (like /pricing)", () => {
+    const page = readFileSync("src/app/[lang]/(v3)/welcome/ejt/page.tsx", "utf8");
+    expect(page).toMatch(/trialsOpen\(\)/);
+    // Every "free for N days" / "N days free" / "try it free" sits behind the trial flag.
+    const trialClaims = page.split("\n").filter((l) => /free for \$\{TRIAL_DAYS\}|\{TRIAL_DAYS\} days free|try it free/.test(l));
+    expect(trialClaims.length).toBe(3);
+    for (const line of trialClaims) expect(line, line.trim()).toMatch(/trial \?|trial &&/);
+  });
+
   it("a group link asks for the name (and company) on the sign-up form, under the fields the action reads", () => {
     const flow = readFileSync("src/components/home-v3/signup-flow.tsx", "utf8");
     expect(flow).toMatch(/const askName = !!p\.offer;/);

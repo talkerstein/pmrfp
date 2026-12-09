@@ -10,9 +10,10 @@
  * shown; test/unit/data-credits.test.ts fails if any registered source's
  * credit is missing here or lacks a French or Spanish version.
  *
- * Pure: its one import (the city-flow config) is pure data, so it's safe anywhere.
+ * Pure: its imports (the city-flow config, the open-data credit strings) are pure data, so it's safe anywhere.
  */
 import { cityCredits } from "@/lib/tenders/city-sources";
+import { CHICAGO_DISCLAIMER, MIAMI_DADE_DISCLAIMER } from "@/lib/open-data/attribution";
 
 export type CreditLang = "en" | "fr" | "es";
 export interface Credit {
@@ -294,6 +295,99 @@ export const CREDITS: readonly Credit[] = [
     en: "Contains information licensed under the Open Government Licence – City of Grande Prairie.",
     fr: "Contient des informations visées par la Licence du gouvernement ouvert – Ville de Grande Prairie (Open Government Licence – City of Grande Prairie).",
     es: "Contiene información bajo la Open Government Licence – City of Grande Prairie (Licencia de Gobierno Abierto – Ciudad de Grande Prairie).",
+  },
+  // ---- Red Deer building permits (2026-12-07), the City's own JSON API
+  {
+    en: "Contains information licensed under the Open Government Licence – The City of Red Deer.",
+    fr: "Contient des informations visées par la Licence du gouvernement ouvert – Ville de Red Deer (Open Government Licence – The City of Red Deer).",
+    es: "Contiene información bajo la Open Government Licence – The City of Red Deer (Licencia de Gobierno Abierto – Ciudad de Red Deer).",
+  },
+  // ---- Regina building permits (2026-12-07), openregina.ca yearly .xlsx
+  {
+    en: "Contains information licensed under the Open Government Licence – City of Regina.",
+    fr: "Contient des informations visées par la Licence du gouvernement ouvert – Ville de Regina (Open Government Licence – City of Regina).",
+    es: "Contiene información bajo la Open Government Licence – City of Regina (Licencia de Gobierno Abierto – Ciudad de Regina).",
+  },
+  // ---- City of Austin open solicitations (2026-12-07), the City's own bid list
+  {
+    en: "Source: City of Austin, Austin Finance Online (financeonline.austintexas.gov) — public solicitation notice.",
+    fr: "Source : Ville d'Austin, Austin Finance Online (financeonline.austintexas.gov) — avis d'appel d'offres public.",
+    es: "Fuente: Ciudad de Austin, Austin Finance Online (financeonline.austintexas.gov) — aviso de licitación pública.",
+  },
+  // ---- Washington State bid boards (2026-12-07): WEBS (state portal) and the OMWBE bid board
+  {
+    en: "Source: Washington's Electronic Business Solution (WEBS), Washington State Department of Enterprise Services — public bid calendar.",
+    fr: "Source : Washington's Electronic Business Solution (WEBS), Department of Enterprise Services de l'État de Washington — calendrier public des appels d'offres.",
+    es: "Fuente: Washington's Electronic Business Solution (WEBS), Department of Enterprise Services del estado de Washington — calendario público de licitaciones.",
+  },
+  {
+    en: "Source: Washington State Office of Minority and Women's Business Enterprises (OMWBE), bid board — listing as posted; OMWBE does not verify outside bid information.",
+    fr: "Source : Office of Minority and Women's Business Enterprises (OMWBE) de l'État de Washington, tableau des appels d'offres — annonce telle que publiée; l'OMWBE ne vérifie pas les appels d'offres de tiers.",
+    es: "Fuente: Office of Minority and Women's Business Enterprises (OMWBE) del estado de Washington, tablero de licitaciones — anuncio tal como se publicó; OMWBE no verifica las licitaciones de terceros.",
+  },
+  // ---- Chicago building permits (2026-12-07). The City's terms require its disclaimer word for word,
+  // so French and Spanish keep it in English after the translated source line.
+  {
+    en: `Source: City of Chicago Data Portal (data.cityofchicago.org), Building Permits. ${CHICAGO_DISCLAIMER}`,
+    fr: `Source : portail de données de la Ville de Chicago (data.cityofchicago.org), permis de construire. Avis de la Ville (en anglais) : ${CHICAGO_DISCLAIMER}`,
+    es: `Fuente: portal de datos de la Ciudad de Chicago (data.cityofchicago.org), permisos de construcción. Aviso de la Ciudad (en inglés): ${CHICAGO_DISCLAIMER}`,
+  },
+  // ---- US building permits (2026-12-07), Socrata portals. Public domain: no licence statement required, credit given anyway.
+  {
+    en: "Source: City of Seattle Open Data (data.seattle.gov), Building Permits, public domain.",
+    fr: "Source : données ouvertes de la Ville de Seattle (data.seattle.gov), permis de construire, domaine public.",
+    es: "Fuente: datos abiertos de la Ciudad de Seattle (data.seattle.gov), permisos de construcción, dominio público.",
+  },
+  {
+    en: "Source: City of Austin, Texas Open Data (data.austintexas.gov), Issued Construction Permits, public domain.",
+    fr: "Source : données ouvertes de la Ville d'Austin, Texas (data.austintexas.gov), permis de construction délivrés, domaine public.",
+    es: "Fuente: datos abiertos de la Ciudad de Austin, Texas (data.austintexas.gov), permisos de construcción emitidos, dominio público.",
+  },
+  // ---- US building permits, phase 2 (2026-12-08): Miami (CC BY 4.0), the rest public domain or an open-data policy.
+  {
+    en: "Source: City of Miami, Department of Innovation and Technology, Building Permits Since 2014, licensed under CC BY 4.0 (creativecommons.org/licenses/by/4.0).",
+    fr: "Source : Ville de Miami, Department of Innovation and Technology, permis de construire depuis 2014, sous licence CC BY 4.0 (creativecommons.org/licenses/by/4.0).",
+    es: "Fuente: Ciudad de Miami, Department of Innovation and Technology, permisos de construcción desde 2014, con licencia CC BY 4.0 (creativecommons.org/licenses/by/4.0).",
+  },
+  {
+    en: "Source: City of Columbus, Ohio Open Data, Building Permits, public domain (CC0).",
+    fr: "Source : données ouvertes de la Ville de Columbus, Ohio, permis de construire, domaine public (CC0).",
+    es: "Fuente: datos abiertos de la Ciudad de Columbus, Ohio, permisos de construcción, dominio público (CC0).",
+  },
+  {
+    en: "Source: City of Minneapolis Open Data, CCS Permits, public domain (rights waived by the City).",
+    fr: "Source : données ouvertes de la Ville de Minneapolis, permis CCS, domaine public (droits cédés par la Ville).",
+    es: "Fuente: datos abiertos de la Ciudad de Minneapolis, permisos CCS, dominio público (derechos cedidos por la Ciudad).",
+  },
+  {
+    en: "Source: City of Las Vegas Open Data, Building Permits, public domain.",
+    fr: "Source : données ouvertes de la Ville de Las Vegas, permis de construire, domaine public.",
+    es: "Fuente: datos abiertos de la Ciudad de Las Vegas, permisos de construcción, dominio público.",
+  },
+  {
+    en: "Source: City of Raleigh Open Data, Building Permits, under the Open Raleigh Data Policy.",
+    fr: "Source : données ouvertes de la Ville de Raleigh, permis de construire, selon la politique Open Raleigh Data Policy.",
+    es: "Fuente: datos abiertos de la Ciudad de Raleigh, permisos de construcción, según la política Open Raleigh Data Policy.",
+  },
+  {
+    en: "Source: City of Cincinnati Open Data (data.cincinnati-oh.gov), Building Permits, public domain.",
+    fr: "Source : données ouvertes de la Ville de Cincinnati (data.cincinnati-oh.gov), permis de construire, domaine public.",
+    es: "Fuente: datos abiertos de la Ciudad de Cincinnati (data.cincinnati-oh.gov), permisos de construcción, dominio público.",
+  },
+  {
+    en: "Source: City of Baton Rouge and Parish of East Baton Rouge Open Data (data.brla.gov), Building Permits, public domain.",
+    fr: "Source : données ouvertes de la Ville de Baton Rouge et de la paroisse d'East Baton Rouge (data.brla.gov), permis de construire, domaine public.",
+    es: "Fuente: datos abiertos de la Ciudad de Baton Rouge y la Parroquia de East Baton Rouge (data.brla.gov), permisos de construcción, dominio público.",
+  },
+  {
+    en: "Source: NYC Open Data (data.cityofnewyork.us), NYC Department of Buildings, DOB NOW: Build \u2013 Approved Permits.",
+    fr: "Source : données ouvertes de New York (data.cityofnewyork.us), Department of Buildings de New York, permis approuvés DOB NOW: Build.",
+    es: "Fuente: datos abiertos de Nueva York (data.cityofnewyork.us), Department of Buildings de Nueva York, permisos aprobados DOB NOW: Build.",
+  },
+  {
+    en: `Source: Miami-Dade County Open Data, Building Permits Issued By Miami-Dade County. ${MIAMI_DADE_DISCLAIMER}`,
+    fr: `Source : données ouvertes du comté de Miami-Dade, permis de construire délivrés par le comté. Avis du comté (en anglais) : ${MIAMI_DADE_DISCLAIMER}`,
+    es: `Fuente: datos abiertos del condado de Miami-Dade, permisos de construcción emitidos por el condado. Aviso del condado (en inglés): ${MIAMI_DADE_DISCLAIMER}`,
   },
 ];
 

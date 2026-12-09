@@ -10,6 +10,7 @@ import { AwardCard } from "@/components/public/award-card";
 import { getLang, getT } from "@/i18n/server";
 import { formatDate } from "@/i18n/format";
 import { propertyTypeName, regionName, tradeName } from "@/i18n/terms";
+import { shownTenderSummary } from "@/lib/tenders/summary-lang";
 import type { Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/dictionaries";
 
@@ -97,7 +98,7 @@ export function RfpCard({ rfp, locked }: { rfp: RfpListItem; locked: boolean }) 
             {award.value && <div className="text-sm tabular-nums text-foreground/80">{award.value}</div>}
           </div>
         ) : (
-          rfp.summary && <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{rfp.summary}</p>
+          rfp.summary && <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{shownTenderSummary(rfp.summary, lang).text}</p>
         )}
 
         <div className="mt-auto flex items-end justify-between gap-4 pt-5">

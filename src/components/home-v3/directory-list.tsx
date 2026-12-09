@@ -3,10 +3,12 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { localizePath, type Locale } from "@/i18n/config";
 import { formatNumber } from "@/i18n/format";
+import { LogoOrInitials } from "@/components/public/logo-or-initials";
 import type { Messages } from "@/i18n/dictionaries";
 import { regionName, tradeName } from "@/i18n/terms";
 import type { VendorListItem } from "@/lib/data/types";
 import { LevelBadge } from "@/components/karma/level-badge";
+import { pageWindow } from "./page-window";
 
 /**
  * "Directory list (5 list types)" template: one layout for the trade
@@ -48,6 +50,8 @@ export interface DLLink { href: string; label: string }
 export interface DLProps {
   lang: Locale;
   type: ListType;
+  /** Where the search and filter forms submit, when the list is not LIST_PATH[type] (e.g. /toronto-contracts). */
+  action?: string;
   t: ListCopy;
   eyebrow: string;
   h1: string;
@@ -57,6 +61,10 @@ export interface DLProps {
   /** Extra links under the intro (winners: report pages). */
   links?: DLLink[];
   search: { q: string; placeholder: string; button: string; keep: Record<string, string | undefined> } | null;
+  /** A search box of its own in place of the plain form (major projects: live suggestions). */
+  searchBox?: ReactNode;
+  /** A line under the search bar (major projects: what the search understood, examples). */
+  searchNote?: ReactNode;
   ctas: [DLLink, DLLink];
   /** Live count per list (null = unknown, the pill is hidden). Null hides the tab row. */
   tabs: Record<TabType, number | null> | null;
@@ -131,7 +139,7 @@ function Card({ c, i, cta }: { c: DLCard; i: number; cta: string }) {
     <a className="v3-dl-card lift" href={c.href}>
       <span className="top">
         <span className="mono" style={{ background: p[0], color: p[1] }}>
-          {c.logo ? <Image src={c.logo} alt="" fill sizes="56px" unoptimized={c.logo.endsWith(".svg")} /> : monogram(c.name)}
+          <LogoOrInitials src={c.logo} sizes="56px" fallback={monogram(c.name)} />
         </span>
         {(c.badge || c.metaN) && (
           <span className="side">
@@ -187,8 +195,8 @@ export function DirectoryList(p: DLProps) {
             </div>
 
             <div className="v3-dl-bar">
-              {p.search && (
-                <form method="get" action={L(LIST_PATH[p.type])} className="v3-dl-search" role="search">
+              {p.searchBox ?? (p.search && (
+                <form method="get" action={L(p.action ?? LIST_PATH[p.type])} className="v3-dl-search" role="search">
                   {Object.entries(p.search.keep).map(([k, v]) => (v ? <input key={k} type="hidden" name={k} value={v} /> : null))}
                   <label>
                     <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#282B59" strokeWidth="2.5" aria-hidden><circle cx="8.5" cy="8.5" r="5.5" /><path d="M13 13l5 5" /></svg>
@@ -197,17 +205,19 @@ export function DirectoryList(p: DLProps) {
                   </label>
                   <button type="submit">{p.search.button} →</button>
                 </form>
-              )}
+              ))}
               <a href={L(p.ctas[0].href)} className="v3-pill mint">{p.ctas[0].label}</a>
               <a href={L(p.ctas[1].href)} className="v3-pill ghost">{p.ctas[1].label}</a>
             </div>
+            {p.searchNote && <div className="v3-dl-snote">{p.searchNote}</div>}
 
             {tabs && (
               <nav aria-label={t.tabsLabel} className="v3-dl-tabs">
                 {tabKeys.map((k) => (
                   <a key={k} href={L(LIST_PATH[k])} className="v3-dl-tab" aria-current={k === p.type ? "page" : undefined}>
                     {t.tabs[k]}
-                    {tabs[k] != null && <span className="c">{num(tabs[k]!)}</span>}
+                    {/* null = could not be read, 0 = nothing yet: neither shows a number. */}
+                    {tabs[k] ? <span className="c">{num(tabs[k]!)}</span> : null}
                   </a>
                 ))}
               </nav>
@@ -220,7 +230,7 @@ export function DirectoryList(p: DLProps) {
         <section className="v3-dl-filters" aria-label={t.filtersLabel}>
           <div className="v3-wrap v3-dl-filters-in">
             {p.filters.length > 0 && (
-              <form method="get" action={L(LIST_PATH[p.type])} className="v3-dl-form">
+              <form method="get" action={L(p.action ?? LIST_PATH[p.type])} className="v3-dl-form">
                 {Object.entries(p.filterKeep ?? {}).map(([k, v]) => (v ? <input key={k} type="hidden" name={k} value={v} /> : null))}
                 {p.filters.map((f) => (
                   <label key={f.name} className="v3-dl-sel">
@@ -259,14 +269,20 @@ export function DirectoryList(p: DLProps) {
       {list && (
         <section>
           <div className="v3-wrap v3-dl-sec">
-            {p.featured && (
+            {/* No featured company yet: one quiet line, not a "Featured" section holding only an empty placeholder. */}
+            {p.featured && !p.featured.card && (
+              <p className="v3-dl-slotline" data-featured-prompt>
+                {t.slot.line} <a href={L(p.featured.slotHref)}>{t.slot.cta} →</a>
+              </p>
+            )}
+            {p.featured?.card && (
               <>
                 <div className="v3-dl-sec-head">
                   <h2 className="t">{p.featured.title}</h2>
                   <div className="k">{t.paidPlacement}</div>
                 </div>
                 <div className="v3-dl-feat-grid">
-                  {p.featured.card && (
+                  {(
                     <a className="v3-dl-feat zoom" href={L(p.featured.card.href)}>
                       <Image src={p.featured.card.img} alt="" fill sizes="(max-width: 1023px) 100vw, 760px" className="v3-img" />
                       <span className="sh" />
@@ -281,10 +297,7 @@ export function DirectoryList(p: DLProps) {
                       <span className="rel cta">{t.viewProfile} →</span>
                     </a>
                   )}
-                  <div className="v3-dl-slot" style={{ gridColumn: p.featured.card ? "span 4" : "span 12" }}>
-                    <span className="ring spin" aria-hidden>
-                      <svg width="96" height="96" viewBox="0 0 96 96"><defs><path id="v3circf" d="M48 48m-36 0a36 36 0 1 1 72 0a36 36 0 1 1 -72 0" /></defs><text fontFamily="IBM Plex Mono, monospace" fontSize="10.5" letterSpacing="2.2" fill="#1B1D3A"><textPath href="#v3circf">{t.slot.ring}</textPath></text></svg>
-                    </span>
+                  <div className="v3-dl-slot" style={{ gridColumn: "span 4" }}>
                     <div className="k">{t.slot.label}</div>
                     <div className="h">{t.slot.head}</div>
                     <div className="sp" />
@@ -296,7 +309,7 @@ export function DirectoryList(p: DLProps) {
               </>
             )}
 
-            <div className="v3-dl-sec-head" style={{ marginTop: p.featured ? 64 : 0 }}>
+            <div className="v3-dl-sec-head" style={{ marginTop: p.featured?.card ? 64 : 0 }}>
               <h2 className="t">{list.title}</h2>
               <div className="s">{showing}</div>
             </div>
@@ -321,9 +334,13 @@ export function DirectoryList(p: DLProps) {
                   <a href={list.page > 1 ? L(list.pageHref(list.page - 1)) : undefined} aria-label={t.prev} className={`v3-dl-pg${list.page > 1 ? "" : " dis"}`} aria-disabled={list.page > 1 ? undefined : true}>
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#4B4F6B" strokeWidth="2.5" aria-hidden><path d="M10 3L5 8l5 5" /></svg>
                   </a>
-                  {Array.from({ length: list.pages }, (_, i) => i + 1).map((n) => (
-                    <a key={n} href={L(list.pageHref(n))} className="v3-dl-pg" aria-current={n === list.page ? "page" : undefined} aria-label={t.page.replace("{n}", String(n))}>{num(n)}</a>
-                  ))}
+                  {pageWindow(list.page, list.pages).map((n, i) =>
+                    n === null ? (
+                      <span key={`gap${i}`} className="v3-dl-gap" aria-hidden>…</span>
+                    ) : (
+                      <a key={n} href={L(list.pageHref(n))} className="v3-dl-pg" aria-current={n === list.page ? "page" : undefined} aria-label={t.page.replace("{n}", String(n))}>{num(n)}</a>
+                    ),
+                  )}
                   {list.page < list.pages && <a href={L(list.pageHref(list.page + 1))} className="v3-dl-pg nx">{t.next}</a>}
                 </div>
               )}

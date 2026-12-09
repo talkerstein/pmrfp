@@ -1,7 +1,8 @@
 import { cookies } from "next/headers";
 import { getSession, isDemoMode, type SessionContext } from "@/lib/access/access";
 import { canSaveRfps, viewerOf } from "@/lib/access/free-actions";
-import { loadSavedRfpTitles } from "@/lib/d1/saved-page";
+import { loadSavedRfps } from "@/lib/d1/saved-page";
+import type { SavedRfpItem } from "@/lib/d1/contracts";
 import { listRfps } from "@/lib/data/rfps";
 import { isOpenListing } from "@/lib/data/site-counters";
 import { getCategories, getRegions, type CategoryOption, type RegionOption } from "@/lib/data/taxonomy";
@@ -22,6 +23,7 @@ export interface PlatformContext {
   /** Whether this account may save tenders, and the slugs it already saved. */
   canSave: boolean;
   saved: Set<string>;
+  savedItems: SavedRfpItem[] | null;
 }
 
 /** Everything a platform page needs to know about who is looking. Never throws. */
@@ -34,14 +36,9 @@ export async function platformContext(): Promise<PlatformContext> {
     getRegions().catch(() => [] as RegionOption[]),
   ]);
   const canSave = canSaveRfps(viewerOf(session));
-  let saved = new Set<string>();
-  if (session && canSave && !isDemoMode()) {
-    try {
-      saved = new Set((await loadSavedRfpTitles(session.userId)).map((s) => s.slug));
-    } catch {
-      /* the cards just start unsaved */
-    }
-  }
+  const savedItems = session && canSave && !isDemoMode()
+    ? await loadSavedRfps(session.userId).catch(() => null)
+    : [];
   return {
     session,
     country,
@@ -50,7 +47,8 @@ export async function platformContext(): Promise<PlatformContext> {
     // A whole-country row ("Canada") is dropped: "All of Canada" already covers it.
     regions: allRegions.filter((r) => regionCountry(r) === country && !COUNTRY_SLUGS.has(r.slug)),
     canSave,
-    saved,
+    saved: new Set(savedItems?.map(s => s.slug)),
+    savedItems,
   };
 }
 

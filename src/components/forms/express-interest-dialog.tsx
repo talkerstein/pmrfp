@@ -19,6 +19,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useLang, useT } from "@/i18n/provider";
 import { localizePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
+import { gaEvent } from "@/lib/tracking/ga-events";
 
 /** Projects a trade can attach to one expression of interest. */
 const MAX_ATTACH = 3;
@@ -140,6 +141,7 @@ export function ExpressInterestDialog({
       if (!res.ok) throw new Error();
       if (json.allowance) setLeft(json.allowance.unlimited ? null : json.allowance);
       setDone(true);
+      if (!json.demo) gaEvent("generate_lead", { lead_type: "rfp_interest", with_quote: Boolean(amount) });
       toast.success(t.submitted, {
         description: json.demo ? t.demo : t.notified,
       });

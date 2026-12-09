@@ -17,8 +17,10 @@ import { isServiceConfigured } from "@/lib/supabase/config";
 import type { D1Binding } from "@/lib/d1/contracts";
 import { vpsAppDatabase } from "@/lib/d1/http-binding";
 import { publicTenderSource } from "./sources";
+import { repairTenderInsert } from "./title";
 import type { TenderInsert } from "./canadabuys";
-import { diffListing, recordRfpChanges, withoutTitleFlood, type PendingChange } from "@/lib/rfp-detail/changes";
+import { diffListing, recordRfpChanges, titleKey, withoutTitleFlood, type PendingChange } from "@/lib/rfp-detail/changes";
+import { isBadTenderTitle } from "./bad-title";
 import { feedNote, recordFeedHealth, type FeedRun } from "@/lib/feeds/health";
 import { newTenderProgress, readD1TenderSync, writeD1TenderSync, type TenderUpdate } from "./d1-sync";
 
@@ -47,7 +49,8 @@ export interface Source {
    * after the tender closed).
    */
   history?: boolean;
-  collect: (today: string) => Promise<Candidate[]>;
+  /** A lagging catalogue may attach a reason to keep its missing listings. */
+  collect: (today: string) => Promise<Candidate[] & { archiveHold?: string | null }>;
   /**
    * Optional second pass over this run's NEW candidates only (no row yet),
    * e.g. reading each one's detail page. Returns the candidates to insert
@@ -99,7 +102,8 @@ export async function syncPublicSources(
   const results = await Promise.all(
     sources.map(async (src) => {
       try {
-        return { src, candidates: await src.collect(today), ok: true as const, error: null };
+        const candidates = await src.collect(today);
+        return { src, candidates, archiveHold: candidates.archiveHold, ok: true as const, error: null };
       } catch (err) {
         console.error(`[public-tenders] ${src.key} fetch failed:`, err);
         return { src, candidates: [] as Candidate[], ok: false as const, error: feedNote(err) ?? "fetch failed" };
@@ -144,6 +148,10 @@ export async function syncPublicSources(
     const fresh: Candidate[] = [];
     for (const candidate of candidates) {
       const { insert: ins, regionSlug } = candidate;
+      // Broken characters and fragment titles are repaired for every source here,
+      // in text only: slug and source_url (how a re-import finds its row) stay as the source made them.
+      const feedTitle = ins.title;
+      repairTenderInsert(ins);
       // A feed can list one tender twice (amendment rows) — a duplicate in
       // the batch would trip the slug unique index and fail the whole insert.
       if (seen.has(ins.source_url)) continue;
@@ -170,7 +178,11 @@ export async function syncPublicSources(
             const changes = diffListing(
               { title: prior.title, deadline: prior.deadline },
               { title: ins.title, deadline: ins.deadline ?? null },
-            ).map((d) => ({ ...d, rfpId: prior.id, slug: prior.slug, sourceKey }));
+            )
+              // Only the buyer's own edits are logged: replacing a junk title, or repairing a
+              // title the feed did not change, is our clean-up, not a change to the notice.
+              .filter((d) => d.field !== "title" || (!isBadTenderTitle(prior.title) && titleKey(feedTitle) !== titleKey(prior.title)))
+              .map((d) => ({ ...d, rfpId: prior.id, slug: prior.slug, sourceKey }));
             updates.push({
               prior,
               changes,
@@ -218,6 +230,7 @@ export async function syncPublicSources(
       }
     }
     for (const { insert: ins, categories: slugs, regionSlug } of ready) {
+      repairTenderInsert(ins);
       toInsert.push({ ...ins, region_id: resolveRegion(regionSlug, src.fallbackRegion) });
       categoriesBySource.set(
         ins.source_url,
@@ -230,7 +243,7 @@ export async function syncPublicSources(
   // number of tenders may archive their own rows that left the open feed.
   const archivable = new Map(
     results
-      .filter((r) => r.ok && (matchedBySource.get(r.src.key) ?? 0) >= r.src.minMatchesToArchive)
+      .filter((r) => r.ok && !r.archiveHold && (matchedBySource.get(r.src.key) ?? 0) >= r.src.minMatchesToArchive)
       .map(({ src }) => [src.key, src.archiveMissingBefore]),
   );
   const archiveRows = existing
@@ -277,9 +290,8 @@ export async function syncPublicSources(
           feed: r.src.key, job, country: sourceCountry(r.src),
           status: writeError ? "error" : heldBack ? "partial" : "ok",
           seen, added: done.inserted, updated: done.refreshed, removed: done.archived,
-          note: writeError ? `write failed: ${writeError}` : heldBack
-            ? `${seen} rows, below the ${r.src.minMatchesToArchive} needed to trust the feed: nothing archived`
-            : null,
+          note: writeError ? `write failed: ${writeError}` : r.archiveHold ??
+            (heldBack ? `${seen} rows, below the ${r.src.minMatchesToArchive} needed to trust the feed: nothing archived` : null),
           ms: Date.now() - started,
         };
       }),

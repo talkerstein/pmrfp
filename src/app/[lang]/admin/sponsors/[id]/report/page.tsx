@@ -14,10 +14,22 @@ export const metadata: Metadata = { title: "Sponsor report · Admin · PMRFP" };
 
 const PLACEMENT_LABEL: Record<string, string> = {
   rfp_detail: "Tender pages",
+  rfp_detail_mid: "Tender pages, middle spot",
+  rfp_detail_end: "Tender pages, bottom spot",
+  feed_1: "Live feed, spot 1",
+  feed_2: "Live feed, spot 2",
+  feed_3: "Live feed, spot 3",
+  feed_4: "Live feed, spot 4",
+  feed_5: "Live feed, spot 5",
+  feed_6: "Live feed, spot 6",
+  feed_rail: "Live feed, side column",
   trade_page: "Trade pages",
   benchmark: "Price benchmarks",
   major_projects: "Major projects",
   forum: "Forum",
+  home: "Home page",
+  rfp_board: "Tender board",
+  directory: "Directory",
   alerts_email: "Daily match email (sent)",
   digest_email: "Weekly digest (sent)",
 };

@@ -5,6 +5,7 @@ import { DeadlineTile } from "@/components/platform/deadline-tile";
 import { daysUntil } from "@/lib/data/fomo";
 import { listRfps } from "@/lib/data/rfps";
 import { isOpenListing } from "@/lib/data/site-counters";
+import { SaveButton } from "@/components/dashboard/save-button";
 import type { RfpListItem } from "@/lib/data/types";
 import { PHOTOS } from "@/lib/photos";
 import { deadlineTone } from "@/lib/platform/deadline";
@@ -46,9 +47,24 @@ export default async function PlatformSavedPage({ params, searchParams }: { para
     );
   }
 
-  // The saved list is slugs; the board supplies each one's deadline and place. A saved tender that left the board is kept, without a date.
-  const board = ctx.saved.size > 0 ? await listRfps({}).catch(() => [] as RfpListItem[]) : [];
-  const saved = board.filter((r) => ctx.saved.has(r.slug)).sort((a, b) => (a.deadline ?? "9999").localeCompare(b.deadline ?? "9999"));
+  const bookmarks = ctx.savedItems ?? [];
+  const board = bookmarks.length ? await listRfps({}).catch(() => null) : [];
+  const boardBySlug = new Map(board?.filter(r => ctx.saved.has(r.slug)).map(r => [r.slug, r]));
+  const unavailable = ctx.savedItems === null || (!board && bookmarks.some(r => !r.status));
+  type SavedRow = Pick<RfpListItem, "slug" | "title" | "deadline" | "status" | "sourceType"> &
+    Partial<Pick<RfpListItem, "categories" | "city" | "province" | "regionName">> & { endedId?: string };
+  const saved = bookmarks.flatMap<SavedRow>(bookmark => {
+    if (bookmark.status && bookmark.status !== "published") {
+      return [{ ...bookmark, status: bookmark.status === "awarded" ? "awarded" : "closed",
+        deadline: bookmark.deadline ?? null, sourceType: bookmark.sourceType ?? null, endedId: bookmark.rfpId }];
+    }
+    const row = boardBySlug.get(bookmark.slug);
+    if (row) return [row];
+    if (!bookmark.status) return [];
+    const deadline = bookmark.deadline ?? null;
+    return [{ ...bookmark, deadline, sourceType: bookmark.sourceType ?? null,
+      status: (daysUntil(deadline) ?? 0) < 0 ? "closed" : "open" }];
+  }).sort((a, b) => (a.deadline ?? "9999").localeCompare(b.deadline ?? "9999"));
   const open = saved.filter(isOpenListing);
   const closed = saved.filter((r) => !isOpenListing(r));
   const show = sp.show === "closed" ? "closed" : sp.show === "all" ? "all" : "open";
@@ -65,7 +81,7 @@ export default async function PlatformSavedPage({ params, searchParams }: { para
   const feedCount = personalized ? splitMatches([], await openTenders(country, prefs.region), pickNames).matches.length : 0;
 
   const at = (d: string) => `${d.slice(0, 10)}T12:00:00Z`;
-  const left = (r: RfpListItem) => {
+  const left = (r: SavedRow) => {
     const d = daysUntil(r.deadline);
     if (!isOpenListing(r)) return r.deadline ? fmt(t.closedOn, { date: formatDate(at(r.deadline), lang, { month: "short", day: "numeric" }) }) : card.closed;
     return d === null ? card.noDate : d <= 0 ? card.today : d === 1 ? card.tomorrow : fmt(card.daysLeft, { n: d });
@@ -96,7 +112,8 @@ export default async function PlatformSavedPage({ params, searchParams }: { para
           </div>
           <span className="pf-mu" style={{ fontSize: 14 }}>{ctx.canSave ? t.how : t.notTrade}</span>
 
-          {saved.length === 0 && (
+          {unavailable && <p role="status" className="pf-mu">{t.unavailable}</p>}
+          {!unavailable && saved.length === 0 && (
             <div className="pf-card pf-stack" style={{ padding: 24, borderStyle: "dashed", borderColor: "var(--pf-field)", gap: 8 }}>
               <strong className="pf-h md" style={{ fontSize: 18 }}>{t.emptyTitle}</strong>
               <span className="pf-mu">{t.emptyBody}</span>
@@ -105,17 +122,21 @@ export default async function PlatformSavedPage({ params, searchParams }: { para
           )}
           {rows.map((r) => {
             const tone = isOpenListing(r) ? deadlineTone(daysUntil(r.deadline)) : "later";
+            const meta = [r.categories?.[0] ? tradeName(r.categories[0], lang) : null,
+              regionName(r.city ? `${r.city}${r.province ? `, ${r.province}` : ""}` : (r.regionName ?? r.province ?? ""), lang)]
+              .filter(Boolean).join(" - ");
             return (
               <article key={r.slug} className="pf-opp" style={{ borderRadius: 18, ...(tone === "now" ? { border: "2px solid var(--pf-red)" } : {}) }}>
                 <DeadlineTile deadline={r.deadline} />
                 <div className="pf-opp-main">
-                  <Link href={`/rfps/${r.slug}`} className="pf-opp-title">{r.title}</Link>
+                  {r.endedId ? <strong className="pf-opp-title">{r.title}</strong> : <Link href={`/rfps/${r.slug}`} className="pf-opp-title">{r.title}</Link>}
                   <span className="pf-opp-meta">
-                    {[r.categories[0] ? tradeName(r.categories[0], lang) : null, regionName(r.city ? `${r.city}${r.province ? `, ${r.province}` : ""}` : (r.regionName ?? r.province ?? ""), lang)].filter(Boolean).join(" - ")}
-                    {" - "}<strong className={tone}>{left(r)}</strong>
+                    {meta && `${meta} - `}<strong className={tone}>{left(r)}</strong>
                   </span>
                 </div>
-                <div className="pf-opp-act"><Link href={`/rfps/${r.slug}`} className="pf-btn sm">{t.open}</Link></div>
+                <div className="pf-opp-act">
+                  {r.endedId ? <SaveButton rfpId={r.endedId} initialSaved removeOnly /> : <Link href={`/rfps/${r.slug}`} className="pf-btn sm">{t.open}</Link>}
+                </div>
               </article>
             );
           })}

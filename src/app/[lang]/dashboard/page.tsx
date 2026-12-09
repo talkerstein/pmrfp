@@ -9,7 +9,12 @@ import { listRfps } from "@/lib/data/rfps";
 import { getCategories } from "@/lib/data/taxonomy";
 import { HUB_DAYS, filterWins, hubWins } from "@/lib/gc/hub";
 import { torontoToday } from "@/lib/data/monthly-winners-load";
-import { StatCard, PageHeader, DemoBanner } from "@/components/dashboard/stat-card";
+import { DemoBanner } from "@/components/dashboard/stat-card";
+import { DashHero } from "@/components/dashboard/dash-hero";
+import { MatchesSection, PROFILE_SERVICES_HREF, matchTile } from "@/components/dashboard/matches-section";
+import { BidCriteriaCard, activityTiles } from "@/components/dashboard/bid-criteria-card";
+import { MatchesUpgradeCard } from "@/components/dashboard/matches-upgrade-card";
+import { loadCompanyMatches } from "@/lib/alerts/match-server";
 import { ActivateButton } from "@/components/dashboard/billing-actions";
 import { ListingStatusBanner } from "@/components/dashboard/listing-status-banner";
 import { ProfileCompletionCard } from "@/components/dashboard/profile-completion-card";
@@ -18,7 +23,7 @@ import { RecentUpdates, TRADE_NOTICE_TYPES } from "@/components/pm-jobs/recent-u
 import { createClient } from "@/lib/supabase/server";
 import { vpsAppDatabase } from "@/lib/d1/http-binding";
 import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
-import { loadSavedRfpTitles } from "@/lib/d1/saved-page";
+import { loadSavedRfps } from "@/lib/d1/saved-page";
 import { countVpsTradeInterests } from "@/lib/d1/vps-rfp-interest";
 import type { Metadata } from "next";
 import { getLang, getT, setLangFrom } from "@/i18n/server";
@@ -68,8 +73,10 @@ export default async function TradeDashboardHome({
   const flash = sp?.trial;
   // Country-first: the company's own country (its profile, else the CA|US switch / IP).
   const { country, province } = await getVisitorCountry({ session });
-  const [rfps, photoProjects, tradeSlugs, market] = await Promise.all([
+  const [rfps, matches, photoProjects, tradeSlugs, market] = await Promise.all([
     listRfps({ country }),
+    // The open tenders that match this company, by the alert email's rule (lib/alerts/match).
+    loadCompanyMatches(session, country),
     projectsReady(),
     orgTradeSlugs(org?.id ?? null, demo),
     demo ? Promise.resolve(null) : getMemberMarket(session, country).catch((e) => {
@@ -85,9 +92,10 @@ export default async function TradeDashboardHome({
   const missed = demo ? null : await loadMissedBids(session);
   const ledgerSince = ledgerStart(session.trial?.status === "active" ? session.trial.startedAt : null);
   const ledger = !demo && session.hasTradeAccess ? await loadTrialUsage(session.userId, org?.id ?? null, ledgerSince) : null;
-  const matchingRfps = rfps.filter((r) => r.status === "open").length;
+  // A true count, a prompt to add trades or regions, or no tile at all (never a 0 that isn't real).
+  const tile = matchTile(matches);
   const activity = demo ? { saved: 0, interests: 0 } : isVpsLiveCustomerAuth() ? await Promise.all([
-    loadSavedRfpTitles(session.userId).then(rows => rows.length).catch(() => null),
+    loadSavedRfps(session.userId).then(rows => rows.length).catch(() => null),
     countVpsTradeInterests(session).catch(() => null),
   ]).then(([saved, interests]) => ({ saved, interests })) : await activityCounts(session.userId, org?.id ?? null);
   const recentWins = await gcWinsForTrades(rfps, tradeSlugs);
@@ -108,15 +116,40 @@ export default async function TradeDashboardHome({
   return (
     <div>
       {demo && <DemoBanner />}
-      <PageHeader
+      <DashHero
+        eyebrow={t.heroEyebrow}
         title={org?.name ? fmt(t.welcomeName, { name: org.name }) : t.welcome}
-        description={t.description}
+        sub={t.heroSub}
+        // One next step: set the bid criteria first; once they are set, go read the tenders.
+        cta={matches.state === "needs_profile" ? { href: PROFILE_SERVICES_HREF, label: t.criteriaCta } : { href: "/dashboard/rfps", label: t.seeTenders }}
+        secondary={org?.profile_status === "approved" && org.slug ? { href: `/directory/${org.slug}`, label: t.viewListing } : undefined}
+        stats={[
+          ...(tile ? [tile] : []),
+          // Saved tenders and interests sent show once there are some: a new account does not open on two zeros.
+          ...activityTiles(activity, { saved: t.saved, interests: t.interests }, lang),
+          {
+            label: t.subscription,
+            value: onTrial ? tl.label : session.hasTradeAccess ? "Pro" : t.free,
+            hint: onTrial ? plural(session.trial!.daysLeft, tl.active) : session.hasTradeAccess ? t.fullAccess : t.upgradeHint,
+            href: "/dashboard/billing",
+          },
+        ]}
       />
 
       {!demo && <ListingStatusBanner status={org?.profile_status} name={org?.name} slug={org?.slug} welcome={sp?.welcome === "1"} />}
       {!demo && <JoinRequestsCard session={session} back="/dashboard" flash={sp?.join} />}
       <TrialFlash value={flash} />
       <TrialStatus trial={session.trial} paid={session.paid} country={country} />
+
+      {/* First screen, in this order: the bid criteria (a step until they are set, one line after),
+          the tenders that match them, then reputation with its next step. Counts and the wider
+          market come after (test/unit/dashboard-first-screen.test.tsx). */}
+      <BidCriteriaCard result={matches} />
+
+      {matches.state !== "needs_profile" && <MatchesSection result={matches} />}
+      <MatchesUpgradeCard session={session} count={matches.state === "ready" ? matches.matches.length : null} />
+
+      {!demo && <ReputationCard orgId={org?.id} audience="trade" profileHref="/dashboard/company" />}
 
       <MissedBidsCard missed={missed} offer={gate.offer("missed_bids")} />
 
@@ -134,23 +167,6 @@ export default async function TradeDashboardHome({
       <ProfileCompletionCard org={org} />
 
       {!demo && <RecentUpdates userId={session.userId} types={TRADE_NOTICE_TYPES} />}
-
-      {!demo && <ReputationCard orgId={org?.id} audience="trade" />}
-
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <StatCard
-          label={t.subscription}
-          value={onTrial ? tl.label : session.hasTradeAccess ? t.proActive : t.free}
-          hint={onTrial ? plural(session.trial!.daysLeft, tl.active) : session.hasTradeAccess ? t.fullAccess : t.upgradeHint}
-          href="/dashboard/billing"
-        />
-        <StatCard label={t.matching} value={matchingRfps} hint={t.openOpps} href="/dashboard/rfps" />
-        {/* Real counts or no card: a number that never moves teaches people to stop looking. */}
-        {activity.saved != null && <StatCard label={t.saved} value={activity.saved} href="/dashboard/saved-rfps" />}
-        {activity.interests != null && <StatCard label={t.interests} value={activity.interests} href="/dashboard/interests" />}
-        {/* Profile views are not counted anywhere yet, so the card only exists in the demo. */}
-        {demo && <StatCard label={t.views} value={42} hint={t.last30} />}
-      </div>
 
       {recentWins.n > 0 && (
         <Link

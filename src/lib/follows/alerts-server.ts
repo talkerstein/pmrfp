@@ -117,7 +117,7 @@ async function recentListings(db: Db, since: string, today: string, limit = 2000
     rows: ((data ?? []) as Row[]).map((r) => ({
       id: String(r.id),
       slug: String(r.slug),
-      title: displayTitle(String(r.title ?? ""), (r.source_type as string | null) ?? null).title,
+      title: displayTitle(String(r.title ?? ""), (r.source_type as string | null) ?? null, { summary: (r.summary as string | null) ?? null }).title,
       summary: (r.summary as string | null) ?? null,
       deadline: (r.deadline as string | null) ?? null,
       province: (r.province as string | null) ?? null,

@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 
 /** Prices for the {placeholders} in the copy (lib/site.ts). */
 const p = (s: string) =>
-  fmt(s, { annual: PRICING.proAnnual, featuredAnnual: PRICING.featuredAnnual });
+  fmt(s, { annual: PRICING.proAnnual, featuredMonthly: PRICING.featuredMonthly });
 
 /**
  * The SEO/AEO pitch page for the tiered directory model. Claims here are

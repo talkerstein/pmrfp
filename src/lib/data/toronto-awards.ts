@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { isPublishableWinner, winnerKey } from "@/lib/data/winners";
 import { slugify } from "@/lib/tenders/shared";
+import { isTorontoBuildingAward } from "@/lib/tenders/toronto-trades";
 import { fetchTorontoBidSolicitations, type PublicSolicitation } from "@/lib/tenders/toronto-bids-api";
 import { vpsAppDatabase } from "@/lib/d1/http-binding";
 import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
@@ -29,16 +30,23 @@ export const TORONTO_ATTRIBUTION = "Contains information licensed under the Open
 const CSV_URL =
   "https://ckan0.cf.opendata.inter.prod-toronto.ca/datastore/dump/e211f003-5909-4bea-bd96-d75899d8e612";
 
-/** A supplier page is indexable with 2+ awards, or one award at least this big. */
+/**
+ * A supplier page is indexable with 2+ building awards, or one building award at
+ * least this big. "Building" = isTorontoBuildingAward (lib/tenders/toronto-trades).
+ */
 export const INDEX_MIN_SINGLE_AWARD = 250_000;
 const DESC_MAX = 260;
 const AWARDS_PER_SUPPLIER = 25;
 
+/** One award: a supplier's win on one City document, however often the source repeats it (see groupAwards). */
 export interface TorontoAward {
   doc: string;
   type: string;
   category: string;
+  /** The award's value when the record states exactly one; null when it states none, or several (see lines). */
   amount: number | null;
+  /** Each distinct value the record states for this award, in record order. Never added into one per-award figure. */
+  lines: number[];
   date: string | null;
   division: string;
   description: string;
@@ -71,6 +79,7 @@ export interface TorontoRecentAward extends TorontoAward {
 export interface TorontoIndex {
   suppliers: TorontoSupplierSummary[];
   recent: TorontoRecentAward[];
+  /** Awards on record: one per supplier per document, not the source's row count. */
   rows: number;
   total: number;
   divisions: { name: string; count: number; total: number }[];
@@ -163,7 +172,8 @@ export function parseAwardCell(cell: string | undefined): AwardedSupplier[] | nu
   });
 }
 
-export interface TorontoRow extends TorontoAward {
+/** One winner line as a source states it. Several can be the same award: groupAwards merges them. */
+export interface TorontoRow extends Omit<TorontoAward, "lines"> {
   supplier: string;
 }
 
@@ -190,9 +200,12 @@ export function rowsFromCsv(text: string): TorontoRow[] {
     const date = /^\d{4}-\d{2}-\d{2}/.test(rawDate) ? rawDate.slice(0, 10) : null;
     const named = get(r, c.supplier).replace(/\s+/g, " ");
     // Old CSV: one supplier column + a plain amount. Current CSV: winners as JSON in "Award".
+    // A document with several winners has one row per winner, each carrying the whole list, and
+    // the row's date is that one winner's date (checked 2026-12-02: 582 of 582 such documents).
+    // So each winner takes its own stated date; the row date only fills a winner that has none.
     const winners = named
       ? [{ supplier: named, amount: parseAmount(get(r, c.amount)), date }]
-      : (parseAwardCell(get(r, c.amount)) ?? []).map((w) => ({ supplier: w.supplier, amount: parseAmount(w.amount), date: date ?? w.date }));
+      : (parseAwardCell(get(r, c.amount)) ?? []).map((w) => ({ supplier: w.supplier, amount: parseAmount(w.amount), date: w.date ?? date }));
     if (!winners.length) continue;
     const wards = get(r, c.wards);
     const shared = {
@@ -301,7 +314,41 @@ export function isPublishableSupplier(name: string): boolean {
 
 const trim = (s: string) => (s.length > DESC_MAX ? `${s.slice(0, DESC_MAX - 1).trimEnd()}…` : s);
 
-/** Group rows by normalised supplier. Pure — exported for tests. Sorted by total value. */
+/** What an award adds to a supplier, division or site total: each of its stated amounts once. */
+const statedValue = (a: Pick<TorontoAward, "lines">) => a.lines.reduce((sum, n) => sum + n, 0);
+
+/**
+ * One award per supplier per City document. The City's CSV puts a document's
+ * whole winner list on every row and repeats the row once per winner, and it
+ * re-enters some awards (same value under a second spelling or a later date),
+ * so one award can arrive many times. Rows with the same document number and
+ * supplier are one award: the earliest date, the first non-empty text, and
+ * each distinct stated amount (to the dollar) kept as a line. Rows with no
+ * document number stay as they are. Pure, first-seen order.
+ */
+export function groupAwards(rows: TorontoRow[]): (TorontoAward & { supplier: string })[] {
+  const groups = new Map<string, TorontoAward & { supplier: string }>();
+  rows.forEach((r, i) => {
+    const doc = r.doc.trim();
+    const key = doc ? `${doc.toUpperCase()}|${supplierKey(r.supplier)}` : `#${i}`;
+    const g = groups.get(key);
+    if (!g) {
+      groups.set(key, { ...r, doc, lines: r.amount ? [r.amount] : [] });
+      return;
+    }
+    const amount = r.amount;
+    if (amount && !g.lines.some((n) => Math.round(n) === Math.round(amount))) g.lines.push(amount);
+    if (r.date && (!g.date || r.date < g.date)) g.date = r.date;
+    g.type ||= r.type;
+    g.category ||= r.category;
+    g.division ||= r.division;
+    g.description ||= r.description;
+    g.wards ||= r.wards;
+  });
+  return [...groups.values()].map((g) => ({ ...g, amount: g.lines.length === 1 ? g.lines[0] : null }));
+}
+
+/** Group rows by normalised supplier, one entry per award. Pure — exported for tests. Sorted by total value. */
 export function aggregateSuppliers(rows: TorontoRow[]): TorontoSupplier[] {
   const groups = new Map<string, { variants: Map<string, number>; rows: TorontoRow[] }>();
   for (const r of rows) {
@@ -315,10 +362,17 @@ export function aggregateSuppliers(rows: TorontoRow[]): TorontoSupplier[] {
   }
 
   const built = [...groups.entries()].map(([key, g]) => {
-    const awards = [...g.rows].sort((a, b) => (b.date ?? "").localeCompare(a.date ?? "") || b.doc.localeCompare(a.doc));
-    const total = Math.round(awards.reduce((s, a) => s + (a.amount ?? 0), 0));
+    const awards = groupAwards(g.rows).sort((a, b) => (b.date ?? "").localeCompare(a.date ?? "") || b.doc.localeCompare(a.doc));
+    const total = Math.round(awards.reduce((s, a) => s + statedValue(a), 0));
     const dates = awards.map((a) => a.date).filter((d): d is string => Boolean(d)).sort();
-    const divisions = tally(awards.map((a) => ({ key: a.division, amount: a.amount })));
+    const divisions = tally(awards.map((a) => ({ key: a.division, amount: statedValue(a) })));
+    // Google sees building, maintenance and property-service suppliers only
+    // (isTorontoBuildingAward: never stricter than the board's own test, so the
+    // contracts report and these pages agree). Banks, payment companies, food,
+    // office supplies and software vendors keep their page, set to noindex and
+    // left out of the sitemap.
+    const building = awards.filter(isTorontoBuildingAward);
+    const buildingTotal = building.reduce((s, a) => s + statedValue(a), 0);
     return {
       key,
       name: pickName(g.variants),
@@ -327,9 +381,9 @@ export function aggregateSuppliers(rows: TorontoRow[]): TorontoSupplier[] {
       latest: dates.at(-1) ?? null,
       first: dates[0] ?? null,
       topDivision: divisions[0]?.name ?? null,
-      indexable: awards.length >= 2 || total >= INDEX_MIN_SINGLE_AWARD,
+      indexable: building.length >= 2 || buildingTotal >= INDEX_MIN_SINGLE_AWARD,
       divisions: divisions.slice(0, 8),
-      categories: tally(awards.map((a) => ({ key: a.category, amount: a.amount }))).map(({ name, count }) => ({ name, count })),
+      categories: tally(awards.map((a) => ({ key: a.category, amount: statedValue(a) }))).map(({ name, count }) => ({ name, count })),
       awards: awards.slice(0, AWARDS_PER_SUPPLIER).map(({ supplier: _s, ...a }) => ({ ...a, description: trim(a.description) })),
     };
   });
@@ -351,20 +405,25 @@ export function aggregateSuppliers(rows: TorontoRow[]): TorontoSupplier[] {
 
 export function buildIndex(rows: TorontoRow[], suppliers: TorontoSupplier[]): TorontoIndex {
   const slugByKey = new Map(suppliers.map((s) => [supplierKey(s.name), s.slug]));
+  const awards = groupAwards(rows);
   const recent: TorontoRecentAward[] = [];
-  for (const r of [...rows].sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""))) {
+  for (const r of [...awards].sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""))) {
     if (recent.length >= 15) break;
     const slug = isPublishableSupplier(r.supplier) ? slugByKey.get(supplierKey(r.supplier)) : undefined;
     if (!slug || !r.amount) continue;
+    // /ontario shows these as "recent City of Toronto awards" on a building board:
+    // building, maintenance and property-service work only (the supplier pages' own
+    // rule), so a consultant's or a collection agency's award never leads the strip.
+    if (!isTorontoBuildingAward(r)) continue;
     const { supplier, ...a } = r;
     recent.push({ ...a, description: trim(a.description), supplier: tidySupplierName(supplier), slug });
   }
   return {
     suppliers: suppliers.map(({ divisions: _d, categories: _c, awards: _a, ...s }) => s),
     recent,
-    rows: rows.length,
-    total: Math.round(rows.reduce((s, r) => s + (r.amount ?? 0), 0)),
-    divisions: tally(rows.map((r) => ({ key: r.division, amount: r.amount }))).slice(0, 12),
+    rows: awards.length,
+    total: Math.round(awards.reduce((s, a) => s + statedValue(a), 0)),
+    divisions: tally(awards.map((a) => ({ key: a.division, amount: statedValue(a) }))).slice(0, 12),
   };
 }
 
@@ -459,13 +518,13 @@ export const getTorontoIndex = unstable_cache(
     const { rows, suppliers } = await loadAll();
     return buildIndex(rows, suppliers);
   },
-  ["toronto-awards-index-v4"],
+  ["toronto-awards-index-v7"],
   { revalidate: DAY, tags: ["toronto-awards"] },
 );
 
 const getShard = unstable_cache(
   async (shard: string): Promise<TorontoSupplier[]> => (await loadAll()).suppliers.filter((s) => shardOf(s.slug) === shard),
-  ["toronto-awards-shard-v4"],
+  ["toronto-awards-shard-v6"],
   { revalidate: DAY, tags: ["toronto-awards"] },
 );
 
@@ -474,9 +533,10 @@ export const TORONTO_SLUG_RE = /^[a-z0-9-]{1,90}$/;
 
 /**
  * THE rule for "this supplier page renders and is indexable": the slug passes
- * the page's own slug check and the supplier clears the thin-content bar
- * (2+ awards, or one award of INDEX_MIN_SINGLE_AWARD+). The page sets
- * noindex when this is false; the sitemap lists only suppliers where it's true.
+ * the page's own slug check and the supplier's building work clears the
+ * thin-content bar (2+ building awards, or one of INDEX_MIN_SINGLE_AWARD+).
+ * The page sets noindex when this is false; the sitemap lists only suppliers
+ * where it's true.
  */
 export function isTorontoSupplierIndexable(s: Pick<TorontoSupplierSummary, "slug" | "indexable">): boolean {
   return TORONTO_SLUG_RE.test(s.slug) && s.indexable;

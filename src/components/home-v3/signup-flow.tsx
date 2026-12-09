@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef, useState, type ReactNode } from "rea
 import { audienceForRole, rememberAudience } from "@/lib/audience/pm";
 import { signUpAction, type ActionState } from "@/lib/auth/actions";
 import { onboardingPath, parseRoleChoice } from "@/lib/auth/oauth";
-import { type PlanId, type PlanInterval } from "@/lib/billing/plan-intent";
+import { planPrice, type PlanId, type PlanInterval } from "@/lib/billing/plan-intent";
 import { checkoutPath } from "@/lib/billing/checkout-flow";
 import { SIGNUP_INTENT_COOKIE, intentCookieAttributes, intentFromParams, serializeIntent } from "@/lib/auth/signup-intent";
 import { track } from "@/lib/tracking/client";
@@ -98,8 +98,12 @@ export function SignUpFlow(p: SignupProps) {
   const askName = !!p.offer;
 
   const isSeller = role === "" || SELLERS.includes(role);
+  const isSupplier = role === "supplier";
   const pickTrades = isSeller || role === "talent";
-  const pro = isSeller && plan === "pro";
+  // A supplier sells to trades, it does not bid: no Trade Pro pick at sign-up
+  // (a paid-plan link still decides, and Trade Pro stays one link away).
+  const supplierFree = isSupplier && !p.intent;
+  const pro = isSeller && plan === "pro" && !supplierFree;
   const roleName = role ? t.roles[role].name : t.notPicked;
   const toggle = (list: string[], set: (v: string[]) => void, slug: string, single = false) =>
     set(list.includes(slug) ? list.filter((x) => x !== slug) : single ? [slug] : [...list, slug]);
@@ -141,13 +145,13 @@ export function SignUpFlow(p: SignupProps) {
   }, [p.roleFromLink, p.initialRole, p.intent, p.next, p.initialRegions]);
 
   const stepText = step === 3 ? t.done : fmt(t.stepOf, { n: step + 1 });
-  const gets = isSeller ? (pro ? t.getsPro : t.getsSeller) : t.getsPoster;
+  const gets = supplierFree ? t.supplierPlan.points : isSeller ? (pro ? t.getsPro : t.getsSeller) : t.getsPoster;
   const summary: { k: string; v: string; tone: "on" | "no" | "mint" }[] = [{ k: t.sumAccount, v: roleName, tone: role ? "on" : "no" }];
   const tradeNames = trades.map((x) => tradeBySlug.get(x)?.name ?? x);
   const regionNames = regions.map((x) => regionBySlug.get(x)?.name ?? x);
   if (pickTrades) summary.push({ k: role === "talent" ? t.sumTrade : t.sumTrades, v: listText(tradeNames), tone: trades.length ? "on" : "no" });
   summary.push({ k: t.sumRegions, v: listText(regionNames), tone: regions.length ? "on" : "no" });
-  summary.push({ k: t.sumPlan, v: isSeller ? (pro ? t.planPro : t.planFree) : t.planPoster, tone: "mint" });
+  summary.push({ k: t.sumPlan, v: supplierFree ? t.supplierPlan.sum : isSeller ? (pro ? t.planPro : t.planFree) : t.planPoster, tone: "mint" });
 
   const goDetails = () => {
     const fields = [nameRef.current, companyRef.current, emailRef.current, method === "password" ? passRef.current : null];
@@ -168,13 +172,12 @@ export function SignUpFlow(p: SignupProps) {
   const back = () => setStep((s) => Math.max(locked ? 1 : 0, s - 1));
 
   const canGo = step !== 0 || !!role;
-  const contLabel = step === 0 ? t.cont : step === 1 ? t.contEmail : isSeller ? (pro ? t.contPro : t.contFree) : t.contPoster;
+  const contLabel = step === 0 ? t.cont : step === 1 ? t.contEmail : supplierFree ? t.supplierPlan.cont : isSeller ? (pro ? t.contPro : t.contFree) : t.contPoster;
   const hint = step === 0 ? (role ? "" : t.hintPick) : step === 1 ? t.hintLater : isSeller && pro ? t.hintCheckout : t.hintNoCard;
   const intentPrice = (): ReactNode => {
     if (!p.intent) return null;
     if (!m.known) return <V3Skeleton w="8ch" />;
-    const monthly = p.intent.interval === "monthly";
-    const cad = p.intent.plan === "featured" ? PRICING.featuredAnnual : monthly ? PRICING.proMonthly : PRICING.proAnnual;
+    const cad = planPrice(p.intent.plan, p.intent.interval);
     return `${m.money(cad)} ${m.currency}`;
   };
   const posterLine = isGc ? t.posterLines.gc : isLandlord ? t.posterLines.landlord : role === "visitor" ? t.posterLines.visitor : t.posterLines.default;
@@ -251,7 +254,7 @@ export function SignUpFlow(p: SignupProps) {
           {/* 02 · Your details */}
           <div className="v3-su-pane" hidden={step !== 1}>
             {step === 1 && <h1 className="v3-su-h1">{role === "talent" ? t.detailsWorker : isSeller ? t.detailsSeller : t.detailsPoster}</h1>}
-            <p className="v3-su-sub">{isSeller || role === "talent" ? t.subSeller : t.subPoster}</p>
+            <p className="v3-su-sub">{isSupplier ? t.subSupplier : isSeller || role === "talent" ? t.subSeller : t.subPoster}</p>
             {showBiz && (
               <div className="v3-su-biz" role="status">
                 <b>{t.bizHead}</b>
@@ -289,29 +292,30 @@ export function SignUpFlow(p: SignupProps) {
                 <button type="button" className="v3-su-chip" aria-pressed={method === "link"} onClick={() => setMethod("link")}>{t.methodLink}</button>
                 <button type="button" className="v3-su-chip" aria-pressed={method === "password"} onClick={() => setMethod("password")}>{t.methodPassword}</button>
               </div>}
-              <div className="v3-su-note">{t.emailNote} {method === "link" ? t.methodLinkNote : t.passwordHint}</div>
+              <div className="v3-su-note">{isSupplier ? t.emailNoteSupplier : t.emailNote} {method === "link" ? t.methodLinkNote : t.passwordHint}</div>
               {detailsError && <div className="v3-su-note" role="alert" style={{ color: "#9B1C1C", fontWeight: 700 }}>{askName ? t.fillInName : t.fillIn}</div>}
             </div>
 
             {/* Trade + region picks are optional; name and company are asked at onboarding. */}
             {pickTrades && p.trades.length > 0 && (
               <div className="v3-su-block">
-                <div className="hd"><b>{t.yourTrades}</b><span>{trades.length ? fmt(t.tradesCount, { n: num(trades.length), open: num(openInPicked) }) : t.pickSome}</span></div>
+                {/* A supplier sells to these trades: no open-contract counts, which are about bidding. */}
+                <div className="hd"><b>{isSupplier ? t.supplierTrades : t.yourTrades}</b><span>{trades.length ? (isSupplier ? fmt(t.picked, { n: num(trades.length) }) : fmt(t.tradesCount, { n: num(trades.length), open: num(openInPicked) })) : t.pickSome}</span></div>
                 <div className="v3-su-chips">
-                  {chips(shownTrades, trades, setTrades, role === "talent")}
+                  {chips(isSupplier ? shownTrades.map(({ slug, name }) => ({ slug, name })) : shownTrades, trades, setTrades, role === "talent")}
                   {p.trades.length > SHOW_TRADES && (
                     <button type="button" className="v3-su-more" aria-expanded={allTrades} onClick={() => setAllTrades((x) => !x)}>
                       {allTrades ? t.showFewer : fmt(t.seeAllTrades, { n: num(p.trades.length) })}
                     </button>
                   )}
                 </div>
-                <div className="v3-su-note">{t.tradesNote}</div>
+                <div className="v3-su-note">{isSupplier ? t.supplierTradesNote : t.tradesNote}</div>
               </div>
             )}
 
             {p.regions.length > 0 && (
               <div className="v3-su-block">
-                <div className="hd"><b>{isSeller ? t.serviceRegions : t.yourRegions}</b><span>{regions.length ? fmt(t.picked, { n: num(regions.length) }) : t.pickSome}</span></div>
+                <div className="hd"><b>{isSupplier ? t.supplierRegions : isSeller ? t.serviceRegions : t.yourRegions}</b><span>{regions.length ? fmt(t.picked, { n: num(regions.length) }) : t.pickSome}</span></div>
                 <div className="v3-su-chips">
                   {chips(shownRegions, regions, setRegions, false)}
                   {p.regions.length > SHOW_REGIONS && (
@@ -327,7 +331,26 @@ export function SignUpFlow(p: SignupProps) {
 
           {/* 03 · Pick a plan */}
           <div className="v3-su-pane" hidden={step !== 2}>
-            {isSeller && !p.intent && (
+            {supplierFree && (
+              <div data-testid="supplier-plan">
+                {step === 2 && <h1 className="v3-su-h1">{t.supplierPlan.head}</h1>}
+                <p className="v3-su-sub">{t.supplierPlan.sub}</p>
+                <div className="v3-su-plans one">
+                  <div className="v3-su-plan" style={{ cursor: "default" }}>
+                    <span className="hd"><span className="nm">{t.free}</span></span>
+                    <span className="pr">{lang === "fr" ? "0 $" : "$0"}</span>
+                    <span className="per">{t.forever}</span>
+                    <ul>{t.supplierPlan.points.map((x) => <li key={x}><BigTick />{x}</li>)}</ul>
+                  </div>
+                </div>
+                <div className="v3-su-info">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#282B59" strokeWidth="2" aria-hidden><circle cx="10" cy="10" r="7.5" /><path d="M10 9v5M10 6.2v.3" /></svg>
+                  <span><b>{t.supplierPlan.adTitle}</b> {t.supplierPlan.adBody} <a href={L("/advertise")} target="_blank" rel="noopener">{t.supplierPlan.adLink}</a></span>
+                </div>
+                <p className="v3-su-note">{t.supplierPlan.proNote} <a href={L("/pricing")} target="_blank" rel="noopener">{t.supplierPlan.proLink}</a></p>
+              </div>
+            )}
+            {isSeller && !p.intent && !supplierFree && (
               <>
                 {step === 2 && <h1 className="v3-su-h1">{t.planHead}</h1>}
                 <p className="v3-su-sub">{t.planSub}</p>

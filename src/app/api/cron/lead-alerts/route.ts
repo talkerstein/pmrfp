@@ -9,11 +9,12 @@ import { getMajorProjects, projectIsPublic } from "@/lib/major-projects/data";
 import { hubWins } from "@/lib/gc/hub";
 import { activeTrialOrgIds } from "@/lib/entitlement/server";
 import { isMissingTableError } from "@/lib/entitlement/trial";
-import { AWARD_DAYS, buildLeadProfile, matchLeads, type Lead } from "@/lib/leads/match";
+import { AWARD_DAYS, buildLeadProfile, marketScope, matchLeads, type Lead } from "@/lib/leads/match";
 import { attachProjectPro } from "@/lib/leads/view";
 import {
   ALERT_KINDS,
   isDue,
+  leadAlertArea,
   leadAlertHtml,
   leadAlertSubject,
   leadAlertsEnabled,
@@ -175,7 +176,7 @@ export async function GET(request: Request) {
     const leads = matchLeads({ profile, rfps: [], projects, regionNameById, today, kinds: ALERT_KINDS, wins });
     if (!leads.length) continue;
     const tradeLabel = profile.nameBySlug.get(tradeSlugs[0]) ?? tradeSlugs[0];
-    const areaLabel = org.city || [...profile.provinces][0] || (country === "US" ? "the U.S." : "Canada");
+    const areaLabel = leadAlertArea(marketScope(profile, org.city), country);
 
     for (const userId of usersByOrg.get(org.id) ?? []) {
       if (sent >= MAX_RECIPIENTS) break;

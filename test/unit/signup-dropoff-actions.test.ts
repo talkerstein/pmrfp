@@ -16,6 +16,8 @@ const h = vi.hoisted(() => ({
   session: null as unknown,
   deleted: [] as string[],
   stripeCreate: vi.fn(),
+  portalCreate: vi.fn(),
+  currentSub: null as unknown,
   stripeConfigured: true,
   rateLimited: false,
 }));
@@ -62,10 +64,19 @@ vi.mock("@/lib/access/access", () => ({
 }));
 vi.mock("@/lib/stripe/server", () => ({
   isStripeConfigured: () => h.stripeConfigured,
-  getStripe: () => ({ checkout: { sessions: { create: h.stripeCreate } } }),
+  getStripe: () => ({
+    checkout: { sessions: { create: h.stripeCreate } },
+    subscriptions: { retrieve: async () => ({ id: "sub_1", customer: "cus_1", items: { data: [{ id: "si_1", price: { id: "price_monthly" } }] } }) },
+    prices: { retrieve: async (id: string) => ({ id, product: "prod_1" }) },
+    billingPortal: {
+      configurations: { list: async () => ({ data: [] }), create: async () => ({ id: "bpc_1" }) },
+      sessions: { create: h.portalCreate },
+    },
+  }),
   SITE_URL: "https://pmrfp.com",
   realtorPriceId: async () => null,
 }));
+vi.mock("@/lib/billing/current-subscription", () => ({ currentSubscription: async () => h.currentSub }));
 vi.mock("@/i18n/server", () => ({
   setLangFrom: async (p: Promise<{ lang?: string }>) => (await p).lang ?? "en",
 }));
@@ -112,6 +123,8 @@ beforeEach(() => {
   h.signUp.mockReset().mockResolvedValue({ data: { user: { id: "new-1", identities: [{}] }, session: null }, error: null });
   h.signInWithOtp.mockReset().mockResolvedValue({ error: null });
   h.stripeCreate.mockReset().mockResolvedValue({ url: "https://checkout.stripe.com/c/pay/cs_test_1" });
+  h.portalCreate.mockReset().mockResolvedValue({ url: "https://billing.stripe.com/p/session/change_1" });
+  h.currentSub = null;
   h.stripeConfigured = true;
   h.rateLimited = false;
   h.events = [];
@@ -326,10 +339,43 @@ describe("Stripe checkout events", () => {
     expect(h.events).toEqual([expect.objectContaining({ name: "checkout_started", props: { plan: "pro", interval: "monthly", where: "link" } })]);
   });
 
-  it("Featured is annual whatever was asked", async () => {
+  it("Featured sells monthly or yearly, each on its own price", async () => {
+    process.env.STRIPE_PRICE_FEATURED_MONTHLY = "price_featured_monthly";
     await createTradeCheckout(session as never, { plan: "featured", interval: "monthly" }, "api");
-    expect(h.stripeCreate.mock.calls[0][0].line_items[0].price).toBe("price_featured");
-    expect(h.events[0].props).toMatchObject({ plan: "featured", interval: "annual" });
+    expect(h.stripeCreate.mock.calls[0][0].line_items[0].price).toBe("price_featured_monthly");
+    expect(h.events[0].props).toMatchObject({ plan: "featured", interval: "monthly" });
+    await createTradeCheckout(session as never, { plan: "featured", interval: "annual" }, "api");
+    expect(h.stripeCreate.mock.calls[1][0].line_items[0].price).toBe("price_featured");
+  });
+
+  it("a member who already pays upgrades on the subscription they have: no new checkout, no second subscription", async () => {
+    process.env.STRIPE_PRICE_FEATURED_MONTHLY = "price_featured_monthly";
+    h.currentSub = { status: "active", stripe_customer_id: "cus_1", stripe_subscription_id: "sub_1", stripe_price_id: "price_monthly" };
+    const r = await createTradeCheckout(session as never, { plan: "featured", interval: "monthly" }, "api");
+    expect(r).toEqual({ ok: true, url: "https://billing.stripe.com/p/session/change_1" });
+    expect(h.stripeCreate).not.toHaveBeenCalled();
+    expect(h.portalCreate.mock.calls[0][0].flow_data.subscription_update_confirm).toEqual({
+      subscription: "sub_1",
+      items: [{ id: "si_1", price: "price_featured_monthly", quantity: 1 }],
+    });
+    expect(h.events).toEqual([expect.objectContaining({ name: "checkout_started", props: { plan: "featured", interval: "monthly", where: "api", change: true } })]);
+  });
+
+  it("a paying member whose plan change fails is told so, and is never sent to a new checkout instead", async () => {
+    h.currentSub = { status: "active", stripe_customer_id: "cus_1", stripe_subscription_id: "sub_1", stripe_price_id: "price_monthly" };
+    h.portalCreate.mockRejectedValue(new Error("Stripe is down"));
+    expect(await createTradeCheckout(session as never, { plan: "featured", interval: "annual" }, "api")).toEqual({ ok: false, reason: "stripe_error" });
+    expect(await createTradeCheckout(session as never, { plan: "pro", interval: "monthly" }, "api")).toEqual({ ok: false, reason: "already_on_plan" });
+    expect(h.stripeCreate).not.toHaveBeenCalled();
+  });
+
+  it("Featured monthly with no monthly price set is refused, never sold at another price", async () => {
+    delete process.env.STRIPE_PRICE_FEATURED_MONTHLY;
+    // A Stripe test key gets no built-in live prices.
+    vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_x");
+    expect(await createTradeCheckout(session as never, { plan: "featured", interval: "monthly" }, "api")).toEqual({ ok: false, reason: "plan_unavailable" });
+    expect(h.stripeCreate).not.toHaveBeenCalled();
+    vi.unstubAllEnvs();
   });
 
   it("every way it can fail leaves a checkout_failed with the reason, and no checkout_started", async () => {

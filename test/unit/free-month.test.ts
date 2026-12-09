@@ -29,7 +29,8 @@ describe("first month free", () => {
   it("only rides on Trade Pro monthly", () => {
     expect(parseCheckoutAsk("pro", "monthly", "free-month")).toEqual({ plan: "pro", interval: "monthly", offer: "free-month" });
     expect(parseCheckoutAsk("pro", "annual", "free-month")).toEqual({ plan: "pro", interval: "annual" });
-    expect(parseCheckoutAsk("featured", "monthly", "free-month")).toEqual({ plan: "featured", interval: "annual" });
+    // Featured sells monthly too (Dec 8), but never with the free month.
+    expect(parseCheckoutAsk("featured", "monthly", "free-month")).toEqual({ plan: "featured", interval: "monthly" });
     expect(parseCheckoutAsk("pro", "monthly", "anything")).toEqual({ plan: "pro", interval: "monthly" });
     expect(parseCheckoutAsk("pro", "monthly")).toEqual({ plan: "pro", interval: "monthly" });
     expect(FREE_MONTH_CHECKOUT_PATH).toBe("/checkout?plan=pro&interval=monthly&offer=free-month");

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import Link from "@/i18n/link";
-import { Acts, Av, Demo, Frame, Grid3, Ic, Post, Row, Tile, type FeedT } from "@/components/platform/feed/feed-kit";
+import { Acts, Av, Demo, Frame, Grid3, Ic, Row, Tile, type FeedT } from "@/components/platform/feed/feed-kit";
 import { BeforeAfter, DemoChips, DemoSwitch, DemoToggle } from "@/components/platform/feed/feed-widgets";
 import { daysUntil } from "@/lib/data/fomo";
 import type { RfpListItem } from "@/lib/data/types";
@@ -11,10 +11,11 @@ import { FEED_BUILDINGS, FEED_GRID, FEED_HOME, FEED_PHOTO, TINT, type FeedScreen
 import { plural } from "@/i18n/format";
 
 /**
- * The social feed demo screens (canvas boards D-Feed and S-*). All sample
- * data, except the tender cards: those are real open tenders, because a
- * made-up tender would look like real work. No screen posts, sends, follows
- * or stores anything; the buttons only change what the page shows.
+ * The social feed demo screens (canvas boards S-*). All sample data, except
+ * the tender cards: those are real open tenders, because a made-up tender
+ * would look like real work. No screen posts, sends, follows or stores
+ * anything; the buttons only change what the page shows. The feed's home,
+ * /platform/feed, is the real live feed (components/platform/live), not a demo.
  */
 export interface ScreenProps { t: FeedT; tenders: RfpListItem[] }
 
@@ -61,51 +62,6 @@ function ProfileHead({ t, avatar, name, sub, primary }: { t: FeedT; avatar: Reac
         {primary}
         <DemoToggle off={t.act.follow} on={t.act.following} className="pf-btn out" onClassName="pf-btn" />
       </div>
-    </div>
-  );
-}
-
-export function FeedHome({ t, tenders }: ScreenProps) {
-  const stories: [string, ReactNode, boolean][] = [
-    [t.home.you, <Av key="a" size={56} letter="+" bg={TINT.grey} />, false],
-    [t.exampleShort, <Av key="a" size={56} photo={FEED_PHOTO.roof} />, false],
-    [t.who.gc, <Av key="a" size={56} photo={FEED_PHOTO.gc} />, false],
-    [t.who.hvac, <Av key="a" size={56} photo={FEED_PHOTO.hvac} />, false],
-    [t.who.supplier, <Av key="a" size={56} photo={FEED_PHOTO.supplier} />, true],
-    [t.who.pm, <Av key="a" size={56} photo={FEED_PHOTO.pm} />, true],
-    [t.who.cleaning, <Av key="a" size={56} photo={FEED_PHOTO.cleaning} />, true],
-  ];
-  const first = tenders[0];
-  return (
-    <div className="fd-cols">
-      <Frame t={t} title={t.home.metaTitle} on="home">
-        <div className="fd-pc fd-stories">
-          {stories.map(([label, av, seen]) => (
-            <Link key={label} href="/platform/feed/story"><span className={`fd-ring${seen ? " seen" : ""}`}>{av}</span>{label}</Link>
-          ))}
-        </div>
-        <Post t={t} name={t.example} meta={t.home.post1Meta} photo={FEED_PHOTO.roof} body={t.home.post1} avatar={<Av photo={FEED_PHOTO.roof} />} />
-        {first && <TenderCard t={t} r={first} />}
-        <Post t={t} name={t.who.supplierName} meta={t.home.sponsored} photo={FEED_PHOTO.supplier} body={t.home.sponsoredBody} avatar={<Av letter="S" bg={TINT.amber} />} cta={{ href: "/platform/feed/supplier", label: t.home.sponsoredCta }} />
-        <Post t={t} name={t.who.hvac} meta={t.home.post2Meta} photo={FEED_PHOTO.hvac} body={t.home.post2} avatar={<Av photo={FEED_PHOTO.hvac} />} />
-      </Frame>
-      <aside className="fd-rail">
-        <div className="fd-navy">
-          <span className="pf-mo" style={{ color: "var(--pf-mint)", fontSize: 11 }}>{t.home.closing}</span>
-          {first ? (
-            <>
-              <strong>{first.title}</strong>
-              <span className="fd-mu">{[first.categories[0], first.city ?? first.province].filter(Boolean).join(" - ")}</span>
-              <Link href={`/rfps/${first.slug}`} className="pf-btn mint sm" style={{ alignSelf: "flex-start" }}>{t.home.openTender}</Link>
-            </>
-          ) : <span className="fd-mu">{t.home.noTender}</span>}
-        </div>
-        <div className="fd-pc fd-s">
-          <span className="pf-tag amber" style={{ alignSelf: "flex-start" }}>{t.home.sponsored}</span>
-          <div className="fd-r"><Av letter="S" bg={TINT.amber} /><span><strong>{t.who.sponsor}</strong><br /><span className="fd-mu">{t.home.sponsorMeta}</span></span></div>
-          <Link href="/platform/advertise" className="fd-mu">{t.home.advertise}</Link>
-        </div>
-      </aside>
     </div>
   );
 }

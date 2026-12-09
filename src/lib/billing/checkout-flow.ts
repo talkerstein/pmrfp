@@ -22,8 +22,7 @@ export const CHECKOUT_PATH = "/checkout";
 
 /** The page every upgrade link points to. Plan names only: prices are resolved on the server. */
 export function checkoutPath(plan: PlanId = "pro", interval: PlanInterval = "annual"): string {
-  const iv = plan === "featured" ? "annual" : interval;
-  return `${CHECKOUT_PATH}?plan=${plan}&interval=${iv}`;
+  return `${CHECKOUT_PATH}?plan=${plan}&interval=${interval}`;
 }
 
 /** The "first month free" checkout link: always Trade Pro, monthly. */
@@ -71,8 +70,19 @@ export function decideCheckout(ask: CheckoutAsk | null, who: CheckoutWho): Check
   return { go: "stripe" };
 }
 
+/**
+ * /sign-up opened by someone already signed in, with a plan in the link. The
+ * /pricing buttons and most "Start Trade Pro" links point at /sign-up, so a
+ * signed-in free trade used to get a second sign-up form instead of a way to
+ * pay. Send them to /checkout for that plan, which decides the rest. Null: no
+ * plan in the link, or signed out (the sign-up form is the right page).
+ */
+export function signedInSignUpRedirect(ask: CheckoutAsk | null, signedIn: boolean): string | null {
+  return ask && signedIn ? checkoutPath(ask.plan, ask.interval) : null;
+}
+
 /** Why a checkout could not be created, for the event and for the page that explains it. */
-export type CheckoutFailure = "not_configured" | "no_session" | "no_company" | "plan_unavailable" | "stripe_error";
+export type CheckoutFailure = "not_configured" | "no_session" | "no_company" | "plan_unavailable" | "already_on_plan" | "stripe_error";
 
 export function checkoutFailureMessage(reason: CheckoutFailure): { status: number; error: string } {
   switch (reason) {
@@ -84,6 +94,8 @@ export function checkoutFailureMessage(reason: CheckoutFailure): { status: numbe
       return { status: 400, error: "Complete your company profile first." };
     case "plan_unavailable":
       return { status: 400, error: "That plan isn't available yet." };
+    case "already_on_plan":
+      return { status: 400, error: "You're already on this plan." };
     default:
       return { status: 502, error: "We couldn't reach the payment page. Please try again in a moment." };
   }

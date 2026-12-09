@@ -28,7 +28,7 @@ it.each([
     sendMail: vi.fn().mockRejectedValue({ command, responseCode, response }),
   });
   await expect(sendHostingerMail({ to: 'dev@talkerstein.ca', subject: 'Test', html: 'Test' }, env, factory as never))
-    .rejects.toMatchObject({ message: 'SMTP delivery failed', invalidRecipient });
+    .rejects.toMatchObject({ message: 'SMTP delivery failed', invalidRecipient, retryable: !invalidRecipient });
 });
 
 it('does not turn a billing notification failure into a payment webhook retry', async () => {
@@ -45,4 +45,13 @@ it('does not turn a billing notification failure into a payment webhook retry', 
     log.mockRestore();
     vi.unstubAllEnvs();
   }
+});
+
+it('keeps a DATA timeout ambiguous when the final SMTP response is missing', async () => {
+  const factory = () => ({
+    close: vi.fn(),
+    sendMail: vi.fn().mockRejectedValue({ command: 'DATA', code: 'ETIMEDOUT' }),
+  });
+  await expect(sendHostingerMail({ to: 'dev@talkerstein.ca', subject: 'Test', html: 'Test' }, env, factory as never))
+    .rejects.toMatchObject({ invalidRecipient: false, retryable: false });
 });

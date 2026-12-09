@@ -10,6 +10,7 @@
  */
 import { createHash } from "node:crypto";
 import { BUILDING_WORK, CIVIL, EXCLUDE, RULES } from "./shared";
+import { codePointToText } from "./text-repair";
 import { TENDER_UA } from "./florida-vbs";
 
 /** Inner HTML → plain text (entities decoded, whitespace collapsed). */
@@ -18,8 +19,8 @@ export function htmlText(s: string): string {
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<\/(p|div|li|h\d)>/gi, "\n")
     .replace(/<[^>]+>/g, " ")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
+    .replace(/&#(\d+);/g, (_, n) => codePointToText(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => codePointToText(parseInt(n, 16)))
     .replace(/&nbsp;|&#160;/g, " ")
     .replace(/&quot;/g, '"')
     .replace(/&#39;|&rsquo;|&lsquo;|&apos;/g, "'")
@@ -55,7 +56,7 @@ export function monthDayYear(s: string): string | null {
 
 /** Supplies, sales, vehicles, studies and other non-trade calls local buyers post. */
 export const LOCAL_SKIP =
-  /\bsupplies\b|supply only|supply and deliver|supply & deliver|purchase of|purchase \w+ \(?\d|\bfor sale\b|sale of|\blease\b|tender for the sale|vehicles?\b|\btrucks?\b|tractor|loader|mower(?!s? services)|equipment(?! (?:installation|replacement))|naming rights|program development|feasibility|inspection services? for|lifting equipment|drug and alcohol|insurance|audit|legal services|\bdesign\b(?! and construction| ?-? ?build)|condition assessment|planning study|master plan|roster|qualified supplier|prequalification|pre-qualification|expression of interest|request for information|\brfi\b|notice of (?:intent|participation)|\bnoi\b|propane|\bfuel\b|chemicals?|\bsalt\b|\bsand\b|aggregate|gravel|culvert|watermain|water main|sanitary|storm sewer|lift station|pump station|lagoon|reservoir|highway|\broads?\b|sidewalk|bridge|crossing closure|\brail\b|railway|locomotive|airport runway|dredg|software|website|it services|telecom|fibre|fiber/;
+  /\bsupplies\b|supply only|supply and deliver|supply & deliver|purchase of|purchase \w+ \(?\d|\bfor sale\b|sale of|\blease\b|tender for the sale|vehicles?\b|\btrucks?\b|tractor|loader|mower(?!s? services)|equipment(?! (?:installation|replacement))|naming rights|program development|feasibility|inspection services? for|lifting equipment|drug and alcohol|insurance|audit|legal services|\bdesign\b(?! and construction| ?-? ?build)|condition assessment|planning study|master plan|roster|qualified supplier|prequalification|pre-qualification|expression of interest|request for information|\brfi\b|notice of (?:intent|participation)|\bnoi\b|propane|\bfuel\b|chemicals?|\bsalt\b|\bsand\b|aggregate|gravel|culvert|watermain|water main|sanitary|storm sewer|lift station|pump station|lagoon|reservoir|highway|\broads?\b|sidewalk|bridge|crossing closure|\brail\b|railway|rail ?cars?\b|rolling stock|locomotive|airport runway|dredg|software|website|it services|telecom|fibre|fiber/;
 
 /**
  * Building work local buyers name in ways the shared RULES miss (measured on
@@ -72,14 +73,20 @@ const LOCAL_RULES: [slug: string, pattern: RegExp][] = [
 
 const LOCAL_ALSO_SKIP = /connection rehabilitation|induction melting|prepurchase|pre-purchase|\bnetwork\b|\bmaterials?\b/;
 
-/** PMRFP trade slugs (max 3) for a buyer-website title, or [] to skip. */
-export function classifyLocalTitle(title: string, closing: string | null, today: string): string[] {
-  if (!closing || closing < today) return [];
+/** True when a buyer-website listing is closed, a placeholder date, or not trade work. */
+export function localSkipped(title: string, closing: string | null, today: string): boolean {
+  if (!closing || closing < today) return true;
   // Standing arrangements carry placeholder dates years out (2030, 2034).
   const horizon = new Date(Date.parse(`${today}T00:00:00Z`) + 400 * 86_400_000).toISOString().slice(0, 10);
-  if (closing > horizon) return [];
+  if (closing > horizon) return true;
   const t = title.toLowerCase().replace(/\s+/g, " ").trim();
-  if (t.length < 6 || EXCLUDE.test(t) || CIVIL.test(t) || LOCAL_SKIP.test(t) || LOCAL_ALSO_SKIP.test(t)) return [];
+  return t.length < 6 || EXCLUDE.test(t) || CIVIL.test(t) || LOCAL_SKIP.test(t) || LOCAL_ALSO_SKIP.test(t);
+}
+
+/** PMRFP trade slugs (max 3) for a buyer-website title, or [] to skip. */
+export function classifyLocalTitle(title: string, closing: string | null, today: string): string[] {
+  if (localSkipped(title, closing, today)) return [];
+  const t = title.toLowerCase().replace(/\s+/g, " ").trim();
   const byRule = [...new Set([...RULES, ...LOCAL_RULES].filter(([, p]) => p.test(t)).map(([slug]) => slug))];
   if (byRule.length) return byRule.slice(0, 3);
   return BUILDING_WORK.test(t) ? ["general-contracting"] : [];

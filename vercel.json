@@ -39,6 +39,10 @@
       "schedule": "45 12 * * *"
     },
     {
+      "path": "/api/cron/project-intel",
+      "schedule": "25 11,23 * * *"
+    },
+    {
       "path": "/api/cron/rfp-alerts",
       "schedule": "0 13 * * *"
     },
@@ -149,6 +153,14 @@
     {
       "path": "/api/cron/contract-renewals",
       "schedule": "18 13 * * *"
+    },
+    {
+      "path": "/api/cron/ads-maintenance",
+      "schedule": "*/15 * * * *"
+    },
+    {
+      "path": "/api/cron/ads-maintenance/retention",
+      "schedule": "25 9 * * *"
     }
   ]
 }

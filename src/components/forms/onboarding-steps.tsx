@@ -11,6 +11,7 @@ import "./onboarding-steps.css";
 import { useMemo, useState, type ReactNode } from "react";
 import { fmt } from "@/i18n/format";
 import { localizePath, type Locale } from "@/i18n/config";
+import { familiesFor, toggleFamily } from "@/lib/onboarding/supplier-families";
 
 export interface StepRegion {
   slug: string;
@@ -34,6 +35,18 @@ export interface StepsText {
   trades: { title: string; sub: string; search: string; picked: string; need: string };
   area: { title: string; sub: string; subBuyer: string; country: string; CA: string; US: string; provinces: { CA: string; US: string }; cities: string; office: string; need: string };
   boost: { title: string; sub: string; phoneWhy: string; descWhy: string };
+  /** A supplier's own steps: what they sell first, then the trades that buy it. */
+  supplier: {
+    cheers: string[];
+    sell: { title: string; sub: string; none: string };
+    buyers: { title: string; sub: string; search: string; picked: string; need: string };
+    area: { title: string; office: string };
+    desc: { seed: string; label: string; why: string; placeholder: string };
+    contact: string;
+    /** Labels for lib/onboarding/supplier-families SUPPLIER_FAMILIES, by id. */
+    families: Record<string, string>;
+    groups: { materials: string; services: string; servicesNote: string };
+  };
 }
 
 type Echo = (name: string) => string | undefined;
@@ -47,6 +60,7 @@ export function OnboardingSteps({
   pending,
   error,
   isListing,
+  isSupplier = false,
   isBuyer,
   landlordAllowed,
   orgKind,
@@ -64,6 +78,8 @@ export function OnboardingSteps({
   personName,
   defaultProvince,
 }: {
+  /** A supplier: asked what they sell and who buys it, not what jobs they want. */
+  isSupplier?: boolean;
   s: StepsText;
   /** The existing auth.onboarding labels. */
   t: Record<string, string> & { orgKinds: Record<"property_manager" | "builder" | "landlord", { label: string; hint: string }> };
@@ -109,6 +125,27 @@ export function OnboardingSteps({
   const [email, setEmail] = useState(echoed("email") ?? "");
   const [desc, setDesc] = useState(echoed("shortDescription") ?? "");
   const [q, setQ] = useState("");
+  // What a supplier sells (not saved as such: it picks their trades and starts their one-line description).
+  const [fams, setFams] = useState<string[]>([]);
+  const [seeded, setSeeded] = useState("");
+  const known = useMemo(() => categories.map((c) => c.slug), [categories]);
+  const families = isSupplier ? familiesFor(known) : [];
+  // Trades the supplier tapped themselves: taking a family off never removes these.
+  // Starts with the ones picked on the sign-up page.
+  const [byHand, setByHand] = useState<string[]>(cats);
+  const pickFamily = (id: string) => {
+    const r = toggleFamily(fams, cats, id, known, byHand);
+    setFams(r.fams);
+    setCats(r.cats);
+    // Keep the description in step with the picks until the supplier writes their own.
+    if (!desc.trim() || desc === seeded) {
+      const items = r.fams.map((f) => s.supplier.families[f]).filter(Boolean).join(", ");
+      const text = items ? fmt(s.supplier.desc.seed, { items }).slice(0, 300) : "";
+      setDesc(text);
+      setSeeded(text);
+    }
+  };
+  const cheers = isSupplier ? s.supplier.cheers : s.cheers;
 
   const inCountry = useMemo(() => regions.filter((r) => r.country === country), [regions, country]);
   const provinces = inCountry.filter((r) => r.level === "province");
@@ -128,7 +165,7 @@ export function OnboardingSteps({
 
   const problem = (step: (typeof steps)[number]): string => {
     if (step === "you" && (!fullName.trim() || (!name.trim() && !landlord))) return s.needName;
-    if (step === "trades" && cats.length === 0) return s.trades.need;
+    if (step === "trades" && cats.length === 0) return isSupplier ? s.supplier.buyers.need : s.trades.need;
     if (step === "area" && isListing && regs.length === 0) return s.area.need;
     return "";
   };
@@ -179,7 +216,7 @@ export function OnboardingSteps({
         <div className="ob-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={strength} aria-label={isListing ? s.strength : s.profileStrength}>
           <i style={{ width: `${strength}%` }} />
         </div>
-        {i > 0 && <p key={i} className="ob-cheer">{s.cheers[Math.min(i - 1, s.cheers.length - 1)]}</p>}
+        {i > 0 && <p key={i} className="ob-cheer">{cheers[Math.min(i - 1, cheers.length - 1)]}</p>}
       </div>
 
       {(error || warn) && <p role="alert" className="ob-alert">{warn || error}</p>}
@@ -211,22 +248,40 @@ export function OnboardingSteps({
 
       {isListing && (
         <section {...show("trades")}>
-          <h2>{s.trades.title}</h2>
-          <p className="ob-sub">{s.trades.sub}</p>
+          <h2>{isSupplier ? s.supplier.sell.title : s.trades.title}</h2>
+          <p className="ob-sub">{isSupplier ? s.supplier.sell.sub : s.trades.sub}</p>
+          {isSupplier && (
+            <>
+              {(["materials", "services"] as const).map((g) => (
+                <div key={g} data-testid={`supplier-families-${g}`}>
+                  <div className="ob-label">{s.supplier.groups[g]}</div>
+                  {g === "services" && <p className="ob-hint">{s.supplier.groups.servicesNote}</p>}
+                  <div className="ob-chips">
+                    {families.filter((f) => f.group === g).map((f) => (
+                      <button key={f.id} type="button" className="ob-chip" aria-pressed={fams.includes(f.id)} onClick={() => pickFamily(f.id)}>{s.supplier.families[f.id] ?? f.id}</button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+              <p className="ob-hint" style={{ marginTop: 10 }}>{s.supplier.sell.none}</p>
+              <div className="ob-label">{s.supplier.buyers.title}</div>
+              <p className="ob-sub">{s.supplier.buyers.sub}</p>
+            </>
+          )}
           <div className="ob-row">
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={s.trades.search} aria-label={s.trades.search} className="ob-search" />
-            <span className="ob-count">{fmt(s.trades.picked, { n: cats.length })}</span>
+            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={isSupplier ? s.supplier.buyers.search : s.trades.search} aria-label={isSupplier ? s.supplier.buyers.search : s.trades.search} className="ob-search" />
+            <span className="ob-count">{fmt(isSupplier ? s.supplier.buyers.picked : s.trades.picked, { n: cats.length })}</span>
           </div>
           <div className="ob-chips">
             {shownCats.map((c) => (
-              <button key={c.slug} type="button" className="ob-chip" aria-pressed={cats.includes(c.slug)} onClick={() => toggle(setCats, c.slug)}>{c.name}</button>
+              <button key={c.slug} type="button" className="ob-chip" aria-pressed={cats.includes(c.slug)} onClick={() => { toggle(setCats, c.slug); if (isSupplier) setByHand((l) => (cats.includes(c.slug) ? l.filter((x) => x !== c.slug) : [...l, c.slug])); }}>{c.name}</button>
             ))}
           </div>
         </section>
       )}
 
       <section {...show("area")}>
-        <h2>{s.area.title}</h2>
+        <h2>{isSupplier ? s.supplier.area.title : s.area.title}</h2>
         <p className="ob-sub">{isListing ? s.area.sub : s.area.subBuyer}</p>
         <div className="ob-label">{s.area.country}</div>
         <div className="ob-seg" role="group" aria-label={s.area.country}>
@@ -254,7 +309,7 @@ export function OnboardingSteps({
             </div>
           </>
         )}
-        <div className="ob-label">{s.area.office}</div>
+        <div className="ob-label">{isSupplier ? s.supplier.area.office : s.area.office}</div>
         <div className="ob-two">
           <Field label={t.province}>
             <input name="province" value={province} onChange={(e) => setProvince(e.target.value)} list="ob-provinces" autoComplete="address-level1" />
@@ -278,11 +333,11 @@ export function OnboardingSteps({
             <input name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" autoCapitalize="none" />
           </Field>
         </div>
-        <Field label={t.shortDescription} hint={s.boost.descWhy}>
-          <textarea name="shortDescription" rows={2} maxLength={300} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder={landlord ? t.landlordDescriptionPlaceholder : t.shortDescriptionPlaceholder} />
+        <Field label={isSupplier ? s.supplier.desc.label : t.shortDescription} hint={isSupplier ? s.supplier.desc.why : s.boost.descWhy}>
+          <textarea name="shortDescription" rows={2} maxLength={300} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder={isSupplier ? s.supplier.desc.placeholder : landlord ? t.landlordDescriptionPlaceholder : t.shortDescriptionPlaceholder} />
         </Field>
         {isListing && (
-          <Field label={t.contact}>
+          <Field label={isSupplier ? s.supplier.contact : t.contact}>
             <select name="publicContactVisibility" defaultValue={echoed("publicContactVisibility") ?? "request_intro"}>
               <option value="show_contact">{t.contactShow}</option>
               <option value="request_intro">{t.contactIntro}</option>

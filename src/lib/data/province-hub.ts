@@ -21,11 +21,13 @@ export interface ProvinceDef {
   government: string;
   /** Pull City of Toronto TOBids awards into the recent-awards section. */
   torontoAwards?: boolean;
+  /** Hero photo (public path); the page template's default skyline when unset. */
+  heroImage?: string;
 }
 
 export const PROVINCES: Record<string, ProvinceDef> = {
   ontario: { slug: "ontario", name: "Ontario", code: "ON", country: "Canada", government: "Government of Ontario", torontoAwards: true },
-  alberta: { slug: "alberta", name: "Alberta", code: "AB", country: "Canada", government: "Government of Alberta" },
+  alberta: { slug: "alberta", name: "Alberta", code: "AB", country: "Canada", government: "Government of Alberta", heroImage: "/images/photos/office-tower-glass.webp" },
 };
 
 export interface ProvinceHubData {

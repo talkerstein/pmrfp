@@ -5,7 +5,7 @@ import { handleRequest, type Env } from '../../workers/d1-api';
 import { D1BoardClient } from '../../src/lib/d1/board-client';
 import { d1BoardEnabled } from '../../src/lib/d1/board-backend';
 import { publicBoardRow, shardRange } from '../../src/lib/d1/board-contracts';
-import { listPublicBoard, readNativeBoardRevision } from '../../workers/d1-api/board';
+import { listPublicBoard, readArchivedPublicTender, readNativeBoardRevision } from '../../workers/d1-api/board';
 import type { D1Binding, D1Statement } from '../../src/lib/d1/contracts';
 const secret='synthetic-gateway-secret-at-least-32-characters',dataset='a'.repeat(64);
 const id=(n:number,prefix='0')=>`${prefix}0000000-0000-4000-8000-${n.toString(16).padStart(12,'0')}`;
@@ -61,6 +61,21 @@ it('uses the authoritative board revision when posts and category links change',
  db.prepare("UPDATE rfp_posts SET status='closed' WHERE id=?").run(id(1));
  db.exec(schema);
  expect(await listPublicBoard(env.DB, url, true)).toMatchObject({ dataset: 'native:3', items: [] });
+});
+it('finds an archived imported tender by slug, with public fields only, and nothing else',async()=>{
+ const insert=db.prepare("INSERT INTO rfp_posts(id,title,slug,status,source_type,is_demo,contact_email,scope,keep_alive_token) VALUES(?,?,?,?,?,?,'private@example.invalid','PRIVATE_SCOPE',?)");
+ insert.run(id(1),'Closed tender','closed-tor-1','archived','public_source',0,'t1');
+ insert.run(id(2),'Owner took it down','pm-down','archived','property_manager_direct',0,'t2');
+ insert.run(id(3),'Demo','demo-closed','archived','public_source',1,'t3');
+ insert.run(id(4),'Still on the board','open-tor-4','published','public_source',0,'t4');
+ insert.run(id(5),'Draft','draft-5','draft','public_source',0,'t5');
+ db.prepare('INSERT INTO trade_categories(id,name,slug) VALUES(?,?,?)').run(id(1,'a'),'Roofing','roofing');
+ db.prepare('INSERT INTO rfp_categories(id,rfp_id,category_id) VALUES(?,?,?)').run(id(1,'b'),id(1),id(1,'a'));
+ const row=await readArchivedPublicTender(env.DB,'closed-tor-1');
+ expect(row).toMatchObject({id:id(1),slug:'closed-tor-1',title:'Closed tender',isDemo:false,sourceType:'public_source',categoryIds:[id(1,'a')]});
+ expect(JSON.stringify(row)).not.toMatch(/PRIVATE|private@example/);
+ for(const slug of ['pm-down','demo-closed','open-tor-4','draft-5','missing'])expect(await readArchivedPublicTender(env.DB,slug)).toBeNull();
+ for(const slug of ['','UPPER','a b',"x' OR '1'='1",'x'.repeat(201)])expect(await readArchivedPublicTender(env.DB,slug)).toBeNull();
 });
 it('requires the gateway, rejects writes and arbitrary client shard arguments',async()=>{
  expect((await request('shard=0','GET','wrong')).status).toBe(401);expect((await request('shard=0','POST')).status).toBe(405);

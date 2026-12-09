@@ -369,6 +369,7 @@ export async function sendSavedRfpAlerts(
     subject: string;
     items: { kind: "closing" | "status"; title: string; slug: string; status: string; deadline: string | null }[];
     unsubscribeUrl: string | null;
+    smtpOnly?: boolean;
   },
 ): Promise<void> {
   const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -385,8 +386,9 @@ export async function sendSavedRfpAlerts(
       i.kind === "closing"
         ? `Closes ${i.deadline ? fmt(i.deadline) : "soon"}`
         : STATUS[i.status] ?? `Status: ${i.status}`;
+    const href = params.smtpOnly && i.kind === "status" ? "/platform/saved?show=closed" : `/rfps/${i.slug}`;
     return (
-      `<li style="margin:0 0 14px;line-height:22px"><a href="${BASE}/rfps/${i.slug}" style="color:#282B59;font-weight:600;font-size:15px">${esc(i.title)}</a>` +
+      `<li style="margin:0 0 14px;line-height:22px"><a href="${BASE}${href}" style="color:#282B59;font-weight:600;font-size:15px">${esc(i.title)}</a>` +
       `<br><span style="color:#0C7A5A;font-size:12px;text-transform:uppercase;letter-spacing:.04em">${esc(meta)}</span></li>`
     );
   };
@@ -419,7 +421,7 @@ export async function sendSavedRfpAlerts(
           "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
         }
       : undefined,
-    { utm: "saved-alerts" },
+    { utm: "saved-alerts", smtpOnly: params.smtpOnly },
   );
 }
 
@@ -1701,4 +1703,27 @@ export async function sendLifecycleEmail(p: {
     console.error("[email] lifecycle send failed", err);
     return { ok: false, id: null, error: err instanceof Error ? err.message : "send failed" };
   }
+}
+
+/**
+ * Supplier ads: tell a supplier a contractor asked for pricing. Sent only when
+ * PMRFP_ADS_INQUIRY_DELIVERY=email on the live environment (lib/ads/config);
+ * local and staging record the request without sending. The requester ticked
+ * the consent box to share these details; replies go straight to them.
+ */
+export async function sendSupplierInquiryAlert(to: string, p: { supplier: string; requesterName: string; requesterEmail: string; requesterPhone: string | null; company: string | null; projectArea: string; projectReference: string | null; requirements: string; timing: string | null; inboxUrl: string }): Promise<void> {
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
+  const rows = [
+    ["From", `${p.requesterName}${p.company ? `, ${p.company}` : ""}`],
+    ["Email", p.requesterEmail],
+    ["Phone", p.requesterPhone ?? "Not given"],
+    ["Project area", p.projectArea],
+    ["Project", p.projectReference ?? "Not given"],
+    ["Timing", p.timing ?? "Not given"],
+  ].map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#555">${k}</td><td style="padding:4px 0">${esc(v)}</td></tr>`).join("");
+  const html = layout(
+    `Pricing request for ${esc(p.supplier)}`,
+    `<p>A contractor on PMRFP asked ${esc(p.supplier)} for project pricing. Reply to this email to answer them directly.</p><table>${rows}</table><p style="white-space:pre-wrap;border-left:3px solid #ddd;padding-left:12px">${esc(p.requirements)}</p><p><a href="${esc(p.inboxUrl)}">Open your PMRFP inquiry inbox</a> to mark it quoted, won or lost.</p>`,
+  );
+  await send(to, `Pricing request from ${p.requesterName} (PMRFP)`, html, undefined, { replyTo: p.requesterEmail, smtpOnly: true });
 }

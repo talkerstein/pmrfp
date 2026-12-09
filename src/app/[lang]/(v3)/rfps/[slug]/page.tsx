@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { BidHelpCard } from "@/components/public/bid-help-card";
 import { TrustDisclaimer } from "@/components/public/trust-disclaimer";
 import { SaveButton } from "@/components/dashboard/save-button";
+import { loadSavedRfps } from "@/lib/d1/saved-page";
 import { ExpressInterestDialog } from "@/components/forms/express-interest-dialog";
 import { BidChecklist } from "@/components/public/bid-checklist";
 import { GcPackageCta } from "@/components/public/gc-package-cta";
@@ -40,9 +41,12 @@ import type { TrialSource } from "@/lib/entitlement/trial";
 import { loadBenchmarkData } from "@/lib/data/price-benchmarks-load";
 import { torontoToday } from "@/lib/data/monthly-winners-load";
 import { canonicalProvince } from "@/lib/data/price-benchmarks";
+import { frenchProvinceWhere, shownTenderSummary } from "@/lib/tenders/summary-lang";
 import { WhoElseBidPanel } from "@/components/intel/who-else-bid";
 import { whoElseBidForBoardSlug } from "@/lib/bid-results/load";
 import { SponsorSlot } from "@/components/sponsors/sponsor-slot";
+import { AdSlot } from "@/components/ads/ad-slot";
+import { opportunityContext } from "@/lib/ads/context";
 import { getSponsorSnapshot } from "@/lib/sponsors/data";
 import { ListingMatches } from "@/components/public/listing-matches";
 import { BidAlertBox } from "@/components/growth/bid-alert-box";
@@ -120,7 +124,7 @@ export async function generateMetadata({
   const lang: Locale = hasLocale(raw) ? raw : "en";
   const dict = getDictionary(lang);
   const m = dict.rfpDepth.meta;
-  const rfp = await getRfpTeaser(slug);
+  const rfp = await getRfpTeaser(slug, { archived: true });
   if (!rfp) return { title: m.notFound };
   // Full tender name + city in the title (what searchers type, cut at a whole
   // word), buyer and closing date up front in the description (what bidders
@@ -136,6 +140,8 @@ export async function generateMetadata({
     city: rfp.city,
     province: rfp.province ? regionName(rfp.province, lang) : null,
     date: rfp.deadline ? fmt(rfp.deadline, lang) : null,
+    // A province on its own takes its own French preposition ("au Québec"), as on the page.
+    where: frenchProvinceWhere(lang, rfp.city ? null : canonicalProvince(rfp.province)),
   });
   return {
     title,
@@ -188,7 +194,7 @@ export default async function RfpDetailPage({
   const trade = (name: string) => tradeName(name, lang);
   const { slug } = await params;
   const sp = await searchParams;
-  const teaser = await getRfpTeaser(slug);
+  const teaser = await getRfpTeaser(slug, { archived: true });
   if (!teaser) notFound();
 
   const configured = isVpsLiveCustomerAuth() || isSupabaseConfigured();
@@ -240,6 +246,8 @@ export default async function RfpDetailPage({
   const permission = isPublicTender ? (tenderSource.permission ?? null) : null;
   // Quebec SEAO notices are published in French; say so to Google and screen readers.
   const noticeLang = isPublicTender && tenderSource.key === "seao" ? "fr" : undefined;
+  // Our SEAO sentence is English in storage; show it in the page language (lib/tenders/summary-lang).
+  const shownSummary = teaser.summary ? shownTenderSummary(teaser.summary, lang) : null;
   // Past public contracts aren't biddable: show who won and for how much, never a paywall or a "bid" button.
   const isAward = isPublicTender && tenderSource.past;
   const awardUrl = !isAward
@@ -364,6 +372,8 @@ export default async function RfpDetailPage({
     seed: teaser.slug,
     paid: await getSponsorSnapshot(),
     lang,
+    // Public teaser fields only, to match related-supplier house sponsors (registry houseTurf).
+    topics: [teaser.title, teaser.propertyTypeName, teaser.gcProjectName],
   };
   const sponsorName = pickSponsor(sponsorCtx)?.sponsor.name;
   const monthlyEnabled = Boolean(process.env.STRIPE_PRICE_TRADE_PRO_MONTHLY);
@@ -372,6 +382,8 @@ export default async function RfpDetailPage({
   // Free with an account (lib/access/free-actions): save, and a public tender's official notice.
   const viewer = viewerOf(session);
   const canSave = configured && canSaveRfps(viewer);
+  // The member's own saved list, so a tender they saved reads "Saved" on every visit, not "Save".
+  const savedHere = canSave && session ? await loadSavedRfps(session.userId).then((rows) => rows.some((r) => r.slug === teaser.slug)).catch(() => false) : false;
   const freeNoticeHref = locked && configured && canOpenOfficialLink(viewer, teaser.sourceType, Boolean(permission)) ? await getPublicTenderNoticeUrl(teaser.slug) : null;
   const bidHref = showFull && full && isPublicTender ? full.sourceUrl : freeNoticeHref;
 
@@ -407,7 +419,9 @@ export default async function RfpDetailPage({
 
   // 1b. Plain-language summary: the bid check's (free for everyone), else one built from the title, buyer and dates.
   const tradeText = firstTrade ? (lang === "es" ? tradeWords(trade(firstTrade)) : trade(firstTrade).toLowerCase()) : null;
-  const whereText = place ? fill(d.summary.where, { place }) : "";
+  // A province on its own takes its own French preposition ("au Québec"; "à Québec" means Quebec City).
+  const placeProvince = teaser.city ? null : canonicalProvince(teaser.province || teaser.regionName);
+  const whereText = place ? (frenchProvinceWhere(lang, placeProvince) ?? fill(d.summary.where, { place })) : "";
   const closesText = teaser.deadline
     ? fill(countdownText ? d.summary.closes : d.summary.closesNoCountdown, { date: fmt(teaser.deadline, lang), countdown: countdownText ?? "" })
     : "";
@@ -570,7 +584,7 @@ export default async function RfpDetailPage({
     ) : null;
   const saveLink = (cls: string, stroke?: string) =>
     canSave ? (
-      <span className="v3-tw vp-tw-btn"><SaveButton rfpSlug={teaser.slug} /></span>
+      <span className="v3-tw vp-tw-btn"><SaveButton rfpSlug={teaser.slug} rfpId={full?.id} initialSaved={savedHere} /></span>
     ) : (
       <a href={L(session ? upgradeHref : freeSignupHref)} className={cls}><Bookmark stroke={stroke} />{v.save}</a>
     );
@@ -680,7 +694,7 @@ export default async function RfpDetailPage({
                         <span className="v3-tw vp-tw-btn"><ExpressInterestDialog rfpId={full.id} rfpTitle={full.title} currency={respond?.currency} /></span>
                       )
                     ) : null}
-                    {full && <span className="v3-tw vp-tw-btn"><SaveButton rfpId={full.id} /></span>}
+                    {full && <span className="v3-tw vp-tw-btn"><SaveButton rfpId={full.id} rfpSlug={teaser.slug} initialSaved={savedHere} /></span>}
                   </>
                 )}
               </div>
@@ -765,7 +779,7 @@ export default async function RfpDetailPage({
                 <span className="v3-label">{v.description}</span>
               </div>
               <div className={`vp-desc${locked ? " fade" : ""}`}>
-                <p lang={noticeLang}>{teaser.summary}</p>
+                <p lang={shownSummary?.ours ? undefined : noticeLang}>{shownSummary?.text ?? teaser.summary}</p>
               </div>
             </>
           )}
@@ -782,6 +796,15 @@ export default async function RfpDetailPage({
               })}
               {teaser.photoUrls.length > 6 && <p className="more">{plural(teaser.photoUrls.length - 6, t.photos.more)}</p>}
             </div>
+          )}
+
+          {/* Supplier ad after the scope (lib/ads, off unless PMRFP_ADS_ENABLED). Public listing fields only. */}
+          {openListing && (
+            <AdSlot
+              className="v3-tw mt-8"
+              placement="opportunity_detail_supplier"
+              context={opportunityContext(teaser, { country: rfpMarket(teaser), lang, isAward })}
+            />
           )}
 
           {depthTop.length > 0 && <div className="v3-tw mt-8 flex flex-col gap-4" data-depth="top">{depthTop}</div>}
@@ -958,6 +981,9 @@ export default async function RfpDetailPage({
             signedIn={Boolean(session)}
           />
 
+          {/* Second ad spot, mid-page: a different house sponsor from the side column's. Not shown to Trade Pro members. */}
+          {!access && <SponsorSlot ctx={sponsorCtx} spot={1} className="v3-tw mt-8" />}
+
           {isPublicTender && !isAward && !isClosed && (
             <div className="v3-tw vp-tw-gap">
               <BidHelpCard rfpSlug={teaser.slug} rfpTitle={teaser.title} trade={firstTrade} portal={tenderSource.portal} />
@@ -1019,7 +1045,7 @@ export default async function RfpDetailPage({
                 ) : (
                   <span className="v3-tw"><ExpressInterestDialog rfpId={full.id} rfpTitle={full.title} currency={respond?.currency} /></span>
                 )}
-                <span className="v3-tw"><SaveButton rfpId={full.id} /></span>
+                <span className="v3-tw"><SaveButton rfpId={full.id} rfpSlug={teaser.slug} initialSaved={savedHere} /></span>
               </div>
             ) : !isClosed && freeRespond ? (
               <>
@@ -1109,6 +1135,8 @@ export default async function RfpDetailPage({
               />
             </div>
           )}
+          {/* Third ad spot, under "Who can do this job". Not shown to Trade Pro members. */}
+          {!access && <div className="v3-tw"><SponsorSlot ctx={sponsorCtx} spot={2} /></div>}
         </aside>
       </section>
 

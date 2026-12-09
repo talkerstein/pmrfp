@@ -52,13 +52,15 @@ describe("earn the link: the policy", () => {
     expect(linkStatus(day13, NOW)).toMatchObject({ earned: false, missing: ["age"], daysToGo: 1 });
   });
 
-  it("badge installed + 14 days is followed", () => {
-    const s = linkStatus({ ...base, badgeInstalled: true }, NOW);
-    expect(s).toMatchObject({ earned: true, reason: "badge" });
-    expect(websiteRel({ ...base, badgeInstalled: true }, NOW)).toBe(REL_EARNED);
+  it("our badge alone never makes the link followed, however old (no link swaps)", () => {
+    for (const age of [14, 400]) {
+      const org = { ...base, badgeInstalled: true, approvedAt: daysAgo(age) };
+      expect(linkStatus(org, NOW), `${age} days`).toMatchObject({ earned: false, reason: null, missing: ["signal"] });
+      expect(websiteRel(org, NOW), `${age} days`).toBe(REL_UNEARNED);
+    }
   });
 
-  it("paid wins over badge as the stated reason", () => {
+  it("a paying member with the badge: followed because of the plan", () => {
     expect(linkStatus({ ...base, paid: true, badgeInstalled: true }, NOW).reason).toBe("paid");
   });
 
@@ -67,8 +69,8 @@ describe("earn the link: the policy", () => {
     expect(linkEarned({ ...base, paid: false }, NOW)).toBe(false);
   });
 
-  it("a badge or plan on a young profile waits out the 14 days", () => {
-    expect(linkEarned({ ...base, badgeInstalled: true, approvedAt: daysAgo(3) }, NOW)).toBe(false);
+  it("a plan on a young profile waits out the 14 days", () => {
+    expect(linkEarned({ ...base, paid: true, approvedAt: daysAgo(3) }, NOW)).toBe(false);
     expect(linkEarned({ ...base, paid: true, approvedAt: null }, NOW)).toBe(false);
   });
 

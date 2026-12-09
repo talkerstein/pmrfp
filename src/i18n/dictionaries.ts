@@ -24,6 +24,7 @@ import salesClient from "./messages/salesClient";
 import writer from "./messages/writer";
 import benchmarks from "./messages/benchmarks";
 import permitHistory from "./messages/permitHistory";
+import projectIntel from "./messages/projectIntel";
 import auth from "./messages/auth";
 import dash from "./messages/dash";
 import dashClient from "./messages/dashClient";
@@ -83,12 +84,15 @@ import platformAudience from "./messages/platformAudience";
 import platformMoney from "./messages/platformMoney";
 import platformBets from "./messages/platformBets";
 import platformFeed from "./messages/platformFeed";
+import platformLive from "./messages/platformLive";
 import platformAuto from "./messages/platformAuto";
 import platformAds from "./messages/platformAds";
 import platformGate from "./messages/platformGate";
+import supplierAds from "./messages/supplierAds";
 
 const NAMESPACES = {
   common,
+  supplierAds,
   home,
   homeV3,
   v3Pages,
@@ -105,6 +109,7 @@ const NAMESPACES = {
   writer,
   benchmarks,
   permitHistory,
+  projectIntel,
   auth,
   dash,
   dashClient,
@@ -164,6 +169,7 @@ const NAMESPACES = {
   platformMoney,
   platformBets,
   platformFeed,
+  platformLive,
   platformAuto,
   platformAds,
   platformGate,

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { LogoOrInitials } from "@/components/public/logo-or-initials";
 import Link from "@/i18n/link";
 import { Briefcase, MapPin } from "lucide-react";
 import type { Job } from "@/lib/jobs/data";
@@ -24,11 +24,7 @@ export function JobCard({ job }: { job: Job }) {
       className="group flex gap-4 rounded-xl border border-border bg-card p-5 transition-colors hover:border-teal-400"
     >
       <span className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-white text-sm font-bold text-indigo">
-        {job.company.logoUrl ? (
-          <Image src={job.company.logoUrl} alt="" fill sizes="48px" className="object-contain p-1" unoptimized={job.company.logoUrl.endsWith(".svg")} />
-        ) : (
-          initials
-        )}
+        <LogoOrInitials src={job.company.logoUrl} sizes="48px" className="object-contain p-1" fallback={initials} />
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-2">

@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { classifyFloridaVbs, fetchFloridaVbsOpenBids, floridaVbsToRfpInsert } from "@/lib/tenders/florida-vbs";
 import { classifyDelaware, delawareToRfpInsert, fetchDelawareOpenBids } from "@/lib/tenders/delaware";
 import { classifyLaCounty, fetchLaCountyOpenBids, laCountyToRfpInsert } from "@/lib/tenders/la-county";
+import {
+  classifyWaBid, dropDuplicates, fetchOmwbeList, fetchWebsCalendar, omwbeToRfpInsert, websToRfpInsert, type WaBid,
+} from "@/lib/tenders/wa-boards";
 import { syncPublicSources, tenderSyncDatabase, type Candidate, type Source } from "@/lib/tenders/sync";
 
 /** Each source gets its own time budget; a slow one fails alone (sync skips it). */
@@ -63,6 +66,45 @@ const SOURCES: Source[] = [
   },
 ];
 
+/**
+ * Washington State's two bid boards (Rishon, Dec 7 2026: "yes to Washington boards"). OMWBE
+ * repeats many WEBS listings, so both read the same WEBS page, fetched once per run: built
+ * per request so one day's page never leaks into the next run.
+ */
+function washingtonSources(): Source[] {
+  let webs: Promise<WaBid[]> | null = null;
+  const websRows = (signal: AbortSignal) => (webs ??= fetchWebsCalendar(signal));
+  const candidates = (rows: WaBid[], today: string, toInsert: typeof websToRfpInsert) =>
+    rows.flatMap((b): Candidate[] => {
+      const categories = classifyWaBid(b, today);
+      const insert = categories.length ? toInsert(b, today) : null;
+      return insert ? [{ insert, categories, regionSlug: "us-washington" }] : [];
+    });
+  return [
+    {
+      // WEBS, the State of Washington's own public bid calendar (Department of Enterprise Services).
+      // About 25 open and a handful of building bids at a time: one match is enough to archive.
+      key: "wa-webs",
+      minMatchesToArchive: 1,
+      fallbackRegion: "united-states",
+      collect: async (today) =>
+        withBudget("wa-webs", async (signal) => candidates(await websRows(signal), today, websToRfpInsert)),
+    },
+    {
+      // OMWBE statewide bid board (agencies and prime contractors). One page a day; robots asks 10 s
+      // between requests and this is the only one. A WEBS failure only costs the duplicate check.
+      key: "wa-omwbe",
+      minMatchesToArchive: 3,
+      fallbackRegion: "united-states",
+      collect: async (today) =>
+        withBudget("wa-omwbe", async (signal) => {
+          const [omwbe, webs] = await Promise.all([fetchOmwbeList(signal), websRows(signal).catch(() => [])]);
+          return candidates(dropDuplicates(omwbe, webs), today, omwbeToRfpInsert);
+        }),
+    },
+  ];
+}
+
 export const maxDuration = 60;
 
 /**
@@ -79,7 +121,7 @@ export async function GET(request: Request) {
   const db = tenderSyncDatabase();
   if (!db) return NextResponse.json({ skipped: "no service client" });
 
-  const { status, body } = await syncPublicSources(db, SOURCES, {
+  const { status, body } = await syncPublicSources(db, [...SOURCES, ...washingtonSources()], {
     today: new Date().toISOString().slice(0, 10),
     job: "us-state-tenders",
     dry: new URL(request.url).searchParams.get("dry") === "1",

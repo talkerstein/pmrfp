@@ -20,7 +20,9 @@ export const SITE = {
 export const PRICING = {
   proAnnual: 249,
   proMonthly: 29,
-  featuredAnnual: 599,
+  // Featured: $129 a month or $1,290 a year (Rishon, Dec 8 2026).
+  featuredMonthly: 129,
+  featuredAnnual: 1290,
   /**
    * SEO Listing is RETIRED (owner decision 2026-10-18): not sold, not on any
    * page. These are the prices grandfathered subscribers still pay; Stripe
@@ -160,6 +162,7 @@ export const ADMIN_NAV = [
   { href: "/admin/case-studies", label: "Case Studies" },
   { href: "/admin/reviews", label: "Reviews" },
   { href: "/admin/sponsors", label: "Sponsors" },
+  { href: "/admin/ads", label: "Supplier Ads" },
   { href: "/admin/winner-claims", label: "Winner Claims" },
   { href: "/admin/badge-installs", label: "Badge Installs" },
   { href: "/admin/analytics", label: "Site Analytics" },
@@ -196,6 +199,7 @@ export const FOOTER_COLS = [
       { label: "Ontario RFPs", href: "/ontario" },
       { label: "Alberta RFPs", href: "/alberta" },
       { label: "Toronto Contract Awards", href: "/toronto-contracts" },
+      { label: "Building Permits by City", href: "/building-permits" },
       { label: "Supplier Directory", href: "/suppliers" },
     ],
   },

@@ -22,6 +22,10 @@ import { hasLocale, localizePath } from "@/i18n/config";
 import { alternatesFor } from "@/i18n/metadata";
 import { fmt, formatDate, formatNumber } from "@/i18n/format";
 import { regionName, tradeName } from "@/i18n/terms";
+import { getSession } from "@/lib/access/access";
+import { adsSelfServeEnabled, planPrice } from "@/lib/ads/config";
+import { regionCode } from "@/lib/ads/geo";
+import { AD_TRADES } from "@/lib/ads/taxonomy";
 import { SponsorEnquiryForm, type TierOption } from "./enquiry-form";
 
 type SP = Record<string, string | undefined>;
@@ -64,6 +68,12 @@ export default async function AdvertisePage({ params, searchParams }: { params: 
   const money = (x: number) => (lang === "fr" ? `${n(x)} $` : `$${n(x)}`);
   const countryName = t.country[country];
   const day = (d: string) => formatDate(d, lang, { year: "numeric", month: "short", day: "numeric" });
+  // Self-serve supplier ads (lib/ads): their own switch, Canada only (they bill in CAD).
+  // Signed out: sign up as a supplier, then land on the ad screens.
+  const selfServe = country === "CA" && adsSelfServeEnabled();
+  const signedIn = selfServe && Boolean(await getSession().catch(() => null));
+  const selfHref = (path: string) => L(signedIn ? path : `/sign-up?role=supplier&next=${encodeURIComponent(path)}`);
+  const selfPrice = n(Math.round(planPrice("monthly").amountMinor / 100));
 
   const nums = [
     audience.open > 0 && { v: n(audience.open), k: t.audience.open },
@@ -101,7 +111,12 @@ export default async function AdvertisePage({ params, searchParams }: { params: 
             : fmt(t.check.taken, vars)
           : fmt(t.check.open, vars);
     const stats = where === "*" ? null : audience.slots.find((s) => s.trade === checkTrade.slug && s.province === where) ?? null;
-    return { head, stats, vars, where };
+    // Book it yourself: an open province slot in a trade the supplier ads sell.
+    const code = where === "*" ? null : regionCode("CA", where);
+    const book = selfServe && !state.taken && code && AD_TRADES.includes(checkTrade.slug)
+      ? selfHref(`/advertiser/campaigns/new?trade=${checkTrade.slug}&region=${code}`)
+      : null;
+    return { head, stats, vars, where, book };
   })() : null;
 
   const regionOptions = regionsFor(country)
@@ -216,6 +231,7 @@ export default async function AdvertisePage({ params, searchParams }: { params: 
                 <p>{fmt(t.check.quiet, check.vars)}</p>
               )
             )}
+            {check.book && <p><a className="ad-self-go" href={check.book}>{fmt(t.self.book, check.vars)} →</a></p>}
           </div>
         )}
 
@@ -240,6 +256,13 @@ export default async function AdvertisePage({ params, searchParams }: { params: 
         <p className="small muted">{t.placements.never}</p>
 
         <SH2 no={5} id="pricing">{t.pricing.title}</SH2>
+        {selfServe && (
+          <div className="s-callout ad-self">
+            <p><b>{t.self.title}</b></p>
+            <p>{fmt(t.self.body, { price: selfPrice })}</p>
+            <a className="ad-self-go" href={selfHref("/advertiser")}>{t.self.start} →</a>
+          </div>
+        )}
         {LAUNCH_PRICING && <span className="ad-launch">{t.pricing.launch}</span>}
         <div className="ad-tiers">
           {SPONSOR_TIERS.map((tier) => (
@@ -249,6 +272,7 @@ export default async function AdvertisePage({ params, searchParams }: { params: 
                 {money(sponsorPrice(tier, country).amount)} <small>{currency} {t.pricing.perMonth}</small>
               </div>
               <div className="bd">{fmt(t.pricing.tiers[tier].body, { country: countryName })}</div>
+              {selfServe && tier === "province" && <a className="go" href={selfHref("/advertiser")}>{t.self.start} →</a>}
               <a className="go" href={L(`/advertise?tier=${tier}${sp.country ? `&country=${sp.country}` : ""}#enquire`)}>{t.pricing.ask} →</a>
             </div>
           ))}

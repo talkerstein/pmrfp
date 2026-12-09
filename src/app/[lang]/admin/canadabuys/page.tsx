@@ -3,7 +3,7 @@ import { requireRole } from "@/lib/access/access";
 import { PageHeader } from "@/components/dashboard/stat-card";
 import { CanadabuysUpload } from "@/components/admin/canadabuys-upload";
 import { filesFor } from "@/lib/tenders/canadabuys-upload";
-import { canadabuysFetchAllowed } from "@/lib/tenders/canadabuys-access";
+import { canadabuysFetchMode } from "@/lib/tenders/canadabuys-access";
 import { setLangFrom } from "@/i18n/server";
 
 export const metadata: Metadata = { title: "CanadaBuys Upload · Admin · PMRFP" };
@@ -20,7 +20,8 @@ export default async function AdminCanadabuysPage({ params }: { params: Promise<
   await setLangFrom(params);
   await requireRole(["admin", "super_admin"]);
   const today = new Date().toISOString().slice(0, 10);
-  const direct = canadabuysFetchAllowed();
+  const mode = canadabuysFetchMode();
+  const direct = mode !== "off";
 
   return (
     <>
@@ -29,8 +30,10 @@ export default async function AdminCanadabuysPage({ params }: { params: Promise<
         description="Federal tenders, past contracts and closed tenders from CanadaBuys open data (Open Government Licence – Canada). canadabuys.canada.ca's robots.txt blocks every bot except Google and Bing, so PMRFP's jobs don't download these files. Download them in your browser and upload them here; the same rules and sync as the old daily job run on the upload."
       />
       <p className={`mb-6 rounded-md px-3 py-2 text-sm ${direct ? "bg-amber-50 text-amber-900" : "bg-secondary/60"}`}>
-        Automated download: <strong>{direct ? "ON (CANADABUYS_DIRECT_FETCH=1)" : "OFF"}</strong>.{" "}
-        {direct
+        Automated download: <strong>{mode === "all" ? "ON for every file (CANADABUYS_DIRECT_FETCH=1)" : mode === "open" ? "ON for open tenders only (CANADABUYS_DIRECT_FETCH=open)" : "OFF"}</strong>.{" "}
+        {mode === "open"
+          ? "Open tenders download daily on their own. Keep uploading past contracts and closed tenders weekly. Turn it off the same day CanadaBuys (PSPC) objects."
+          : direct
           ? "Only keep this on with written permission from CanadaBuys (PSPC)."
           : "Upload open tenders daily (new federal tenders only alert members on the day they are imported), past contracts weekly, closed tenders weekly."}
       </p>

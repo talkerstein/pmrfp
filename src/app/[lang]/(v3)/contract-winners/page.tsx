@@ -4,6 +4,7 @@ import { DigestSignupBlock } from "@/components/growth/digest-signup-block";
 import { V3Price, V3PriceParts } from "@/components/home-v3/chrome";
 import { JsonLd, breadcrumbSchema } from "@/lib/seo/jsonld";
 import { awardTotals, listWinners } from "@/lib/data/winners";
+import { winnersCopy } from "@/lib/winners-copy";
 import { compactDollars } from "@/lib/data/fomo";
 import { getCategories } from "@/lib/data/taxonomy";
 import { getVisitorListCounts } from "@/lib/data/list-counts";
@@ -46,6 +47,8 @@ export default async function ContractWinnersPage({
   const { country } = await getVisitorCountry({ param: sp.country });
   const [winners, categories, counts] = await Promise.all([listWinners(country), getCategories(), getVisitorListCounts(country)]);
   const { contracts, value } = awardTotals(winners);
+  // The headline follows the same switch as the list (never "in Canada" over a U.S. page).
+  const copy = winnersCopy(t, country, winners.length);
 
   const sort: Sort = sp.sort === "contracts" || sp.sort === "recent" ? sp.sort : "value";
   const trade = sp.trade ? categories.find((c) => c.slug === sp.trade) ?? null : null;
@@ -85,10 +88,14 @@ export default async function ContractWinnersPage({
         type="winners"
         t={all}
         eyebrow={t.eyebrow}
-        h1={t.h1}
+        h1={copy.h1}
         h1Size={56}
-        sub={t.sub}
-        links={[{ href: "/gc-hub", label: `${getT("gcHub").links.hub} →` }, { href: "/reports/contract-winners", label: t.monthly }, { href: "/reports/public-building-contracts", label: t.reports }, { href: "/toronto-contracts", label: t.toronto }]}
+        sub={copy.sub}
+        links={
+          copy.canadianLinks
+            ? [{ href: "/gc-hub", label: `${getT("gcHub").links.hub} →` }, { href: "/reports/contract-winners", label: t.monthly }, { href: "/reports/public-building-contracts", label: t.reports }, { href: "/toronto-contracts", label: t.toronto }]
+            : [{ href: "/gc-hub", label: `${getT("gcHub").links.hub} →` }, { href: "/contract-winners?country=ca", label: t.seeCanada }]
+        }
         stats={
           winners.length
             ? [
@@ -149,7 +156,7 @@ export default async function ContractWinnersPage({
         noMatch={!filtered.length && filteredView ? { clearHref: "/contract-winners" } : null}
         empty={null}
         close={{
-          eyebrow: t.closeEyebrow,
+          eyebrow: copy.closeEyebrow,
           head: t.closeHead,
           text: counts.open != null && counts.closing7 != null ? fmt(t.closeText, { open: n(counts.open), closing: n(counts.closing7) }) : "",
           cta1: { href: proHref, label: t.closeCta1 },

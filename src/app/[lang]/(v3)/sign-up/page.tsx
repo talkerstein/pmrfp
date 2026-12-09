@@ -8,7 +8,7 @@ import { signupRoleFromLink, type SignupLinkRole } from "@/lib/auth/signup-link"
 import { nativeGoogleConfigured } from "@/lib/auth/vps-google";
 import { isGoogleAuthEnabled } from "@/lib/auth/google";
 import { parsePlanIntent } from "@/lib/billing/plan-intent";
-import { checkoutPath, upgradeInterval } from "@/lib/billing/checkout-flow";
+import { checkoutPath, parseCheckoutAsk, signedInSignUpRedirect, upgradeInterval } from "@/lib/billing/checkout-flow";
 import { trialNextFromSignUp } from "@/lib/entitlement/gate";
 import { SIGNUP_INTENT_COOKIE, parseIntent, withRememberedIntent } from "@/lib/auth/signup-intent";
 import { parseAwardRef } from "@/lib/gc/packages";
@@ -81,6 +81,14 @@ export default async function SignUpPage({
   const ta = getT("auth").signUp;
   const query = await searchParams;
   redirectSourceAccountFlow("/sign-up", lang, query);
+  // Signed in already, with a plan in the link (/pricing's "Start Trade Pro"):
+  // to /checkout for that plan, not a second sign-up form. Only the link's own
+  // plan counts, never one remembered from an earlier visit.
+  const linkAsk = parseCheckoutAsk(query.plan, query.interval);
+  if (linkAsk) {
+    const to = signedInSignUpRedirect(linkAsk, Boolean(await getSession().catch(() => null)));
+    if (to) redirect(localizePath(to, lang));
+  }
   const nativeSignup = isVpsNativeAccountSignup();
   const { claim: rawClaim, sent, error } = query;
   // The URL wins; a page opened with no plan or return path takes the intent

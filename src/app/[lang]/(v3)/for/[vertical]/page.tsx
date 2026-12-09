@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { DirectoryCard } from "@/components/public/directory-card";
 import { AudienceLanding, type AudienceKey } from "@/components/v3/audience";
 import { JsonLd, breadcrumbSchema, faqSchema } from "@/lib/seo/jsonld";
-import { VERTICALS } from "@/lib/seo/verticals";
 import { getVerticalFor } from "@/lib/seo/verticals.fr";
 import { listVendors } from "@/lib/data/directory";
 import { PHOTOS, type Photo } from "@/lib/photos";
@@ -13,11 +12,10 @@ import { hasLocale, localizePath } from "@/i18n/config";
 import { alternatesFor } from "@/i18n/metadata";
 import { fmt } from "@/i18n/format";
 
-export const revalidate = 86400;
-
-export async function generateStaticParams() {
-  return VERTICALS.map((v) => ({ vertical: v.slug }));
-}
+// Buyer pages show real member companies from the live directory. A page built
+// at deploy keeps its empty build-time copy on the VPS, so the showcase never
+// showed (see test/unit/vps-live-data-pages.test.ts). Unknown slugs 404 below.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string; vertical: string }> }): Promise<Metadata> {
   const { lang, vertical } = await params;

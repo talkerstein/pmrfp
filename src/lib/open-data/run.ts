@@ -2,7 +2,11 @@
  * OPEN DATA: the jobs behind /api/cron/open-data/<group> and the local CLI.
  *
  *   weekly   city permit leads (ArcGIS pilot: Surrey, Maple Ridge, Airdrie,
- *            Grande Prairie, Kitchener): ~12 requests per city at most
+ *            Grande Prairie, Kitchener): ~12 requests per city at most;
+ *            Red Deer (data.reddeer.ca, its own JSON API): ~6 requests;
+ *            Socrata cities (Calgary): 1,000 rows a request, ~27 for Calgary;
+ *            Regina (openregina.ca): 3 yearly .xlsx files, 10 s apart;
+ *            Toronto (CKAN, builder named): ~2 requests of 32,000 rows
  *   monthly  Calgary contractor activity (3 requests), Toronto capital
  *            project pipeline (1 request)
  *
@@ -14,6 +18,10 @@
  */
 import { ARCGIS_CITIES, arcgisCity, collectArcgisCity } from "./arcgis-permits";
 import { collectCalgary } from "./calgary";
+import { collectRedDeer, REDDEER_CITY, REDDEER_SOURCE } from "./reddeer";
+import { collectRegina, REGINA_CITY, REGINA_SOURCE } from "./regina";
+import { collectTorontoPermitLeads, TORONTO_LEADS_CITY, TORONTO_LEADS_SOURCE } from "./toronto-permits";
+import { SOCRATA_CITIES, collectSocrataCity, socrataCity } from "./socrata-permits";
 import { recordRun, writeContractorActivity, writePermitLeads, writePlannedProcurements, type ImportDb } from "./store";
 import { assertRunWithinEstimate } from "./size-budget";
 import { collectTorontoPipeline, TORONTO_PIPELINE_SOURCE } from "./toronto";
@@ -60,6 +68,89 @@ export const OPEN_DATA_JOBS: Job[] = [
       },
     }),
   ),
+  ...SOCRATA_CITIES.filter((c) => c.enabled).map(
+    (c): Job => ({
+      key: c.source,
+      group: "weekly",
+      run: async ({ today, db, limit }) => {
+        const r = await collectSocrataCity(c, today, { limit });
+        assertRunWithinEstimate(c.source, "permit_leads", r.leads.length, estimatedRows(c.source));
+        const written = db ? await writePermitLeads(db, c.source, r.leads, today) : null;
+        await recordRun(db, { source: c.source, status: db ? "ok" : "dry", read: r.read, kept: r.leads.length, written: written?.written ?? 0 });
+        return {
+          city: c.city,
+          serverCountWithContractor: r.serverCount,
+          read: r.read,
+          kept: r.leads.length,
+          skipped: r.skipped,
+          requests: r.requests,
+          written,
+          sample: r.leads.slice(0, 3).map((l) => ({ issued: l.issued_on, value: l.value_cad, contractor: l.contractor, work: l.work_type })),
+        };
+      },
+    }),
+  ),
+  {
+    key: REDDEER_SOURCE,
+    group: "weekly",
+    run: async ({ today, db, limit }) => {
+      const r = await collectRedDeer(today, { limit });
+      assertRunWithinEstimate(REDDEER_SOURCE, "permit_leads", r.leads.length, estimatedRows(REDDEER_SOURCE));
+      const written = db ? await writePermitLeads(db, REDDEER_SOURCE, r.leads, today) : null;
+      await recordRun(db, { source: REDDEER_SOURCE, status: db ? "ok" : "dry", read: r.read, kept: r.leads.length, written: written?.written ?? 0 });
+      return {
+        city: REDDEER_CITY,
+        permitsOnTheCityList: r.total,
+        read: r.read,
+        kept: r.leads.length,
+        skipped: r.skipped,
+        requests: r.requests,
+        written,
+        sample: r.leads.slice(0, 3).map((l) => ({ issued: l.issued_on, value: l.value_cad, contractor: l.contractor, work: l.work_type })),
+      };
+    },
+  },
+  {
+    key: REGINA_SOURCE,
+    group: "weekly",
+    run: async ({ today, db }) => {
+      const r = await collectRegina(today);
+      assertRunWithinEstimate(REGINA_SOURCE, "permit_leads", r.leads.length, estimatedRows(REGINA_SOURCE));
+      const written = db ? await writePermitLeads(db, REGINA_SOURCE, r.leads, today) : null;
+      await recordRun(db, { source: REGINA_SOURCE, status: db ? "ok" : "dry", read: r.read, kept: r.leads.length, written: written?.written ?? 0 });
+      return {
+        city: REGINA_CITY,
+        files: r.files,
+        read: r.read,
+        kept: r.leads.length,
+        noContractor: r.noContractor,
+        skipped: r.skipped,
+        requests: r.requests,
+        written,
+        sample: r.leads.slice(0, 3).map((l) => ({ issued: l.issued_on, value: l.value_cad, contractor: l.contractor, work: l.work_type })),
+      };
+    },
+  },
+  {
+    key: TORONTO_LEADS_SOURCE,
+    group: "weekly",
+    run: async ({ today, db }) => {
+      const r = await collectTorontoPermitLeads(today);
+      assertRunWithinEstimate(TORONTO_LEADS_SOURCE, "permit_leads", r.leads.length, estimatedRows(TORONTO_LEADS_SOURCE));
+      const written = db ? await writePermitLeads(db, TORONTO_LEADS_SOURCE, r.leads, today) : null;
+      await recordRun(db, { source: TORONTO_LEADS_SOURCE, status: db ? "ok" : "dry", read: r.read, kept: r.leads.length, written: written?.written ?? 0 });
+      return {
+        city: TORONTO_LEADS_CITY,
+        read: r.read,
+        kept: r.leads.length,
+        noBuilder: r.noBuilder,
+        skipped: r.skipped,
+        requests: r.requests,
+        written,
+        sample: r.leads.slice(0, 3).map((l) => ({ issued: l.issued_on, value: l.value_cad, contractor: l.contractor, work: l.work_type })),
+      };
+    },
+  },
   {
     key: CALGARY_SOURCE,
     group: "monthly",
@@ -86,7 +177,7 @@ export const OPEN_DATA_JOBS: Job[] = [
 
 export const jobsFor = (group: "weekly" | "monthly", only?: string | null): Job[] => {
   if (only) {
-    const c = arcgisCity(only);
+    const c = arcgisCity(only) ?? socrataCity(only);
     return OPEN_DATA_JOBS.filter((j) => j.key === only || (c && j.key === c.source));
   }
   return OPEN_DATA_JOBS.filter((j) => j.group === group);

@@ -6,12 +6,14 @@ import { checkoutPath, upgradeInterval } from "@/lib/billing/checkout-flow";
 import { CheckEmailActions } from "@/components/auth/check-email-actions";
 import { authTurnstileSiteKey, isVpsNativeAccountSignup } from "@/lib/d1/staging-config";
 import { mailProviderFor } from "@/lib/auth/mail-provider";
+import { checkEmailAddressFor } from "@/lib/auth/check-email";
 import { safeNextPath } from "@/lib/auth/next";
 import { getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
 import { hasLocale, localizePath } from "@/i18n/config";
 import { alternatesFor } from "@/i18n/metadata";
 import { fmt, formatNumber } from "@/i18n/format";
+import { SIGNUP_LINK_MINUTES } from "@/lib/auth/signup-link-expiry";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -36,7 +38,10 @@ export default async function CheckEmailPage({
 }) {
   const lang = await setLangFrom(params);
   const t = getT("v3Pages").signup;
-  const { email, role: rawRole, plan, next: rawNext } = await searchParams;
+  const { email: oldLinkEmail, role: rawRole, plan, next: rawNext } = await searchParams;
+  // The sign-up action's short-lived cookie; a link made before it carried ?email=,
+  // still read here but never put back in a link (lib/auth/check-email).
+  const email = await checkEmailAddressFor(oldLinkEmail);
   const next = safeNextPath(rawNext);
   const role: Role | null = rawRole && (ROLES as readonly string[]).includes(rawRole) ? (rawRole as Role) : null;
   const seller = role === "trade" || role === "supplier" || role === "talent" || role === null;
@@ -49,6 +54,10 @@ export default async function CheckEmailPage({
   // Wrong address? Back to the form with the same role and plan.
   const startOver = `/sign-up${role || next ? "?" : ""}${new URLSearchParams({ ...(role ? { role: role === "general_contractor" ? "property_manager" : role } : {}), ...(role === "general_contractor" ? { kind: "gc" } : {}), ...(next ? { next } : {}) }).toString()}`;
   const provider = mailProviderFor(email);
+  // The live site's link works on any device for SIGNUP_LINK_MINUTES; the old Supabase link
+  // needed the same browser. Say which, so nobody waits past the limit or switches devices for nothing.
+  const native = isVpsNativeAccountSignup();
+  const linkNote = native ? fmt(t.linkLife, { minutes: SIGNUP_LINK_MINUTES }) : t.sameBrowser;
 
   const steps = seller && role !== "talent" ? t.nextSeller : t.nextPoster;
   const bigs = seller && role !== "talent"
@@ -97,7 +106,7 @@ export default async function CheckEmailPage({
           </div>
           <p className="v3-su-sub" style={{ marginTop: 16 }}>{email ? fmt(t.doneSubSent, { email }) : t.doneSub}</p>
           <p className="v3-su-fine">{t.spam}</p>
-          {email && (
+          {email ? (
             <CheckEmailActions
               email={email}
               role={role}
@@ -105,10 +114,10 @@ export default async function CheckEmailPage({
               lang={lang}
               provider={provider ? { name: provider.name, href: provider.href } : null}
               startOverHref={L(startOver)}
-              turnstileSiteKey={isVpsNativeAccountSignup() ? authTurnstileSiteKey() : undefined}
-              t={{ openMail: t.openMail, resend: t.resend, resendIn: t.resendIn, resending: t.resending, resent: t.resent, resendLimit: t.resendLimit, wrongEmail: t.wrongEmail, startOver: t.startOver, sameBrowser: t.sameBrowser }}
+              turnstileSiteKey={native ? authTurnstileSiteKey() : undefined}
+              t={{ openMail: t.openMail, resend: t.resend, resendIn: t.resendIn, resending: t.resending, resent: t.resent, resendLimit: t.resendLimit, wrongEmail: t.wrongEmail, startOver: t.startOver, linkNote }}
             />
-          )}
+          ) : native && <p className="v3-su-fine">{linkNote}</p>}
 
           {pro && (
             <div className="v3-su-checkout">

@@ -30,7 +30,8 @@ import { checkStagingRateLimit, stagingClientIp } from "@/lib/d1/staging-rate-li
 type BucketName =
   | "default" | "contact" | "referral" | "rfp-email" | "form-recipient" | "rfp-interest" | "checkout" | "save-rfp" | "auth" | "ai"
   | "photo-upload" | "project-draft" | "project-publish" | "review" | "public-read"
-  | "forum-post" | "forum-vote" | "forum-search" | "correction" | "buyer-source" | "beacon" | "out-click" | "cert-upload";
+  | "forum-post" | "forum-vote" | "forum-search" | "correction" | "buyer-source" | "beacon" | "out-click" | "cert-upload"
+  | "project-ask";
 
 const BUCKETS: Record<BucketName, { tokens: number; window: `${number} s` | `${number} m` }> = {
   default: { tokens: 30, window: "60 s" },
@@ -46,6 +47,8 @@ const BUCKETS: Record<BucketName, { tokens: number; window: `${number} s` | `${n
   auth: { tokens: 10, window: "60 s" },
   // RFP Writer: each call can spend model tokens — keep it human-paced.
   ai: { tokens: 5, window: "10 m" },
+  // "Ask about this project": a deep answer makes up to 32 City open-data calls.
+  "project-ask": { tokens: 20, window: "10 m" },
   // Projects: a phone on site uploads a burst of photos, then drafts once
   // or twice. Review links: a client submits once; retries on a typo.
   "photo-upload": { tokens: 60, window: "10 m" },

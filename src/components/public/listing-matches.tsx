@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { loadsDirect } from "@/lib/images/direct";
 import Link from "@/i18n/link";
 import { ArrowRight, BadgeCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -93,7 +94,7 @@ function Group({
             <Link href={`/directory/${c.slug}`} className="group flex items-center gap-3 py-2.5">
               {c.logoUrl ? (
                 <span className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-white">
-                  <Image src={c.logoUrl} alt="" fill sizes="36px" className="object-contain p-0.5" unoptimized={c.logoUrl.endsWith(".svg")} />
+                  <Image src={c.logoUrl} alt="" fill sizes="36px" className="object-contain p-0.5" unoptimized={loadsDirect(c.logoUrl)} />
                 </span>
               ) : (
                 <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-white", monoColor(c.name))}>

@@ -87,7 +87,8 @@ describe("Toronto supplier lookup: a failed download is an error, never a (cache
           success: true,
           results: [{ source: "ca-toronto-noncompetitive", source_key: "fixture", board_ref: null,
             winner_business_name: "Fixture Supplier Inc.", value: "400000.00", award_date: "2025-01-10",
-            title: "Fixture contract", buyer: "City of Toronto" }],
+            // Building work: only building suppliers are in the sitemap.
+            title: "Roof replacement at a City facility", buyer: "City of Toronto" }],
           meta: {},
         }],
       }));
@@ -109,13 +110,14 @@ describe("Toronto supplier lookup: a failed download is an error, never a (cache
       .mockResolvedValueOnce(Response.json({
         "@odata.count": 1,
         value: [{ id: "bid-1", Status: "Awarded", Solicitation_Document_Number: "DOC1",
+          High_Level_Category: "Construction Services", Posting_Title: "Roof replacement at a City facility",
           Awarded_Suppliers: [{ Successful_Bidder: "Fixture Competitive Inc.", Award_Amount: "900000" }] }],
       }))
       .mockResolvedValueOnce(Response.json({
         success: true,
         result: [{ success: true, meta: {}, results: [{ source: "ca-toronto-noncompetitive", source_key: "fixture",
           board_ref: null, winner_business_name: "Fixture Archive Inc.", value: "400000",
-          award_date: "2025-01-10", title: "Fixture contract", buyer: "City of Toronto" }] }],
+          award_date: "2025-01-10", title: "Roof replacement at a City facility", buyer: "City of Toronto" }] }],
       }));
     vi.stubGlobal("fetch", fetchMock);
     const { getTorontoIndex } = await import("@/lib/data/toronto-awards");

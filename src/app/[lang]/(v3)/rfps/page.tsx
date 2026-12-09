@@ -3,6 +3,10 @@ import Image from "next/image";
 import { ReferBanner } from "@/components/public/refer-banner";
 import { EmailCapture } from "@/components/public/email-capture";
 import { DigestBand } from "@/components/v3-pages/digest";
+import { AdSlot } from "@/components/ads/ad-slot";
+import { SponsorSlot } from "@/components/sponsors/sponsor-slot";
+import { rotationSeed } from "@/lib/sponsors/model";
+import { listContext } from "@/lib/ads/context";
 import { PriceLine } from "@/components/v3-pages/price";
 import { SubmitSelect } from "@/components/v3-pages/submit-select";
 import { listRfps, withPublicRfpPhotos } from "@/lib/data/rfps";
@@ -62,7 +66,7 @@ export async function generateMetadata({ params, searchParams }: { params: Promi
   const open = (await getOpenRfpCounts(null, undefined, countCountry).catch(() => ({ totalOpen: 0 }))).totalOpen;
   return {
     // Live count + "free" in the title: searchers compare boards on volume and price.
-    title: open > 0 ? plural(open, t.titleCount, { n: lang === "en" ? String(open) : formatNumber(open, lang) }) : t.title,
+    title: filters.view === "awarded" ? t.titleAwarded : open > 0 ? plural(open, t.titleCount, { n: lang === "en" ? String(open) : formatNumber(open, lang) }) : t.title,
     description: fmt(t.description, { lead: open > 0 ? plural(open, t.lead) : t.leadNone }),
     // Filtered views (trade, place, buyer type, value, closing window, tabs, page 2+) are the same
     // listings re-cut: out of the index, links still followed, canonical to the board itself.
@@ -337,8 +341,8 @@ export default async function RfpsPage({
               <div className="sub">{v.openIn[country]}</div>
               <div className="split">
                 {plural(openPublicIn(country), v.openSplit.public, { n: num(openPublicIn(country)) })}
-                {" · "}
-                {plural(openPmIn(country), v.openSplit.pm, { n: num(openPmIn(country)) })}
+                {/* A "0 property-manager RFPs" half reads as an empty board: shown only once there is one. */}
+                {openPmIn(country) > 0 && <>{" · "}{plural(openPmIn(country), v.openSplit.pm, { n: num(openPmIn(country)) })}</>}
               </div>
               <div className="two">
                 <div><span className="n">{num(stats.closingThisWeek)}</span><div className="l">{v.closing7}</div></div>
@@ -558,6 +562,23 @@ export default async function RfpsPage({
               <>
                 <div className="vp-rows">
                   {pageItems.slice(0, 5).map(row)}
+                  {/* Supplier ad after 5 organic results, only on a one-trade view (lib/ads, off unless PMRFP_ADS_ENABLED). */}
+                  {!showAwarded && pageItems.length > 5 && category && (
+                    <AdSlot
+                      className="v3-tw my-3"
+                      placement="opportunity_list_inline"
+                      context={listContext(
+                        {
+                          trade: category.slug,
+                          country: country === "us" || (country === "all" && market === "US") ? "US" : "CA",
+                          province: region ? (region.province ?? region.name) : null,
+                          organicCount: pageItems.length,
+                          subject: `list:${category.slug}:${region?.slug ?? "all"}:${pageNum}`,
+                        },
+                        { lang },
+                      )}
+                    />
+                  )}
                   <DigestBand
                     t={v.digest}
                     lang={lang}
@@ -596,6 +617,19 @@ export default async function RfpsPage({
                   </div>
                 </div>
               </div>
+            )}
+            {/* One labelled sponsor card under the list (never above it); it changes every hour. Not shown to Trade Pro members. */}
+            {!access && (
+              <SponsorSlot
+                className="v3-tw mt-8 max-w-md"
+                ctx={{
+                  placement: "rfp_board",
+                  market: country === "us" || (country === "all" && market === "US") ? "US" : "CA",
+                  province: region ? (region.province ?? region.name) : null,
+                  categories: category ? [category.slug] : [],
+                  seed: rotationSeed(`board|${category?.slug ?? ""}|${region?.slug ?? ""}`),
+                }}
+              />
             )}
           </div>
         </div>

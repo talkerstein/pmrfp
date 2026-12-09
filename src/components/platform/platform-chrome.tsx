@@ -13,8 +13,9 @@ import { useLanguageLinks } from "@/components/language-switcher";
 import { setMarket, useVisitorMarket } from "@/components/geo/use-visitor-market";
 import { localizePath, type Locale } from "@/i18n/config";
 import { useLocalePath, useT } from "@/i18n/provider";
-import { NAV_ICON_PATH, PLATFORM_HOME, type NavIcon } from "@/lib/platform/nav";
+import { NAV_ICON_PATH, PLATFORM_HOME, SECTION_ROOTS, type NavIcon } from "@/lib/platform/nav";
 import { inPlatformShell, isFocusPage } from "@/lib/platform/real-pages";
+import { fetchMe } from "@/lib/auth/me-client";
 
 export interface ChromeLink {
   href: string;
@@ -50,8 +51,6 @@ export interface ChromeText {
   freeNote: string;
 }
 
-let mePromise: Promise<boolean> | null = null;
-
 /**
  * Whether the viewer is signed in. Pages rendered per visit already know
  * (`known`); cached pages ask /api/me once per page load (`probe`), so a
@@ -62,11 +61,7 @@ function useSignedIn(known: boolean, probe: boolean): boolean {
   useEffect(() => {
     if (known || !probe) return;
     let live = true;
-    mePromise ??= fetch("/api/me", { credentials: "same-origin", cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : { signedIn: false }))
-      .then((d: { signedIn?: boolean }) => d.signedIn === true)
-      .catch(() => false);
-    void mePromise.then((v) => { if (live && v) setMember(true); });
+    void fetchMe().then((v) => { if (live && v.signedIn) setMember(true); });
     return () => { live = false; };
   }, [known, probe]);
   return known || member;
@@ -84,7 +79,7 @@ function useCurrent() {
   const path = useLocalePath();
   return (href: string) => {
     const bare = href.split("?")[0];
-    return path === bare || (bare !== "/platform" && path.startsWith(`${bare}/`)) ? ("page" as const) : undefined;
+    return path === bare || (!SECTION_ROOTS.has(bare) && path.startsWith(`${bare}/`)) ? ("page" as const) : undefined;
   };
 }
 
@@ -193,10 +188,10 @@ export function CachedFrame({ top, side, tabs, children }: { top: ReactNode; sid
   );
 }
 
-export function PlatformSideNav({ label, note, groups: given, lang, lockedLabel, join: joinCard, probe = false }: { label: string; note: string; groups: ChromeGroup[]; lang: Locale; lockedLabel: string; join: { title: string; body: string; cta: string; href: string } | null; probe?: boolean }) {
+export function PlatformSideNav({ label, note, groups: given, lang, lockedLabel, join: joinCard, probe = false, signedIn = false, foot }: { label: string; note: string; groups: ChromeGroup[]; lang: Locale; lockedLabel: string; join: { title: string; body: string; cta: string; href: string } | null; probe?: boolean; signedIn?: boolean; foot?: ReactNode }) {
   const cur = useCurrent();
   // On a cached page the menu arrives in its signed-out form; a member gets the real links back.
-  const member = useSignedIn(false, probe);
+  const member = useSignedIn(signedIn, probe);
   const groups = member ? given.map((g) => ({ ...g, items: g.items.map((n) => (n.locked && n.memberHref ? { ...n, href: n.memberHref, locked: false } : n)) })) : given;
   const join = member ? null : joinCard;
   return (
@@ -220,9 +215,11 @@ export function PlatformSideNav({ label, note, groups: given, lang, lockedLabel,
           <span>{join.body}</span>
           <a href={localizePath(join.href, lang)} className="pf-btn mint sm">{join.cta}</a>
         </div>
-      ) : (
+      ) : note && !member ? (
+        // "Free to browse. No card required." is for visitors, not for a member who already pays (Dec 8).
         <div className="pf-side-note">{note}</div>
-      )}
+      ) : null}
+      {foot}
     </nav>
   );
 }

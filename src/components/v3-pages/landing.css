@@ -306,6 +306,12 @@
 .v3p .s-block { margin-top: 20px; border: 1px solid var(--rule); border-radius: 20px; padding: 22px 26px; }
 .v3p .s-block h2 { font-family: var(--fp); font-weight: 700; font-size: 20px; letter-spacing: -.01em; color: var(--navy); }
 .v3p .s-block p { margin: 8px 0 0; font-size: 16px; color: var(--sub); }
+.v3p .s-block h3 { font-family: var(--fp); font-weight: 700; font-size: 18px; line-height: 1.3; color: var(--navy); }
+.v3p .s-chips { margin: 22px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.v3p .s-chips a { display: inline-flex; align-items: baseline; gap: 8px; border: 1px solid var(--rule); border-radius: 999px; padding: 6px 14px; font-size: 15px; font-weight: 700; color: var(--navy); text-decoration: none; }
+.v3p .s-chips a:hover { border-color: var(--navy); background: var(--soft); }
+.v3p .s-chips .c { font-family: var(--fm); font-weight: 400; font-size: 12px; color: var(--sub); }
+.v3p .s-chips .c.on { color: var(--navy); font-weight: 700; }
 .v3p .s-links { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--rule); display: flex; gap: 24px; flex-wrap: wrap; font-size: 16px; }
 .v3p .s-links a { font-weight: 700; }
 .v3p .s-aside { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 14px; }

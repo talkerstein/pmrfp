@@ -33,7 +33,7 @@ const STAGE_PM_SIGNED_UP = process.env.GHL_STAGE_PM_SIGNED_UP;
 const STAGE_PM_FIRST_RFP = process.env.GHL_STAGE_PM_FIRST_RFP;
 const STAGE_PROJECT_REFERRAL_NEW = process.env.GHL_STAGE_PROJECT_REFERRAL_NEW;
 
-interface PmrfpUserSnapshot {
+export interface PmrfpUserSnapshot {
   email: string;
   fullName?: string | null;
   phone?: string | null;
@@ -86,6 +86,7 @@ export async function syncPmrfpUserToGhl(
     firstName,
     lastName,
     phone: user.phone ?? undefined,
+    companyName: user.orgName ?? undefined,
     customFields: customFieldsFor(user),
     tags,
   });
