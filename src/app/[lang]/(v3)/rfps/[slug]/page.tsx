@@ -78,7 +78,7 @@ import { isTownSource } from "@/lib/town-jobs/rules";
 import { loadNativeManagedTownJob } from "@/lib/town-jobs/native-management";
 import { getTownListing } from "@/lib/town-jobs/public-data";
 import { TownAsideCtas, TownHeroCtas, TownListingBody, townTag } from "@/components/towns/jobs/listing";
-import { publicTenderSource } from "@/lib/tenders/sources";
+import { publicTenderCountry, publicTenderSource } from "@/lib/tenders/sources";
 import { localizeCredit } from "@/lib/data-credits";
 import { RecordFooter } from "@/components/public/record-footer";
 import { TrackListingView } from "@/components/track";
@@ -973,10 +973,12 @@ export default async function RfpDetailPage({
 
           {depthBottom.length > 0 && <div className="v3-tw mt-8 flex flex-col gap-4" data-depth="bottom">{depthBottom}</div>}
 
-          {/* "Email me bids like this": this listing's trade and province/state, one field. */}
+          {/* "Email me bids like this": this listing's trade and province/state, one field.
+              A public tender with no province/state (federal) asks for the visitor's own, in the tender's country. */}
           <BidAlertBox
             source="rfp"
             province={related.area ?? teaser.province}
+            country={isPublicTender ? publicTenderCountry(teaser.slug) : null}
             trades={teaser.categories}
             signedIn={Boolean(session)}
           />

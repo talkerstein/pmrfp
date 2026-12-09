@@ -41,6 +41,7 @@ import { localizePath } from "@/i18n/config";
 import { indexedTranslationsOf } from "@/i18n/translated";
 import { sitemapDate } from "@/lib/seo/sitemap-date";
 import { PERMITS_PATH, isPermitCityIndexable, loadPermitCityStats, permitCityPath, permitsIndexPath } from "@/lib/open-data/permit-pages";
+import { isAgendaPageIndexable, loadAgendaPage } from "@/lib/agendas/store";
 import { isCspPageIndexable, loadCspPage } from "@/lib/csp/store";
 
 // The standalone release is built without access to the live D1 dataset.
@@ -150,6 +151,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const permitCities = (await loadPermitCityStats().catch(() => [])).filter((x) => isPermitCityIndexable(x.count));
   for (const c of permitCities)
     entries.push({ url: `${base}${permitCityPath(c)}`, lastModified: sitemapDate(c.newest), changeFrequency: "weekly", priority: 0.6 });
+  // Building work on council agendas: only once the page is indexable (isAgendaPageIndexable, 10+ items).
+  const agendas = await loadAgendaPage().catch(() => null);
+  if (agendas && isAgendaPageIndexable(agendas.count))
+    entries.push({ url: `${base}/council-agendas`, lastModified: sitemapDate(agendas.newest), changeFrequency: "daily", priority: 0.6 });
   // Ontario completion notices: only once the page is indexable (isCspPageIndexable, 10+ notices).
   const csp = await loadCspPage().catch(() => null);
   if (csp && isCspPageIndexable(csp.count))

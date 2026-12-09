@@ -337,11 +337,11 @@ it("links a verified Google identity to the original unconfirmed customer and op
     db.prepare("UPDATE user SET banned=1 WHERE id=?").run(userId);
     await expect(findOrLinkGoogleAccount(auth, email, "100")).resolves.toBeNull();
     db.prepare("UPDATE user SET banned=0 WHERE id=?").run(userId);
-    await expect(findOrLinkGoogleAccount(auth, email, "100")).resolves.toBe(email);
-    await expect(findOrLinkGoogleAccount(auth, email, "100")).resolves.toBe(email);
+    await expect(findOrLinkGoogleAccount(auth, email, "100")).resolves.toEqual({ id: userId, email, googleSignup: 0 });
+    await expect(findOrLinkGoogleAccount(auth, email, "100")).resolves.toEqual({ id: userId, email, googleSignup: 0 });
     await expect(findOrLinkGoogleAccount(auth, email, "101")).resolves.toBeNull();
     await expect(findOrLinkGoogleAccount(auth, otherEmail, "100")).resolves.toBeNull();
-    await expect(findOrLinkGoogleAccount(auth, otherEmail, "101")).resolves.toBe(otherEmail);
+    await expect(findOrLinkGoogleAccount(auth, otherEmail, "101")).resolves.toEqual({ id: otherId, email: otherEmail, googleSignup: 0 });
     await expect(findOrLinkGoogleAccount(auth, "missing@company.example", "102")).resolves.toBeNull();
     expect(db.prepare("SELECT count(*) AS n FROM user").get()?.n).toBe(2);
     expect(db.prepare("SELECT emailVerified FROM user WHERE id=?").get(userId)?.emailVerified).toBe(1);
@@ -388,6 +388,7 @@ it("provisions Google signup once, repairs a failed profile write and rejects ma
     await expect(sign(email, "100")).rejects.toThrow("test profile failure");
     const { id } = auth.prepare("SELECT id FROM user WHERE email=?").get(email) as { id: string };
     expect(app.prepare("SELECT 1 FROM _auth_users WHERE id=?").get(id)).toBeUndefined();
+    expect(await findOrLinkGoogleAccount(d1(auth), email, "100")).toEqual({ id, email, googleSignup: 1 });
     app.exec("DROP TRIGGER fixture_fail_profile");
     expect(await sign(email, "100", false)).toBe(email);
     expect(await sign(email, "100", true)).toBe(email);
@@ -912,6 +913,11 @@ it("uses each authenticated account's D1 data and revokes access on suspension o
       return response.headers.getSetCookie().find(cookie => cookie.startsWith("__Secure-better-auth.session_token="))!.split(";")[0];
     };
     const [cookieA, cookieB] = await Promise.all([logIn(0), logIn(1)]);
+    // A sign-in lasts 30 days, not the rehearsal's hour (members were signed out mid-visit until Dec 9, 2026).
+    for (const row of auth.prepare("SELECT expiresAt FROM session").all() as { expiresAt: string | number }[]) {
+      const left = new Date(typeof row.expiresAt === "string" && /^\d+$/.test(row.expiresAt) ? Number(row.expiresAt) : row.expiresAt).getTime() - Date.now();
+      expect(left).toBeGreaterThan(29 * 24 * 3600 * 1000);
+    }
     const profile = (cookie: string) => call("/api/auth/get-session", undefined, cookie);
     expect(await (await profile(cookieA)).json()).toMatchObject({ userId: a, profile: { primary_role: "trade" }, organization: { name: "Company 0" }, hasTradeAccess: true });
     expect(await (await profile(cookieB)).json()).toMatchObject({ userId: b, organization: { name: "Company 1" }, hasTradeAccess: false });
