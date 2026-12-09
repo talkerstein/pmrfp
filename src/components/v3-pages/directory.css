@@ -101,7 +101,8 @@
 .v3-dl-feat .ds { margin-top: 12px; max-width: 520px; color: #D9DBEE; }
 .v3-dl-feat .cta { margin-top: 18px; align-self: flex-start; background: var(--mint); color: var(--ink); font-weight: 700; border-radius: 999px; padding: 12px 22px; }
 .v3-dl-slot { position: relative; overflow: hidden; min-height: 340px; border-radius: 28px; background: var(--mint); color: var(--ink); padding: 30px; display: flex; flex-direction: column; box-sizing: border-box !important; }
-.v3-dl-slot .ring { position: absolute; right: 18px; top: 18px; width: 96px; height: 96px; }
+.v3-dl-slotline { margin: 0 0 28px; font-size: 15px; color: var(--ink); }
+.v3-dl-slotline a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .v3-dl-slot .k { font-family: var(--fm); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
 .v3-dl-slot .h { font-family: var(--fp); font-weight: 700; font-size: 34px; line-height: 1.06; letter-spacing: -.03em; margin-top: 10px; max-width: 280px; }
 .v3-dl-slot .sp { flex-grow: 1; min-height: 20px; }

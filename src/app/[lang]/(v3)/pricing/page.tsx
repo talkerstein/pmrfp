@@ -193,9 +193,7 @@ export default async function PricingPage({ params }: { params: Promise<object> 
             <p className="vp-lead">{sales.pricing.lead}</p>
           </div>
           <dl className="vp-pstats">
-            {posted && posted.CA + posted.US > 0 && (
-              <div><dd>{byMarket((c) => num(posted[c]))}</dd><dt>{v.stats.rfps}</dt></div>
-            )}
+            {posted && byMarket((c) => (posted[c] > 0 ? <div><dd>{num(posted[c])}</dd><dt>{v.stats.rfps}</dt></div> : <></>))}
             <div><dd>{sales.stats.daily}</dd><dt>{sales.stats.dailyLabel}</dt></div>
             {categories.length > 0 && (
               <div><dd>{num(categories.length)}</dd><dt>{v.stats.trades}</dt></div>
@@ -239,10 +237,9 @@ export default async function PricingPage({ params }: { params: Promise<object> 
               us={<></>}
             />
           )}
-          {boards.CA.open + boards.US.open > 0 && <div><dd>{byMarket((c) => num(boards[c].open))}</dd><dt>{tl.bids}</dt></div>}
-          {winners.CA + winners.US > 0 && (
-            <div><dd>{byMarket((c) => num(winners[c]))}</dd><dt>{tl.winners}</dt></div>
-          )}
+          {/* Per country: a U.S. visitor must not see "0 companies" because Canada has some. */}
+          {byMarket((c) => (boards[c].open > 0 ? <div><dd>{num(boards[c].open)}</dd><dt>{tl.bids}</dt></div> : <></>))}
+          {byMarket((c) => (winners[c] > 0 ? <div><dd>{num(winners[c])}</dd><dt>{tl.winners}</dt></div> : <></>))}
         </dl>
         {liveProjects > 0 && <p className="note">{tl.canadaNote}</p>}
         </div>

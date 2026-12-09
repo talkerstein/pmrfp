@@ -35,6 +35,17 @@ export type PayUnit = (typeof PAY_UNITS)[number];
 
 /** Open jobs a company can have at once without Trade Pro. */
 export const FREE_JOB_LIMIT = 3;
+
+/**
+ * Whether the /jobs board is a page for search engines: at least one open
+ * job, and the plain board (a trade, place, type or page-2 cut is the same
+ * jobs re-sorted). The country switch alone keeps it indexable. The sitemap
+ * lists /jobs by the same rule.
+ */
+export function jobsBoardIndexable(openJobs: number, params: Record<string, string | undefined> = {}): boolean {
+  if (openJobs <= 0) return false;
+  return !(params.trade || params.region || params.type || (params.page && params.page !== "1"));
+}
 /** Days a posting stays up before it expires (renewable). */
 export const JOB_DAYS = 30;
 

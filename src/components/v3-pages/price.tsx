@@ -15,7 +15,7 @@ export function useMoney(lang: Locale) {
   const market = useVisitorMarket();
   const rate = useUsdPerCad();
   const m = marketMoney(market ?? "CA", rate, lang);
-  return { known: market != null, currency: m.currency, money: m.money, founding: m.founding, line: (tpl: string, cad: Record<string, number>) => priceLine(tpl, cad, m) };
+  return { known: market != null, currency: m.currency, money: m.money, amount: m.amount, label: m.label, founding: m.founding, line: (tpl: string, cad: Record<string, number>) => priceLine(tpl, cad, m) };
 }
 
 /** Fixed-width placeholder while the currency is unknown. */

@@ -157,7 +157,8 @@ export const PLATFORM_MORE: { group: MoreGroup; items: MoreItem[] }[] = [
   // The feed is real data since Dec 8, 2026 (lib/platform/live-feed), so it sits with the market, not the previews.
   { group: "market", items: [more("feed", "/platform/feed", "chat"), more("buyers", "/buyers", "bldg"), more("projects", "/major-projects", "chart")] },
   { group: "business", items: [more("passport", "/platform/passport", "doc"), more("shouldBid", "/platform/should-bid", "compass"), more("advertise", "/advertise", "cup")] },
-  { group: "soon", items: [more("automations", "/platform/automations", "grid"), more("ads", "/platform/ads", "chart")] },
+  // No "Coming soon" group: the sample-data previews (/platform/automations, /platform/ads) stay
+  // reachable by URL but are not in the menu (Rishon, Dec 8, 2026: nothing made-up in public).
 ];
 
 /** Pages that need an account. A signed-out visitor sees them locked, and the link goes to sign-up. */

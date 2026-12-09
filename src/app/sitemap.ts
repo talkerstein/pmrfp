@@ -57,7 +57,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/suppliers", priority: 0.8, freq: "weekly" },
     { path: "/become-a-supplier", priority: 0.8, freq: "monthly" },
     { path: "/rfps", priority: 0.8, freq: "daily" },
-    { path: "/jobs", priority: 0.8, freq: "daily" },
     { path: "/talent", priority: 0.6, freq: "daily" },
     { path: "/marketplace", priority: 0.7, freq: "daily" },
     { path: "/marketplace/rules", priority: 0.3, freq: "yearly" },
@@ -185,11 +184,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Monthly market insights: only trade × province pages with enough records (the page's own noindex rule).
   {
     const today = torontoToday();
+    const regionProvince = new Map(regions.map((rg) => [rg.name, rg.province] as const));
     const awards = intelAwards(rfps, {
-      regionProvince: new Map(regions.map((rg) => [rg.name, rg.province] as const)),
+      regionProvince,
       tradeSlug: new Map(categories.map((c) => [c.name, c.slug] as const)),
     });
-    const data = { today, rfps, awards, refs: [], benchmarkAwards: [], leads: null };
+    const data = { today, rfps, awards, refs: [], benchmarkAwards: [], regionProvince, leads: null };
     const tradeRefs = categories.map((c) => ({ slug: c.slug, name: c.name }));
     const markets = [...indexableMarkets(data, "CA", tradeRefs), ...indexableMarkets(data, "US", tradeRefs)];
     if (markets.length) entries.push({ url: `${base}/insights`, changeFrequency: "weekly", priority: 0.6 });
@@ -204,7 +204,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const g of COST_GUIDES) entries.push({ url: `${base}/cost-guides/${g.slug}`, changeFrequency: "monthly", priority: 0.7 });
   for (const t of RFP_TEMPLATES) entries.push({ url: `${base}/rfp-templates/${t.slug}`, changeFrequency: "monthly", priority: 0.7 });
   // Open jobs (Google for Jobs reads the JobPosting markup on each page).
-  for (const j of (await listOpenJobs()).jobs) entries.push({ url: `${base}/jobs/${j.slug}`, lastModified: new Date(j.createdAt), changeFrequency: "daily", priority: 0.6 });
+  // The job board itself is noindexed while no job is open, so it is listed only when one is.
+  const openJobs = (await listOpenJobs()).jobs;
+  if (openJobs.length > 0) entries.push({ url: `${base}/jobs`, changeFrequency: "daily", priority: 0.8 });
+  for (const j of openJobs) entries.push({ url: `${base}/jobs/${j.slug}`, lastModified: new Date(j.createdAt), changeFrequency: "daily", priority: 0.6 });
 
   // Marketplace: live listings, plus category / category×region landings that clear the
   // LANDING_MIN_LISTINGS gate (thinner ones are noindexed on the page). Empty before the migration.

@@ -178,7 +178,7 @@ describe("live feed: real records only", () => {
 
   it("the menu lists the feed with the market, not with the previews", () => {
     expect(PLATFORM_MORE.find((g) => g.group === "market")?.items.map((i) => i.key)).toContain("feed");
-    expect(PLATFORM_MORE.find((g) => g.group === "soon")?.items.map((i) => i.key)).not.toContain("feed");
+    expect((PLATFORM_MORE.find((g) => g.group === "soon")?.items ?? []).map((i) => i.key)).not.toContain("feed");
   });
 
   it("the mixed view leads with wins that name their value; the wins filter keeps date order", () => {

@@ -100,11 +100,16 @@ const SOURCE_DATA: RegExp[] = [
   /^\/buyers\/[a-z-]+\/[^/]+$/,
   /^\/contract-winners\/[^/]+$/,
   /^\/directory\/[^/]+$/,
+  // A monthly market page (trade × province/state) is built from tender and award
+  // notices. Only Quebec's are in French; every Spanish copy and every other French
+  // copy (e.g. /fr/insights/electrical/us-massachusetts) is a copy of the English page.
+  /^\/insights\/[^/]+\/[^/]+$/,
 ];
 
-/** Records written in French: Quebec tenders and past contracts from SEAO, and Quebec buyer pages. */
+/** Records written in French: Quebec tenders and past contracts from SEAO, Quebec buyer pages and Quebec market pages. */
 function hasFrenchSource(bare: string): boolean {
   if (/^\/buyers\/quebec\/[^/]+$/.test(bare)) return true;
+  if (/^\/insights\/[^/]+\/quebec$/.test(bare)) return true;
   const tender = /^\/rfps\/([^/]+)$/.exec(bare);
   return Boolean(tender && publicTenderSource(tender[1]).key === "seao");
 }
