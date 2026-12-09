@@ -11,7 +11,8 @@ import { HUB_DAYS, filterWins, hubWins } from "@/lib/gc/hub";
 import { torontoToday } from "@/lib/data/monthly-winners-load";
 import { DemoBanner } from "@/components/dashboard/stat-card";
 import { DashHero } from "@/components/dashboard/dash-hero";
-import { MatchesSection, matchTile } from "@/components/dashboard/matches-section";
+import { MatchesSection, PROFILE_SERVICES_HREF, matchTile } from "@/components/dashboard/matches-section";
+import { BidCriteriaCard, activityTiles } from "@/components/dashboard/bid-criteria-card";
 import { MatchesUpgradeCard } from "@/components/dashboard/matches-upgrade-card";
 import { loadCompanyMatches } from "@/lib/alerts/match-server";
 import { ActivateButton } from "@/components/dashboard/billing-actions";
@@ -119,13 +120,13 @@ export default async function TradeDashboardHome({
         eyebrow={t.heroEyebrow}
         title={org?.name ? fmt(t.welcomeName, { name: org.name }) : t.welcome}
         sub={t.heroSub}
-        cta={{ href: "/dashboard/rfps", label: t.seeTenders }}
+        // One next step: set the bid criteria first; once they are set, go read the tenders.
+        cta={matches.state === "needs_profile" ? { href: PROFILE_SERVICES_HREF, label: t.criteriaCta } : { href: "/dashboard/rfps", label: t.seeTenders }}
         secondary={org?.profile_status === "approved" && org.slug ? { href: `/directory/${org.slug}`, label: t.viewListing } : undefined}
         stats={[
           ...(tile ? [tile] : []),
-          // Real counts or no tile: a number that never moves teaches people to stop looking.
-          ...(activity.saved != null ? [{ label: t.saved, value: formatNumber(activity.saved, lang), href: "/dashboard/saved-rfps" }] : []),
-          ...(activity.interests != null ? [{ label: t.interests, value: formatNumber(activity.interests, lang), href: "/dashboard/interests" }] : []),
+          // Saved tenders and interests sent show once there are some: a new account does not open on two zeros.
+          ...activityTiles(activity, { saved: t.saved, interests: t.interests }, lang),
           {
             label: t.subscription,
             value: onTrial ? tl.label : session.hasTradeAccess ? "Pro" : t.free,
@@ -139,6 +140,16 @@ export default async function TradeDashboardHome({
       {!demo && <JoinRequestsCard session={session} back="/dashboard" flash={sp?.join} />}
       <TrialFlash value={flash} />
       <TrialStatus trial={session.trial} paid={session.paid} country={country} />
+
+      {/* First screen, in this order: the bid criteria (a step until they are set, one line after),
+          the tenders that match them, then reputation with its next step. Counts and the wider
+          market come after (test/unit/dashboard-first-screen.test.tsx). */}
+      <BidCriteriaCard result={matches} />
+
+      {matches.state !== "needs_profile" && <MatchesSection result={matches} />}
+      <MatchesUpgradeCard session={session} count={matches.state === "ready" ? matches.matches.length : null} />
+
+      {!demo && <ReputationCard orgId={org?.id} audience="trade" profileHref="/dashboard/company" />}
 
       <MissedBidsCard missed={missed} offer={gate.offer("missed_bids")} />
 
@@ -156,11 +167,6 @@ export default async function TradeDashboardHome({
       <ProfileCompletionCard org={org} />
 
       {!demo && <RecentUpdates userId={session.userId} types={TRADE_NOTICE_TYPES} />}
-
-      {!demo && <ReputationCard orgId={org?.id} audience="trade" />}
-
-      <MatchesSection result={matches} />
-      <MatchesUpgradeCard session={session} count={matches.state === "ready" ? matches.matches.length : null} />
 
       {recentWins.n > 0 && (
         <Link

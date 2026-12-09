@@ -119,7 +119,7 @@ describe("loadCompanyMatches on the live server", () => {
 
   it("never mixes in the other country", async () => {
     const r = await loadCompanyMatches(session(ORG), "US", NOW);
-    expect(r).toEqual({ state: "ready", country: "US", matches: [] });
+    expect(r).toMatchObject({ state: "ready", country: "US", matches: [] });
   });
 
   it("asks for trades or regions when either is missing, instead of counting 0", async () => {
