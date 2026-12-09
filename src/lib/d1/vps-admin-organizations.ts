@@ -28,6 +28,25 @@ export async function changeVpsOrganization(
   adminId: string, id: string, action: Action, db: D1Binding = vpsAppDatabase(),
 ): Promise<Changed> {
   if (!UUID.test(id)) return { state: "unavailable" };
+  if (action.kind === "trust") {
+    // A trust toggle does not depend on the rest of the profile. A concurrent
+    // edit or feed update must not invalidate it between a read and a write.
+    const trusted = Number(action.trusted);
+    const now = new Date().toISOString();
+    const event = action.trusted ? "organization.link_trusted" : "organization.link_untrusted";
+    const [change, audit] = await db.batch<{ slug: string }>([
+      db.prepare(`UPDATE organizations SET link_trusted=?,link_earned_at=CASE WHEN ? THEN link_earned_at ELSE NULL END,
+        updated_at=CASE WHEN julianday(updated_at)>=julianday(?)
+          THEN strftime('%Y-%m-%dT%H:%M:%fZ',updated_at,'+0.001 seconds') ELSE ? END
+        WHERE id=? AND status<>'deleted' AND is_demo=0 AND ${adminScope} RETURNING slug`)
+        .bind(trusted, trusted, now, now, id, adminId),
+      db.prepare(`INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata)
+        SELECT ?,?,?,'organization',?,'{}' WHERE changes()=1`).bind(randomUUID(), adminId, event, id),
+    ]);
+    if (!change?.success || !audit?.success) throw new D1ApiError(503, "organization_change_unavailable");
+    const changed = change.results[0];
+    return changed ? { state: "changed", slug: changed.slug, approved: false } : { state: "unavailable" };
+  }
   const row = await db.prepare(`SELECT slug,updated_at,profile_status,risk_flagged,review_flagged_at,review_changes FROM organizations
     WHERE id=? AND status<>'deleted' AND is_demo=0 AND ${adminScope}`).bind(id, adminId).first<{
       slug: string; updated_at: string; profile_status: string; risk_flagged: number; review_flagged_at: string | null; review_changes: string | null;
@@ -73,11 +92,6 @@ export async function changeVpsOrganization(
       change = db.prepare(`UPDATE organizations SET profile_status='approved',approved_at=coalesce(approved_at,?),updated_at=?
         WHERE ${guard} AND profile_status='suspended'`).bind(now, ...end);
       event = "organization.reinstated";
-      break;
-    case "trust":
-      change = db.prepare(`UPDATE organizations SET link_trusted=?,link_earned_at=CASE WHEN ? THEN link_earned_at ELSE NULL END,updated_at=?
-        WHERE ${guard}`).bind(Number(action.trusted), Number(action.trusted), ...end);
-      event = action.trusted ? "organization.link_trusted" : "organization.link_untrusted";
       break;
   }
   const writes = [

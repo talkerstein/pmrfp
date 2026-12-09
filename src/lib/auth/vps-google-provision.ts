@@ -89,7 +89,7 @@ export async function findOrLinkGoogleAccount(auth: D1Binding, email: string, su
 
   // The link, verification and credential cleanup commit in one transaction.
   // A password set before the mailbox owner proved control must stay unusable.
-  const results = await auth.batch<{ email: string }>([
+  const results = await auth.batch<{ id: string; email: string; googleSignup: 0 | 1 }>([
     auth.prepare(`INSERT INTO account(id,accountId,providerId,userId,createdAt,updatedAt)
       SELECT ?,?,'google',u.id,?,? FROM user u WHERE ${eligible} AND ${nativeAuthAuthority}
         AND NOT EXISTS (SELECT 1 FROM account a WHERE a.providerId='google' AND a.userId=u.id)
@@ -99,11 +99,13 @@ export async function findOrLinkGoogleAccount(auth: D1Binding, email: string, su
     auth.prepare(`DELETE FROM session WHERE userId=(${newlyVerified})`).bind(account, subject, email),
     auth.prepare(`UPDATE user SET emailVerified=1,updatedAt=? WHERE id=(${newlyVerified})`)
       .bind(stamp, account, subject, email),
-    auth.prepare(`SELECT email FROM user WHERE id=(${linked}) AND emailVerified=1`)
+    auth.prepare(`SELECT u.id,u.email,EXISTS(SELECT 1 FROM _auth_source_metadata m
+      WHERE m.user_id=u.id AND json_extract(m.metadata,'$.raw_app_meta_data.pmrfp_google_signup')=1) AS googleSignup
+      FROM user u WHERE u.id=(${linked}) AND u.emailVerified=1`)
       .bind(account, subject, email),
   ]);
   if (results.length !== 5 || results.some((result) => !result.success)) {
     throw new D1ApiError(503, "google_account_link_unavailable");
   }
-  return results[4].results[0]?.email ?? null;
+  return results[4].results[0] ?? null;
 }
