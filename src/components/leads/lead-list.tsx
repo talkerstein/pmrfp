@@ -5,6 +5,7 @@ import { fmt, formatDate } from "@/i18n/format";
 import { tradeName } from "@/i18n/terms";
 import { compactDollars } from "@/lib/data/fomo";
 import { safeUrl } from "@/lib/major-projects/model";
+import { leadAreaLabel } from "@/lib/leads/market-sub";
 
 type T = (typeof leadsMessages)["en"];
 
@@ -27,12 +28,15 @@ export function LeadList({
   t,
   lang,
   tradeNames,
+  home,
 }: {
   leads: LeadView[];
   t: T;
   lang: Locale;
   /** slug → display name for the "for your trade" chip. */
   tradeNames: ReadonlyMap<string, string>;
+  /** Where the company is based, so a service-area city is not called "Your city". */
+  home?: { city?: string | null; province?: string | null };
 }) {
   if (!leads.length) return null;
   return (
@@ -49,7 +53,7 @@ export function LeadList({
           <li key={l.key} className="p-4" data-lead-kind={l.kind}>
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className={`rounded-full border px-2 py-0.5 font-medium ${KIND_TONE[l.kind]}`}>{t.kinds[l.kind]}</span>
-              <span className="text-muted-foreground">{t.areas[l.area]}{place ? ` · ${place}` : ""}</span>
+              <span className="text-muted-foreground">{leadAreaLabel(t, l, home)}{place ? ` · ${place}` : ""}</span>
               {when && <span className="text-muted-foreground">· {when}</span>}
               {l.valueCad ? <span className="font-medium text-foreground">· {compactDollars(l.valueCad, lang)}</span> : null}
             </div>

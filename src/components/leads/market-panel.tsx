@@ -9,7 +9,7 @@ import type { SessionContext } from "@/lib/access/access";
 import type { CountryCode } from "@/lib/visitor-geo";
 import { getLang, getT } from "@/i18n/server";
 import { fmt, formatNumber, plural } from "@/i18n/format";
-import { regionName, tradeName } from "@/i18n/terms";
+import { marketAreaLabel, marketTradesLabel } from "@/lib/leads/market-sub";
 
 /**
  * "Your market this month" on the trade dashboard: honest counts in the
@@ -24,8 +24,10 @@ export function MarketPanel({ market, session, country }: { market: MemberMarket
   const num = (n: number) => formatNumber(n, lang);
   const { counts, leads } = market;
   const isPro = session.hasTradeAccess;
-  const trades = market.tradeNames.map((n) => tradeName(n, lang)).slice(0, 3).join(", ");
-  const area = market.areaLabel ? regionName(market.areaLabel, lang) : null;
+  // Every trade and province the numbers cover, not just the first few (lib/leads/market-sub).
+  const trades = marketTradesLabel(t, lang, market.tradeNames);
+  const area = marketAreaLabel(t, lang, country, market.scope);
+  const home = { city: session.organization?.city, province: session.organization?.province };
   const thin = isThinMarket(counts);
   const nameBySlug = market.profile.nameBySlug;
 
@@ -73,7 +75,7 @@ export function MarketPanel({ market, session, country }: { market: MemberMarket
       {leads.length > 0 ? (
         <div className="mt-5">
           <h3 className="mb-2 text-sm font-semibold text-foreground">{plural(counts.total, t.market.leadsTitle, { n: num(counts.total) })}</h3>
-          <LeadList leads={leads} t={t} lang={lang} tradeNames={nameBySlug} />
+          <LeadList leads={leads} t={t} lang={lang} tradeNames={nameBySlug} home={home} />
         </div>
       ) : (
         !thin && <p className="mt-4 text-sm text-muted-foreground">{t.market.empty}</p>
