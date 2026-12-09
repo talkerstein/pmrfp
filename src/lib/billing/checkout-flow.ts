@@ -21,8 +21,7 @@ export const CHECKOUT_PATH = "/checkout";
 
 /** The page every upgrade link points to. Plan names only: prices are resolved on the server. */
 export function checkoutPath(plan: PlanId = "pro", interval: PlanInterval = "annual"): string {
-  const iv = plan === "featured" ? "annual" : interval;
-  return `${CHECKOUT_PATH}?plan=${plan}&interval=${iv}`;
+  return `${CHECKOUT_PATH}?plan=${plan}&interval=${interval}`;
 }
 
 export interface CheckoutAsk {

@@ -57,7 +57,7 @@ export default async function BecomeASupplierPage({ params }: { params: Promise<
   const sponsorFrom = lowestSponsorPrice("CA");
   const plans = [
     { ...p.plans.free, price: p.plans.free.price, per: "" },
-    { ...p.plans.featured, price: money(PRICING.featuredAnnual), per: p.plans.perYear },
+    { ...p.plans.featured, price: money(PRICING.featuredMonthly), per: p.plans.perMonth },
     { ...p.plans.sponsor, price: `${p.plans.from} ${money(sponsorFrom)}`, per: p.plans.perMonth },
     { ...p.plans.spotlight, price: money(SPOTLIGHT.priceCad), per: p.plans.oneTime },
     { ...p.plans.marketplace, price: p.plans.marketplace.price, per: "" },

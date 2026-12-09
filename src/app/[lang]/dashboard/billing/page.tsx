@@ -36,7 +36,7 @@ function intentPrice(intent: PlanIntent, price: CheckoutPricing, perMonth: strin
   const monthly = intent.interval === "monthly";
   const amount =
     intent.plan === "featured"
-      ? price.featuredAnnual
+      ? monthly ? price.featuredMonthly : price.featuredAnnual
       : monthly ? price.proMonthly : price.proAnnual;
   return fmt(monthly ? perMonth : perYear, { amount, currency: price.currency });
 }
@@ -165,8 +165,9 @@ export default async function BillingPage({
               {sub.status === "active" && !isFeatured && (
                 <ActivateButton
                   plan="featured"
+                  interval="monthly"
                   variant="accent"
-                  label={fmt(t.upgradeFeatured, { n: PRICING.featuredAnnual })}
+                  label={fmt(t.upgradeFeatured, { n: PRICING.featuredMonthly })}
                 />
               )}
             </div>

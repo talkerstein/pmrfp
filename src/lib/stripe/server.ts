@@ -3,6 +3,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { isServiceConfigured } from "@/lib/supabase/config";
 import { isLifetimeSubscriptionId } from "@/lib/founding/config";
 import { INTEL_PRODUCT } from "@/lib/intel/pricing";
+import { planFromPriceId } from "@/lib/billing/prices";
 
 export function isStripeConfigured(): boolean {
   return Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_PRICE_TRADE_PRO_ANNUAL);
@@ -104,8 +105,7 @@ export function shouldSkipSyncForLifetime(existingSubscriptionId: string | null 
 
 /** True when the price id is the paid Featured placement plan. */
 export function isFeaturedPriceId(priceId: string | null | undefined): boolean {
-  const featured = process.env.STRIPE_PRICE_FEATURED_ANNUAL;
-  return Boolean(featured && priceId && priceId === featured);
+  return planFromPriceId(priceId).featured;
 }
 
 /**

@@ -218,7 +218,7 @@ const en = {
       forever: "no card needed",
       freeNote: "Free to join, no card needed.",
       annualOnly: "Annual plan only.",
-      annualPlan: "Annual plan.",
+      featuredYearly: "Or {yearly} a year: two months free.",
       monthlyNote: "{total}/yr if held all year. Switch to annual any time to save {save}.",
       annualNote: "About {n}/mo, billed annually",
       plans: [
@@ -262,6 +262,7 @@ const en = {
       noAccess: "No RFP access",
       fullAccess: "Full RFP access",
       perYear: "{price} {currency}/year",
+      perMonth: "{price} {currency}/month",
       currencyNote: "Prices in {currency}. Any major card works.",
       cumulative: "Each plan includes everything in the plans to its left.",
       rows: {
@@ -348,7 +349,7 @@ const en = {
     slot: {
       label: "Featured",
       head: "Your company, seen first.",
-      price: "{currency} / year",
+      price: "{currency} / month",
       body: "Everything in Trade Pro, plus featured placement in your categories and service regions, ranked ahead of standard listings.",
       cta: "Get featured",
       line: "Want your company at the top of this list?",
@@ -1254,7 +1255,7 @@ const fr: typeof en = {
       forever: "sans carte",
       freeNote: "Inscription gratuite, sans carte.",
       annualOnly: "Forfait annuel seulement.",
-      annualPlan: "Forfait annuel.",
+      featuredYearly: "Ou {yearly} par année : deux mois gratuits.",
       monthlyNote: "{total}/an si conservé toute l'année. Passez à l'annuel pour économiser {save}.",
       annualNote: "Environ {n}/mois, facturé annuellement",
       plans: [
@@ -1297,6 +1298,7 @@ const fr: typeof en = {
       noAccess: "Aucun accès",
       fullAccess: "Accès complet",
       perYear: "{price} {currency}/an",
+      perMonth: "{price} {currency}/mois",
       currencyNote: "Prix en {currency}. Toutes les grandes cartes sont acceptées.",
       cumulative: "Chaque forfait comprend tout ce qu'offrent les forfaits à sa gauche.",
       rows: {
@@ -1382,7 +1384,7 @@ const fr: typeof en = {
     slot: {
       label: "En vedette",
       head: "Votre entreprise, vue en premier.",
-      price: "{currency} / an",
+      price: "{currency} / mois",
       body: "Tout Trade Pro, plus une place en vedette dans vos catégories et régions desservies, devant les fiches standard.",
       cta: "Être en vedette",
       line: "Vous voulez votre entreprise en tête de cette liste?",
@@ -2280,7 +2282,7 @@ const es: typeof en = {
       forever: "sin tarjeta",
       freeNote: "Registro gratis, sin tarjeta.",
       annualOnly: "Solo plan anual.",
-      annualPlan: "Plan anual.",
+      featuredYearly: "O {yearly} al año: dos meses gratis.",
       monthlyNote: "{total}/año si lo mantiene todo el año. Cambie al anual para ahorrar {save}.",
       annualNote: "Unos {n}/mes, facturado anualmente",
       plans: [
@@ -2323,6 +2325,7 @@ const es: typeof en = {
       noAccess: "Sin acceso a RFP",
       fullAccess: "Acceso completo",
       perYear: "{price} {currency}/año",
+      perMonth: "{price} {currency}/mes",
       currencyNote: "Precios en {currency}. Se acepta cualquier tarjeta principal.",
       cumulative: "Cada plan incluye todo lo de los planes a su izquierda.",
       rows: {
@@ -2408,7 +2411,7 @@ const es: typeof en = {
     slot: {
       label: "Destacado",
       head: "Su empresa, vista primero.",
-      price: "{currency} / año",
+      price: "{currency} / mes",
       body: "Todo lo de Trade Pro, más ubicación destacada en sus categorías y regiones de servicio, antes que las fichas estándar.",
       cta: "Destacarme",
       line: "¿Quiere su empresa al principio de esta lista?",

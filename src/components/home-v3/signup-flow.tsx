@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef, useState, type ReactNode } from "rea
 import { audienceForRole, rememberAudience } from "@/lib/audience/pm";
 import { signUpAction, type ActionState } from "@/lib/auth/actions";
 import { onboardingPath, parseRoleChoice } from "@/lib/auth/oauth";
-import { type PlanId, type PlanInterval } from "@/lib/billing/plan-intent";
+import { planPrice, type PlanId, type PlanInterval } from "@/lib/billing/plan-intent";
 import { checkoutPath } from "@/lib/billing/checkout-flow";
 import { SIGNUP_INTENT_COOKIE, intentCookieAttributes, intentFromParams, serializeIntent } from "@/lib/auth/signup-intent";
 import { track } from "@/lib/tracking/client";
@@ -177,8 +177,7 @@ export function SignUpFlow(p: SignupProps) {
   const intentPrice = (): ReactNode => {
     if (!p.intent) return null;
     if (!m.known) return <V3Skeleton w="8ch" />;
-    const monthly = p.intent.interval === "monthly";
-    const cad = p.intent.plan === "featured" ? PRICING.featuredAnnual : monthly ? PRICING.proMonthly : PRICING.proAnnual;
+    const cad = planPrice(p.intent.plan, p.intent.interval);
     return `${m.money(cad)} ${m.currency}`;
   };
   const posterLine = isGc ? t.posterLines.gc : isLandlord ? t.posterLines.landlord : role === "visitor" ? t.posterLines.visitor : t.posterLines.default;
