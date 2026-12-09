@@ -3,14 +3,95 @@ import type { D1Binding, D1Statement } from "@/lib/d1/contracts";
 import { htmlText } from "@/lib/tenders/local-html";
 import { clean } from "@/lib/tenders/shared";
 import { syncPublicSources, type Candidate, type Source } from "@/lib/tenders/sync";
-import { torontoTitle, torontoToRfpInsert, type TorontoRow } from "@/lib/tenders/toronto";
+import { titleFromDescription, torontoTitle, torontoToRfpInsert, type TorontoRow } from "@/lib/tenders/toronto";
 import { cleanTenderText, cleanTitleText, codePointToText, repairText } from "@/lib/tenders/text-repair";
-import { betterTenderTitle, displayText, displayTitle, repairTenderInsert, salvageTitle } from "@/lib/tenders/title";
+import { betterTenderTitle, buyerTitle, displayText, displayTitle, repairTenderInsert, salvageTitle } from "@/lib/tenders/title";
 import { isBadTenderTitle } from "@/lib/tenders/bad-title";
 import { loadFixture } from "../project-intel/helpers";
 
 const PUA = /[-]/;
 const C1 = /[\u0080-\u009F]/;
+
+describe("text read in the wrong character set (audit, Dec 8)", () => {
+  it("puts back accents, quotes and dashes that arrived as two or three wrong letters", () => {
+    expect(repairText("RÃ©fection de la toiture â€“ Ã‰cole Saint-FranÃ§ois")).toBe("Réfection de la toiture – École Saint-François");
+    expect(repairText("Ownerâ€™s representative â€œphase 2â€\u009d")).toBe("Owner’s representative “phase 2”");
+    expect(repairText("Roof repair Â– 20 mÂ² Â· Building A")).toBe("Roof repair – 20 m² · Building A");
+    expect(repairText("ï»¿Boiler replacement")).toBe("Boiler replacement");
+    expect(cleanTitleText("MontrÃ©al â€” RÃ©novation des fenÃªtres")).toBe("Montréal — Rénovation des fenêtres");
+  });
+
+  it("leaves real words that only look like it alone", () => {
+    for (const s of ["CHÂTEAU FRONTENAC", "SÃO PAULO OFFICE", "«RÉNOVÉ» en 2024", "Âge d'or, pâte à modeler", "Åland ferry terminal roof"]) {
+      expect(repairText(s), s).toBe(s);
+    }
+  });
+
+  it("drops a stray glyph left at the start of a title", () => {
+    expect(cleanTitleText("§ Refrigeration equipment upgrades")).toBe("Refrigeration equipment upgrades");
+    expect(cleanTitleText("• – Roof repair at Fire Station 12")).toBe("Roof repair at Fire Station 12");
+    expect(cleanTitleText("» Lighting retrofit")).toBe("Lighting retrofit");
+  });
+
+  it("keeps a title that starts with a number, a quote, a bracket or a dollar sign", () => {
+    for (const s of ["2026 Roof Program", "“Green Roof” pilot", "(Re-issue) Boiler replacement", "#12 Fire Station roof", "$2M HVAC upgrade", "«Réfection» du toit", "¿Reparación de techo?"]) {
+      expect(cleanTitleText(s), s).toBe(s);
+    }
+  });
+});
+
+describe("a junk title with no better one in the description", () => {
+  const ARIBA = "Please see Ariba event for full details: https://portal.us.bn.cloud.ariba.com/d";
+  const summary = "Public tender from City of Toronto, posted on the city's portal.";
+
+  it("is shown as “Tender from <buyer>”", () => {
+    expect(displayTitle(ARIBA, "public_source", { summary }).title).toBe("Tender from City of Toronto");
+    expect(buyerTitle({ summary })).toBe("Tender from City of Toronto");
+  });
+
+  it("has French and Spanish wording for when a page passes its language", () => {
+    expect(buyerTitle({ summary, lang: "fr" })).toBe("Appel d'offres : City of Toronto");
+    expect(buyerTitle({ summary, lang: "es" })).toBe("Licitación de City of Toronto");
+    expect(buyerTitle({ summary, lang: "de" })).toBe("Tender from City of Toronto");
+  });
+
+  it("never takes our own “Public tender from …” sentence as the name of the work", () => {
+    expect(betterTenderTitle({ summary, scope: summary })).toBeNull();
+  });
+
+  it("still prefers the description, then the notice number, over the buyer", () => {
+    expect(
+      displayTitle(ARIBA, "public_source", { summary, scope: "The project generally consists of the replacement of the rooftop HVAC units at York Civic Centre. More." }).title,
+    ).toMatch(/rooftop HVAC units at York Civic Centre/i);
+    expect(
+      displayTitle(ARIBA, "public_source", { summary, sourceNotes: "City of Toronto RFT #5935859773 · Toronto Water. Open Government Licence – Toronto." }).title,
+    ).toMatch(/5935859773|Toronto Water/);
+  });
+
+  it("is stored that way at the next import", () => {
+    const ins = repairTenderInsert({ title: ARIBA, summary, scope: "", requirements: null, submission_instructions: "", source_notes: "" });
+    expect(ins.title).toBe("Tender from City of Toronto");
+  });
+
+  it("keeps the stored title when nothing names the buyer either, and never touches a good title", () => {
+    expect(displayTitle(ARIBA, "public_source", {}).title).toBe(cleanTitleText(ARIBA));
+    expect(displayTitle("Roof replacement at Fire Station 12", "public_source", { summary }).title).toBe("Roof replacement at Fire Station 12");
+    expect(displayTitle(ARIBA, "pm_posted", { summary }).title).toBe(cleanTitleText(ARIBA));
+  });
+});
+
+describe("a past contract's title", () => {
+  it("does not stop at “No.” or “St.”", () => {
+    expect(titleFromDescription("Watermain replacement and sewer rehabilitation under Contract No. 26ECS-LU-03SM. The work includes more.")).toBe(
+      "Watermain replacement and sewer rehabilitation under Contract No. 26ECS-LU-03SM",
+    );
+    expect(titleFromDescription("Roof replacement at 55 John St. West, Metro Hall. Bids are due soon.")).toBe("Roof replacement at 55 John St. West, Metro Hall");
+  });
+
+  it("still stops at a real sentence end", () => {
+    expect(titleFromDescription("Replacement of the rooftop HVAC units at York Civic Centre. More text follows here.")).toBe("Replacement of the rooftop HVAC units at York Civic Centre");
+  });
+});
 
 describe("repairText", () => {
   it("turns Word's private-use bullets into a bullet, or a separator inside a title", () => {

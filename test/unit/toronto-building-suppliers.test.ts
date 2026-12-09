@@ -81,6 +81,67 @@ describe("isTorontoBuildingAward", () => {
   });
 });
 
+describe("names that are not a building trade (outside audit, Dec 8, 2026)", () => {
+  // Real names read off pmrfp.com/toronto-contracts that day (public City of Toronto award records).
+  const NOT_TRADES = [
+    "852515 Ontario Limited O/A Action Collections & Receivables Management",
+    "852515 Ontario Limited 0/A Action Collections & Receivables Management",
+    "Credit Bureau of Canada Collections",
+    "D&A Collections Corporation",
+    "Stantec Consulting Ltd.",
+    // Fictional, one per kind the rule names.
+    "Northwind Bank of Canada",
+    "Northwind Insurance Brokers Ltd.",
+    "Fixture & Fixture LLP",
+    "Northwind Staffing Solutions Inc.",
+    "Fixture Credit Union Limited",
+  ];
+
+  it.each(NOT_TRADES)("%s is not a building supplier, whatever the City filed the award under", (supplier) => {
+    // No description and "Construction Services" is the one case the City's label alone said yes.
+    expect(isTorontoBuildingAward({ category: "Construction Services", description: "", supplier })).toBe(false);
+    expect(isTorontoBuildingAward({ category: "Construction Services", description: "General construction services for the Fixture Library renovation.", supplier })).toBe(false);
+  });
+
+  it("loses no real building supplier: every name on /ontario and the list's first page, Dec 8, 2026", () => {
+    for (const supplier of [
+      "Limen Const. Ltd., Civil Division", "Sani Gear Inc.", "Ainsworth Inc.", "Butler Contracting Group Inc. C/O James Calverley",
+      "Black and McDonald", "Forest Ridge Landscaping Inc.", "Furfari Paving Co. Ltd.", "Alberici Constructors Ltd.",
+      "Bennett Construction Group Ltd.", "2489960 Ontario Inc.", "GFL Environmental Inc.", "Sanscon Construction Limited",
+      "Fer-Pal Construction Ltd.", "North Tunnel Constructors ULC", "Guild Electric Limited", "Triumph Roofing & Sheet Metal Inc.",
+      "Schindler Elevator Corporation", "JOE PACE & SONS CONTRACTING INC", "Miller Waste Collection Systems Inc.",
+    ]) {
+      expect(isTorontoBuildingAward({ category: "Construction Services", description: "", supplier }), supplier).toBe(true);
+    }
+    // A trade word in the name wins over "consultants".
+    expect(isTorontoBuildingAward({ category: "Goods and Services", description: "", supplier: "Fixture Construction Consultants Inc." })).toBe(true);
+  });
+
+  it("debt and collection work is never read as a trade", () => {
+    for (const description of [
+      "Collection of unpaid false fire alarm fees and elevator licensing charges.",
+      "Collection services for defaulted Provincial Offences Act fines at the electrical inspection office.",
+      "Recovery of tax arrears and debts owed for snow removal and grass cutting done by the City.",
+    ]) {
+      expect(isTorontoBuildingAward({ category: "Goods and Services", description, supplier: "Northwind Holdings Inc." }), description).toBe(false);
+    }
+    // Waste collection is property service work and stays.
+    expect(isTorontoBuildingAward({ category: "Goods and Services", description: "Waste collection services at City-owned buildings.", supplier: "Northwind Holdings Inc." })).toBe(true);
+  });
+
+  it("the recent awards shown on /ontario are building awards only", () => {
+    const rows: TorontoRow[] = [
+      row({ supplier: "Stantec Consulting Ltd.", doc: "R1", category: "Professional Services", description: "Engineering study of the Humber yard.", date: "2026-11-30", amount: 500_000 }),
+      row({ supplier: "Prairie Research Associates PRA Inc.", doc: "R2", category: "Professional Services", description: "Program evaluation services.", date: "2026-11-29", amount: 400_000 }),
+      row({ supplier: "Credit Bureau of Canada Collections", doc: "R3", category: "Construction Services", description: "", date: "2026-11-28", amount: 229_000 }),
+      row({ supplier: "Forest Ridge Landscaping Inc.", doc: "R4", category: "Construction Services", description: "Park improvements at the Fixture Parkette.", date: "2026-11-27", amount: 300_000 }),
+      row({ supplier: "Northwind Holdings Inc.", doc: "R5", category: "Construction Services", description: "Roof replacement at the Fixture Arena.", date: "2026-11-26", amount: 350_000 }),
+    ];
+    const recent = buildIndex(rows, aggregateSuppliers(rows)).recent.map((a) => a.supplier);
+    expect(recent).toEqual(["Forest Ridge Landscaping Inc.", "Northwind Holdings Inc."]);
+  });
+});
+
 describe("Toronto supplier pages: building suppliers only in Google", () => {
   const rows: TorontoRow[] = [
     row({ supplier: "Northwind Card Services Inc.", doc: "P1", description: "Provision of payment card processing services for the City of Toronto.", amount: 900_000 }),
