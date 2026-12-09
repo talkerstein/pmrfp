@@ -32,6 +32,14 @@ export type Placement =
   | "home"
   | "rfp_board"
   | "directory"
+  | "feed"
+  | "feed_1"
+  | "feed_2"
+  | "feed_3"
+  | "feed_4"
+  | "feed_5"
+  | "feed_6"
+  | "feed_rail"
   | "alerts_email"
   | "digest_email";
 
@@ -48,9 +56,22 @@ export const PLACEMENTS: readonly Placement[] = [
   "home",
   "rfp_board",
   "directory",
+  // The live feed: sponsors are matched as "feed"; each spot down the list and
+  // the side column is counted under its own name (FEED_SPOTS, lib/sponsors/feed-ads).
+  "feed",
+  "feed_1",
+  "feed_2",
+  "feed_3",
+  "feed_4",
+  "feed_5",
+  "feed_6",
+  "feed_rail",
   "alerts_email",
   "digest_email",
 ];
+
+/** The live feed's in-list ad spots, top to bottom. Counting names: a unit there is matched as "feed". */
+export const FEED_SPOTS: readonly Placement[] = ["feed_1", "feed_2", "feed_3", "feed_4", "feed_5", "feed_6"];
 
 /**
  * Extra spots on a tender page. A unit there is picked as "rfp_detail" (same
@@ -59,6 +80,9 @@ export const PLACEMENTS: readonly Placement[] = [
  * paid sponsor holding the page keeps it alone (lib/sponsors/pick pickSponsorUnits).
  */
 export const EXTRA_SPOTS: readonly Placement[] = ["rfp_detail_mid", "rfp_detail_end"];
+
+/** Every counting-only name: never something a sponsor is matched on or sold. */
+export const COUNT_ONLY_SPOTS: readonly Placement[] = [...EXTRA_SPOTS, ...FEED_SPOTS, "feed_rail"];
 
 export const EMAIL_PLACEMENTS: readonly Placement[] = ["alerts_email", "digest_email"];
 export const WEB_PLACEMENTS: readonly Placement[] = PLACEMENTS.filter((p) => !EMAIL_PLACEMENTS.includes(p));

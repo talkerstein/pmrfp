@@ -161,8 +161,10 @@ export interface LiveFeedProps {
   rings: TradeRing[];
   closing: RfpListItem[];
   stats: VisitorStat[];
-  /** The site's sponsor slot (components/sponsors/home-sponsor); renders nothing when no sponsor fits. */
-  sponsor?: ReactNode;
+  /** Labelled sponsor tiles by the index of the post each follows (lib/sponsors/feed-ads); a spot nobody fits is absent. */
+  ads?: ReadonlyMap<number, ReactNode>;
+  /** The side column's sponsor tile, under the stats. */
+  railAd?: ReactNode;
   /** A save button for a tender, for accounts that can save. */
   save?: (r: RfpListItem) => ReactNode;
   /** Licence credits for every source shown on the page. */
@@ -170,7 +172,7 @@ export interface LiveFeedProps {
   signedIn: boolean;
 }
 
-export function LiveFeed({ countryName, show, items, rings, closing, stats, sponsor, save, credits, signedIn }: LiveFeedProps) {
+export function LiveFeed({ countryName, show, items, rings, closing, stats, ads, railAd, save, credits, signedIn }: LiveFeedProps) {
   const t = getT("platformLive");
   const statsT = getT("platformGate").home.stats;
   const lang = getLang();
@@ -212,7 +214,7 @@ export function LiveFeed({ countryName, show, items, rings, closing, stats, spon
             {it.kind === "tender" && <TenderPost t={t} r={it.r} save={save?.(it.r)} />}
             {it.kind === "award" && <AwardCard t={t} a={it.a} />}
             {it.kind === "permit" && <PermitCard t={t} p={it.p} />}
-            {i === 2 && sponsor}
+            {ads?.get(i)}
           </div>
         ))}
 
@@ -258,6 +260,7 @@ export function LiveFeed({ countryName, show, items, rings, closing, stats, spon
             </dl>
           </div>
         )}
+        {railAd}
       </aside>
     </div>
   );

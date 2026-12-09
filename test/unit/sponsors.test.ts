@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { PLACEMENTS, SPONSORS, houseTurf, pickSponsor, sponsorDestination, sponsorHref, sponsorById, sponsorUrlFor, tradeSlug } from "@/lib/sponsors/registry";
 import { pickSponsorUnit } from "@/lib/sponsors/pick";
 import { CA_PROVINCES } from "@/lib/geo";
-import { EXTRA_SPOTS, ROTATE_EVERY_MS, isPlacement, rotationSeed } from "@/lib/sponsors/model";
+import { COUNT_ONLY_SPOTS, ROTATE_EVERY_MS, isPlacement, rotationSeed } from "@/lib/sponsors/model";
 
 describe("sponsor placement", () => {
   it("puts Maple on electrical work and nowhere near a roofing page", () => {
@@ -72,8 +72,8 @@ describe("sponsor placement", () => {
     expect(seen({ ...general, province: "Quebec" })).toEqual(new Set(["cleverpays", "talkerstein", "mondialpay", "maple", "archimat"]));
     expect(seen(general)).toEqual(new Set(["cleverpays", "talkerstein", "mondialpay", "maple"]));
     // Every page and email that has a slot.
-    // (The tender page's extra spots are counting names, matched as "rfp_detail": model EXTRA_SPOTS.)
-    for (const placement of PLACEMENTS.filter((p) => !EXTRA_SPOTS.includes(p))) {
+    // (The tender page's extra spots are counting names, matched as "rfp_detail": model COUNT_ONLY_SPOTS.)
+    for (const placement of PLACEMENTS.filter((p) => !COUNT_ONLY_SPOTS.includes(p))) {
       expect(seen({ placement, categories: ["concrete-and-asphalt"], province: "Quebec" }).size).toBeGreaterThanOrEqual(4);
     }
     // U.S. pages: Talkerstein only.

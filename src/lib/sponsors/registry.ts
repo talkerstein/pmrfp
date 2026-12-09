@@ -20,7 +20,7 @@ import { hash, matchPaidSponsor, normalizeRegion, sponsorCopy, tradeSlug } from 
 
 export type { Placement } from "./model";
 export { PLACEMENTS, tradeSlug } from "./model";
-import { EXTRA_SPOTS, PLACEMENTS as ALL_PLACEMENTS } from "./model";
+import { COUNT_ONLY_SPOTS, PLACEMENTS as ALL_PLACEMENTS } from "./model";
 
 export interface SponsorContext {
   placement: Placement;
@@ -125,8 +125,8 @@ export function houseTurf(ctx: SponsorContext, trades: string[]): HouseTurf | nu
 
 const fr = (ctx: SponsorContext) => ctx.lang === "fr";
 /** Every page and email that has a sponsor slot. */
-// The extra tender-page spots are counting names, never matched on (model EXTRA_SPOTS).
-const EVERYWHERE: Placement[] = ALL_PLACEMENTS.filter((p) => !EXTRA_SPOTS.includes(p));
+// The extra tender-page spots are counting names, never matched on (model COUNT_ONLY_SPOTS).
+const EVERYWHERE: Placement[] = ALL_PLACEMENTS.filter((p) => !COUNT_ONLY_SPOTS.includes(p));
 
 export const SPONSORS: Sponsor[] = [
   {
