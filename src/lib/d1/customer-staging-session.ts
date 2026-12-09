@@ -7,6 +7,7 @@ import { UUID } from "./contracts";
 import { nativePreviewTokenPattern } from "./native-auth-preview";
 import { isVpsLiveCustomerAuth, isHostingerCloudflareStaging, usesD1CustomerAuth } from "./staging-config";
 import { publicRfpPhotoSource } from "./public-asset-preview";
+import { CUSTOMER_SESSION_SECONDS } from "../../../scripts/d1-auth/session-lifetime.mjs";
 
 function hostedPublicImage(url: string | null): string | null {
   if (!url) return null;
@@ -185,7 +186,8 @@ async function establishCustomerSession(response: Response) {
     await call("/api/auth/sign-out", { token, body: {} });
     return null;
   }
-  (await cookies()).set(cookieName(), token, { ...options, maxAge: 3600 });
+  // As long as the sign-in service keeps the session (scripts/d1-auth/session-lifetime), not one hour.
+  (await cookies()).set(cookieName(), token, { ...options, maxAge: CUSTOMER_SESSION_SECONDS });
   return session;
 }
 
