@@ -74,7 +74,7 @@ export function signedInSignUpRedirect(ask: CheckoutAsk | null, signedIn: boolea
 }
 
 /** Why a checkout could not be created, for the event and for the page that explains it. */
-export type CheckoutFailure = "not_configured" | "no_session" | "no_company" | "plan_unavailable" | "stripe_error";
+export type CheckoutFailure = "not_configured" | "no_session" | "no_company" | "plan_unavailable" | "already_on_plan" | "stripe_error";
 
 export function checkoutFailureMessage(reason: CheckoutFailure): { status: number; error: string } {
   switch (reason) {
@@ -86,6 +86,8 @@ export function checkoutFailureMessage(reason: CheckoutFailure): { status: numbe
       return { status: 400, error: "Complete your company profile first." };
     case "plan_unavailable":
       return { status: 400, error: "That plan isn't available yet." };
+    case "already_on_plan":
+      return { status: 400, error: "You're already on this plan." };
     default:
       return { status: 502, error: "We couldn't reach the payment page. Please try again in a moment." };
   }
