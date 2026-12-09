@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { publicTenderSource } from "./sources";
+import { PUBLIC_TENDER_SOURCES, publicTenderCountry, publicTenderSource } from "./sources";
 import { toRfpInsert, type TenderInsert } from "./canadabuys";
 import { syncPublicSources, type Candidate, type ExistingRow, type Source } from "./sync";
 import { torontoAwardCutoff } from "./toronto";
@@ -108,6 +108,62 @@ describe("publicTenderSource: title words never claim the source", () => {
 
   it("anything unrecognised falls back to CanadaBuys", () => {
     expect(key("some-tender-without-a-marker")).toBe("canadabuys");
+  });
+});
+
+describe("publicTenderCountry: the country of a tender with no province (federal notices)", () => {
+  // Stated per source by hand, so a new importer can't silently default to Canada.
+  const COUNTRY_OF: Record<string, "CA" | "US"> = {
+    canadabuys: "CA", "canadabuys-closed": "CA", awards: "CA", seao: "CA", toronto: "CA", "toronto-awards": "CA",
+    "ns-awards": "CA", yukon: "CA", "yukon-closed": "CA", "ontario-northland": "CA", saanich: "CA", fvrd: "CA",
+    "portage-la-prairie": "CA", "guelph-eramosa": "CA", sasktenders: "CA", nanaimo: "CA", muskoka: "CA",
+    sam: "US", nyc: "US", "nc-evp": "US", "unc-system": "US", scbo: "US", "la-city": "US", "wa-webs": "US",
+    "wa-omwbe": "US", "austin-afo": "US", "florida-vbs": "US", "la-county": "US", delaware: "US",
+    commbuys: "US", oregonbuys: "US", nevadaepro: "US", "bidbuy-il": "US", njstart: "US", arbuy: "US",
+  };
+
+  it("every source has a stated country", () => {
+    const missing = [...new Set(PUBLIC_TENDER_SOURCES.map((s) => s.key))].filter((k) => !(k in COUNTRY_OF));
+    expect(missing).toEqual([]);
+  });
+
+  it.each([
+    // The federal tenders that had no alert box (live, Dec 6, 2026).
+    ["design-and-construction-of-a-modular-office-complex-cfb-edmonton-cb-mx-444146573223", "CA"],
+    ["ee517-261427-rfp-reconstruction-of-the-fishermen-s-wharf-at-cap-aux-me-cb-ws5765633306-doc5765833610", "CA"],
+    ["ew479-162880-d-hazardous-waste-disposal-services-cb-ws4408992695-doc4409039974", "CA"],
+    ["hot-water-tank-replacements-hsc-borden-cbc-cb-161-43955128", "CA"],
+    ["regional-waste-management-cba-cb-169-93373734", "CA"],
+    ["fort-hood-installation-custodial-services-us-19affbdd3c4b47c6abaf15fbb8c39c3b", "US"],
+    // Title words never decide the country.
+    ["replacement-of-electric-boilers-iml-mont-joli-qc-cb-cw2466670", "CA"],
+    ["us-border-crossing-hvac-us-cb-cb-1-2", "CA"],
+    ["renovation-de-la-cage-d-escalier-arriere-au-pavillon-e5-qc-us-24-e5-1125-00", "CA"],
+    ["quebec-qc-cb-border-station-us-2a46798d54e34a12b83e614ef37cade8", "US"],
+    ["tor-qc-roofing-scbo-69395", "US"],
+    ["tor-qc-cb-roof-scbo-commbuys-134506", "US"],
+    ["csb-151-20-jamaica-roof-rep-wp-nyc-20260814014", "US"],
+  ] as const)("%s → %s", (slug, country) => {
+    expect(publicTenderCountry(slug)).toBe(country);
+    expect(COUNTRY_OF[key(slug)]).toBe(country);
+  });
+
+  it("agrees with every importer's own source", () => {
+    for (const slug of [
+      "w6898-270825-riso-video-inspection-clean-oil-interceptors-and-sewer-sy-cb-ws5846022405-doc5846123481",
+      "service-d-un-entrepreneur-general-qc-ao-21243", "replacement-and-renewal-of-the-existing-rooftop-hvac-systems-at-york-c-tor-5830241025",
+      "asphalt-milling-nsa-tot26-003", "standing-offer-generator-repair-services-yk-rso-rfb-2026-9-5567",
+      "air-handler-air-conditioning-units-us-8cb49ce183704467a68c9f7f84fb22e7",
+      "atlantic-union-bank-convention-center-roof-repair-ncevp-bbbd9a8151bbf111aaae001dd80d92a5",
+      "brockton-es-roofing-lacr-232048", "campus-perimeter-fencing-rfp-27-046-flvbs-17090", "roof-repair-fs-73-job-walk-lacb-50399",
+      "customs-house-renovation-addition-debid-9336", "plumbing-and-hvac-maintenance-and-repairs-service-contract-commbuys-134506",
+    ]) expect(publicTenderCountry(slug), slug).toBe(COUNTRY_OF[key(slug)]);
+  });
+
+  it("no importer's marker: unknown, never a guessed Canada", () => {
+    expect(key("some-tender-without-a-marker")).toBe("canadabuys");
+    expect(publicTenderCountry("some-tender-without-a-marker")).toBeNull();
+    expect(publicTenderCountry("")).toBeNull();
   });
 });
 

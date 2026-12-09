@@ -1,5 +1,5 @@
 /**
- * House sponsors: the sister companies and launch partner that fill a slot
+ * House sponsors: the related companies and launch partner that fill a slot
  * when no PAID sponsor (lib/sponsors/model, sold on /advertise) holds it.
  * A paid sponsor always wins its slot; these are the fallback. Rules:
  *   - At most one sponsor unit per page or email.
@@ -7,7 +7,8 @@
  *     every other page by rotation (owner's call, 8 Dec 2026): payments
  *     (Cleverpays, MondialPay) and marketing (Talkerstein) everywhere, Maple
  *     across Canada, Archimat across Quebec. U.S. pages: Talkerstein only.
- *   - Always labelled ("Sponsored" / "From our sister company"), rel=sponsored.
+ *   - Always labelled ("Sponsored" / "Sponsored vendor"), rel=sponsored. Keep the
+ *     wording neutral: never "sister company" or any family-tie wording (owner, 9 Dec 2026).
  *   - Never on dashboards, a company's own profile, sign-up, pricing or
  *     billing pages (model.EXCLUDED_ROUTES).
  * Claims come from each company's own site or PMRFP listing.
@@ -67,7 +68,7 @@ export interface Sponsor {
    * readers of French pages: /go sends them there when the link carries l=fr.
    */
   urlFr?: string;
-  label: "Sponsored" | "From our sister company";
+  label: "Sponsored" | "Sponsored vendor";
   markets: ("CA" | "US")[];
   placements: Placement[];
   /** Why it is switched off (never picked, its /go link goes home); unset = on. */
@@ -196,7 +197,7 @@ export const SPONSORS: Sponsor[] = [
     name: "Talkerstein Consulting Group",
     logo: "/logos/talkerstein-consulting.png",
     url: "https://talkerstein.com",
-    label: "From our sister company",
+    label: "Sponsored vendor",
     markets: ["CA", "US"],
     placements: EVERYWHERE,
     // Site-wide, except public tender pages: those already carry Talkerstein's
@@ -207,12 +208,12 @@ export const SPONSORS: Sponsor[] = [
       fr(ctx)
         ? {
             headline: "Les gestionnaires immobiliers vérifient votre entreprise avant d'appeler",
-            body: "Talkerstein crée le site Web, l'image de marque et la fiche Google qui donnent à un entrepreneur l'air d'une entreprise établie. Basée à Toronto.",
+            body: "Talkerstein crée le site Web, l'image de marque et la fiche Google qui donnent à un entrepreneur l'air d'une entreprise établie, et met l'IA au service de votre entreprise. Basée à Toronto.",
             cta: "Voir ce qui est inclus",
           }
         : {
             headline: "Property managers check you out before they call",
-            body: "Talkerstein builds the website, brand and Google profile that make a trade look established. Based in Toronto.",
+            body: "Talkerstein builds the website, brand and Google profile that make a trade look established, plus AI implementation for your business. Based in Toronto.",
             cta: "See what's included",
           },
   },
