@@ -1,6 +1,6 @@
 import { MARKETS, marketForCountry } from "@/lib/markets";
 import type { PlanId, PlanInterval } from "@/lib/billing/plan-intent";
-import { FEATURED_PRICE_SETTINGS, MONTHLY_PRICE_SETTINGS } from "@/lib/stripe/d1-prices";
+import { FEATURED_PRICE_SETTINGS, MONTHLY_PRICE_SETTINGS, withBuiltInPrices } from "@/lib/stripe/d1-prices";
 
 /**
  * The Stripe price a company's checkout uses. Trade Pro and Featured each have
@@ -18,7 +18,7 @@ export function tradePriceId(
 ): string | undefined {
   const name = `STRIPE_PRICE_${plan === "featured" ? "FEATURED" : "TRADE_PRO"}_${interval === "monthly" ? "MONTHLY" : "ANNUAL"}`;
   const usd = usdBilling && marketForCountry(country).code === "US";
-  return env[usd ? `${name}_USD` : name] || undefined;
+  return withBuiltInPrices(env)[usd ? `${name}_USD` : name] || undefined;
 }
 
 export interface CheckoutPricing {
@@ -43,6 +43,7 @@ export function planFromPriceId(
   priceId: string | null | undefined,
   env: Record<string, string | undefined> = process.env,
 ): { featured: boolean; monthly: boolean } {
-  const among = (names: readonly string[]) => !!priceId && names.some((n) => priceId === env[n]);
+  const prices = withBuiltInPrices(env);
+  const among = (names: readonly string[]) => !!priceId && names.some((n) => priceId === prices[n]);
   return { featured: among(FEATURED_PRICE_SETTINGS), monthly: among(MONTHLY_PRICE_SETTINGS) };
 }

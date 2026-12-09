@@ -72,6 +72,7 @@ Without a key, emails are logged, not sent — nothing breaks.
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | for billing | Client Stripe key |
 | `STRIPE_PRICE_TRADE_PRO_ANNUAL` | for billing | $249/yr price ID |
 | `STRIPE_PRICE_TRADE_PRO_MONTHLY` | optional | $29/mo price ID — enables try-before-you-buy. Without it, monthly UI hides and only annual is offered. |
+| (note) | | The Featured and USD prices below are built into `src/lib/stripe/d1-prices.ts` (`BUILT_IN_PRICES`) for a live Stripe key, so a live server needs none of them set. A setting still overrides the built-in id; a test key gets no built-ins. |
 | `STRIPE_PRICE_FEATURED_MONTHLY` | optional | $129/mo Featured priority placement |
 | `STRIPE_PRICE_FEATURED_ANNUAL` | optional | $1,290/yr Featured priority placement |
 | `STRIPE_PRICE_FEATURED_ANNUAL_LEGACY` | optional | The retired $599/yr Featured price; anyone still on it keeps Featured |

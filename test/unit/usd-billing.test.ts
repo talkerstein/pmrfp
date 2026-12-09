@@ -4,7 +4,7 @@ import { MARKETS, US_PRICE_PER_CAD, priceRate } from "@/lib/markets";
 import { PRICING } from "@/lib/site";
 import { checkoutPricing, planFromPriceId, tradePriceId } from "@/lib/billing/prices";
 import { parsePlanIntent, planPrice } from "@/lib/billing/plan-intent";
-import { d1SubscriptionPlan, FEATURED_PRICE_SETTINGS } from "@/lib/stripe/d1-prices";
+import { BUILT_IN_PRICES, d1SubscriptionPlan, FEATURED_PRICE_SETTINGS } from "@/lib/stripe/d1-prices";
 
 const env = {
   STRIPE_PRICE_TRADE_PRO_ANNUAL: "price_caAnnual",
@@ -69,10 +69,55 @@ describe("checkout price", () => {
   });
 
   it("refuses when the exact price is missing: never CAD for a U.S. company, never another plan or interval", () => {
-    expect(tradePriceId("pro", "annual", "United States", { ...env, STRIPE_PRICE_TRADE_PRO_ANNUAL_USD: "" })).toBeUndefined();
-    expect(tradePriceId("featured", "monthly", "Canada", { ...env, STRIPE_PRICE_FEATURED_MONTHLY: "" })).toBeUndefined();
-    expect(tradePriceId("featured", "monthly", "United States", { ...env, STRIPE_PRICE_FEATURED_MONTHLY_USD: undefined })).toBeUndefined();
-    expect(tradePriceId("featured", "annual", "Canada", { STRIPE_PRICE_FEATURED_ANNUAL_LEGACY: "price_caFeatured599" })).toBeUndefined();
+    // A Stripe test key gets no built-in live prices, so a missing setting is a missing price.
+    const test = { ...env, STRIPE_SECRET_KEY: "sk_test_x" };
+    expect(tradePriceId("pro", "annual", "United States", { ...test, STRIPE_PRICE_TRADE_PRO_ANNUAL_USD: "" })).toBeUndefined();
+    expect(tradePriceId("featured", "monthly", "Canada", { ...test, STRIPE_PRICE_FEATURED_MONTHLY: "" })).toBeUndefined();
+    expect(tradePriceId("featured", "monthly", "United States", { ...test, STRIPE_PRICE_FEATURED_MONTHLY_USD: undefined })).toBeUndefined();
+    expect(tradePriceId("featured", "annual", "Canada", { STRIPE_SECRET_KEY: "sk_test_x", STRIPE_PRICE_FEATURED_ANNUAL_LEGACY: "price_caFeatured599" })).toBeUndefined();
+    // Trade Pro in CAD has no built-in price: it is refused on a live server too.
+    expect(tradePriceId("pro", "monthly", "Canada", {})).toBeUndefined();
+  });
+});
+
+describe("built-in live prices (no server setting needed)", () => {
+  const OLD_599 = BUILT_IN_PRICES.STRIPE_PRICE_FEATURED_ANNUAL_LEGACY;
+  // What the live server holds today: Trade Pro in CAD, and the old $599 id as Featured yearly.
+  const server = { STRIPE_PRICE_TRADE_PRO_ANNUAL: "price_caAnnual", STRIPE_PRICE_TRADE_PRO_MONTHLY: "price_caMonthly", STRIPE_PRICE_FEATURED_ANNUAL: OLD_599 };
+
+  it("fills in the Featured and USD prices a server has not set", () => {
+    expect(tradePriceId("featured", "monthly", "Canada", server)).toBe(BUILT_IN_PRICES.STRIPE_PRICE_FEATURED_MONTHLY);
+    expect(tradePriceId("featured", "monthly", "United States", server)).toBe(BUILT_IN_PRICES.STRIPE_PRICE_FEATURED_MONTHLY_USD);
+    expect(tradePriceId("featured", "annual", "United States", server)).toBe(BUILT_IN_PRICES.STRIPE_PRICE_FEATURED_ANNUAL_USD);
+    expect(tradePriceId("pro", "monthly", "United States", server)).toBe(BUILT_IN_PRICES.STRIPE_PRICE_TRADE_PRO_MONTHLY_USD);
+    expect(tradePriceId("pro", "annual", "United States", server)).toBe(BUILT_IN_PRICES.STRIPE_PRICE_TRADE_PRO_ANNUAL_USD);
+    expect(tradePriceId("pro", "annual", "Canada", server)).toBe("price_caAnnual");
+  });
+
+  it("never sells Featured yearly at the old $599 price, even where the server still holds that id", () => {
+    expect(tradePriceId("featured", "annual", "Canada", server)).toBe(BUILT_IN_PRICES.STRIPE_PRICE_FEATURED_ANNUAL);
+    expect(tradePriceId("featured", "annual", "Canada", server)).not.toBe(OLD_599);
+  });
+
+  it("a server setting still wins over a built-in price", () => {
+    expect(tradePriceId("featured", "monthly", "Canada", { ...server, STRIPE_PRICE_FEATURED_MONTHLY: "price_override" })).toBe("price_override");
+  });
+
+  it("the payment writer grants the right plan and amount for each built-in price", () => {
+    const plan = (id: string) => d1SubscriptionPlan(id, server);
+    expect(plan(BUILT_IN_PRICES.STRIPE_PRICE_FEATURED_MONTHLY)).toEqual({ tier: "featured", amount: "129", currency: "CAD" });
+    expect(plan(BUILT_IN_PRICES.STRIPE_PRICE_FEATURED_ANNUAL)).toEqual({ tier: "featured", amount: "1290", currency: "CAD" });
+    expect(plan(OLD_599)).toEqual({ tier: "featured", amount: "599", currency: "CAD" });
+    expect(plan(BUILT_IN_PRICES.STRIPE_PRICE_FEATURED_MONTHLY_USD)).toEqual({ tier: "featured", amount: "129", currency: "USD" });
+    expect(plan(BUILT_IN_PRICES.STRIPE_PRICE_FEATURED_ANNUAL_USD)).toEqual({ tier: "featured", amount: "1290", currency: "USD" });
+    expect(plan(BUILT_IN_PRICES.STRIPE_PRICE_TRADE_PRO_MONTHLY_USD)).toEqual({ tier: "pro", amount: "29", currency: "USD" });
+    expect(plan(BUILT_IN_PRICES.STRIPE_PRICE_TRADE_PRO_ANNUAL_USD)).toEqual({ tier: "pro", amount: "249", currency: "USD" });
+    expect(plan("price_caMonthly")).toEqual({ tier: "pro", amount: "29", currency: "CAD" });
+    expect(planFromPriceId(BUILT_IN_PRICES.STRIPE_PRICE_FEATURED_MONTHLY_USD, server)).toEqual({ featured: true, monthly: true });
+  });
+
+  it("the seven built-in ids are all different", () => {
+    expect(new Set(Object.values(BUILT_IN_PRICES)).size).toBe(7);
   });
 });
 

@@ -337,8 +337,11 @@ describe("Stripe checkout events", () => {
 
   it("Featured monthly with no monthly price set is refused, never sold at another price", async () => {
     delete process.env.STRIPE_PRICE_FEATURED_MONTHLY;
+    // A Stripe test key gets no built-in live prices.
+    vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_x");
     expect(await createTradeCheckout(session as never, { plan: "featured", interval: "monthly" }, "api")).toEqual({ ok: false, reason: "plan_unavailable" });
     expect(h.stripeCreate).not.toHaveBeenCalled();
+    vi.unstubAllEnvs();
   });
 
   it("every way it can fail leaves a checkout_failed with the reason, and no checkout_started", async () => {
