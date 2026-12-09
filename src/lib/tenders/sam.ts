@@ -17,7 +17,7 @@
  *
  * Pure apart from fetchSamOpenTenders(); the cron route owns the writes.
  */
-import { RULES, clean, slugify } from "./shared";
+import { CIVIL, CIVIL_SITE, NEVER_BUILDING, RULES, clean, slugify, specificTrades } from "./shared";
 import type { TenderInsert } from "./canadabuys";
 import { US_STATES, usStateRegionSlug } from "@/lib/geo";
 
@@ -54,6 +54,11 @@ export function isSamCandidate(r: SamRow, today: string): boolean {
 // trade can't bid: design, engineering and studies.
 const SAM_EXCLUDE = /architect|\ba-?&-?e\b|engineering services|design services|feasibility|\bstudy\b|\bsurvey\b/;
 
+// The building codes (Z1, Z2, Y1) also cover waterways, rail and ships, which
+// no building trade bids. Read off pmrfp.com on Dec 8, 2026: Army Corps
+// maintenance dredging and hopper-dredge contracts listed as building work.
+export const SAM_NOT_BUILDING = NEVER_BUILDING;
+
 // PSC → trade, for rows whose title names no trade ("W912DY-26-R-0042").
 const PSC_TRADE: [prefix: string, slug: string][] = [
   ["J041", "hvac"],
@@ -74,7 +79,9 @@ export function classifySam(r: SamRow, today: string): string[] {
   if (!isSamCandidate(r, today)) return [];
   // Titles carry a PSC prefix: "Z--Roof Replacement", "S218--Snow Removal".
   const title = titleOf(r).toLowerCase();
-  if (SAM_EXCLUDE.test(title)) return [];
+  if (SAM_EXCLUDE.test(title) || SAM_NOT_BUILDING.test(title)) return [];
+  // A dam, tunnel, trail, mine, bridge or road job: only when the title names a trade.
+  if ((CIVIL.test(title) || CIVIL_SITE.test(title)) && !specificTrades(title).length) return [];
   const byWords = RULES.filter(([, p]) => p.test(title)).map(([slug]) => slug);
   const psc = (r.ClassificationCode || "").toUpperCase();
   const byCode = PSC_TRADE.find(([prefix]) => psc.startsWith(prefix))?.[1];

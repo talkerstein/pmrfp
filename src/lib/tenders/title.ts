@@ -3,6 +3,7 @@ import { cleanTenderText, cleanTitleText, repairText } from "./text-repair";
 import { RFX_LABEL, STATUS_LINE, isBadTenderTitle, labelTitle } from "./bad-title";
 import { torontoTitle } from "./toronto-trades";
 import type { TenderInsert } from "./canadabuys";
+import { buyerFromSummary } from "@/lib/seo/rfp-meta";
 
 /**
  * Public-tender titles arrive with the buyer's solicitation number glued to
@@ -125,6 +126,24 @@ export interface TitleContext {
   summary?: string | null;
   scope?: string | null;
   sourceNotes?: string | null;
+  /** Page language for the last-resort "Tender from <buyer>" wording; English when not given. */
+  lang?: string | null;
+}
+
+/** The last resort for a junk title: who is asking. Better than "Please see Ariba event…". */
+const FROM_BUYER: Record<string, (buyer: string) => string> = {
+  en: (buyer) => `Tender from ${buyer}`,
+  fr: (buyer) => `Appel d'offres : ${buyer}`,
+  es: (buyer) => `Licitación de ${buyer}`,
+};
+
+/**
+ * "Tender from City of Toronto", when the summary is our own "Public tender
+ * from <buyer>, posted on …" sentence. Null when it names no buyer.
+ */
+export function buyerTitle(ctx: TitleContext): string | null {
+  const buyer = buyerFromSummary(ctx.summary);
+  return buyer ? (FROM_BUYER[ctx.lang ?? "en"] ?? FROM_BUYER.en)(cleanTitleText(buyer)) : null;
 }
 
 /** "City of Toronto RFT #5799155325 · Facilities Management. Open Government Licence…" (an award's: "City of Toronto award · RFT #…"). */
@@ -140,7 +159,8 @@ export function betterTenderTitle(ctx: TitleContext): string | null {
   for (const text of [ctx.scope, ctx.summary]) {
     // An award's summary and scope open with our status line ("Awarded … to …"), and the
     // text after it is often the list of suppliers: never a title (tora-5679094606, Dec 6).
-    if (!text || STATUS_LINE.test(text.trim())) continue;
+    // Our own "Public tender from <buyer>, posted on …" sentence names the buyer, not the work.
+    if (!text || STATUS_LINE.test(text.trim()) || buyerFromSummary(text)) continue;
     const t = torontoTitle(text);
     if (t && !isBadTenderTitle(t)) return cleanTitleText(t);
   }
@@ -171,9 +191,13 @@ export function salvageTitle(title: string): string | null {
   return head;
 }
 
-/** What stands in for a junk title: its own heading, else a field that names the work; null keeps it. */
+/**
+ * What stands in for a junk title: its own heading, else a field that names the
+ * work, else "Tender from <buyer>". Null (the caller keeps the stored title)
+ * only when no field names the work or the buyer.
+ */
 function replacementTitle(title: string, ctx: TitleContext): string | null {
-  return salvageTitle(title) ?? betterTenderTitle(ctx);
+  return salvageTitle(title) ?? betterTenderTitle(ctx) ?? buyerTitle(ctx);
 }
 
 /**
