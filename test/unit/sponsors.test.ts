@@ -31,8 +31,11 @@ describe("sponsor placement", () => {
   it("keeps Canada-only sponsors off U.S. pages", () => {
     for (const seed of ["a", "b", "c"]) {
       const id = pickSponsor({ placement: "trade_page", categories: ["electrical"], market: "US", seed })?.sponsor.id;
-      expect(id === "talkerstein" || id === undefined).toBe(true);
+      // Maple (electrical supply) and Cleverpays are Canada-only; MondialPay and Talkerstein run in both.
+      expect(id === "talkerstein" || id === "mondialpay").toBe(true);
     }
+    const us = new Set(Array.from({ length: 80 }, (_, i) => pickSponsor({ placement: "trade_page", categories: ["plumbing"], market: "US", seed: `u${i}` })?.sponsor.id));
+    expect(us).toEqual(new Set(["talkerstein", "mondialpay"]));
   });
 
   it("rotates ties evenly by page but stays stable for the same page", () => {
@@ -76,8 +79,8 @@ describe("sponsor placement", () => {
     for (const placement of PLACEMENTS.filter((p) => !COUNT_ONLY_SPOTS.includes(p))) {
       expect(seen({ placement, categories: ["concrete-and-asphalt"], province: "Quebec" }).size).toBeGreaterThanOrEqual(4);
     }
-    // U.S. pages: Talkerstein only.
-    expect(seen({ ...general, market: "US", province: "New York" })).toEqual(new Set(["talkerstein"]));
+    // U.S. pages: Talkerstein and MondialPay.
+    expect(seen({ ...general, market: "US", province: "New York" })).toEqual(new Set(["talkerstein", "mondialpay"]));
     // Specific still beats general.
     for (const seed of ["a", "b", "c", "d"]) {
       expect(pickSponsor({ placement: "trade_page", categories: ["plumbing"], province: "Quebec", seed })?.sponsor.id).toBe("cleverpays");
@@ -217,7 +220,7 @@ describe("home page, tender board and directory slots", () => {
   });
 
   it("stay country-separate and let a trade match win", () => {
-    expect(overDay({ placement: "home", market: "US" }, "home")).toEqual(new Set(["talkerstein"]));
+    expect(overDay({ placement: "home", market: "US" }, "home")).toEqual(new Set(["talkerstein", "mondialpay"]));
     expect(overDay({ placement: "rfp_board", categories: ["electrical"] }, "board|electrical|")).toEqual(new Set(["maple"]));
     expect(overDay({ placement: "directory", categories: ["plumbing"] }, "directory|plumbing|")).toEqual(new Set(["cleverpays"]));
   });

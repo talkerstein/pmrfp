@@ -223,7 +223,9 @@ export const SPONSORS: Sponsor[] = [
     url: "https://mondialpay.ca/",
     urlFr: "https://mondialpay.ca/fr/",
     label: "Sponsored",
-    markets: ["CA"],
+    // U.S. pages too (Rishon, Dec 8 2026: MondialPay signs U.S. merchants). Cleverpays stays
+    // Canada-only: its own site says it serves Canadian businesses.
+    markets: ["CA", "US"],
     placements: EVERYWHERE,
     // Site-wide general sponsor: shares pages with the other general ones by
     // rotation, and stays below Cleverpays on the trades that bill customers on site.
