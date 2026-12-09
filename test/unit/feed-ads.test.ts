@@ -70,9 +70,15 @@ describe("live feed ads: who shows", () => {
   });
 
   it("keeps countries apart and leaves a spot empty when nobody is left", () => {
-    // One house sponsor in the U.S.: it shows at most twice, never twice in a row, so one spot.
-    const us = planFeedAds(posts(40), { ...CA, market: "US", seed: seedAt(1) });
-    expect(us.map((a) => a.unit.id)).toEqual(["talkerstein"]);
+    // Two house sponsors in the U.S., each at most twice and never twice in a row: four spots, alternating.
+    for (let h = 0; h < 12; h++) {
+      const us = planFeedAds(posts(40), { ...CA, market: "US", seed: seedAt(h) }).map((a) => a.unit.id);
+      expect(us).toHaveLength(4);
+      expect(new Set(us)).toEqual(new Set(["talkerstein", "mondialpay"]));
+      us.forEach((id, i) => expect(id).not.toBe(us[i - 1]));
+      expect(us).not.toContain("cleverpays");
+      expect(us).not.toContain("maple");
+    }
   });
 
   it("gives Trade Pro members one spot only", () => {

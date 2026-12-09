@@ -66,9 +66,9 @@ describe("tender page: up to three ad spots, each a different sponsor", () => {
   });
 
   it("never invents a sponsor: fewer relevant sponsors means fewer spots", () => {
-    // US pages have one house sponsor on a private RFP, none on a public tender.
-    expect(pickSponsorUnits({ ...ctx, market: "US", publicTender: false }, [], "en").map((u) => u.id)).toEqual(["talkerstein"]);
-    expect(pickSponsorUnits({ ...ctx, market: "US" }, [], "en")).toEqual([]);
+    // US pages have two house sponsors on a private RFP, one on a public tender (Talkerstein stays off those).
+    expect(pickSponsorUnits({ ...ctx, market: "US", publicTender: false }, [], "en").map((u) => u.id).sort()).toEqual(["mondialpay", "talkerstein"]);
+    expect(pickSponsorUnits({ ...ctx, market: "US" }, [], "en").map((u) => u.id)).toEqual(["mondialpay"]);
   });
 
   it("leaves a paid sponsor alone on the page it bought", () => {
