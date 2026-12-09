@@ -411,6 +411,10 @@ export function buildIndex(rows: TorontoRow[], suppliers: TorontoSupplier[]): To
     if (recent.length >= 15) break;
     const slug = isPublishableSupplier(r.supplier) ? slugByKey.get(supplierKey(r.supplier)) : undefined;
     if (!slug || !r.amount) continue;
+    // /ontario shows these as "recent City of Toronto awards" on a building board:
+    // building, maintenance and property-service work only (the supplier pages' own
+    // rule), so a consultant's or a collection agency's award never leads the strip.
+    if (!isTorontoBuildingAward(r)) continue;
     const { supplier, ...a } = r;
     recent.push({ ...a, description: trim(a.description), supplier: tidySupplierName(supplier), slug });
   }
@@ -514,7 +518,7 @@ export const getTorontoIndex = unstable_cache(
     const { rows, suppliers } = await loadAll();
     return buildIndex(rows, suppliers);
   },
-  ["toronto-awards-index-v6"],
+  ["toronto-awards-index-v7"],
   { revalidate: DAY, tags: ["toronto-awards"] },
 );
 

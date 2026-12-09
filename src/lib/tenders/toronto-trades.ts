@@ -45,8 +45,9 @@ export function stripBoilerplate(description: string): string {
 
 export function titleFromDescription(description: string): string | null {
   let t = stripBoilerplate(description);
-  // Cut at the first sentence end or trailing procurement phrasing.
-  t = t.split(/(?<=[a-z0-9)])\.\s|\s+as further described|\s+to access the documents|\s+the term of the contract|\s+is posted to seek/i)[0] ?? "";
+  // Cut at the first sentence end or trailing procurement phrasing. A full stop
+  // after "No", "St" and the like ends nothing: "…under Contract No. 26ECS-LU-03SM".
+  t = t.split(AWARD_TITLE_END)[0] ?? "";
   t = t.replace(/[.;:,\s]+$/, "").trim();
   if (t.length < 12) return null;
   t = t.charAt(0).toUpperCase() + t.slice(1);
@@ -77,7 +78,7 @@ export function torontoAwardTrades(award: { category: string; description: strin
   const head = stripBoilerplate(award.description).slice(0, 400).toLowerCase();
   const t = title.toLowerCase();
   if (BOILERPLATE_TITLE.test(t)) return [];
-  if (EXCLUDE.test(t) || CIVIL.test(t)) return [];
+  if (EXCLUDE.test(t) || CIVIL.test(t) || DEBT_COLLECTION.test(t)) return [];
   if (SUPPLY_ONLY.test(t) && !HAS_SERVICE.test(head)) return [];
   return RULES.filter(([, p]) => p.test(head)).map(([slug]) => slug).slice(0, 3);
 }
@@ -120,6 +121,11 @@ const NOISE_SENTENCE =
 // "674 Dundas St. W"); cutting there left titles like "...seeking bids for Contract No".
 const ABBREVIATION = String.raw`(?<!\b(?:[Nn]o|[Nn]os|St|Ave|Blvd|Rd|Dr|Inc|Ltd|Corp|Mt|Ste|Approx|Vs))`;
 const SENTENCE_END = new RegExp(String.raw`(?<=[a-z0-9)\]])${ABBREVIATION}\.(?:\s+|$)|\s+\.\d+\s+|(?<=[;:])\s+\d+\.\s+(?=[A-Z])`);
+/** Where a past contract's title ends (titleFromDescription): the same abbreviation guard. */
+const AWARD_TITLE_END = new RegExp(
+  String.raw`(?<=[a-z0-9)])${ABBREVIATION}\.\s|\s+as further described|\s+to access the documents|\s+the term of the contract|\s+is posted to seek`,
+  "i",
+);
 /** The split the trade classifier has always used; kept as is so the board's contents do not shift. */
 const SENTENCE_END_LEGACY = /(?<=[a-z0-9)\]])\.(?:\s+|$)|\s+\.\d+\s+|(?<=[;:])\s+\d+\.\s+(?=[A-Z])/;
 
@@ -223,6 +229,10 @@ const ROAD_PAVING = /resurfacing|road paving|asphalt paving|parking lot|pavement
 // services, software, fleet and vehicles, plain goods.
 const TORONTO_EXCLUDE =
   /professional (and technical |engineering )?(landscape )?(design )?services|appraisal|sponsorship|audit|assurance services|scheduler|technical advisor|licen[cs]es?\b|server hardware|tractors?\b|trailers?\b|vehicles?\b|\bfleet\b|\boem\b|bunker suits?|eyewear|interpretation services|litter bins?|food service equipment|chemicals?\b|lubricat|\bhay\b|forms and products|tents?\b/i;
+// Debt recovery: "collection of unpaid false fire alarm fees" is not fire-alarm
+// work. Checked on open tenders and past contracts alike. Waste collection stays.
+const DEBT_COLLECTION =
+  /\bdebts?\b|\barrears\b|(?<!waste |garbage |refuse |recycling |organics |litter |leaf )collection (?:agency|agencies|services)|collection of (?:defaulted|unpaid|outstanding|overdue|delinquent)|defaulted fines|accounts? receivable/i;
 
 // Words that name a place, not the work ("Dufferin Waste Management Facility
 // Office Building", "rooftop HVAC systems"); neutralized before trade matching.
@@ -278,7 +288,7 @@ export function torontoWorkTrades(work: { category: string; description: string 
 
   // Exclusions judge the first real sentence (untruncated), never the long
   // body: "testing, commissioning, training" sits in every building scope.
-  if (EXCLUDE.test(lead) || TORONTO_EXCLUDE.test(lead) || HARD_CIVIL.test(lead)) return [];
+  if (EXCLUDE.test(lead) || TORONTO_EXCLUDE.test(lead) || DEBT_COLLECTION.test(lead) || HARD_CIVIL.test(lead)) return [];
   if (CIVIL.test(lead) && !ROAD_PAVING.test(lead)) return [];
   if (SUPPLY_ONLY.test(lead) && !HAS_SERVICE.test(lead)) return [];
 
@@ -302,6 +312,17 @@ const TRADE_NAME =
   /\b(construct(ion|ors?)|contract(ing|ors?)|builders?|mechanical|electric(al)?|plumbing|heating|hvac|roofing|sheet ?metal|paving|asphalt|concrete|masonry|painting|flooring|glass|glazing|doors?|fenc(e|ing)|waterproofing|restoration|renovations?|demolition|excavat(ing|ion)|landscap(e|ing)|tree (service|experts?|care)|janitorial|cleaning|maintenance|fire (protection|systems?|safety|alarms?|(and|&) security)|sprinklers?|elevators?|escalators?|pest|snow)\b/i;
 
 /**
+ * A company name that says it is not a building trade: collection agencies
+ * ("852515 Ontario Limited O/A Action Collections & Receivables Management",
+ * "Credit Bureau of Canada Collections", both on pmrfp.com Dec 8, 2026), banks,
+ * insurers, law firms, staffing firms and consultants. Read only when the name
+ * names no trade (TRADE_NAME wins: "Fixture Construction Consultants").
+ * Waste and recycling collection is property service work, so it is not listed.
+ */
+export const NOT_A_TRADE_NAME =
+  /(?<!waste |garbage |refuse |recycling |organics )\bcollections?\b|\breceivables?\b|\bcredit (?:bureau|union)\b|\bbank(?:ing)?\b|\bbanque\b|\binsurance\b|\binsurers?\b|\bassurances?\b|\bunderwriters?\b|\bllp\b|\bbarristers?\b|\bsolicitors?\b|\blawyers?\b|\blaw (?:firm|offices?|corporation|group)\b|\bstaffing\b|\brecruit(?:ing|ment)\b|\bemployment (?:services|agency)\b|\bconsult(?:ing|ants?|ancy)\b/i;
+
+/**
  * Is this City of Toronto award building, maintenance or property-service
  * work? Decides which supplier pages Google sees (lib/data/toronto-awards):
  * banks and payment companies, food, office supplies, software, vehicles,
@@ -321,6 +342,9 @@ const TRADE_NAME =
  */
 export function isTorontoBuildingAward(award: { category: string; description: string; supplier?: string }): boolean {
   if (TRADE_NAME.test(award.supplier ?? "")) return true;
+  // A collection agency, bank, insurer, law firm, staffing firm or consultant is
+  // not a building trade, whatever the City filed the award under.
+  if (NOT_A_TRADE_NAME.test(award.supplier ?? "")) return false;
   const cat = categoryOf(award.category);
   if (award.description.trim()) {
     const work = { category: cat || "Goods and Services", description: award.description };
