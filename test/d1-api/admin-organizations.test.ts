@@ -12,7 +12,7 @@ function binding(sqlite: DatabaseSync): D1Binding {
   const prepare = (sql: string, params: (string | number | null)[] = []): D1Statement => ({
     bind: (...values) => prepare(sql, values),
     first: async <T>() => (sqlite.prepare(sql).get(...params) ?? null) as T | null,
-    all: async <T>() => /^SELECT/.test(sql)
+    all: async <T>() => /^SELECT/.test(sql) || /\bRETURNING\b/i.test(sql)
       ? { success: true, results: sqlite.prepare(sql).all(...params) as T[], meta: {} }
       : { success: true, results: [], meta: { changes: Number(sqlite.prepare(sql).run(...params).changes) } },
     run: async () => ({ success: true, results: [], meta: { changes: Number(sqlite.prepare(sql).run(...params).changes) } }),
@@ -79,6 +79,30 @@ it("enforces current admin role, allowed organization transitions, and stale-rev
       .toMatchObject({ profile_status: "approved", review_flagged_at: null, approved_at: before!.approved_at });
     expect(sqlite.prepare("SELECT action FROM audit_logs ORDER BY rowid").all().map(r => r.action))
       .toEqual(["organization.approved", "organization.review_cleared", "organization.suspended", "organization.reinstated"]);
+  } finally {
+    sqlite.close();
+  }
+});
+
+it("saves the trust toggle with its audit entry and only for an active admin", async () => {
+  const sqlite = app();
+  try {
+    const db = binding(sqlite);
+    sqlite.prepare(`INSERT INTO organizations(id,name,slug,profile_status,link_earned_at)
+      VALUES(?,'Company','example-company','approved','2026-12-01T00:00:00Z')`).run(org);
+    expect(await changeVpsOrganization(visitor, org, { kind: "trust", trusted: true }, db))
+      .toEqual({ state: "unavailable" });
+    expect(await changeVpsOrganization(admin, org, { kind: "trust", trusted: true }, db))
+      .toEqual({ state: "changed", slug: "example-company", approved: false });
+    expect(sqlite.prepare("SELECT link_trusted,link_earned_at FROM organizations").get())
+      .toEqual({ link_trusted: 1, link_earned_at: "2026-12-01T00:00:00Z" });
+    expect(await changeVpsOrganization(admin, org, { kind: "trust", trusted: false }, db))
+      .toMatchObject({ state: "changed" });
+    expect(sqlite.prepare("SELECT link_trusted,link_earned_at FROM organizations").get())
+      .toEqual({ link_trusted: 0, link_earned_at: null });
+    expect(sqlite.prepare("SELECT actor_user_id,action FROM audit_logs ORDER BY rowid").all())
+      .toEqual([{ actor_user_id: admin, action: "organization.link_trusted" },
+        { actor_user_id: admin, action: "organization.link_untrusted" }]);
   } finally {
     sqlite.close();
   }

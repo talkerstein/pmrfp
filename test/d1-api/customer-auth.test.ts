@@ -337,11 +337,11 @@ it("links a verified Google identity to the original unconfirmed customer and op
     db.prepare("UPDATE user SET banned=1 WHERE id=?").run(userId);
     await expect(findOrLinkGoogleAccount(auth, email, "100")).resolves.toBeNull();
     db.prepare("UPDATE user SET banned=0 WHERE id=?").run(userId);
-    await expect(findOrLinkGoogleAccount(auth, email, "100")).resolves.toBe(email);
-    await expect(findOrLinkGoogleAccount(auth, email, "100")).resolves.toBe(email);
+    await expect(findOrLinkGoogleAccount(auth, email, "100")).resolves.toEqual({ id: userId, email, googleSignup: 0 });
+    await expect(findOrLinkGoogleAccount(auth, email, "100")).resolves.toEqual({ id: userId, email, googleSignup: 0 });
     await expect(findOrLinkGoogleAccount(auth, email, "101")).resolves.toBeNull();
     await expect(findOrLinkGoogleAccount(auth, otherEmail, "100")).resolves.toBeNull();
-    await expect(findOrLinkGoogleAccount(auth, otherEmail, "101")).resolves.toBe(otherEmail);
+    await expect(findOrLinkGoogleAccount(auth, otherEmail, "101")).resolves.toEqual({ id: otherId, email: otherEmail, googleSignup: 0 });
     await expect(findOrLinkGoogleAccount(auth, "missing@company.example", "102")).resolves.toBeNull();
     expect(db.prepare("SELECT count(*) AS n FROM user").get()?.n).toBe(2);
     expect(db.prepare("SELECT emailVerified FROM user WHERE id=?").get(userId)?.emailVerified).toBe(1);
@@ -388,6 +388,7 @@ it("provisions Google signup once, repairs a failed profile write and rejects ma
     await expect(sign(email, "100")).rejects.toThrow("test profile failure");
     const { id } = auth.prepare("SELECT id FROM user WHERE email=?").get(email) as { id: string };
     expect(app.prepare("SELECT 1 FROM _auth_users WHERE id=?").get(id)).toBeUndefined();
+    expect(await findOrLinkGoogleAccount(d1(auth), email, "100")).toEqual({ id, email, googleSignup: 1 });
     app.exec("DROP TRIGGER fixture_fail_profile");
     expect(await sign(email, "100", false)).toBe(email);
     expect(await sign(email, "100", true)).toBe(email);

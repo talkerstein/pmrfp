@@ -28,9 +28,17 @@ export function nativeGoogleConfigured() {
     /^GOCSPX-[A-Za-z0-9_-]{15,128}$/.test(process.env.PMRFP_GOOGLE_OAUTH_CLIENT_SECRET ?? "");
 }
 
+let googleClient: { id: string; secret: string; oauth: OAuth2Client } | undefined;
+
 function client() {
   if (!nativeGoogleConfigured()) throw new Error("Google sign-in unavailable");
-  return new OAuth2Client(process.env.PMRFP_GOOGLE_OAUTH_CLIENT_ID, process.env.PMRFP_GOOGLE_OAUTH_CLIENT_SECRET, googleCallback);
+  const id = process.env.PMRFP_GOOGLE_OAUTH_CLIENT_ID!;
+  const secret = process.env.PMRFP_GOOGLE_OAUTH_CLIENT_SECRET!;
+  // Reuse Google's signing certificate cache. This client never stores user tokens.
+  if (!googleClient || googleClient.id !== id || googleClient.secret !== secret) {
+    googleClient = { id, secret, oauth: new OAuth2Client(id, secret, googleCallback) };
+  }
+  return googleClient.oauth;
 }
 
 export function beginGoogleSignIn(next: string | null, locale: string | null, signup = false) {
@@ -99,22 +107,34 @@ async function verifyGoogleSignIn(code: string, state: NonNullable<ReturnType<ty
   return !payload || !email || (rehearsalEmail && email !== rehearsalEmail) ? null : { email, subject: payload.sub, name: validPersonName(payload.name) };
 }
 
-export async function finishGoogleSignIn(code: string, state: NonNullable<ReturnType<typeof readGoogleState>>) {
-  const identity = await verifyGoogleSignIn(code, state);
+export async function finishGoogleSignIn(
+  code: string,
+  state: NonNullable<ReturnType<typeof readGoogleState>>,
+  measure: <T>(name: string, action: () => Promise<T>) => Promise<T> = (_, action) => action(),
+) {
+  const identity = await measure("google", () => verifyGoogleSignIn(code, state));
   if (!identity) return null;
   const { email, subject, name } = identity;
   if (googleDashboardBridgeEnabled()) {
     return { dashboardEmail: email } as const;
   }
   const rehearsalEmail = process.env.PMRFP_GOOGLE_OAUTH_REHEARSAL_EMAIL;
-  const existing = await findOrLinkGoogleAccount(vpsDatabase("auth"), email, subject);
-  if (rehearsalEmail) return existing ? { nativeEmail: existing } as const : null;
-  if (existing || state.signup) {
-    const provisioned = await provisionVpsGoogleProfile(vpsDatabase("auth"), vpsDatabase("app"), {
-      email, subject, name, lang: state.lang, allowCreate: Boolean(state.signup && !existing),
-    });
-    const nativeEmail = existing ?? provisioned;
-    return nativeEmail ? { nativeEmail } as const : null;
+  const auth = vpsDatabase("auth");
+  const existing = await measure("account", () => findOrLinkGoogleAccount(auth, email, subject));
+  if (rehearsalEmail || (existing && !existing.googleSignup)) {
+    return existing ? { nativeEmail: existing.email } as const : null;
   }
-  return null;
+  if (!existing && !state.signup) return null;
+
+  const app = vpsDatabase("app");
+  if (existing && await app.prepare("SELECT 1 FROM users_profile WHERE id=?").bind(existing.id).first()) {
+    return { nativeEmail: existing.email } as const;
+  }
+
+  // An interrupted native Google signup can still finish writing its profile.
+  const provisioned = await provisionVpsGoogleProfile(auth, app, {
+    email, subject, name, lang: state.lang, allowCreate: !existing,
+  });
+  const nativeEmail = existing?.email ?? provisioned;
+  return nativeEmail ? { nativeEmail } as const : null;
 }

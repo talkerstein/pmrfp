@@ -9,12 +9,25 @@ import { FRESH_SIGNUP_MS, recordSignupAttribution } from "@/lib/attribution/reco
 
 export async function GET(request: NextRequest) {
   if (!nativeGoogleConfigured()) return new Response(null, { status: 404 });
+  const started = performance.now();
+  const timings: string[] = [];
+  const timed = async <T,>(name: string, action: () => Promise<T>) => {
+    const start = performance.now();
+    try {
+      return await action();
+    } finally {
+      timings.push(`${name};dur=${Math.round(performance.now() - start)}`);
+    }
+  };
   const params = request.nextUrl.searchParams;
   const state = readGoogleState(request.cookies.get(googleStateCookie)?.value, params.get("state"));
   const lang = state?.lang ?? DEFAULT_LOCALE;
   const respond = (path: string) => {
+    const total = Math.round(performance.now() - started);
+    const serverTiming = [...timings, `total;dur=${total}`].join(", ");
+    if (total >= 2000) console.info("[google sign-in] slow callback", serverTiming);
     const result = NextResponse.redirect(new URL(path.startsWith("/api/") ? path : localizePath(path, lang), googleOrigin), {
-      headers: { "cache-control": "no-store", "referrer-policy": "no-referrer" },
+      headers: { "cache-control": "no-store", "referrer-policy": "no-referrer", "server-timing": serverTiming },
     });
     result.cookies.set(googleStateCookie, "", { ...googleStateOptions, maxAge: 0 });
     return result;
@@ -23,16 +36,16 @@ export async function GET(request: NextRequest) {
   const code = params.get("code");
   if (!state || !code || code.length > 1024 || params.has("error") ||
       params.getAll("state").length !== 1 || params.getAll("code").length !== 1) return respond(failure);
-  const limit = await checkStagingRateLimit("auth-ip", stagingClientIp(request.headers, true), true);
+  const limit = await timed("rate_limit", () => checkStagingRateLimit("auth-ip", stagingClientIp(request.headers, true), true));
   if (limit.status !== 204) return respond(failure);
 
   try {
-    const identity = await finishGoogleSignIn(code, state);
-    const session = identity?.nativeEmail
-      ? await establishVpsGoogleSession(identity.nativeEmail)
+    const identity = await timed("identity", () => finishGoogleSignIn(code, state, timed));
+    const session = await timed("session", async () => identity?.nativeEmail
+      ? establishVpsGoogleSession(identity.nativeEmail)
       : identity?.dashboardEmail
-        ? await (await import("@/lib/auth/google-dashboard-session")).openExistingDashboardSession(identity.dashboardEmail)
-        : null;
+        ? (await import("@/lib/auth/google-dashboard-session")).openExistingDashboardSession(identity.dashboardEmail)
+        : null);
     if (!session) return respond(failure);
     if (process.env.PMRFP_GOOGLE_OAUTH_REHEARSAL_EMAIL) return respond("/api/auth/google/check");
     const age = Date.now() - Date.parse(session.profile.created_at);

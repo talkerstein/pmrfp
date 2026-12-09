@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { afterEach, expect, it, vi } from "vitest";
-import type { TokenPayload } from "google-auth-library";
-import { beginGoogleSignIn, googleCallback, readGoogleState, verifiedGoogleEmail } from "@/lib/auth/vps-google";
+import { OAuth2Client, type TokenPayload } from "google-auth-library";
+import { beginGoogleSignIn, finishGoogleSignIn, googleCallback, readGoogleState, verifiedGoogleEmail } from "@/lib/auth/vps-google";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -48,5 +48,40 @@ it("uses the production rate limiter for VPS Google during the dashboard transit
       expect.objectContaining({ method: "POST", cache: "no-store" }));
   } finally {
     vi.unstubAllGlobals();
+  }
+});
+
+it("reuses the Google verifier and skips the signup lookups for returning migrated accounts", async () => {
+  vi.stubEnv("PMRFP_VPS_LIVE_AUTH", "enabled");
+  vi.stubEnv("PMRFP_GOOGLE_OAUTH_CLIENT_ID", "123-reuse.apps.googleusercontent.com");
+  vi.stubEnv("PMRFP_GOOGLE_OAUTH_CLIENT_SECRET", "GOCSPX-fixture-secret-only");
+  vi.stubEnv("PMRFP_VPS_D1_TRANSPORT_KEY", "a".repeat(64));
+  vi.stubEnv("PMRFP_GOOGLE_OAUTH_REHEARSAL_EMAIL", undefined);
+  const email = "returning@example.com";
+  const nonce = "fixture-nonce";
+  const tokenExchange = vi.spyOn(OAuth2Client.prototype, "getToken")
+    .mockResolvedValue({ tokens: { id_token: "local-test-token" }, res: null } as never);
+  const verify = vi.spyOn(OAuth2Client.prototype, "verifyIdToken").mockResolvedValue({
+    getPayload: () => ({ nonce, email, sub: "1234", email_verified: true, hd: "example.com" }),
+  } as never);
+  const fetcher = vi.fn(async (url: string, init: RequestInit) => {
+    expect(url).toContain("/v1/auth/query");
+    const { batch } = JSON.parse(String(init.body)) as { batch: Array<{ sql: string }> };
+    return Response.json({ success: true, result: batch.map((_, index) => ({
+      success: true, results: index === batch.length - 1 ? [{ id: "returning", email, googleSignup: 0 }] : [], meta: {},
+    })) });
+  });
+  vi.stubGlobal("fetch", fetcher);
+  try {
+    const state = { nonce, verifier: "fixture-verifier", next: null, signup: false, lang: "en" as const };
+    for (const code of ["first", "second"]) {
+      await expect(finishGoogleSignIn(code, state)).resolves.toEqual({ nativeEmail: email });
+    }
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(tokenExchange.mock.instances[0]).toBe(tokenExchange.mock.instances[1]);
+    expect(verify).toHaveBeenCalledTimes(2);
+  } finally {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   }
 });

@@ -12,7 +12,7 @@ import { describe, expect, it } from "vitest";
  * That stopped every password reset on pmrfp.com until Dec 8, 2026. Each of
  * these pages must render when it is opened.
  */
-const READS_SWITCHES = /\b(isVpsNativeAccountRecovery|isVpsNativeAccountSignup|authTurnstileSiteKey)\s*\(/;
+const READS_SWITCHES = /\b(isVpsNativeAccountRecovery|isVpsNativeAccountSignup|authTurnstileSiteKey|nativeGoogleConfigured)\s*\(/;
 const RENDERS_ON_REQUEST = /export const dynamic = "force-dynamic"|\bsearchParams\b|\bheaders\(\)|\bcookies\(\)|\bconnection\(\)/;
 
 const root = join(process.cwd(), "src/app");
@@ -35,6 +35,8 @@ describe("account pages render when opened, never from a prebuilt copy", () => {
       "[lang]/(auth)/forgot-password/page.tsx",
       "[lang]/(auth)/sign-in/page.tsx",
       "[lang]/(v3)/sign-up/page.tsx",
+      "[lang]/(v3)/check-email/page.tsx",
+      "[lang]/platform/sign-in/page.tsx",
     ]));
   });
 
