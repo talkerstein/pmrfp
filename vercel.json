@@ -161,6 +161,10 @@
     {
       "path": "/api/cron/ads-maintenance/retention",
       "schedule": "25 9 * * *"
+    },
+    {
+      "path": "/api/cron/csp-notices",
+      "schedule": "15 13 * * *"
     }
   ]
 }
