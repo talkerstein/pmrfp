@@ -8,6 +8,7 @@ import type { Messages } from "@/i18n/dictionaries";
 import { regionName, tradeName } from "@/i18n/terms";
 import type { VendorListItem } from "@/lib/data/types";
 import { LevelBadge } from "@/components/karma/level-badge";
+import { pageWindow } from "./page-window";
 
 /**
  * "Directory list (5 list types)" template: one layout for the trade
@@ -60,6 +61,10 @@ export interface DLProps {
   /** Extra links under the intro (winners: report pages). */
   links?: DLLink[];
   search: { q: string; placeholder: string; button: string; keep: Record<string, string | undefined> } | null;
+  /** A search box of its own in place of the plain form (major projects: live suggestions). */
+  searchBox?: ReactNode;
+  /** A line under the search bar (major projects: what the search understood, examples). */
+  searchNote?: ReactNode;
   ctas: [DLLink, DLLink];
   /** Live count per list (null = unknown, the pill is hidden). Null hides the tab row. */
   tabs: Record<TabType, number | null> | null;
@@ -190,7 +195,7 @@ export function DirectoryList(p: DLProps) {
             </div>
 
             <div className="v3-dl-bar">
-              {p.search && (
+              {p.searchBox ?? (p.search && (
                 <form method="get" action={L(p.action ?? LIST_PATH[p.type])} className="v3-dl-search" role="search">
                   {Object.entries(p.search.keep).map(([k, v]) => (v ? <input key={k} type="hidden" name={k} value={v} /> : null))}
                   <label>
@@ -200,10 +205,11 @@ export function DirectoryList(p: DLProps) {
                   </label>
                   <button type="submit">{p.search.button} →</button>
                 </form>
-              )}
+              ))}
               <a href={L(p.ctas[0].href)} className="v3-pill mint">{p.ctas[0].label}</a>
               <a href={L(p.ctas[1].href)} className="v3-pill ghost">{p.ctas[1].label}</a>
             </div>
+            {p.searchNote && <div className="v3-dl-snote">{p.searchNote}</div>}
 
             {tabs && (
               <nav aria-label={t.tabsLabel} className="v3-dl-tabs">
@@ -324,9 +330,13 @@ export function DirectoryList(p: DLProps) {
                   <a href={list.page > 1 ? L(list.pageHref(list.page - 1)) : undefined} aria-label={t.prev} className={`v3-dl-pg${list.page > 1 ? "" : " dis"}`} aria-disabled={list.page > 1 ? undefined : true}>
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#4B4F6B" strokeWidth="2.5" aria-hidden><path d="M10 3L5 8l5 5" /></svg>
                   </a>
-                  {Array.from({ length: list.pages }, (_, i) => i + 1).map((n) => (
-                    <a key={n} href={L(list.pageHref(n))} className="v3-dl-pg" aria-current={n === list.page ? "page" : undefined} aria-label={t.page.replace("{n}", String(n))}>{num(n)}</a>
-                  ))}
+                  {pageWindow(list.page, list.pages).map((n, i) =>
+                    n === null ? (
+                      <span key={`gap${i}`} className="v3-dl-gap" aria-hidden>…</span>
+                    ) : (
+                      <a key={n} href={L(list.pageHref(n))} className="v3-dl-pg" aria-current={n === list.page ? "page" : undefined} aria-label={t.page.replace("{n}", String(n))}>{num(n)}</a>
+                    ),
+                  )}
                   {list.page < list.pages && <a href={L(list.pageHref(list.page + 1))} className="v3-dl-pg nx">{t.next}</a>}
                 </div>
               )}
