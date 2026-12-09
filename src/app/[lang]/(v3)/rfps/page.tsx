@@ -66,7 +66,7 @@ export async function generateMetadata({ params, searchParams }: { params: Promi
   const open = (await getOpenRfpCounts(null, undefined, countCountry).catch(() => ({ totalOpen: 0 }))).totalOpen;
   return {
     // Live count + "free" in the title: searchers compare boards on volume and price.
-    title: open > 0 ? plural(open, t.titleCount, { n: lang === "en" ? String(open) : formatNumber(open, lang) }) : t.title,
+    title: filters.view === "awarded" ? t.titleAwarded : open > 0 ? plural(open, t.titleCount, { n: lang === "en" ? String(open) : formatNumber(open, lang) }) : t.title,
     description: fmt(t.description, { lead: open > 0 ? plural(open, t.lead) : t.leadNone }),
     // Filtered views (trade, place, buyer type, value, closing window, tabs, page 2+) are the same
     // listings re-cut: out of the index, links still followed, canonical to the board itself.
@@ -341,8 +341,8 @@ export default async function RfpsPage({
               <div className="sub">{v.openIn[country]}</div>
               <div className="split">
                 {plural(openPublicIn(country), v.openSplit.public, { n: num(openPublicIn(country)) })}
-                {" · "}
-                {plural(openPmIn(country), v.openSplit.pm, { n: num(openPmIn(country)) })}
+                {/* A "0 property-manager RFPs" half reads as an empty board: shown only once there is one. */}
+                {openPmIn(country) > 0 && <>{" · "}{plural(openPmIn(country), v.openSplit.pm, { n: num(openPmIn(country)) })}</>}
               </div>
               <div className="two">
                 <div><span className="n">{num(stats.closingThisWeek)}</span><div className="l">{v.closing7}</div></div>

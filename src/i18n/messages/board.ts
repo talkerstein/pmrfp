@@ -12,6 +12,8 @@ const en = {
       one: "{n} Open Commercial Property RFP & Tender — Free, Updated Daily",
       other: "{n} Open Commercial Property RFPs & Tenders — Free, Updated Daily",
     },
+    // The awarded tab (?view=awarded): it lists closed contracts, so it must not claim an open count.
+    titleAwarded: "Recently Awarded Commercial Property Contracts & Tenders",
     lead: { one: "{n} open", other: "{n} open" },
     leadNone: "Open",
     description:
@@ -270,6 +272,7 @@ const fr: typeof en = {
       one: "{n} appel d'offres ouvert en immobilier commercial — gratuit, mis à jour chaque jour",
       other: "{n} appels d'offres ouverts en immobilier commercial — gratuit, mis à jour chaque jour",
     },
+    titleAwarded: "Contrats récemment attribués en immobilier commercial",
     lead: { one: "{n} appel d'offres ouvert", other: "{n} appels d'offres ouverts" },
     leadNone: "Appels d'offres ouverts",
     description:
@@ -677,6 +680,7 @@ const es: typeof en = {
       one: "{n} licitación abierta de propiedades comerciales — gratis, actualizada a diario",
       other: "{n} licitaciones abiertas de propiedades comerciales — gratis, actualizadas a diario",
     },
+    titleAwarded: "Contratos adjudicados recientemente en propiedades comerciales",
     lead: {
       one: "{n} solicitud de propuestas o licitación pública abierta",
       other: "{n} solicitudes de propuestas y licitaciones públicas abiertas",

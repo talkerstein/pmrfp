@@ -216,7 +216,8 @@ export function DirectoryList(p: DLProps) {
                 {tabKeys.map((k) => (
                   <a key={k} href={L(LIST_PATH[k])} className="v3-dl-tab" aria-current={k === p.type ? "page" : undefined}>
                     {t.tabs[k]}
-                    {tabs[k] != null && <span className="c">{num(tabs[k]!)}</span>}
+                    {/* null = could not be read, 0 = nothing yet: neither shows a number. */}
+                    {tabs[k] ? <span className="c">{num(tabs[k]!)}</span> : null}
                   </a>
                 ))}
               </nav>
@@ -268,14 +269,20 @@ export function DirectoryList(p: DLProps) {
       {list && (
         <section>
           <div className="v3-wrap v3-dl-sec">
-            {p.featured && (
+            {/* No featured company yet: one quiet line, not a "Featured" section holding only an empty placeholder. */}
+            {p.featured && !p.featured.card && (
+              <p className="v3-dl-slotline" data-featured-prompt>
+                {t.slot.line} <a href={L(p.featured.slotHref)}>{t.slot.cta} →</a>
+              </p>
+            )}
+            {p.featured?.card && (
               <>
                 <div className="v3-dl-sec-head">
                   <h2 className="t">{p.featured.title}</h2>
                   <div className="k">{t.paidPlacement}</div>
                 </div>
                 <div className="v3-dl-feat-grid">
-                  {p.featured.card && (
+                  {(
                     <a className="v3-dl-feat zoom" href={L(p.featured.card.href)}>
                       <Image src={p.featured.card.img} alt="" fill sizes="(max-width: 1023px) 100vw, 760px" className="v3-img" />
                       <span className="sh" />
@@ -290,10 +297,7 @@ export function DirectoryList(p: DLProps) {
                       <span className="rel cta">{t.viewProfile} →</span>
                     </a>
                   )}
-                  <div className="v3-dl-slot" style={{ gridColumn: p.featured.card ? "span 4" : "span 12" }}>
-                    <span className="ring spin" aria-hidden>
-                      <svg width="96" height="96" viewBox="0 0 96 96"><defs><path id="v3circf" d="M48 48m-36 0a36 36 0 1 1 72 0a36 36 0 1 1 -72 0" /></defs><text fontFamily="IBM Plex Mono, monospace" fontSize="10.5" letterSpacing="2.2" fill="#1B1D3A"><textPath href="#v3circf">{t.slot.ring}</textPath></text></svg>
-                    </span>
+                  <div className="v3-dl-slot" style={{ gridColumn: "span 4" }}>
                     <div className="k">{t.slot.label}</div>
                     <div className="h">{t.slot.head}</div>
                     <div className="sp" />
@@ -305,7 +309,7 @@ export function DirectoryList(p: DLProps) {
               </>
             )}
 
-            <div className="v3-dl-sec-head" style={{ marginTop: p.featured ? 64 : 0 }}>
+            <div className="v3-dl-sec-head" style={{ marginTop: p.featured?.card ? 64 : 0 }}>
               <h2 className="t">{list.title}</h2>
               <div className="s">{showing}</div>
             </div>

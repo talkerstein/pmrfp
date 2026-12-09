@@ -7,7 +7,8 @@
  * PMRFP was already reading before the earlier month opened, and "same
  * month last year" says "not enough history" until a feed reaches back
  * that far. Pages are indexable only with MIN_INDEX_RECORDS records behind
- * them; thinner ones render (shareable) but stay out of the index.
+ * them and at least one new tender or award in the month shown; the others
+ * render (shareable) but stay out of the index.
  */
 import { isPastContract } from "@/lib/data/fomo";
 import { canonicalProvince, provinceCountry, windowStart } from "@/lib/data/price-benchmarks";
@@ -56,12 +57,59 @@ export function lastCompleteMonth(today: string): string {
 
 const monthEnd = (month: string) => dayAdd(`${addMonths(`${month}-01`, 1).slice(0, 7)}-01`, -1);
 
+/**
+ * A listing's province. A row that only names a city ("Toronto", no province)
+ * is placed through the region list, the same way award notices are
+ * (lib/intel/model intelAwards). Without it /insights dropped city-only
+ * tenders that the province page (/ontario) counts.
+ */
+function provinceOfListing(data: InsightData, r: { province: string | null; regionName: string | null }): string | null {
+  const viaRegion = r.regionName ? data.regionProvince?.get(r.regionName) ?? null : null;
+  return canonicalProvince(r.province) ?? canonicalProvince(viaRegion) ?? canonicalProvince(r.regionName);
+}
+
 function listingsIn(data: InsightData, trade: TradeRef, province: string) {
   const country = provinceCountry(province);
   return data.rfps.filter(
-    (r) => !r.isDemo && !isPastContract(r) && rfpMarket(r) === country && (canonicalProvince(r.province) ?? canonicalProvince(r.regionName)) === province && r.categories.includes(trade.name),
+    (r) => !r.isDemo && !isPastContract(r) && rfpMarket(r) === country && provinceOfListing(data, r) === province && r.categories.includes(trade.name),
   );
 }
+
+/**
+ * New tenders and awards in the month shown, without the detectors: the
+ * numbers the page's heading and its Google snippet print. Shared by the page
+ * and the sitemap so both agree on which markets had anything last month.
+ */
+function monthActivity(data: InsightData, trade: TradeRef, province: string, month: string, starts = feedStarts(data.rfps, provinceCountry(province))) {
+  const country = provinceCountry(province);
+  const monthFrom = `${month}-01`;
+  const monthTo = monthEnd(month);
+  const prevMonth = addMonths(monthFrom, -1).slice(0, 7);
+  const lyMonth = addMonths(monthFrom, -12).slice(0, 7);
+  const rows = listingsIn(data, trade, province);
+  const readBy = dayAdd(`${prevMonth}-01`, -FEED_WARMUP_DAYS);
+  const lyReadBy = dayAdd(`${lyMonth}-01`, -FEED_WARMUP_DAYS);
+  // Only the feeds that carry this trade here count: one old feed elsewhere must not make the others look complete.
+  const relevant = [...new Set(rows.map(sourceKeyOf))].map((k) => starts.get(k)).filter((s): s is string => Boolean(s));
+  const eligible = relevant.some((s) => s <= readBy);
+  const lyEligible = relevant.some((s) => s <= lyReadBy);
+  const excluded = new Set<string>();
+  const monthN = countPosted(rows, starts, monthFrom, monthTo, readBy, excluded);
+  const prevN = countPosted(rows, starts, `${prevMonth}-01`, monthEnd(prevMonth), readBy, excluded);
+  const tenders: MonthCount = {
+    month: eligible ? monthN : null,
+    prev: eligible ? prevN : null,
+    lastYear: lyEligible ? countPosted(rows, starts, `${lyMonth}-01`, monthEnd(lyMonth), lyReadBy) : null,
+    excludedSources: excluded.size,
+  };
+  const inTrade = data.awards.filter((a) => a.country === country && a.province === province && a.tradeSlugs.includes(trade.slug));
+  const am = inTrade.filter((a) => a.date >= monthFrom && a.date <= monthTo);
+  const awards = { month: am.length, prev: inTrade.filter((a) => a.date.startsWith(prevMonth)).length, valued: am.filter((a) => a.amount !== null).length };
+  return { monthFrom, monthTo, tenders, awards };
+}
+
+/** Did the month shown have a single new tender or award? A page that would print "0 and 0" stays out of search. */
+const hadActivity = (a: { tenders: MonthCount; awards: { month: number } }) => (a.tenders.month ?? 0) + a.awards.month > 0;
 
 function countPosted(rows: ReturnType<typeof listingsIn>, starts: ReadonlyMap<string, string>, from: string, to: string, readBy: string, excluded?: Set<string>): number {
   let n = 0;
@@ -88,30 +136,7 @@ export function marketRecords(data: InsightData, trade: TradeRef, province: stri
 
 export function marketMonth(data: InsightData, trade: TradeRef, province: string, month = lastCompleteMonth(data.today)): MarketMonth {
   const country = provinceCountry(province);
-  const monthFrom = `${month}-01`;
-  const monthTo = monthEnd(month);
-  const prevMonth = addMonths(monthFrom, -1).slice(0, 7);
-  const lyMonth = addMonths(monthFrom, -12).slice(0, 7);
-  const starts = feedStarts(data.rfps, country);
-  const rows = listingsIn(data, trade, province);
-  const readBy = dayAdd(`${prevMonth}-01`, -FEED_WARMUP_DAYS);
-  const lyReadBy = dayAdd(`${lyMonth}-01`, -FEED_WARMUP_DAYS);
-  // Only the feeds that carry this trade here count: one old feed elsewhere must not make the others look complete.
-  const relevant = [...new Set(rows.map(sourceKeyOf))].map((k) => starts.get(k)).filter((s): s is string => Boolean(s));
-  const eligible = relevant.some((s) => s <= readBy);
-  const lyEligible = relevant.some((s) => s <= lyReadBy);
-  const excluded = new Set<string>();
-  const monthN = countPosted(rows, starts, monthFrom, monthTo, readBy, excluded);
-  const prevN = countPosted(rows, starts, `${prevMonth}-01`, monthEnd(prevMonth), readBy, excluded);
-  const tenders: MonthCount = {
-    month: eligible ? monthN : null,
-    prev: eligible ? prevN : null,
-    lastYear: lyEligible ? countPosted(rows, starts, `${lyMonth}-01`, monthEnd(lyMonth), lyReadBy) : null,
-    excludedSources: excluded.size,
-  };
-  const inTrade = data.awards.filter((a) => a.country === country && a.province === province && a.tradeSlugs.includes(trade.slug));
-  const am = inTrade.filter((a) => a.date >= monthFrom && a.date <= monthTo);
-  const awards = { month: am.length, prev: inTrade.filter((a) => a.date.startsWith(prevMonth)).length, valued: am.filter((a) => a.amount !== null).length };
+  const { monthFrom, monthTo, tenders, awards } = monthActivity(data, trade, province, month);
 
   const records = marketRecords(data, trade, province);
   const run = insightsFor({ ...data, leads: null }, { country, provinces: [province], trades: [trade] }, personaOf([trade.slug]));
@@ -129,7 +154,7 @@ export function marketMonth(data: InsightData, trade: TradeRef, province: string
     tenders,
     awards,
     records,
-    indexable: records >= MIN_INDEX_RECORDS,
+    indexable: records >= MIN_INDEX_RECORDS && hadActivity({ tenders, awards }),
     facts,
     gaps,
   };
@@ -161,10 +186,13 @@ export function indexableMarkets(data: InsightData, country: CountryCode, trades
   }
   for (const r of data.rfps) {
     if (r.isDemo || isPastContract(r) || rfpMarket(r) !== country || (r.publishedAt?.slice(0, 10) ?? "") < from12) continue;
-    const p = canonicalProvince(r.province) ?? canonicalProvince(r.regionName);
+    const p = provinceOfListing(data, r);
     for (const c of r.categories) bump(byName.get(c), p);
   }
+  // Same rule as the page's own noindex (marketMonth): enough records, and something new last month.
+  const month = lastCompleteMonth(data.today);
+  const starts = feedStarts(data.rfps, country);
   return [...counts.values()]
-    .filter((e) => e.records >= MIN_INDEX_RECORDS)
+    .filter((e) => e.records >= MIN_INDEX_RECORDS && hadActivity(monthActivity(data, e.trade, e.province, month, starts)))
     .sort((a, b) => b.records - a.records || a.trade.name.localeCompare(b.trade.name) || a.province.localeCompare(b.province));
 }

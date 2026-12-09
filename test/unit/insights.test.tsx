@@ -568,6 +568,28 @@ describe("market pages", () => {
     expect(indexableMarkets(dataOf(rfps), "CA", [SNOW]).map((e) => e.province)).toEqual(["Quebec"]);
     expect(indexableMarkets(dataOf(rfps), "US", [SNOW])).toEqual([]);
   });
+  it("counts a tender that only names a city, through the region list (as /ontario does)", () => {
+    const rfps = days("2026-09-02", 16).map((d) => ({
+      ...tender({ trade: "Snow Removal", published: d, created: "2026-05-01" }),
+      province: null,
+      regionName: "Toronto",
+    }));
+    const withRegions: InsightData = { ...dataOf(rfps), regionProvince: new Map([["Toronto", "Ontario"]]) };
+    expect(marketMonth(withRegions, SNOW, "Ontario").tenders.month).toBe(16);
+    expect(indexableMarkets(withRegions, "CA", [SNOW]).map((e) => e.province)).toEqual(["Ontario"]);
+    // Without the region list the rows cannot be placed (the old behaviour on every page).
+    expect(marketMonth(dataOf(rfps), SNOW, "Ontario").tenders.month).toBeNull();
+  });
+  it("a market with nothing new last month stays out of search, on the page and in the sitemap list", () => {
+    // 16 records in July: enough on record, but September (the month shown) has 0 tenders and 0 awards.
+    const quiet = days("2026-07-02", 16).map((d) => tender({ trade: "Snow Removal", province: "Quebec", marker: "qc", published: d, created: "2026-05-01" }));
+    const m = marketMonth(dataOf(quiet), SNOW, "Quebec");
+    expect(m.records).toBeGreaterThanOrEqual(MIN_INDEX_RECORDS);
+    expect(m.tenders.month).toBe(0);
+    expect(m.awards.month).toBe(0);
+    expect(m.indexable).toBe(false);
+    expect(indexableMarkets(dataOf(quiet), "CA", [SNOW])).toEqual([]);
+  });
 });
 
 /* ------------------------------------------------------------------ email */
