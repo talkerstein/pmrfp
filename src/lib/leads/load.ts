@@ -11,7 +11,7 @@ import { torontoToday } from "@/lib/data/monthly-winners-load";
 import { getMajorProjects, readNativeProjectProFields } from "@/lib/major-projects/data";
 import type { SessionContext } from "@/lib/access/access";
 import type { CountryCode } from "@/lib/visitor-geo";
-import { buildLeadProfile, marketCounts, matchLeads, type Lead, type LeadProfile, type MarketCounts } from "./match";
+import { buildLeadProfile, marketCounts, marketScope, matchLeads, type Lead, type LeadProfile, type MarketCounts, type MarketScope } from "./match";
 import { attachProjectPro, leadsForViewer, projectIdsNeedingPro, type LeadView } from "./view";
 
 /**
@@ -26,9 +26,9 @@ export interface MemberMarket {
   profile: LeadProfile;
   counts: MarketCounts;
   leads: LeadView[];
-  /** Trade names (display) and the area label, for headings. */
+  /** Trade names (display) and what the area really covers, for headings. */
   tradeNames: string[];
-  areaLabel: string | null;
+  scope: MarketScope;
   /** True when the company hasn't picked trades / areas yet. */
   missing: { trades: boolean; areas: boolean };
 }
@@ -73,7 +73,7 @@ export async function getMemberMarket(session: SessionContext, country: CountryC
     counts,
     leads: leadsForViewer(leads, session.hasTradeAccess),
     tradeNames: [...profile.nameBySlug.values()],
-    areaLabel: org.city || [...profile.provinces][0] || null,
+    scope: marketScope(profile, org.city),
     missing: { trades: own.tradeSlugs.length === 0, areas: profile.provinces.size === 0 && profile.cities.size === 0 },
   };
 }

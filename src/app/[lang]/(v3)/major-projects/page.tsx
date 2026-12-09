@@ -8,6 +8,8 @@ import { getMajorProjects } from "@/lib/major-projects/data";
 import { collapseLinked, filterProjects, frozenSourceDate, parseProjectFilters, provinceCounts, sortProjects } from "@/lib/major-projects/filters";
 import { MAJOR_PROJECT_CATEGORIES, MAJOR_PROJECT_STATUSES, VALUE_BANDS, provinceName } from "@/lib/major-projects/model";
 import { compactDollars } from "@/lib/data/fomo";
+import { parseProjectQuery, searchProjects, withoutPart, type QueryPart } from "@/lib/major-projects/search";
+import { ProjectSearchBox } from "@/components/major-projects/project-search-box";
 import { getCategories } from "@/lib/data/taxonomy";
 import { getVisitorListCounts } from "@/lib/data/list-counts";
 import { getVisitorCountry } from "@/lib/visitor-geo.server";
@@ -61,10 +63,19 @@ export default async function MajorProjectsPage({ searchParams, params }: { sear
     getVisitorListCounts("CA"),
   ]);
 
+  const usView = country === "US";
   const f = parseProjectFilters(sp);
+  // The search box reads plain language ("hospital Ontario over $100M", lib/major-projects/search).
+  // A dropdown filter the visitor set wins over the same part typed in the box.
+  const rawQ = (sp.q ?? "").trim().slice(0, 120);
+  const pq = parseProjectQuery(rawQ);
+  const used = { province: !f.province && pq.province, status: !f.status && pq.status, value: pq.minValue != null || pq.maxValue != null };
+  const fq = { ...f, q: "", province: f.province ?? pq.province, status: f.status ?? pq.status };
   // One card per project: listings of the same project in two sources collapse (lib/major-projects/links).
   const live = collapseLinked(projects.filter((p) => !p.stale)).map((c) => c.row);
-  const filtered = collapseLinked(sortProjects(filterProjects(projects, f), visitorProvince));
+  const matched = searchProjects(filterProjects(projects, fq), { ...pq, province: null, status: null });
+  // Words: best match first. No words: live work first, the visitor's province on top.
+  const filtered = collapseLinked(pq.terms.length ? matched : sortProjects(matched, visitorProvince));
   const { page, pages, slice } = paginate(filtered, sp.page);
   // BC's Major Projects Inventory stopped at Dec 2024: say so wherever BC rows show.
   const bcUpdated = frozenSourceDate(projects, "bc-major-projects");
@@ -81,7 +92,41 @@ export default async function MajorProjectsPage({ searchParams, params }: { sear
     stale: f.showStale ? "1" : undefined,
     country: country === "CA" && sp.country ? "ca" : undefined,
   };
-  const filteredView = Boolean(f.province || f.category || f.status || f.band || f.trade || f.q);
+  const filteredView = Boolean(fq.province || f.category || fq.status || f.band || f.trade || rawQ);
+  const s = t.search;
+  const L = (path: string) => localizePath(path, lang);
+  const qHref = (q: string) => L(listHref(LIST_PATH.projects, { ...keep, q: q || undefined }));
+  const words = (Object.entries(pq.spans) as [QueryPart, [number, number]][])
+    .sort((a, b) => b[1][0] - a[1][0])
+    .reduce((text, [, [a, b]]) => `${text.slice(0, a)} ${text.slice(b)}`, rawQ)
+    .replace(/\s+/g, " ")
+    .trim();
+  const understoodOnly = (Object.values(pq.spans) as [number, number][]).sort((a, b) => a[0] - b[0]).map(([a, b]) => rawQ.slice(a, b).trim()).join(" ");
+  const chips: { label: string; href: string; w?: boolean }[] = [
+    ...(used.province && pq.province ? [{ label: regionName(pq.province, lang), href: qHref(withoutPart(rawQ, "province")) }] : []),
+    ...(used.status && pq.status ? [{ label: m.statuses[pq.status], href: qHref(withoutPart(rawQ, "status")) }] : []),
+    ...(used.value
+      ? [{ label: pq.minValue != null ? fmt(s.over, { v: compactDollars(pq.minValue, lang) }) : fmt(s.under, { v: compactDollars(pq.maxValue ?? 0, lang) }), href: qHref(withoutPart(rawQ, "value")) }]
+      : []),
+    ...(words && pq.terms.length ? [{ label: fmt(s.words, { w: words }), href: qHref(understoodOnly), w: true }] : []),
+  ];
+  const searchNote = usView ? null : rawQ ? (
+    <>
+      <span className="k">{s.understood}</span>
+      {chips.map((c) => (
+        <span key={c.label} className={`chip${c.w ? " w" : ""}`}>
+          {c.label}
+          <a href={c.href} aria-label={fmt(s.remove, { x: c.label })}>×</a>
+        </span>
+      ))}
+      <span className="n">{fmt(s.results, { n: n(filtered.length) })}</span>
+    </>
+  ) : projects.length ? (
+    <>
+      <span className="k">{s.tryLabel}</span>
+      {s.examples.map((x: string) => <a key={x} className="ex" href={qHref(x)}>{x}</a>)}
+    </>
+  ) : null;
   const totalValue = live.reduce((s, p) => s + (p.estValueCad ?? 0), 0);
   const building = live.filter((p) => p.status === "under_construction").length;
   const tradeNames = new Map(categories.map((c) => [c.slug, c.name]));
@@ -92,7 +137,6 @@ export default async function MajorProjectsPage({ searchParams, params }: { sear
   // Province-first: the visitor's own province leads the chips.
   const chipProvinces = visitorProvince ? [...provinces.filter((p) => p.province === visitorProvince), ...provinces.filter((p) => p.province !== visitorProvince)] : provinces;
   const place = (city: string | null, prov: string | null) => [city, prov ? regionName(prov, lang) : null].filter(Boolean).join(", ") || null;
-  const usView = country === "US";
 
   return (
     <>
@@ -124,6 +168,19 @@ export default async function MajorProjectsPage({ searchParams, params }: { sear
             : []
         }
         search={usView ? null : { q: sp.q ?? "", placeholder: t.searchPh, button: t.searchBtn, keep }}
+        searchBox={
+          usView ? undefined : (
+            <ProjectSearchBox
+              lang={lang}
+              action={L(LIST_PATH.projects)}
+              projectBase={L("/major-projects/")}
+              q={rawQ}
+              keep={keep}
+              copy={{ placeholder: t.searchPh, button: t.searchBtn, label: all.keyword, suggestTitle: s.suggestTitle, seeAll: s.seeAll, noSuggest: s.noSuggest }}
+            />
+          )
+        }
+        searchNote={searchNote}
         ctas={[{ href: proHref, label: t.cta1 }, { href: "/rfps", label: t.cta2 }]}
         tabs={null}
         filters={

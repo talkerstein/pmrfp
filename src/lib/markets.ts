@@ -29,6 +29,7 @@ export interface Market {
   pricing: {
     proAnnual: number;
     proMonthly: number;
+    featuredMonthly: number;
     featuredAnnual: number;
   };
 }
@@ -43,7 +44,7 @@ export const MARKETS: Record<Market["code"], Market> = {
     costGuideQualifier: "in Canada",
     competitorEdge: "Canada-native",
     hasNativeStripePrices: true,
-    pricing: { proAnnual: 249, proMonthly: 29, featuredAnnual: 599 },
+    pricing: { proAnnual: 249, proMonthly: 29, featuredMonthly: 129, featuredAnnual: 1290 },
   },
   US: {
     code: "US",
@@ -54,15 +55,33 @@ export const MARKETS: Record<Market["code"], Market> = {
     costGuideQualifier: "in the U.S.",
     // In the US we are the newcomer — "Canada-native" is a negative, suppress it.
     competitorEdge: null,
-    // Flip to true once USD Stripe Price objects + STRIPE_PRICE_*_USD env vars
-    // exist and checkout branches by org country (plan P2).
-    hasNativeStripePrices: false,
-    // Placeholders pending founder confirmation (recommended $199 USD/yr).
-    pricing: { proAnnual: 199, proMonthly: 19, featuredAnnual: 479 },
+    // U.S. billing switch, ON (Rishon, Dec 8 2026). It needs the USD Stripe
+    // prices set on the server (app and billing writer):
+    // STRIPE_PRICE_TRADE_PRO_ANNUAL_USD / _MONTHLY_USD and
+    // STRIPE_PRICE_FEATURED_MONTHLY_USD / _ANNUAL_USD. On: U.S. companies are
+    // charged these USD prices and every U.S. price on the site uses
+    // US_PRICE_PER_CAD. A missing USD price refuses checkout, never charges CAD.
+    hasNativeStripePrices: true,
+    // Same numbers as Canada, in USD (Rishon, Dec 8 2026: "same pricing in usd").
+    pricing: { proAnnual: 249, proMonthly: 29, featuredMonthly: 129, featuredAnnual: 1290 },
   },
 };
 
 export const DEFAULT_MARKET: Market = MARKETS.CA;
+
+/**
+ * U.S. list prices are the Canadian prices times this fixed rate. It is 1: the
+ * same numbers in USD, $249 a year, $29 a month, Featured $129 a month (Rishon, Dec 8
+ * 2026: "same pricing in usd"). Fixed (unlike the daily exchange rate) because a
+ * Stripe price cannot float, and one rate keeps every derived amount on the
+ * page (per month, savings) equal to what is charged.
+ */
+export const US_PRICE_PER_CAD = 1;
+
+/** The rate U.S. prices are shown at: the fixed list rate once U.S. billing is on, else today's rate. */
+export function priceRate(liveRate: number, usdBilling: boolean = MARKETS.US.hasNativeStripePrices): number {
+  return usdBilling ? US_PRICE_PER_CAD : liveRate;
+}
 
 /** Normalize a free-text country string to a Market (defaults to Canada). */
 export function marketForCountry(country: string | null | undefined): Market {

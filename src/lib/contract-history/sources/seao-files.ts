@@ -1,15 +1,14 @@
+import { politeFetch } from "../fetch";
+
 /**
- * SEAO JSON files on Données Québec as listed on the dataset page on
- * 2026-10-16, with weekly links refreshed on 2026-12-01 (file name → resource id). The dataset page sometimes answers
- * scripted clients with a bot challenge (AWS WAF), which the importer never
- * tries to pass. When the live page can't be read, the importer uses this
- * list, so the monthly backfill (2021-03 → 2026-09) keeps working; newer
- * files are picked up whenever the page is readable, or an admin passes
- * ?url= with a /download/ link copied from the dataset page in a browser.
+ * Official Données Québec links retained for offline use and monthly backfills.
+ * Weekly discovery uses the Quebec dataset page or the Government of Canada
+ * Open Government catalogue, which federates this dataset.
  */
 export const SEAO_DATASET_ID = "d23b2e02-085d-43e5-9e6e-e1d558ebfdd5";
 
 export const SEAO_SAVED_FILES: readonly (readonly [name: string, resourceId: string])[] = [
+  ["hebdo_20261130_20261206.json", "de7f15ee-d877-40ad-848f-ce197bba0d78"],
   ["hebdo_20261123_20261129.json", "c172ada8-b250-4be2-8cf2-a0c3686f9bb5"],
   ["hebdo_20261116_20261122.json", "99716a50-368b-45fa-b7a2-36c4ca503b69"],
   ["hebdo_20261109_20261115.json", "53b16aa1-6747-482b-b6e1-9c56387a1116"],
@@ -115,4 +114,68 @@ export function seaoFilesFromPage(html: string): SeaoFile[] {
 /** The saved list above, newest first. */
 export function savedSeaoFiles(): SeaoFile[] {
   return seaoFilesFromPage(SEAO_SAVED_FILES.map(([name, id]) => seaoDownloadUrl(name, id)).join(" "));
+}
+
+// The federal Open Government API permits this metadata endpoint. It links back
+// to Quebec's original files and is separate from the Quebec CKAN API.
+export const SEAO_FEDERATED_CATALOGUE =
+  `https://open.canada.ca/data/api/3/action/package_show?id=${SEAO_DATASET_ID}`;
+
+function federatedSeaoFiles(data: unknown): SeaoFile[] {
+  const response = data as { success?: boolean; result?: { id?: string; resources?: unknown } } | null;
+  if (response?.success !== true || response.result?.id !== SEAO_DATASET_ID ||
+      !Array.isArray(response.result.resources)) return [];
+
+  return response.result.resources.flatMap((resource: { url?: unknown } | null) => {
+    const url = resource?.url;
+    if (typeof url !== "string" ||
+        !url.startsWith(`https://www.donneesquebec.ca/recherche/dataset/${SEAO_DATASET_ID}/resource/`)) return [];
+    const file = seaoFilesFromPage(url)[0];
+    return file?.url === url ? [file] : [];
+  });
+}
+
+function mergeSeaoFiles(...lists: SeaoFile[][]): SeaoFile[] {
+  const files = new Map<string, SeaoFile>();
+  for (const list of lists) {
+    for (const file of list) {
+      if (!files.has(file.name)) files.set(file.name, file);
+    }
+  }
+  return [...files.values()].sort((a, b) => b.from.localeCompare(a.from) || a.kind.localeCompare(b.kind));
+}
+
+export async function resolveSeaoFileList(readPage: () => Promise<string>): Promise<{
+  files: SeaoFile[];
+  from: "page" | "federated" | "saved";
+}> {
+  const saved = savedSeaoFiles();
+  const newestSaved = saved.find((file) => file.kind === "hebdo")?.from ?? "";
+  let page: SeaoFile[] = [];
+  try {
+    page = seaoFilesFromPage(await readPage());
+  } catch {
+    // Try the separately published Open Government catalogue.
+  }
+  const newestOnPage = page.find((file) => file.kind === "hebdo")?.from ?? "";
+  if (newestOnPage && newestOnPage >= newestSaved) {
+    return { files: mergeSeaoFiles(page, saved), from: "page" };
+  }
+
+  let federated: SeaoFile[] = [];
+  try {
+    const response = await politeFetch(SEAO_FEDERATED_CATALOGUE, {
+      accept: "application/json",
+      timeoutMs: 15_000,
+    });
+    if (response.status === 200) federated = federatedSeaoFiles(await response.json());
+  } catch {
+    // The bundled list is the last resort and is still checked for freshness.
+  }
+  const newestFederated = federated.filter((file) => file.kind === "hebdo")
+    .reduce((newest, file) => file.from > newest ? file.from : newest, "");
+  return {
+    files: mergeSeaoFiles(page, federated, saved),
+    from: newestFederated && newestFederated >= newestSaved ? "federated" : "saved",
+  };
 }

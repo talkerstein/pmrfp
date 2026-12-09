@@ -33,8 +33,10 @@ describe("platform redesign: social feed demo", () => {
     const kit = readFileSync(join(DIR, "feed-kit.tsx"), "utf8");
     expect(kit).toContain("<Demo t={t} />");
     expect(kit).toContain("{t.demoNote}");
-    // 20 screen components (profile and passport share one) plus the home feed, each inside the shared Frame.
-    expect(screens.match(/<Frame t=\{t\}/g)?.length).toBe(21);
+    // 20 screen components (profile and passport share one), each inside the shared Frame. The feed's
+    // home is no longer a demo: /platform/feed is the live feed (test/unit/live-feed.test.ts).
+    expect(screens.match(/<Frame t=\{t\}/g)?.length).toBe(20);
+    expect(screens).not.toContain("FeedHome");
   });
 
   it("the sample company is labelled as an example in every language", () => {

@@ -22,7 +22,7 @@ vi.mock("@/lib/major-projects/filters", () => ({
 
 import sitemap from "@/app/sitemap";
 import { alternatesFor } from "@/i18n/metadata";
-import { isTranslatedPath, translationsOf } from "@/i18n/translated";
+import { indexedTranslationsOf, translationsOf } from "@/i18n/translated";
 
 const BASE = "https://pmrfp.com";
 let map: MetadataRoute.Sitemap;
@@ -36,7 +36,7 @@ beforeAll(async () => {
 });
 
 describe("sitemap languages", () => {
-  it.each(["/major-projects", "/major-projects/big-hospital", "/reputation", "/founding-500", "/advertise", "/gc-hub", "/reports/contract-winners", "/pricing", "/"])(
+  it.each(["/major-projects", "/reputation", "/founding-500", "/advertise", "/gc-hub", "/reports/contract-winners", "/pricing", "/"])(
     "lists %s in English, French and Spanish with matching hreflang",
     (path) => {
       const want = alternatesFor("en", path).languages as Record<string, string>;
@@ -51,28 +51,52 @@ describe("sitemap languages", () => {
     },
   );
 
-  it("pairs every translated entry with en, fr, es and x-default", () => {
+  it("pairs every translated entry with English, its indexed languages and x-default", () => {
     for (const e of map) {
       const path = e.url.slice(BASE.length) || "/";
       if (/^\/(fr|es)(\/|$)/.test(path)) {
         expect(e.alternates?.languages, path).toBeTruthy();
         continue;
       }
-      if (translationsOf(path).length === 0) {
+      if (indexedTranslationsOf(path).length === 0) {
         expect(e.alternates, path).toBeUndefined();
         continue;
       }
-      expect(Object.keys(e.alternates!.languages!).sort(), path).toEqual(["en", "es", "fr", "x-default"]);
+      expect(Object.keys(e.alternates!.languages!).sort(), path).toEqual(["en", ...indexedTranslationsOf(path), "x-default"].sort());
       expect(e.alternates!.languages!["x-default"]).toBe(e.url);
     }
   });
 
-  it("uses the switcher's list: an entry is paired exactly when its page is translated", () => {
+  it("uses the switcher's list: an entry is paired exactly when its page is translated and indexed", () => {
     for (const e of map) {
       const path = e.url.slice(BASE.length) || "/";
       if (/^\/(fr|es)(\/|$)/.test(path)) continue;
-      expect(Boolean(e.alternates), path).toBe(isTranslatedPath(path, "fr"));
+      expect(Boolean(e.alternates), path).toBe(indexedTranslationsOf(path).length > 0);
     }
+  });
+
+  it("lists a major project page in English only: its French and Spanish copies keep the English description", () => {
+    const all = urls();
+    expect(all).toContain("/major-projects/big-hospital");
+    expect(all).not.toContain("/fr/major-projects/big-hospital");
+    expect(all).not.toContain("/es/major-projects/big-hospital");
+    expect(entry("/major-projects/big-hospital")!.alternates).toBeUndefined();
+    // Readers can still switch language; Google is pointed at the English page from every copy.
+    expect(translationsOf("/major-projects/big-hospital")).toEqual(["fr", "es"]);
+    for (const lang of ["en", "fr", "es"] as const) {
+      expect(alternatesFor(lang, "/major-projects/big-hospital")).toEqual({ canonical: "/major-projects/big-hospital" });
+    }
+    // The list page itself is translated copy and keeps its language versions.
+    expect(all).toContain("/fr/major-projects");
+  });
+
+  it("gives no page a made-up lastmod: undated pages carry none, and two runs agree", async () => {
+    for (const path of ["/", "/pricing", "/for-trades", "/major-projects", "/weekly-email"]) {
+      expect(entry(path)?.lastModified, path).toBeUndefined();
+    }
+    const again = await sitemap();
+    const stamp = (m: MetadataRoute.Sitemap) => m.map((e) => `${e.url} ${e.lastModified ? new Date(e.lastModified).toISOString() : "-"}`);
+    expect(stamp(again)).toEqual(stamp(map));
   });
 
   it("leaves out noindex pages: thin major projects, sign-in, sign-up", () => {

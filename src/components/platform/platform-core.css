@@ -171,6 +171,21 @@
 /* the live sign-in form inside a platform card */
 .pf-dialog form { display: flex; flex-direction: column; gap: 12px; }
 
+/* Type-to-search picker (trades and area in the tailor step) */
+.pf-pick { display: flex; flex-direction: column; gap: 10px; }
+.pf-pick-input { min-height: 52px; width: 100%; border: 1.5px solid var(--pf-field); border-radius: 14px; padding: 0 16px; background: #fff; color: var(--pf-card); font: inherit; font-size: 16px; }
+.pf-pick-input::placeholder { color: var(--pf-meta); }
+.pf-pick-input:focus-visible { outline: 3px solid var(--pf-mint); outline-offset: 1px; border-color: var(--pf-indigo); }
+.pf-pick-input:disabled { background: var(--pf-chip); }
+.pf-pick-list { list-style: none; margin: 0; padding: 6px; border: 1.5px solid var(--pf-line); border-radius: 14px; background: #fff; box-shadow: 0 10px 30px rgba(15, 27, 45, 0.12); }
+.pf-pick-list[hidden] { display: none; }
+.pf-pick-list li { min-height: 44px; display: flex; align-items: center; padding: 0 12px; border-radius: 10px; font-weight: 700; color: var(--pf-card); cursor: pointer; }
+.pf-pick-list li[aria-selected="true"] { background: var(--pf-mint-soft); }
+.pf-pick-sel { cursor: default; gap: 4px; padding-right: 4px; }
+.pf-pick-sel button { width: 36px; height: 36px; flex: none; border: 0; border-radius: 50%; background: transparent; color: inherit; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.pf-pick-sel button:hover, .pf-pick-sel button:focus-visible { background: rgba(255, 255, 255, 0.18); }
+.pf-pick-cap { font-size: 13px; font-weight: 700; color: var(--pf-meta); }
+
 @media (max-width: 899px) {
   .pf-topics { max-width: none; flex-direction: row; flex-wrap: wrap; }
   .pf-topics .pf-mo { width: 100%; }
@@ -322,6 +337,14 @@
 .pf .pf-vdoor { display: flex; flex-direction: column; gap: 8px; padding: 14px 14px 18px; border-radius: 20px; text-decoration: none; color: inherit; transition: transform 0.15s ease, box-shadow 0.15s ease; }
 .pf .pf-vdoor:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(22, 24, 52, 0.12); }
 .pf-vdoor img { width: 100%; height: 150px; object-fit: cover; border-radius: 12px; }
+/* The home page's sponsor tile: same shape as a door, a logo panel where the photo goes. */
+.pf-vad-art { position: relative; height: 150px; border-radius: 12px; background: #f3f5f8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.pf-vdoor .pf-vad-art img, .pf-vad-mono { width: 72px; height: 72px; object-fit: contain; border-radius: 16px; background: #fff; border: 1px solid var(--pf-line); padding: 8px; }
+.pf-vad.sm .pf-vad-art { height: 104px; }
+.pf-vad.sm .pf-vad-art img, .pf-vad.sm .pf-vad-mono { width: 48px; height: 48px; border-radius: 12px; padding: 5px; }
+.pf-vad-mono { display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--pf-indigo); }
+.pf-vad-name { font-weight: 700; color: var(--pf-card); }
+.pf-vad-label { position: absolute; top: 10px; left: 12px; font-family: var(--pf-fm); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--pf-sub); }
 .pf-wall { position: relative; display: flex; flex-direction: column; }
 .pf-wall-ghost { display: flex; flex-direction: column; gap: 10px; max-height: 150px; overflow: hidden; filter: blur(3px); opacity: 0.7; -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); }
 .pf-wall-ghost .pf-card { gap: 16px; padding: 18px; }

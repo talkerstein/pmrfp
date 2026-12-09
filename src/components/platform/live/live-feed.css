@@ -1,0 +1,100 @@
+/* The live feed (/platform/feed): real tenders, contract wins and permits. One phone-width column and a rail. */
+.lf-cols { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; justify-content: center; }
+.lf { width: 100%; max-width: 620px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.lf-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.lf-note { flex-basis: 100%; margin: 0; color: var(--pf-sub); font-size: 15px; line-height: 1.45; }
+.lf-live { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 999px; background: var(--pf-navy); color: var(--pf-mint); font-family: var(--pf-fm); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.lf-live i { width: 8px; height: 8px; border-radius: 50%; background: var(--pf-mint); animation: lf-pulse 2s ease-out infinite; }
+@keyframes lf-pulse { 0% { box-shadow: 0 0 0 0 rgba(145, 242, 207, 0.7); } 70% { box-shadow: 0 0 0 8px rgba(145, 242, 207, 0); } 100% { box-shadow: 0 0 0 0 rgba(145, 242, 207, 0); } }
+
+/* Trade rings: open tenders per trade, each a link to that trade on the board. */
+.lf-rings { display: flex; gap: 14px; overflow-x: auto; scrollbar-width: none; padding: 14px 16px; background: #fff; border: 1px solid var(--pf-line); border-radius: 20px; }
+.lf-rings::-webkit-scrollbar { display: none; }
+.pf a.lf-ring, .lf-ring { flex: none; width: 76px; display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--pf-card); text-decoration: none; font-size: 12px; font-weight: 600; line-height: 1.2; text-align: center; }
+.lf-ring > span:last-child { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lf-dot { width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; background: var(--pf-mint-soft); box-shadow: 0 0 0 3px #fff, 0 0 0 5.5px var(--pf-mint); margin-top: 5px; transition: transform 0.15s ease; }
+.lf-dot b { font-family: var(--pf-fp); font-size: 19px; font-weight: 800; color: var(--pf-card); }
+.lf-dot.hot { background: #ffb4a8; box-shadow: 0 0 0 3px #fff, 0 0 0 5.5px #ff7a66; }
+.lf-ring:hover .lf-dot { transform: scale(1.06); }
+
+.lf-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.lf-chips::-webkit-scrollbar { display: none; }
+.pf a.lf-chip, .lf-chip { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--pf-line); background: #fff; color: var(--pf-card); font-weight: 700; font-size: 14px; white-space: nowrap; text-decoration: none; }
+.pf a.lf-chip:hover { border-color: var(--pf-card); }
+.pf a.lf-chip.on, .lf-chip.on { background: var(--pf-card); border-color: var(--pf-card); color: #fff; }
+
+/* Posts */
+.lf-slot { display: flex; flex-direction: column; gap: 14px; }
+.lf-post { position: relative; overflow: hidden; border-radius: 22px; padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px; }
+.lf-head { display: flex; align-items: center; gap: 12px; }
+.lf-g { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.lf-ic { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; }
+.lf-kind { font-family: var(--pf-fm); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.lf-meta { font-size: 13px; color: var(--pf-sub); }
+.pf a.lf-title, .lf-title { font-family: var(--pf-fp); font-weight: 700; font-size: 21px; line-height: 1.15; letter-spacing: -0.2px; color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+.pf a.lf-title:hover { text-decoration: underline; }
+.pf a.lf-title.sm, .lf-title.sm { font-size: 16px; line-height: 1.25; font-weight: 600; }
+.lf-big { font-family: var(--pf-fp); font-weight: 800; font-size: 42px; line-height: 1; letter-spacing: -1.2px; }
+.lf-who { font-size: 15px; line-height: 1.35; }
+.pf .lf-who a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.lf-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 2px; }
+
+/* An open tender: navy, like the board's own cards. */
+.lf-tender { background: var(--pf-navy); color: #fff; }
+.lf-tender .lf-ic { background: var(--pf-mint); color: var(--pf-navy); }
+.lf-tender .lf-kind { color: var(--pf-mint); }
+.lf-tender .lf-meta { color: var(--pf-lav); }
+.lf-tender .pf-tag:not(.red):not(.amber) { background: rgba(255, 255, 255, 0.1); color: #fff; border: 0; padding: 3px 8px; }
+
+/* A contract win: mint, the dollar figure first. */
+.lf-award { background: var(--pf-mint); color: var(--pf-card); }
+.lf-award::after { content: ""; position: absolute; right: -70px; top: -80px; width: 220px; height: 220px; border-radius: 50%; background: rgba(255, 255, 255, 0.28); pointer-events: none; }
+.lf-award > * { position: relative; z-index: 1; }
+.lf-award .lf-ic { background: var(--pf-navy); color: var(--pf-mint); }
+.lf-award .lf-meta { color: var(--pf-green-ink); }
+/* A win with no published value: the winner's name is the headline. */
+.pf a.lf-big.lf-name, .lf-big.lf-name { font-size: 30px; line-height: 1.08; letter-spacing: -0.5px; color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+.pf a.lf-big.lf-name:hover { text-decoration: underline; }
+
+/* A building permit: white, amber edge, the value first. */
+.lf-permit { background: #fff; border: 1px solid var(--pf-line); border-left: 6px solid #ffd98a; color: var(--pf-card); }
+.lf-permit .lf-ic { background: #ffd98a; color: var(--pf-navy); }
+.lf-permit .lf-kind { color: var(--pf-amber); }
+.lf-permit .lf-big { color: var(--pf-indigo); }
+
+.lf-empty, .lf-end { background: var(--pf-ground); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 6px; }
+.lf-empty { color: var(--pf-sub); }
+.lf-end { align-items: flex-start; }
+.lf-credits { font-size: 12px; color: var(--pf-meta); }
+.lf-credits summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; font-weight: 600; }
+.lf-credits ul { margin: 4px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+
+/* Rail */
+.lf-rail { flex: 0 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 14px; position: sticky; top: calc(var(--pf-bar-h) + 16px); }
+.lf-railbox { background: #fff; border: 1px solid var(--pf-line); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.lf-railbox.navy { background: var(--pf-navy); border-color: var(--pf-navy); color: #fff; }
+.lf-railbox.navy .lf-meta { color: var(--pf-lav); }
+.lf-railbox.navy .pf-tag:not(.red):not(.amber) { background: rgba(255, 255, 255, 0.1); color: #fff; border: 0; padding: 3px 8px; }
+.lf-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-family: var(--pf-fm); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pf-indigo); }
+.lf-railbox.navy .lf-eyebrow { color: var(--pf-mint); }
+.pf a.lf-railrow, .lf-railrow { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding-top: 10px; border-top: 1px solid var(--pf-rule-navy); color: inherit; text-decoration: none; }
+.lf-railrow strong { font-size: 14px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.pf a.lf-railrow:hover strong { text-decoration: underline; }
+.lf-stats { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; }
+.lf-stats div { display: flex; flex-direction: column; gap: 2px; }
+.lf-stats dt { font-family: var(--pf-fp); font-weight: 800; font-size: 24px; line-height: 1.05; color: var(--pf-card); }
+.lf-stats dd { margin: 0; font-size: 12px; line-height: 1.3; color: var(--pf-sub); }
+
+@media (max-width: 900px) {
+  .lf-rail { flex-basis: 100%; position: static; }
+}
+@media (max-width: 720px) {
+  .lf-big { font-size: 36px; }
+  .pf a.lf-big.lf-name, .lf-big.lf-name { font-size: 26px; }
+  .pf a.lf-title, .lf-title { font-size: 19px; }
+  .lf-post { padding: 14px 16px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lf-live i { animation: none; }
+  .lf-dot { transition: none; }
+}

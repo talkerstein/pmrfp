@@ -73,7 +73,7 @@ it("sets the production session cookie and redirects to the localized customer d
   expect(checks.call.mock.calls[0][0].url).toBe("https://pmrfp.com/api/auth/sign-in/email");
   expect(checks.call.mock.calls[1][0].headers.get("cookie")).toBe("__Secure-better-auth.session_token=" + token);
   expect(checks.cookie.set).toHaveBeenCalledWith("__Host-pmrfp-customer", token, {
-    path: "/", httpOnly: true, secure: true, sameSite: "lax", maxAge: 400 * 24 * 60 * 60,
+    path: "/", httpOnly: true, secure: true, sameSite: "lax", maxAge: 30 * 24 * 60 * 60,
   });
 });
 

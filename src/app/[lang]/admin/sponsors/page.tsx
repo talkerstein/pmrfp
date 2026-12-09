@@ -14,10 +14,22 @@ export const metadata: Metadata = { title: "Sponsors · Admin · PMRFP" };
 
 const PLACEMENT_LABEL: Record<string, string> = {
   rfp_detail: "Tender pages",
+  rfp_detail_mid: "Tender pages, middle spot",
+  rfp_detail_end: "Tender pages, bottom spot",
+  feed_1: "Live feed, spot 1",
+  feed_2: "Live feed, spot 2",
+  feed_3: "Live feed, spot 3",
+  feed_4: "Live feed, spot 4",
+  feed_5: "Live feed, spot 5",
+  feed_6: "Live feed, spot 6",
+  feed_rail: "Live feed, side column",
   trade_page: "Trade pages",
   benchmark: "Price benchmarks",
   major_projects: "Major projects",
   forum: "Forum",
+  home: "Home page",
+  rfp_board: "Tender board",
+  directory: "Directory",
   trade_dashboard: "Trade dashboard (retired)",
   alerts_email: "Daily match email",
   digest_email: "Weekly digest",
@@ -119,7 +131,7 @@ export default async function AdminSponsorsPage({ params, searchParams }: { para
         {SPONSORS.map((s) => (
           <TableRow key={s.id}>
             <TableCell className="font-medium">{s.name}</TableCell>
-            <TableCell className="text-muted-foreground">{s.label}</TableCell>
+            <TableCell className="text-muted-foreground">{s.off ? `Off: ${s.off}` : s.label}</TableCell>
             <TableCell className="font-semibold">{imp.get(s.id) ?? 0}</TableCell>
             <TableCell className="font-semibold">{clk.get(s.id) ?? 0}</TableCell>
             <TableCell className="text-sm text-muted-foreground">

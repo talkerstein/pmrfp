@@ -37,6 +37,8 @@ interface GhlContactInput {
   firstName?: string;
   lastName?: string;
   phone?: string;
+  /** GHL's standard Business name field (also kept in pmrfp_org_name). */
+  companyName?: string;
   /** PMRFP custom field keys; matched to GHL custom-field ids via the field map. */
   customFields?: Record<string, string | number | null | undefined>;
   /** GHL contact tags. */
@@ -68,6 +70,7 @@ export async function upsertGhlContact(
       firstName: input.firstName,
       lastName: input.lastName,
       phone: input.phone,
+      companyName: input.companyName,
       locationId: process.env.GHL_LOCATION_ID,
       tags: input.tags,
       customFields: input.customFields
@@ -80,6 +83,8 @@ export async function upsertGhlContact(
       method: "POST",
       headers: headers(),
       body: JSON.stringify(body),
+      // Some callers await this inside a request: never let GHL hang one.
+      signal: AbortSignal.timeout(10_000),
     });
     if (!res.ok) {
       console.error(`[ghl] upsertContact failed ${res.status}: ${await res.text().catch(() => "")}`);

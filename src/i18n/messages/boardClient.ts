@@ -24,6 +24,7 @@ const en = {
   save: {
     save: "Save",
     saved: "Saved",
+    remove: "Remove bookmark",
     proRequired: "Trade Pro membership required to save opportunities.",
     demo: "Demo mode — connect Supabase to save opportunities.",
     success: "Saved to your dashboard.",
@@ -75,6 +76,7 @@ const fr: typeof en = {
   save: {
     save: "Enregistrer",
     saved: "Enregistré",
+    remove: "Retirer des favoris",
     proRequired: "Un abonnement Trade Pro est requis pour enregistrer des occasions.",
     demo: "Mode démo : connectez Supabase pour enregistrer des occasions.",
     success: "Enregistré dans votre tableau de bord.",
@@ -127,6 +129,7 @@ const es: typeof en = {
   save: {
     save: "Guardar",
     saved: "Guardado",
+    remove: "Quitar de guardados",
     proRequired: "Se requiere una membresía Trade Pro para guardar oportunidades.",
     demo: "Modo de demostración: conecte Supabase para guardar oportunidades.",
     success: "Guardado en su panel.",

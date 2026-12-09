@@ -32,18 +32,21 @@ export function parsePlanIntent(
 ): PlanIntent | null {
   if (plan === "seo") plan = "pro";
   if (plan !== "pro" && plan !== "featured") return null;
-  // Featured is annual-only (mirrors /api/stripe/checkout).
-  const iv: PlanInterval = plan !== "featured" && interval === "monthly" ? "monthly" : "annual";
+  // Both plans sell monthly or yearly (mirrors /api/stripe/checkout).
+  const iv: PlanInterval = interval === "monthly" ? "monthly" : "annual";
   const cur = PRICING.currency;
-  if (plan === "featured") {
-    return { plan, interval: iv, name: "Featured", priceLabel: `$${PRICING.featuredAnnual} ${cur}/year` };
-  }
   return {
     plan,
     interval: iv,
-    name: "Trade Pro",
-    priceLabel: iv === "monthly" ? `$${PRICING.proMonthly} ${cur}/month` : `$${PRICING.proAnnual} ${cur}/year`,
+    name: plan === "featured" ? "Featured" : "Trade Pro",
+    priceLabel: `$${planPrice(plan, iv).toLocaleString("en-CA")} ${cur}/${iv === "monthly" ? "month" : "year"}`,
   };
+}
+
+/** The list price of a plan at an interval: the same number in CAD and USD. */
+export function planPrice(plan: PlanId, interval: PlanInterval): number {
+  if (plan === "featured") return interval === "monthly" ? PRICING.featuredMonthly : PRICING.featuredAnnual;
+  return interval === "monthly" ? PRICING.proMonthly : PRICING.proAnnual;
 }
 
 /** Sign-up URL that remembers the chosen plan. Plans are trade-side products. */

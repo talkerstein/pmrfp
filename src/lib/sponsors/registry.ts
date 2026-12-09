@@ -3,18 +3,24 @@
  * when no PAID sponsor (lib/sponsors/model, sold on /advertise) holds it.
  * A paid sponsor always wins its slot; these are the fallback. Rules:
  *   - At most one sponsor unit per page or email.
- *   - Only where it's useful to the reader: a trade-specific sponsor beats a
- *     general one, and a sponsor with nothing relevant to say isn't shown.
+ *   - A trade-specific sponsor beats a general one. The general ones share
+ *     every other page by rotation (owner's call, 8 Dec 2026): payments
+ *     (Cleverpays, MondialPay) and marketing (Talkerstein) everywhere, Maple
+ *     across Canada, Archimat across Quebec. U.S. pages: Talkerstein only.
  *   - Always labelled ("Sponsored" / "From our sister company"), rel=sponsored.
  *   - Never on dashboards, a company's own profile, sign-up, pricing or
  *     billing pages (model.EXCLUDED_ROUTES).
  * Claims come from each company's own site or PMRFP listing.
+ *
+ * Kidicare, Archimat and Inspera Workplace are related companies, so they
+ * never share a page: houseTurf() gives each page to at most one of them.
  */
 import type { PaidSponsor, Placement } from "./model";
-import { hash, matchPaidSponsor, sponsorCopy, tradeSlug } from "./model";
+import { hash, matchPaidSponsor, normalizeRegion, sponsorCopy, tradeSlug } from "./model";
 
 export type { Placement } from "./model";
 export { PLACEMENTS, tradeSlug } from "./model";
+import { COUNT_ONLY_SPOTS, PLACEMENTS as ALL_PLACEMENTS } from "./model";
 
 export interface SponsorContext {
   placement: Placement;
@@ -34,6 +40,14 @@ export interface SponsorContext {
   paid?: readonly PaidSponsor[];
   /** Page language: French sponsor copy on French pages when supplied. */
   lang?: string;
+  /**
+   * Public words about what the page is for (an RFP's title and property
+   * type, a major project's name and category). Read here only to match a
+   * sponsor; never stored or logged. Leave out anything that isn't public.
+   */
+  topics?: (string | null | undefined)[];
+  /** House sponsor ids already shown on this page: a second spot never repeats one. */
+  exclude?: readonly string[];
 }
 
 export interface Creative {
@@ -45,17 +59,25 @@ export interface Creative {
 export interface Sponsor {
   id: SponsorId;
   name: string;
-  logo: string;
+  /** A /logos/... path, or null for the initials tile. */
+  logo: string | null;
   url: string;
+  /**
+   * The sponsor's own French version of `url` (from its hreflang links), for
+   * readers of French pages: /go sends them there when the link carries l=fr.
+   */
+  urlFr?: string;
   label: "Sponsored" | "From our sister company";
   markets: ("CA" | "US")[];
   placements: Placement[];
+  /** Why it is switched off (never picked, its /go link goes home); unset = on. */
+  off?: string;
   /** 0 = not relevant here; higher wins. */
   score(ctx: SponsorContext, trades: string[]): number;
   creative(ctx: SponsorContext, trades: string[]): Creative;
 }
 
-export type SponsorId = "maple" | "cleverpays" | "talkerstein";
+export type SponsorId = "maple" | "cleverpays" | "talkerstein" | "kidicare" | "archimat" | "inspera" | "mondialpay";
 
 const MAPLE_TRADES = ["electrical", "lighting", "ev-charging", "building-automation", "energy-efficiency"];
 /** Trades that bill homeowners and small businesses directly, where card payments on site matter most. */
@@ -66,19 +88,73 @@ const CARD_HEAVY = [
 ];
 const overlaps = (a: string[], b: string[]) => a.some((x) => b.includes(x));
 
+/** Trades that build out interiors, where furniture and finishes get chosen. */
+const INTERIOR_BUILD = ["general-contracting", "millwork", "carpentry"];
+const CHILDCARE = /\b(daycares?|day care|childcare|child care|garderies?|cpe|centres? de la petite enfance|early learning|early childhood|nursery|preschool|prescolaire)\b/;
+const OFFICE = /\b(commercial office|office (fit[ -]?outs?|furniture|renovations?|spaces?|interiors?)|workplace|tenant improvements?|amenagement de bureaux|mobilier de bureau)\b/;
+const KITCHEN_BATH = /\b(kitchens?|bathrooms?|tiles?|tiling|ceramic|cuisines?|salles? de bains?|ceramique|carrelage)\b/;
+const INSPERA_PROVINCES = ["Ontario", "Quebec", "Alberta"];
+/** Lowercase, accents removed, so "Garderie Éveil" matches "garderie". */
+const plainText = (parts: readonly (string | null | undefined)[] = []) =>
+  parts.filter(Boolean).join(" ").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+export type HouseTurf = "archimat" | "kidicare" | "inspera";
+
+/**
+ * Which of the three related suppliers this page belongs to, if any. One
+ * answer per page, so they never compete for or share a spot:
+ *   - Archimat (tile, flooring, kitchen and bath; Montreal): Quebec flooring
+ *     work, or Quebec kitchen, bathroom or tile work for builders.
+ *   - Kidicare (daycare furniture made in Quebec, sold across Canada):
+ *     daycare and early-learning work for builders, anywhere in Canada.
+ *   - Inspera Workplace (office furniture programs): office fit-outs for
+ *     builders in Ontario, Quebec and Alberta.
+ * "For builders" = general contracting, millwork or carpentry, or a page
+ * with no trade: a roofer bidding a daycare roof is not buying cribs.
+ */
+export function houseTurf(ctx: SponsorContext, trades: string[]): HouseTurf | null {
+  if ((ctx.market ?? "CA") !== "CA") return null;
+  const province = normalizeRegion(ctx.province);
+  const text = plainText(ctx.topics);
+  const builders = trades.length === 0 || overlaps(trades, INTERIOR_BUILD);
+  if (province === "Quebec" && (trades.includes("flooring") || (builders && KITCHEN_BATH.test(text)))) return "archimat";
+  if (builders && CHILDCARE.test(text)) return "kidicare";
+  if (builders && province && INSPERA_PROVINCES.includes(province) && OFFICE.test(text)) return "inspera";
+  return null;
+}
+
+const fr = (ctx: SponsorContext) => ctx.lang === "fr";
+/** Every page and email that has a sponsor slot. */
+// The extra tender-page spots are counting names, never matched on (model COUNT_ONLY_SPOTS).
+const EVERYWHERE: Placement[] = ALL_PLACEMENTS.filter((p) => !COUNT_ONLY_SPOTS.includes(p));
+
 export const SPONSORS: Sponsor[] = [
   {
     id: "maple",
     name: "Maple Electric Supply",
     logo: "/logos/maple-electric-supply.png",
     url: "https://mapleelectricsupply.ca",
+    urlFr: "https://mapleelectricsupply.ca/fr",
     label: "Sponsored",
     markets: ["CA"],
-    placements: ["rfp_detail", "trade_page", "alerts_email", "digest_email"],
-    // Only for trades that buy what Maple sells.
-    score: (_ctx, trades) => (overlaps(trades, MAPLE_TRADES) ? 3 : 0),
-    creative: (ctx) =>
-      ctx.placement === "rfp_detail"
+    placements: EVERYWHERE,
+    // Wins the trades that buy what Maple sells; a general sponsor on every other Canadian page.
+    score: (_ctx, trades) => (overlaps(trades, MAPLE_TRADES) ? 3 : 1),
+    // "Pricing the materials on this job?" only on electrical work.
+    creative: (ctx, trades) =>
+      fr(ctx)
+        ? ctx.placement === "rfp_detail" && overlaps(trades, MAPLE_TRADES)
+          ? {
+              headline: "Vous chiffrez le matériel de ce projet?",
+              body: "Maple Electric Supply livre partout au Canada l'éclairage, les disjoncteurs, les dispositifs de câblage, les bornes de recharge et les commandes, pour les électriciens et les entrepreneurs.",
+              cta: "Demander une soumission",
+            }
+          : {
+              headline: "Matériel électrique livré partout au Canada",
+              body: "Éclairage, disjoncteurs et dispositifs de câblage, automatisation et commandes, recharge de véhicules électriques, outils et EPI de Maple Electric Supply, un distributeur canadien.",
+              cta: "Voir Maple Electric",
+            }
+        : ctx.placement === "rfp_detail" && overlaps(trades, MAPLE_TRADES)
         ? {
             headline: "Pricing the materials on this job?",
             body: "Maple Electric Supply ships lighting, breakers, wiring devices, EV chargers and controls Canada-wide, for electricians and contractors.",
@@ -95,19 +171,25 @@ export const SPONSORS: Sponsor[] = [
     name: "Cleverpays",
     logo: "/logos/cleverpays.png",
     url: "https://cleverpays.ca/payment-processing",
+    urlFr: "https://cleverpays.ca/fr/payment-processing",
     label: "Sponsored",
     markets: ["CA"],
-    placements: ["rfp_detail", "trade_page", "alerts_email", "digest_email"],
-    score: (ctx, trades) => {
-      // Governments pay by cheque or EFT: card payments don't help on a public tender.
-      if (ctx.placement === "rfp_detail" && ctx.publicTender) return 0;
-      return overlaps(trades, CARD_HEAVY) ? 2 : 1;
-    },
-    creative: () => ({
-      headline: "Get paid before you leave the site",
-      body: "Card terminals your crew can take to the job, and invoices customers can pay the day they arrive. Payment processing from Cleverpays.",
-      cta: "See how it works",
-    }),
+    placements: EVERYWHERE,
+    // Site-wide; ahead of the other general sponsors where a trade bills customers on site.
+    // Not on a public tender for those trades: governments pay by cheque or EFT, so it rotates as a general one there.
+    score: (ctx, trades) => (overlaps(trades, CARD_HEAVY) && !(ctx.placement === "rfp_detail" && ctx.publicTender) ? 2 : 1),
+    creative: (ctx) =>
+      fr(ctx)
+        ? {
+            headline: "Faites-vous payer avant de quitter le chantier",
+            body: "Des terminaux de paiement que votre équipe apporte sur le chantier, et des factures que vos clients peuvent payer le jour où ils les reçoivent. Traitement des paiements par Cleverpays.",
+            cta: "Voir comment ça fonctionne",
+          }
+        : {
+            headline: "Get paid before you leave the site",
+            body: "Card terminals your crew can take to the job, and invoices customers can pay the day they arrive. Payment processing from Cleverpays.",
+            cta: "See how it works",
+          },
   },
   {
     id: "talkerstein",
@@ -116,15 +198,127 @@ export const SPONSORS: Sponsor[] = [
     url: "https://talkerstein.com",
     label: "From our sister company",
     markets: ["CA", "US"],
-    // Not on tender pages: open public tenders already carry Talkerstein's
+    placements: EVERYWHERE,
+    // Site-wide, except public tender pages: those already carry Talkerstein's
     // bid-help card (components/public/bid-help-card), so a slot would repeat it.
-    placements: ["trade_page", "digest_email"],
+    score: (ctx) => (ctx.placement === "rfp_detail" && ctx.publicTender ? 0 : 1),
+    // talkerstein.com has no French version, so French readers land on the English site.
+    creative: (ctx) =>
+      fr(ctx)
+        ? {
+            headline: "Les gestionnaires immobiliers vérifient votre entreprise avant d'appeler",
+            body: "Talkerstein crée le site Web, l'image de marque et la fiche Google qui donnent à un entrepreneur l'air d'une entreprise établie. Basée à Toronto.",
+            cta: "Voir ce qui est inclus",
+          }
+        : {
+            headline: "Property managers check you out before they call",
+            body: "Talkerstein builds the website, brand and Google profile that make a trade look established. Based in Toronto.",
+            cta: "See what's included",
+          },
+  },
+  {
+    id: "mondialpay",
+    name: "MondialPay",
+    logo: "/logos/mondialpay.png",
+    url: "https://mondialpay.ca/",
+    urlFr: "https://mondialpay.ca/fr/",
+    label: "Sponsored",
+    // U.S. pages too (Rishon, Dec 8 2026: MondialPay signs U.S. merchants). Cleverpays stays
+    // Canada-only: its own site says it serves Canadian businesses.
+    markets: ["CA", "US"],
+    placements: EVERYWHERE,
+    // Site-wide general sponsor: shares pages with the other general ones by
+    // rotation, and stays below Cleverpays on the trades that bill customers on site.
     score: () => 1,
-    creative: () => ({
-      headline: "Property managers check you out before they call",
-      body: "Talkerstein builds the website, brand and Google profile that make a trade look established. Based in Toronto.",
-      cta: "See what's included",
-    }),
+    // Claims from mondialpay.ca (read 8 Dec 2026): it sells Square point of sale.
+    creative: (ctx) =>
+      fr(ctx)
+        ? {
+            headline: "Un point de vente qui tient dans la poche",
+            body: "MondialPay offre le point de vente Square : acceptez les paiements en personne et en ligne, planifiez les quarts et suivez les heures de votre équipe.",
+            cta: "Parler à un expert",
+          }
+        : {
+            headline: "A point of sale that fits in your pocket",
+            body: "MondialPay offers Square point of sale: take payments in person and online, schedule shifts and track your team's hours.",
+            cta: "Talk to an expert",
+          },
+  },
+  {
+    id: "archimat",
+    name: "Archimat",
+    logo: "/logos/archimat.png",
+    url: "https://www.archimat.ca/pages/for-contractors",
+    urlFr: "https://www.archimat.ca/fr/pages/for-contractors",
+    label: "Sponsored",
+    markets: ["CA"],
+    placements: EVERYWHERE,
+    // Wins Quebec flooring, kitchen and bath work; a general sponsor on every other Quebec page.
+    score: (ctx, trades) => {
+      const turf = houseTurf(ctx, trades);
+      if (turf === "archimat") return 3;
+      // Kidicare and Inspera are related companies: their pages are never Archimat's.
+      return !turf && normalizeRegion(ctx.province) === "Quebec" ? 1 : 0;
+    },
+    creative: (ctx, trades) =>
+      fr(ctx)
+        ? {
+            headline: ctx.placement === "rfp_detail" && houseTurf(ctx, trades) === "archimat" ? "Vous chiffrez la céramique et les planchers de ce projet?" : "Céramique et planchers pour vos chantiers au Québec",
+            body: "Archimat, à Montréal : céramique, planchers, cuisine et salle de bain, avec un programme pour entrepreneurs : prix de volume, soumissions sur mesure, calcul des matériaux et livraison au chantier.",
+            cta: "Voir le programme entrepreneurs",
+          }
+        : {
+            headline: ctx.placement === "rfp_detail" && houseTurf(ctx, trades) === "archimat" ? "Pricing the tile and flooring on this job?" : "Tile and flooring for Quebec jobs",
+            body: "Archimat in Montreal sells tile, flooring, kitchen and bath, with a contractor program: volume pricing, custom quotes, material calculations and job site delivery.",
+            cta: "See the contractor program",
+          },
+  },
+  {
+    id: "kidicare",
+    name: "Kidicare",
+    logo: "/logos/kidicare.png",
+    url: "https://kidicare.ca/pages/wholesale",
+    urlFr: "https://kidicare.ca/fr/pages/wholesale",
+    label: "Sponsored",
+    markets: ["CA"],
+    placements: ["rfp_detail", "major_projects"],
+    // Below trade-specific sponsors (3), above the general ones (1 to 2).
+    score: (ctx, trades) => (houseTurf(ctx, trades) === "kidicare" ? 2.5 : 0),
+    creative: (ctx) =>
+      fr(ctx)
+        ? {
+            headline: "Vous construisez ou rénovez une garderie?",
+            body: "Kidicare fabrique au Québec du mobilier de garderie pour les centres de partout au Canada, avec un service clé en main pour les nouveaux centres (aménagement, ébénisterie sur mesure, installation) et des prix de volume.",
+            cta: "Voir les prix de volume",
+          }
+        : {
+            headline: "Building or renovating a daycare?",
+            body: "Kidicare makes daycare furniture in Quebec for centres across Canada, with a turnkey service for new centres (layout, custom millwork, installation) and volume pricing.",
+            cta: "See volume pricing",
+          },
+  },
+  {
+    id: "inspera",
+    name: "Inspera Workplace",
+    logo: null,
+    url: "https://inspera.ca/",
+    label: "Sponsored",
+    markets: ["CA"],
+    placements: ["rfp_detail", "major_projects"],
+    off: 'inspera.ca shows "store unavailable" (checked 2 Dec and again 8 Dec 2026). Recheck this copy against the live site before turning it on.',
+    score: (ctx, trades) => (houseTurf(ctx, trades) === "inspera" ? 2.5 : 0),
+    creative: (ctx) =>
+      fr(ctx)
+        ? {
+            headline: "Vous meublez un aménagement de bureaux?",
+            body: "Inspera Workplace fournit des programmes de mobilier commercial et accompagne les équipes d'installations et d'approvisionnement à Toronto, Montréal et Calgary.",
+            cta: "Demander une soumission",
+          }
+        : {
+            headline: "Furnishing an office fit-out?",
+            body: "Inspera Workplace supplies commercial furniture programs, with RFP support for facilities and procurement teams in Toronto, Montreal and Calgary.",
+            cta: "Request a furniture quote",
+          },
   },
 ];
 
@@ -175,7 +369,7 @@ export function pickSponsor(ctx: SponsorContext): PickedSponsor | null {
 export function pickHouseSponsor(ctx: SponsorContext): { sponsor: Sponsor; creative: Creative } | null {
   const market = ctx.market ?? "CA";
   const trades = (ctx.categories ?? []).map(tradeSlug);
-  const scored = SPONSORS.filter((s) => s.placements.includes(ctx.placement) && s.markets.includes(market))
+  const scored = SPONSORS.filter((s) => !s.off && !ctx.exclude?.includes(s.id) && s.placements.includes(ctx.placement) && s.markets.includes(market))
     .map((s) => ({ s, score: s.score({ ...ctx, market }, trades) }))
     .filter((x) => x.score > 0);
   if (!scored.length) return null;
@@ -186,16 +380,23 @@ export function pickHouseSponsor(ctx: SponsorContext): { sponsor: Sponsor; creat
   return { sponsor, creative: sponsor.creative({ ...ctx, market }, trades) };
 }
 
+/** A house sponsor that is switched on (an off one's /go link goes home). */
 export function sponsorById(id: string): Sponsor | undefined {
-  return SPONSORS.find((s) => s.id === id);
+  return SPONSORS.find((s) => s.id === id && !s.off);
 }
 
-/** Tracked outbound link: /go/<slug>?p=<placement>&t=<trade>&r=<province>. */
-export function sponsorHref(id: string, placement: Placement, trade?: string | null, base = "", region?: string | null): string {
+/** Tracked outbound link: /go/<slug>?p=<placement>&t=<trade>&r=<province>, plus l=fr from a French page. */
+export function sponsorHref(id: string, placement: Placement, trade?: string | null, base = "", region?: string | null, lang?: string | null): string {
   const q = new URLSearchParams({ p: placement });
   if (trade) q.set("t", tradeSlug(trade));
   if (region) q.set("r", tradeSlug(region));
+  if (lang === "fr") q.set("l", "fr");
   return `${base}/go/${id}?${q}`;
+}
+
+/** Where a house sponsor's link goes: its French page for a French reader when it has one. */
+export function sponsorUrlFor(s: { url: string; urlFr?: string }, lang?: string | null): string {
+  return lang === "fr" && s.urlFr ? s.urlFr : s.url;
 }
 
 /** Destination with UTM tags so the sponsor sees PMRFP traffic in their own analytics. */

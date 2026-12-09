@@ -46,7 +46,10 @@ describe("platform: preview for visitors, full platform behind a free account", 
   it("shows the whole platform in one menu, with member pages marked", () => {
     const hrefs = PLATFORM_MORE.flatMap((g) => g.items.map((i) => i.href));
     expect(new Set(hrefs).size).toBe(hrefs.length);
-    expect(PLATFORM_MORE.map((g) => g.group)).toEqual(["market", "business", "soon"]);
+    // No "Coming soon" group: sample-data previews are not in the public menu.
+    expect(PLATFORM_MORE.map((g) => g.group)).toEqual(["market", "business"]);
+    expect(hrefs).not.toContain("/platform/automations");
+    expect(hrefs).not.toContain("/platform/ads");
     const all = [...Object.values(PLATFORM_NAV).flat().map((i) => i.href), ...hrefs];
     for (const href of MEMBER_ONLY) expect(all, href).toContain(href);
     for (const lang of LANGS) {

@@ -173,6 +173,25 @@ export function buildLeadProfile(p: {
   };
 }
 
+/** What a company's market really covers, for headings and email subjects. */
+export interface MarketScope {
+  /** One place that names the whole area (its own city, or the single province it serves); null when it serves several provinces, or none. */
+  place: string | null;
+  /** Provinces / states served, in its country. */
+  provinces: number;
+  trades: number;
+}
+
+/**
+ * A company that serves several provinces is never summed up as one of them:
+ * "in British Columbia" over leads from Alberta reads as a wrong match.
+ */
+export function marketScope(profile: Pick<LeadProfile, "provinces" | "tradeSlugs">, orgCity?: string | null): MarketScope {
+  const provinces = profile.provinces.size;
+  const place = provinces > 1 ? null : orgCity?.trim() || [...profile.provinces][0] || null;
+  return { place, provinces, trades: profile.tradeSlugs.size };
+}
+
 /** Same city > same region > same province; null = outside the member's area. */
 export function areaOf(
   item: { city?: string | null; regionName?: string | null; province?: string | null },

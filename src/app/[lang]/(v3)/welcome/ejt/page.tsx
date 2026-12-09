@@ -6,11 +6,15 @@ import { PRICING, SITE } from "@/lib/site";
 import { getListCounts } from "@/lib/data/list-counts";
 import { COMMUNITY_CAMPAIGNS, communitySignUpHref } from "@/lib/campaigns/community";
 import { TRIAL_DAYS } from "@/lib/entitlement/trial";
+import { trialsOpen } from "@/lib/entitlement/server";
 import { setLangFrom } from "@/i18n/server";
 import { localizePath } from "@/i18n/config";
 import { formatNumber } from "@/i18n/format";
 
-export const revalidate = 3600;
+// Per request: the tender count comes from the live board, and the trial lines
+// follow trialsOpen() like /pricing. A `revalidate` page on the VPS keeps its
+// build-time copy (see test/unit/vps-live-data-pages.test.ts).
+export const dynamic = "force-dynamic";
 
 const C = COMMUNITY_CAMPAIGNS.ejt;
 
@@ -35,8 +39,11 @@ const WORK = [
   "Show up when owners, managers and builders search for vendors",
   "A website badge that links to your profile",
   "A free weekly email of open bids in your trade, if you want it",
-  `Want full tender details and an email the morning a match posts? Trade Pro, free for ${TRIAL_DAYS} days, no card`,
 ];
+
+/** The Trade Pro line. The trial is only offered while it can be started (off on the live server since Nov 27, 2026). */
+const proLine = (trial: boolean) =>
+  `Want full tender details and an email the morning a match posts? Trade Pro, ${trial ? `free for ${TRIAL_DAYS} days, no card` : `$${PRICING.proMonthly} a month or $${PRICING.proAnnual} a year`}`;
 
 const HIRE = [
   "Post repair, maintenance, renovation and sub-trade jobs at no cost",
@@ -51,10 +58,10 @@ const STEPS = [
   { t: "Get connected", d: "Trades that match a job's category and region see it and can respond. Owners and managers browse the directory and shortlist." },
 ];
 
-const FAQ = [
+const faq = (trial: boolean) => [
   {
     q: "Is registration really free?",
-    a: `Yes. Registering, listing a business, posting jobs and browsing trades are free, with no card. Trade Pro is optional: $${PRICING.proAnnual} ${PRICING.currency} a year or $${PRICING.proMonthly} a month, and you can try it free for ${TRIAL_DAYS} days first (no card, one trial per company). You're only charged if you choose a paid plan at checkout.`,
+    a: `Yes. Registering, listing a business, posting jobs and browsing trades are free, with no card. Trade Pro is optional: $${PRICING.proAnnual} ${PRICING.currency} a year or $${PRICING.proMonthly} a month${trial ? `, and you can try it free for ${TRIAL_DAYS} days first (no card, one trial per company)` : ""}. You're only charged if you choose a paid plan at checkout.`,
   },
   {
     q: "Is this offer only for group members?",
@@ -81,7 +88,10 @@ const FAQ = [
 export default async function CommunityWelcomePage({ params }: { params: Promise<object> }) {
   const lang = await setLangFrom(params);
   if (lang !== "en") redirect(localizePath(C.path, "en"));
-  const ca = (await getListCounts().catch(() => null))?.CA ?? null;
+  const [counts, trial] = await Promise.all([getListCounts().catch(() => null), trialsOpen().catch(() => false)]);
+  const ca = counts?.CA ?? null;
+  const work = [...WORK, proLine(trial)];
+  const questions = faq(trial);
   const L = (p: string) => localizePath(p, "en");
   const href = (role?: string) => L(communitySignUpHref("ejt", role));
   const num = (n: number) => formatNumber(n, "en");
@@ -108,7 +118,7 @@ export default async function CommunityWelcomePage({ params }: { params: Promise
               <li>No card, no contract</li>
               <li>List your business or post a job at no cost</li>
               <li>Sign in with an emailed link, no password</li>
-              <li>Optional Trade Pro trial: {TRIAL_DAYS} days free</li>
+              {trial && <li>Optional Trade Pro trial: {TRIAL_DAYS} days free</li>}
             </ul>
             {ca?.open != null && ca.open > 0 && (
               <div className="cm-live"><b>{num(ca.open)}</b> public tenders open in Canada right now{ca.closing7 ? <>, {num(ca.closing7)} closing this week</> : null}.</div>
@@ -122,7 +132,7 @@ export default async function CommunityWelcomePage({ params }: { params: Promise
           <Image src="/images/photos/toronto-flatiron.webp" alt="" fill sizes="(max-width: 900px) 100vw, 420px" />
         </div>
         <div>
-          <div className="cm-eyebrow ink">Why we're sharing it here</div>
+          <div className="cm-eyebrow ink">Why we&apos;re sharing it here</div>
           <h2 className="cm-h2">Most of us already hire on a recommendation.</h2>
           <p>
             The electrician a neighbour swears by. The property manager a friend from shul trusts. PMRFP makes those businesses easier to find, and makes it easier to send work their way.
@@ -137,7 +147,7 @@ export default async function CommunityWelcomePage({ params }: { params: Promise
         <article className="cm-path">
           <div className="cm-eyebrow ink">I do the work</div>
           <h2 className="cm-h3">Contractors, trades, service companies and suppliers</h2>
-          <ul className="cm-list">{WORK.map((x) => <li key={x}>{x}</li>)}</ul>
+          <ul className="cm-list">{work.map((x) => <li key={x}>{x}</li>)}</ul>
           <div className="cm-path-ctas">
             <a className="cm-btn navy" href={href("trade")}>Register my business free</a>
             <a className="cm-link" href={href("supplier")}>I&rsquo;m a building material supplier →</a>
@@ -176,7 +186,7 @@ export default async function CommunityWelcomePage({ params }: { params: Promise
         <div className="cm-eyebrow ink">Questions</div>
         <h2 className="cm-h2">Before you register.</h2>
         <div className="cm-faq-list">
-          {FAQ.map((f) => (
+          {questions.map((f) => (
             <details key={f.q}>
               <summary>{f.q}</summary>
               <p>{f.a}</p>

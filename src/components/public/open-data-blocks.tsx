@@ -8,6 +8,8 @@ import { localizeCredits } from "@/lib/data-credits";
 import { getLang, getT } from "@/i18n/server";
 import { fmt, formatDate } from "@/i18n/format";
 import { tradeName } from "@/i18n/terms";
+import { localizePath } from "@/i18n/config";
+import { PERMIT_CITY_PAGES, permitCityPath } from "@/lib/open-data/permit-pages";
 
 /**
  * Open-data blocks (batch 1). Each renders nothing unless it has rows, so a
@@ -36,6 +38,7 @@ const day = (d: string, lang: ReturnType<typeof getLang>) => formatDate(`${d}T12
 function PermitsList({ permits, city }: { permits: RecentPermits; city: string }) {
   const t = getT("openData").permits;
   const lang = getLang();
+  const page = PERMIT_CITY_PAGES.find((c) => c.city === city);
   return (
     <section className="border-t border-border" data-block="recent-permits">
       <Container className="py-10">
@@ -64,6 +67,11 @@ function PermitsList({ permits, city }: { permits: RecentPermits; city: string }
           </table>
         </div>
         <p className="mt-2 text-xs text-muted-foreground">{t.note}</p>
+        {page && (
+          <p className="mt-3 text-sm font-medium">
+            <a href={localizePath(permitCityPath(page), lang)}>{fmt(t.all, { city })}</a>
+          </p>
+        )}
         <DataSourcesCredit credits={permits.credits} />
       </Container>
     </section>

@@ -2,6 +2,9 @@ import { getStripe, isStripeConfigured, SITE_URL } from "@/lib/stripe/server";
 import { EVENT, trackEvent } from "@/lib/analytics";
 import type { SessionContext } from "@/lib/access/access";
 import type { CheckoutAsk, CheckoutFailure } from "@/lib/billing/checkout-flow";
+import { tradePriceId } from "@/lib/billing/prices";
+import { changeablePlan, createPlanChange, type MemberSubscription } from "@/lib/billing/plan-change";
+import { currentSubscription } from "@/lib/billing/current-subscription";
 
 /**
  * Creates the Stripe Checkout page for Trade Pro or Featured, for a signed-in
@@ -28,20 +31,36 @@ export async function createTradeCheckout(
   if (!session) return fail("no_session");
   if (!session.organization) return fail("no_company");
 
-  // Featured is annual-only. Pro supports monthly/annual.
-  const price =
-    plan === "featured"
-      ? process.env.STRIPE_PRICE_FEATURED_ANNUAL
-      : interval === "monthly"
-        ? process.env.STRIPE_PRICE_TRADE_PRO_MONTHLY
-        : process.env.STRIPE_PRICE_TRADE_PRO_ANNUAL;
+  // Trade Pro and Featured both sell monthly or yearly. U.S. companies pay USD.
+  const price = tradePriceId(plan, interval, session.organization.country);
   if (!price) return fail("plan_unavailable");
+
+  // A member who already pays gets their plan changed on the subscription
+  // they have. A new checkout would open a second subscription and bill both.
+  // If we cannot tell, we stop: never a new checkout on a guess.
+  let existing: MemberSubscription | null;
+  try {
+    existing = await currentSubscription(session);
+  } catch (e) {
+    console.error("[checkout] subscription read", e instanceof Error ? e.message : e);
+    return fail("stripe_error");
+  }
+  if (changeablePlan(existing)) {
+    const country = session.organization.country;
+    const offered = (["pro", "featured"] as const)
+      .flatMap((p) => (["monthly", "annual"] as const).map((i) => tradePriceId(p, i, country)))
+      .filter((id): id is string => Boolean(id));
+    const change = await createPlanChange(getStripe(), existing, { price, offered, returnUrl: `${SITE_URL}/dashboard/billing` });
+    if (!change.ok) return fail(change.reason);
+    await trackEvent(EVENT.CHECKOUT_STARTED, { plan, interval, where, change: true }, { userId: session.userId, role: session.profile.primary_role });
+    return change;
+  }
 
   const metadata = {
     organization_id: session.organization.id,
     user_id: session.userId,
     plan,
-    interval: plan === "featured" ? "annual" : interval,
+    interval,
   };
 
   let url: string | null = null;

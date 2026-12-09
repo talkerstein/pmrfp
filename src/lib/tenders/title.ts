@@ -1,4 +1,9 @@
 import { repairFeedText } from "./shared";
+import { cleanTenderText, cleanTitleText, repairText } from "./text-repair";
+import { RFX_LABEL, STATUS_LINE, isBadTenderTitle, labelTitle } from "./bad-title";
+import { torontoTitle } from "./toronto-trades";
+import type { TenderInsert } from "./canadabuys";
+import { buyerFromSummary } from "@/lib/seo/rfp-meta";
 
 /**
  * Public-tender titles arrive with the buyer's solicitation number glued to
@@ -116,7 +121,119 @@ export function tidyTenderTitle(raw: string): TidyTitle {
   return { title: cap(title), reference };
 }
 
-/** Public tenders get tidied; titles a property manager wrote are shown exactly as written. */
-export function displayTitle(title: string, sourceType: string | null | undefined): TidyTitle {
-  return sourceType === "public_source" ? tidyTenderTitle(title) : { title, reference: null };
+/** The other fields of a tender that can name the work when its title does not. */
+export interface TitleContext {
+  summary?: string | null;
+  scope?: string | null;
+  sourceNotes?: string | null;
+  /** Page language for the last-resort "Tender from <buyer>" wording; English when not given. */
+  lang?: string | null;
+}
+
+/** The last resort for a junk title: who is asking. Better than "Please see Ariba event…". */
+const FROM_BUYER: Record<string, (buyer: string) => string> = {
+  en: (buyer) => `Tender from ${buyer}`,
+  fr: (buyer) => `Appel d'offres : ${buyer}`,
+  es: (buyer) => `Licitación de ${buyer}`,
+};
+
+/**
+ * "Tender from City of Toronto", when the summary is our own "Public tender
+ * from <buyer>, posted on …" sentence. Null when it names no buyer.
+ */
+export function buyerTitle(ctx: TitleContext): string | null {
+  const buyer = buyerFromSummary(ctx.summary);
+  return buyer ? (FROM_BUYER[ctx.lang ?? "en"] ?? FROM_BUYER.en)(cleanTitleText(buyer)) : null;
+}
+
+/** "City of Toronto RFT #5799155325 · Facilities Management. Open Government Licence…" (an award's: "City of Toronto award · RFT #…"). */
+const TORONTO_NOTES = /^City of Toronto (?:award · )?(RFT|RFQ|RFP|NRFP|RFSQ|RFI|REOI|OTP)[^#]*#(\d{5,})\s*·\s*([^.]+?)\./;
+
+/**
+ * A readable title for a tender whose stored title is junk (a cut-off fragment,
+ * "Please see Ariba event ...", a URL): the first sentence of the description
+ * that names the work, else the notice type, number and division. Null when no
+ * field helps, so the caller keeps the stored title.
+ */
+export function betterTenderTitle(ctx: TitleContext): string | null {
+  for (const text of [ctx.scope, ctx.summary]) {
+    // An award's summary and scope open with our status line ("Awarded … to …"), and the
+    // text after it is often the list of suppliers: never a title (tora-5679094606, Dec 6).
+    // Our own "Public tender from <buyer>, posted on …" sentence names the buyer, not the work.
+    if (!text || STATUS_LINE.test(text.trim()) || buyerFromSummary(text)) continue;
+    const t = torontoTitle(text);
+    if (t && !isBadTenderTitle(t)) return cleanTitleText(t);
+  }
+  const m = ctx.sourceNotes ? TORONTO_NOTES.exec(ctx.sourceNotes) : null;
+  if (m && RFX_LABEL[m[1]]) return labelTitle(m[1], m[2], cleanTitleText(m[3]));
+  return null;
+}
+
+/**
+ * Where a heading's junk tail starts: a capitalised "This tender …" or "The work …"
+ * (the next sentence), a portal pointer or a link.
+ */
+const JUNK_TAIL = /\s+(?:(?:This|The) (?:tender|contract|solicitation|call|works?|request|project|scope|City of Toronto|RF[A-Z]{1,3}|NRFP)\b|Ariba Discovery Posting Link\b|Please see\b|Refer to\b|https?:).*$/;
+/** A heading cut there must not end mid-phrase ("Snow clearing for"). */
+const DANGLING = /\b(?:a|an|and|at|by|for|from|in|of|on|or|the|to|under|with)$/i;
+
+/**
+ * A junk title that starts with a real heading keeps the heading:
+ * "BOILER … AT TWO LONG TERM CARE HOMES This tender is only open to firms
+ * pre-qualified under RFSQ No" → "BOILER … AT TWO LONG TERM CARE HOMES";
+ * "Amos Waited Outdoor Pool … Ariba Discovery Posting Link: https://…" →
+ * "Amos Waited Outdoor Pool …". Null when there is no such heading.
+ */
+export function salvageTitle(title: string): string | null {
+  const t = title.trim();
+  const head = t.replace(JUNK_TAIL, "").replace(/[\s,;:–-]+$/, "");
+  if (head === t || head.length < 12 || DANGLING.test(head) || isBadTenderTitle(head)) return null;
+  return head;
+}
+
+/**
+ * What stands in for a junk title: its own heading, else a field that names the
+ * work, else "Tender from <buyer>". Null (the caller keeps the stored title)
+ * only when no field names the work or the buyer.
+ */
+function replacementTitle(title: string, ctx: TitleContext): string | null {
+  return salvageTitle(title) ?? betterTenderTitle(ctx) ?? buyerTitle(ctx);
+}
+
+/**
+ * The title as shown: broken characters repaired for every listing; public
+ * tenders also get the number split off, shouting calmed and, when the stored
+ * title is a fragment, a better one from the description. Titles a property
+ * manager wrote keep their wording.
+ */
+export function displayTitle(title: string, sourceType: string | null | undefined, ctx: TitleContext = {}): TidyTitle {
+  if (sourceType !== "public_source") return { title: cleanTitleText(title), reference: null };
+  let t = cleanTitleText(title);
+  if (isBadTenderTitle(t)) t = replacementTitle(t, ctx) ?? t;
+  return tidyTenderTitle(t);
+}
+
+/** Body text as shown (summary, scope, requirements): repaired for every listing, tidied for public tenders. */
+export function displayText(text: string | null | undefined, sourceType: string | null | undefined): string | null {
+  if (text == null) return null;
+  return sourceType === "public_source" ? cleanTenderText(text) : repairText(text);
+}
+
+/**
+ * The import-time pass for every source: repairs the characters in a new or
+ * refreshed listing's text and swaps a junk title for a better one. It never
+ * touches `slug` or `source_url`, which are how a re-import finds the row it
+ * already has, so a repaired title never moves a listing's address.
+ */
+export function repairTenderInsert<T extends Pick<TenderInsert, "title" | "summary" | "scope" | "requirements" | "submission_instructions" | "source_notes">>(ins: T): T {
+  ins.summary = cleanTenderText(ins.summary);
+  ins.scope = cleanTenderText(ins.scope);
+  ins.requirements = ins.requirements == null ? null : cleanTenderText(ins.requirements);
+  ins.submission_instructions = cleanTenderText(ins.submission_instructions);
+  ins.source_notes = repairText(ins.source_notes);
+  const title = cleanTitleText(ins.title);
+  ins.title = isBadTenderTitle(title)
+    ? replacementTitle(title, { summary: ins.summary, scope: ins.scope, sourceNotes: ins.source_notes }) ?? title
+    : title;
+  return ins;
 }

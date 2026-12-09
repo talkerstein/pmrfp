@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { MARKETS } from "@/lib/markets";
 import { useLang, useT } from "@/i18n/provider";
 import { fmt, formatNumber } from "@/i18n/format";
 import { useVisitorMarket } from "./use-visitor-market";
@@ -14,6 +15,6 @@ export function UsdHint({ cad, per, className }: { cad: number; per: "year" | "m
   const t = useT("sharedClient").usdHint;
   const lang = useLang();
   const market = useVisitorMarket();
-  if (market !== "US") return null;
+  if (market !== "US" || MARKETS.US.hasNativeStripePrices) return null;
   return <p className={cn("text-xs", className)}>{fmt(t[per], { cad: formatNumber(cad, lang) })}</p>;
 }

@@ -17,7 +17,8 @@ export interface CheckEmailLabels {
   resendLimit: string;
   wrongEmail: string;
   startOver: string;
-  sameBrowser: string;
+  /** How the link works: once, for how long, on which device. */
+  linkNote: string;
 }
 
 const STORE = "pmrfp.resend";
@@ -134,7 +135,7 @@ export function CheckEmailActions({
       <p role="status" className="v3-su-fine" style={{ marginTop: 0 }}>
         {state.error ? state.error : limited ? t.resendLimit : state.success && waiting > 0 ? t.resent : null}
       </p>
-      <p className="v3-su-fine" style={{ marginTop: 8 }}>{t.sameBrowser}</p>
+      <p className="v3-su-fine" style={{ marginTop: 8 }}>{t.linkNote}</p>
       <p className="v3-su-fine" style={{ marginTop: 8 }}>
         {t.wrongEmail} <a href={startOverHref} style={{ fontWeight: 700 }}>{t.startOver}</a>
       </p>

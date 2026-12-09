@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { FoundingRegionNotice } from "@/components/public/founding-region-notice";
 import { DirectoryList, LIST_PATH, PER_PAGE, listHref, paginate, vendorCard } from "@/components/home-v3/directory-list";
 import { V3PriceParts } from "@/components/home-v3/chrome";
+import { SponsorSlot } from "@/components/sponsors/sponsor-slot";
+import { rotationSeed } from "@/lib/sponsors/model";
 import { JsonLd, itemListSchema } from "@/lib/seo/jsonld";
 import { listVendors } from "@/lib/data/directory";
 import { getCategories, getPropertyTypes, getRegions } from "@/lib/data/taxonomy";
@@ -110,6 +112,18 @@ export default async function DirectoryPage({
       <DirectoryList
         lang={lang}
         type="trades"
+        sponsor={
+          // One labelled sponsor card under the list; it changes every hour.
+          <SponsorSlot
+            ctx={{
+              placement: "directory",
+              market: country,
+              province: activeRegion ? (activeRegion.province ?? activeRegion.name) : null,
+              categories: sp.category ? [sp.category] : [],
+              seed: rotationSeed(`directory|${sp.category ?? ""}|${sp.region ?? ""}`),
+            }}
+          />
+        }
         t={all}
         eyebrow={t.eyebrow}
         h1={t.h1}
@@ -157,7 +171,7 @@ export default async function DirectoryPage({
         }
         featured={
           vendors.length
-            ? { title: t.featTitle, card: featCard, slotPrice: <V3PriceParts lang={lang} cad={PRICING.featuredAnnual} suffix={all.slot.price} />, slotHref: signUpHrefForPlan("featured", "annual") }
+            ? { title: t.featTitle, card: featCard, slotPrice: <V3PriceParts lang={lang} cad={PRICING.featuredMonthly} suffix={all.slot.price} />, slotHref: signUpHrefForPlan("featured", "monthly") }
             : null
         }
         list={

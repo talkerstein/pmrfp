@@ -12,6 +12,8 @@ const en = {
     forgotPassword: "Reset your password",
     resetPassword: "Set a new password",
     onboarding: "Set up your account",
+    /** The line under the button in the sign-up email ({minutes}: lib/auth/signup-link-expiry; the rest of that email: lib/auth/account-email). */
+    signUpEmailNote: "This link works for {minutes} minutes. If it has expired, open it anyway and ask for a new one.",
     signUp: {
       tradeTitle: "Join PMRFP as a founding trade — free",
       gcTitle: "Post your sub-trade packages free",
@@ -111,6 +113,8 @@ const en = {
     confirmPassword: "Confirm password",
     updating: "Updating…",
     updatePassword: "Update password",
+    sendNewLink: "Send me a new link",
+    signUpAgain: "Sign up again",
   },
   google: {
     error: "Google sign-in isn't working right now. Please use your email instead.",
@@ -151,6 +155,8 @@ const en = {
       trades: { title: "What work do you do?", sub: "Tap every trade you want jobs for.", search: "Search trades", picked: "{n} picked", need: "Pick at least one trade." },
       area: { title: "Where do you work?", sub: "Country first, then your provinces or states, then cities.", subBuyer: "Country first, then where your office is.", country: "Country", CA: "Canada", US: "United States", provinces: { CA: "Provinces and territories", US: "States" }, cities: "Cities", office: "Where is your office?", need: "Pick at least one area." },
       boost: { title: "Get found more", sub: "Optional. Each detail helps people find you on Google and on PMRFP.", phoneWhy: "A number makes it easy for a buyer to call you.", descWhy: "One plain sentence. It shows on your listing." },
+      /** A supplier's own wording and product families (lib/onboarding/supplier-families). */
+      supplier: {"cheers": ["Nice start.", "Good. Trades find suppliers by what they buy.", "Now trades in your area can find you. Last step."], "sell": {"title": "What do you sell?", "sub": "Tap everything you supply. We show your listing to the trades that buy it.", "none": "Not on the list? Pick the trades that buy from you below."}, "buyers": {"title": "Trades that buy from you", "sub": "Picked from what you sell. Add or remove any.", "search": "Search trades", "picked": "{n} picked", "need": "Pick something you sell, or at least one trade that buys from you."}, "area": {"title": "Where do you sell or deliver?", "office": "Where is your main location?"}, "desc": {"seed": "We supply: {items}.", "label": "What you sell, in one sentence", "why": "It shows on your listing. Plain words work best.", "placeholder": "For example: commercial roofing membranes and insulation, delivered across Ontario."}, "contact": "How should trades and buyers contact you?", "families": {"electrical_distribution": "Panels, breakers and distribution", "wire_cable": "Wire, cable and conduit", "lighting_fixtures": "Lighting fixtures and controls", "ev_equipment": "EV chargers", "hvac_equipment": "HVAC equipment and parts", "plumbing_supplies": "Plumbing fixtures and pipe", "roofing_materials": "Roofing materials", "paint_coatings": "Paint and coatings", "fire_life_safety": "Fire and life safety equipment", "concrete_asphalt": "Concrete and asphalt materials", "glazing": "Glass, windows and doors", "cleaning_supplies": "Janitorial supplies", "landscape_supplies": "Landscape and snow supplies", "security_hardware": "Security and access hardware", "flooring_tile": "Flooring and tile", "lumber_millwork": "Lumber, doors and millwork", "drywall_insulation": "Drywall and insulation", "masonry_stone": "Masonry and stone", "furniture_fixtures": "Furniture and fixtures", "appliances": "Appliances", "payments_pos": "Payments and point of sale", "marketing_web": "Marketing and websites", "software_estimating": "Software and estimating tools", "insurance_bonding": "Insurance and bonding", "financing_leasing": "Financing and leasing", "equipment_rental": "Equipment and tool rental", "tools_fasteners": "Tools, fasteners and consumables", "safety_workwear": "Safety gear and workwear", "vehicles_fleet": "Vehicles and fleet", "staffing_training": "Staffing and training"}, "groups": {"materials": "Materials and products", "services": "Services and gear for any trade", "servicesNote": "These pick every trade. Remove any you don't serve."}},
     },
     otherCountry: { CA: "Also work in Canada? Show Canadian provinces", US: "Also work in the United States? Show US states" },
     rolePickHeading: "How will you use PMRFP?",
@@ -271,6 +277,12 @@ const en = {
     resetSent: "If that email exists, we've sent a reset link.",
     linkSent: "If there's an account for that email, a sign-in link is on its way. Open it in this browser.",
     checkPassword: "Check your password.",
+    /** A sign-up link the service turned down, and the "Send me a new link" answers ({minutes}: lib/auth/signup-link-expiry). */
+    signupLinkDead: "This link no longer works. Sign-up links work for {minutes} minutes, and only the newest one works.",
+    newLinkSent: "A new link is on its way to your email. Open the newest one: it works for {minutes} minutes.",
+    newLinkFailed: "We couldn't renew this link: it was already used, or a newer one replaced it. Open the newest email from us, sign in if you already created your account, or sign up again.",
+    /** Over 72 bytes: the account service can't store it (checked before the link is spent). */
+    passwordTooLong: "That password is too long. Please choose a shorter one.",
     pickRole: "Pick the option that fits you best.",
     saveFailed: "We couldn't save that. Please try again.",
     completeRequired: "Please complete the required fields.",
@@ -305,6 +317,7 @@ const fr: typeof en = {
     forgotPassword: "Réinitialiser votre mot de passe",
     resetPassword: "Choisir un nouveau mot de passe",
     onboarding: "Configurer votre compte",
+    signUpEmailNote: "Ce lien fonctionne pendant {minutes} minutes. S'il a expiré, ouvrez-le quand même et demandez-en un nouveau.",
     signUp: {
       tradeTitle: "Joignez-vous à PMRFP comme entrepreneur fondateur — c'est gratuit",
       gcTitle: "Publiez gratuitement vos lots de sous-traitance",
@@ -408,6 +421,8 @@ const fr: typeof en = {
     confirmPassword: "Confirmer le mot de passe",
     updating: "Mise à jour…",
     updatePassword: "Mettre à jour le mot de passe",
+    sendNewLink: "M'envoyer un nouveau lien",
+    signUpAgain: "Vous réinscrire",
   },
   google: {
     error: "La connexion avec Google ne fonctionne pas en ce moment. Veuillez plutôt utiliser votre courriel.",
@@ -447,6 +462,8 @@ const fr: typeof en = {
       trades: { title: "Quels travaux faites-vous?", sub: "Touchez chaque métier pour lequel vous voulez des contrats.", search: "Chercher un métier", picked: "{n} choisis", need: "Choisissez au moins un métier." },
       area: { title: "Où travaillez-vous?", sub: "Le pays d'abord, puis vos provinces ou États, puis les villes.", subBuyer: "Le pays d'abord, puis l'endroit où se trouve votre bureau.", country: "Pays", CA: "Canada", US: "États-Unis", provinces: { CA: "Provinces et territoires", US: "États" }, cities: "Villes", office: "Où se trouve votre bureau?", need: "Choisissez au moins une région." },
       boost: { title: "Faites-vous trouver davantage", sub: "Facultatif. Chaque détail aide les gens à vous trouver sur Google et sur PMRFP.", phoneWhy: "Un numéro permet à un acheteur de vous appeler facilement.", descWhy: "Une phrase simple. Elle paraît sur votre fiche." },
+      /** A supplier's own wording and product families (lib/onboarding/supplier-families). */
+      supplier: {"cheers": ["Bon début.", "Bien. Les entrepreneurs trouvent leurs fournisseurs selon ce qu'ils achètent.", "Les entrepreneurs de votre région peuvent maintenant vous trouver. Dernière étape."], "sell": {"title": "Que vendez-vous?", "sub": "Touchez tout ce que vous fournissez. Nous montrons votre fiche aux métiers qui l'achètent.", "none": "Pas dans la liste? Choisissez ci-dessous les métiers qui achètent chez vous."}, "buyers": {"title": "Les métiers qui achètent chez vous", "sub": "Choisis d'après ce que vous vendez. Ajoutez-en ou retirez-en.", "search": "Chercher un métier", "picked": "{n} choisis", "need": "Choisissez un produit que vous vendez, ou au moins un métier qui achète chez vous."}, "area": {"title": "Où vendez-vous ou livrez-vous?", "office": "Où est votre établissement principal?"}, "desc": {"seed": "Nous fournissons : {items}.", "label": "Ce que vous vendez, en une phrase", "why": "Elle paraît sur votre fiche. Des mots simples suffisent.", "placeholder": "Par exemple : membranes de toiture et isolants commerciaux, livrés partout au Québec."}, "contact": "Comment les entrepreneurs et les acheteurs peuvent-ils vous joindre?", "families": {"electrical_distribution": "Panneaux, disjoncteurs et distribution", "wire_cable": "Fils, câbles et conduits", "lighting_fixtures": "Luminaires et commandes d'éclairage", "ev_equipment": "Bornes de recharge", "hvac_equipment": "Équipement et pièces CVC", "plumbing_supplies": "Appareils de plomberie et tuyauterie", "roofing_materials": "Matériaux de toiture", "paint_coatings": "Peinture et revêtements", "fire_life_safety": "Équipement de sécurité incendie", "concrete_asphalt": "Béton et asphalte", "glazing": "Verre, fenêtres et portes", "cleaning_supplies": "Produits d'entretien ménager", "landscape_supplies": "Produits d'aménagement paysager et de déneigement", "security_hardware": "Matériel de sécurité et de contrôle d'accès", "flooring_tile": "Revêtements de sol et céramique", "lumber_millwork": "Bois, portes et menuiserie", "drywall_insulation": "Gypse et isolation", "masonry_stone": "Maçonnerie et pierre", "furniture_fixtures": "Mobilier et accessoires", "appliances": "Électroménagers", "payments_pos": "Paiements et point de vente", "marketing_web": "Marketing et sites web", "software_estimating": "Logiciels et outils d'estimation", "insurance_bonding": "Assurances et cautionnements", "financing_leasing": "Financement et crédit-bail", "equipment_rental": "Location d'équipement et d'outils", "tools_fasteners": "Outils, fixations et consommables", "safety_workwear": "Équipement de sécurité et vêtements de travail", "vehicles_fleet": "Véhicules et parc automobile", "staffing_training": "Dotation et formation"}, "groups": {"materials": "Matériaux et produits", "services": "Services et équipement pour tous les métiers", "servicesNote": "Ces choix sélectionnent tous les métiers. Retirez ceux que vous ne servez pas."}},
     },
     otherCountry: { CA: "Vous travaillez aussi au Canada? Afficher les provinces", US: "Vous travaillez aussi aux États-Unis? Afficher les États" },
     rolePickHeading: "Comment utiliserez-vous PMRFP?",
@@ -566,6 +583,10 @@ const fr: typeof en = {
     resetSent: "Si ce courriel existe, nous vous avons envoyé un lien de réinitialisation.",
     linkSent: "S'il existe un compte pour ce courriel, un lien de connexion s'en vient. Ouvrez-le dans ce navigateur.",
     checkPassword: "Vérifiez votre mot de passe.",
+    signupLinkDead: "Ce lien ne fonctionne plus. Les liens d'inscription fonctionnent pendant {minutes} minutes, et seul le plus récent est valide.",
+    newLinkSent: "Un nouveau lien s'en vient dans votre boîte de courriel. Ouvrez le plus récent : il fonctionne pendant {minutes} minutes.",
+    newLinkFailed: "Nous n'avons pas pu renouveler ce lien : il a déjà servi, ou un lien plus récent l'a remplacé. Ouvrez notre courriel le plus récent, connectez-vous si votre compte est déjà créé, ou inscrivez-vous de nouveau.",
+    passwordTooLong: "Ce mot de passe est trop long. Veuillez en choisir un plus court.",
     pickRole: "Choisissez l'option qui vous correspond le mieux.",
     saveFailed: "Nous n'avons pas pu enregistrer votre choix. Veuillez réessayer.",
     completeRequired: "Veuillez remplir les champs obligatoires.",
@@ -598,6 +619,7 @@ const es: typeof en = {
     forgotPassword: "Restablezca su contraseña",
     resetPassword: "Elija una nueva contraseña",
     onboarding: "Configure su cuenta",
+    signUpEmailNote: "Este enlace funciona durante {minutes} minutos. Si ya caducó, ábralo de todos modos y pida uno nuevo.",
     signUp: {
       tradeTitle: "Únase a PMRFP como contratista fundador: es gratis",
       gcTitle: "Publique gratis sus paquetes de subcontratación",
@@ -701,6 +723,8 @@ const es: typeof en = {
     confirmPassword: "Confirme la contraseña",
     updating: "Actualizando…",
     updatePassword: "Actualizar la contraseña",
+    sendNewLink: "Enviarme un nuevo enlace",
+    signUpAgain: "Registrarse de nuevo",
   },
   google: {
     error: "El inicio de sesión con Google no funciona en este momento. Use su correo electrónico.",
@@ -740,6 +764,8 @@ const es: typeof en = {
       trades: { title: "¿Qué trabajos haces?", sub: "Toca cada oficio para el que quieres trabajos.", search: "Buscar oficios", picked: "{n} elegidos", need: "Elige al menos un oficio." },
       area: { title: "¿Dónde trabajas?", sub: "Primero el país, luego tus provincias o estados, luego las ciudades.", subBuyer: "Primero el país, luego dónde está tu oficina.", country: "País", CA: "Canadá", US: "Estados Unidos", provinces: { CA: "Provincias y territorios", US: "Estados" }, cities: "Ciudades", office: "¿Dónde está tu oficina?", need: "Elige al menos una zona." },
       boost: { title: "Haz que te encuentren más", sub: "Opcional. Cada detalle ayuda a que te encuentren en Google y en PMRFP.", phoneWhy: "Un número facilita que un comprador te llame.", descWhy: "Una frase sencilla. Aparece en tu ficha." },
+      /** A supplier's own wording and product families (lib/onboarding/supplier-families). */
+      supplier: {"cheers": ["Buen comienzo.", "Bien. Los oficios encuentran proveedores por lo que compran.", "Ahora los oficios de su zona pueden encontrarle. Último paso."], "sell": {"title": "¿Qué vende?", "sub": "Toque todo lo que suministra. Mostramos su ficha a los oficios que lo compran.", "none": "¿No está en la lista? Elija abajo los oficios que le compran."}, "buyers": {"title": "Oficios que le compran", "sub": "Elegidos según lo que vende. Agregue o quite los que quiera.", "search": "Buscar oficios", "picked": "{n} elegidos", "need": "Elija algo que vende, o al menos un oficio que le compra."}, "area": {"title": "¿Dónde vende o entrega?", "office": "¿Dónde está su sede principal?"}, "desc": {"seed": "Suministramos: {items}.", "label": "Lo que vende, en una frase", "why": "Aparece en su ficha. Las palabras sencillas funcionan mejor.", "placeholder": "Por ejemplo: membranas y aislantes para techos comerciales, con entrega en todo Texas."}, "contact": "¿Cómo deben contactarle los oficios y los compradores?", "families": {"electrical_distribution": "Tableros, interruptores y distribución", "wire_cable": "Cable, alambre y conducto", "lighting_fixtures": "Luminarias y controles de iluminación", "ev_equipment": "Cargadores para vehículos eléctricos", "hvac_equipment": "Equipos y repuestos de climatización", "plumbing_supplies": "Accesorios de plomería y tubería", "roofing_materials": "Materiales para techos", "paint_coatings": "Pintura y recubrimientos", "fire_life_safety": "Equipos contra incendios y de seguridad", "concrete_asphalt": "Concreto y asfalto", "glazing": "Vidrio, ventanas y puertas", "cleaning_supplies": "Productos de limpieza", "landscape_supplies": "Productos de jardinería y para nieve", "security_hardware": "Equipos de seguridad y control de acceso", "flooring_tile": "Pisos y cerámica", "lumber_millwork": "Madera, puertas y carpintería", "drywall_insulation": "Paneles de yeso y aislamiento", "masonry_stone": "Mampostería y piedra", "furniture_fixtures": "Mobiliario y accesorios", "appliances": "Electrodomésticos", "payments_pos": "Pagos y punto de venta", "marketing_web": "Marketing y sitios web", "software_estimating": "Software y herramientas de presupuesto", "insurance_bonding": "Seguros y fianzas", "financing_leasing": "Financiamiento y arrendamiento", "equipment_rental": "Alquiler de equipos y herramientas", "tools_fasteners": "Herramientas, fijaciones y consumibles", "safety_workwear": "Equipo de seguridad y ropa de trabajo", "vehicles_fleet": "Vehículos y flotas", "staffing_training": "Personal y capacitación"}, "groups": {"materials": "Materiales y productos", "services": "Servicios y equipo para cualquier oficio", "servicesNote": "Estas opciones eligen todos los oficios. Quite los que no atiende."}},
     },
     otherCountry: { CA: "¿También trabajas en Canadá? Mostrar provincias", US: "¿También trabajas en Estados Unidos? Mostrar estados" },
     rolePickHeading: "¿Cómo usará PMRFP?",
@@ -859,6 +885,10 @@ const es: typeof en = {
     resetSent: "Si ese correo electrónico existe, le enviamos un enlace para restablecer la contraseña.",
     linkSent: "Si hay una cuenta con ese correo, le enviamos un enlace para iniciar sesión. Ábralo en este navegador.",
     checkPassword: "Revise su contraseña.",
+    signupLinkDead: "Este enlace ya no funciona. Los enlaces de registro funcionan durante {minutes} minutos y solo el más reciente es válido.",
+    newLinkSent: "Le enviamos un nuevo enlace por correo. Abra el más reciente: funciona durante {minutes} minutos.",
+    newLinkFailed: "No pudimos renovar este enlace: ya se usó o uno más reciente lo reemplazó. Abra nuestro correo más reciente, inicie sesión si ya creó su cuenta, o regístrese de nuevo.",
+    passwordTooLong: "Esa contraseña es demasiado larga. Elija una más corta.",
     pickRole: "Elija la opción que mejor le corresponda.",
     saveFailed: "No pudimos guardar su elección. Vuelva a intentarlo.",
     completeRequired: "Complete los campos obligatorios.",

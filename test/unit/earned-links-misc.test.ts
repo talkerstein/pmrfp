@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /** The smaller pieces of "earn the link": emails, robots, the proxy matcher, admin gating, the click-out lookup, the agencies page copy. */
@@ -64,20 +66,28 @@ import {
 
 const CTX = { base: "https://pmrfp.com", unsubscribeUrl: "https://pmrfp.com/api/email/lifecycle-unsubscribe?u=u1&t=abc" };
 
-describe("badge emails carry the one honest line about the followed link", () => {
+/**
+ * Since 2026-12-07 our badge no longer makes PMRFP's link to a member's site
+ * followed (a followed link in return for a link to us is a link swap). No
+ * copy may tie the badge to a followed link again, in any language.
+ */
+const BADGE_FOLLOW =
+  /(badge|insignia)[^."]{0,160}(followed|lien suivi|liens suivis|enlace seguido|enlaces seguidos)|(followed|lien suivi|liens suivis|enlace seguido|enlaces seguidos)[^."]{0,160}(badge|insignia)/i;
+
+describe("badge emails carry one honest line: the badge doesn't change PMRFP's link", () => {
   const LINE: Record<"en" | "fr" | "es", RegExp> = {
-    en: /Once the badge is on your site and your profile has been live 14 days, your PMRFP link to your website becomes a followed link\./,
-    fr: /Badge sur votre site et profil en ligne depuis 14 jours : le lien de PMRFP vers votre site devient un lien suivi\./,
-    es: /Con la insignia en su sitio y el perfil publicado 14 días, el enlace de PMRFP a su sitio pasa a ser un enlace seguido\./,
+    en: /The badge doesn't change PMRFP's own link to your website\./,
+    fr: /Le badge ne change rien au lien de PMRFP vers votre site\./,
+    es: /La insignia no cambia el enlace de PMRFP a su sitio\./,
   };
   for (const lang of ["en", "fr", "es"] as const) {
     for (const step of ["badge", "welcome_back"] as const) {
       for (const country of ["CA", "US"] as const) {
-        it(`${step}/${lang}/${country}: the line is there, under 150 words, no ranking promise`, () => {
+        it(`${step}/${lang}/${country}: the line is there, under 150 words, no followed-link or ranking promise`, () => {
           const e = renderStep(step, sampleCopyData(step, lang, country, "specialty", { reward: true, website: true }), CTX);
           expect(e.text).toMatch(LINE[lang]);
           expect(e.words).toBeLessThan(150);
-          expect(e.html).toContain("14");
+          expect(e.text).not.toMatch(BADGE_FOLLOW);
           expect(e.text).not.toMatch(/guarante[ée]|garantiz|top of google|first page|more traffic/i);
         });
       }
@@ -85,16 +95,20 @@ describe("badge emails carry the one honest line about the followed link", () =>
   }
 
   it("the strings exist in all three languages", () => {
-    for (const lang of ["en", "fr", "es"] as const) expect(BADGE_STRINGS[lang].badge.why).toContain("14");
+    for (const lang of ["en", "fr", "es"] as const) {
+      expect(BADGE_STRINGS[lang].badge.why, lang).toMatch(LINE[lang]);
+      expect(JSON.stringify(BADGE_STRINGS[lang]), lang).not.toMatch(BADGE_FOLLOW);
+    }
   });
 });
 
 describe("agencies page and dashboard copy (en / fr / es)", () => {
-  it("no language still promises a followed link to free sign-ups", () => {
+  it("no language promises a followed link to free sign-ups or for our badge", () => {
     for (const lang of ["en", "fr", "es"] as const) {
       const a = agencies[lang];
       const all = JSON.stringify(a);
       expect(all, lang).not.toMatch(/we do not add nofollow|no nofollow attribute|sans attribut nofollow|nous n'y ajoutons pas de nofollow|no le añadimos nofollow|sin atributo nofollow/i);
+      expect(all, lang).not.toMatch(BADGE_FOLLOW);
       expect(a.forAgencies.faq[0].a, lang).toMatch(/14/);
       expect(a.supplierLink.body, lang).toMatch(/14/);
       expect(a.forAgencies.meta.title, lang).not.toMatch(/backlinks?/i);
@@ -104,12 +118,24 @@ describe("agencies page and dashboard copy (en / fr / es)", () => {
   it("the dashboard 'Your website link' card has every string in all three languages", () => {
     const keys = Object.keys(dash.en.linkCard).sort();
     for (const lang of ["fr", "es"] as const) expect(Object.keys(dash[lang].linkCard).sort()).toEqual(keys);
+    // The card's badge lines stay gone: the badge doesn't unlock the link.
+    for (const gone of ["reasonBadge", "stepBadge"]) expect(keys).not.toContain(gone);
     for (const lang of ["en", "fr", "es"] as const) {
       const c = dash[lang].linkCard;
       expect(c.nofollowBody).toMatch(/14/);
+      expect(JSON.stringify(c), lang).not.toMatch(BADGE_FOLLOW);
       expect(c.clicks).toContain("{n}");
       expect(c.followedBody).toContain("{domain}");
     }
+  });
+});
+
+describe("no copy ties our badge to a followed link", () => {
+  it("no message file and no lifecycle email copy does", () => {
+    const dirs = ["src/i18n/messages", "src/lib/lifecycle"];
+    const files = dirs.flatMap((d) => readdirSync(join(process.cwd(), d)).filter((f) => f.endsWith(".ts")).map((f) => join(d, f)));
+    expect(files.length).toBeGreaterThan(20);
+    for (const f of files) expect(readFileSync(join(process.cwd(), f), "utf8"), f).not.toMatch(BADGE_FOLLOW);
   });
 });
 

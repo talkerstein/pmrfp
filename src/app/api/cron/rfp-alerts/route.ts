@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { isServiceConfigured } from "@/lib/supabase/config";
+import { hostingerMailConfigured, HostingerDeliveryError } from "@/lib/email/smtp";
+import { allowedAlertMailbox, releaseAlertReceipts } from "@/lib/d1/saved-alerts";
 import { sendDailyMatches } from "@/lib/email/send";
 import { unsubscribeUrl } from "@/lib/email/unsubscribe";
-import { expandRegionIds, type RegionNode } from "@/lib/data/region-tree";
+import { servedRegionIds, type RegionNode } from "@/lib/data/region-tree";
 import { buildDigests, digestSubject, type DigestRfp } from "@/lib/alerts/digest";
 import { displayTitle } from "@/lib/tenders/title";
 import { sponsorEmailBlock } from "@/lib/sponsors/email";
@@ -55,8 +57,9 @@ type Pair = Record<string, string>;
 type LegacyDb = ReturnType<typeof createServiceClient>;
 type Db = LegacyDb | D1Binding;
 function isD1(db: Db): db is D1Binding { return "prepare" in db; }
-const allowedMailbox = `NOT EXISTS (SELECT 1 FROM email_suppressions e WHERE e.email_key=lower(trim(u.email)))
-  AND NOT EXISTS (SELECT 1 FROM digest_subscribers d WHERE d.email_key=lower(trim(u.email)) AND d.status IN ('unsubscribed','bounced'))`;
+const allowedMailbox = allowedAlertMailbox;
+const paidTradeSubscription = "s.status IN ('active','comped') AND s.tier IN ('pro','featured') AND o.organization_type IN ('trade_company','supplier')";
+const activeTradeTrial = "o.organization_type='trade_company' AND julianday(t.started_at)<=julianday('now') AND julianday(t.ends_at)>julianday('now')";
 
 async function read<T>(db: Db, sql: string, params: string[], legacy: (db: LegacyDb) => PromiseLike<{ data: unknown }>) {
   return isD1(db) ? await readD1<T>(db, sql, ...params) : ((await legacy(db)).data ?? []) as T[];
@@ -117,12 +120,12 @@ export async function GET(request: Request) {
   if (!rows.length) return NextResponse.json({ dry, sent: 0, reason: "no recent RFPs" });
 
   const paidSubs = await read<Pair>(db, `SELECT s.organization_id FROM subscriptions s JOIN organizations o ON o.id=s.organization_id
-    WHERE s.status IN ('active','comped') AND o.status='active' AND o.is_demo=0`, [],
+    WHERE ${paidTradeSubscription} AND o.status='active' AND o.is_demo=0`, [],
     supabase => supabase.from("subscriptions").select("organization_id").in("status", ["active", "comped"]));
   // A running 14-day trial gets what Trade Pro gets (lib/entitlement).
   const trialOrgIds = isD1(db) ? (await readD1<Pair>(db, `SELECT t.organization_id FROM trade_trials t
     JOIN organizations o ON o.id=t.organization_id WHERE o.status='active' AND o.is_demo=0
-    AND julianday(t.started_at)<=julianday('now') AND julianday(t.ends_at)>julianday('now')`)).map(r => r.organization_id)
+    AND ${activeTradeTrial}`)).map(r => r.organization_id)
     : await activeTrialOrgIds(db);
   const paidOrgIds = [...new Set([...((paidSubs ?? []) as Pair[]).map((s) => s.organization_id), ...trialOrgIds])];
   if (!paidOrgIds.length) return NextResponse.json({ dry, sent: 0, reason: "no paid orgs" });
@@ -136,7 +139,7 @@ export async function GET(request: Request) {
       (supabase, ids) => supabase.from("organization_regions").select("organization_id,region_id").in("organization_id", ids)),
     forIds<Pair>(db, paidOrgIds, `SELECT organization_id,user_id FROM organization_members WHERE organization_id ${inList}`,
       (supabase, ids) => supabase.from("organization_members").select("organization_id,user_id").in("organization_id", ids)),
-    read<Region>(db, "SELECT id,name,parent_id,country,province FROM regions", [], supabase => supabase.from("regions").select("id,name,parent_id,country,province")),
+    read<Region>(db, "SELECT id,slug,name,parent_id,country,province FROM regions", [], supabase => supabase.from("regions").select("id,slug,name,parent_id,country,province")),
     forIds<Check>(db, rows.map(row => row.id), `SELECT rfp_id,result FROM rfp_bid_checks WHERE rfp_id ${inList} AND result IS NOT NULL`,
       (supabase, ids) => supabase.from("rfp_bid_checks").select("rfp_id,result").in("rfp_id", ids).not("result", "is", null)),
   ]);
@@ -151,7 +154,7 @@ export async function GET(request: Request) {
   const rfps: DigestRfp[] = rows.map((r) => ({
     id: r.id,
     slug: r.slug,
-    title: displayTitle(r.title, r.source_type).title,
+    title: displayTitle(r.title, r.source_type, { summary: r.summary }).title,
     deadline: r.deadline,
     regionId: r.region_id,
     regionName: r.region_id ? regionName.get(r.region_id) ?? null : null,
@@ -183,7 +186,7 @@ export async function GET(request: Request) {
     regionsByOrg: new Map(
       [...group((orgRegs ?? []) as Pair[], "organization_id", "region_id")].map(([org, regionIds]) => [
         org,
-        expandRegionIds(regionIds, tree),
+        servedRegionIds(regionIds, tree),
       ]),
     ),
     usersByOrg: group((members ?? []) as Pair[], "organization_id", "user_id"),
@@ -246,7 +249,7 @@ export async function GET(request: Request) {
 
   const base = process.env.NEXT_PUBLIC_SITE_URL || "https://pmrfp.com";
   const mailingAddress = process.env.BUSINESS_MAILING_ADDRESS?.trim() || null;
-  if (isD1(db) && (!mailingAddress || !unsubscribeUrl(base, "check"))) {
+  if (isD1(db) && (!mailingAddress || !unsubscribeUrl(base, "check") || !hostingerMailConfigured())) {
     return NextResponse.json({ error: "Daily opportunity email configuration unavailable" }, { status: 503 });
   }
   // Sponsors: one cached read per run; the slot is the email's trade × its listings' province.
@@ -254,32 +257,45 @@ export async function GET(request: Request) {
   const provinceByRfp = new Map(rows.map((r) => [r.id, r.province]));
   let sent = 0;
   let rfpsNotified = 0;
+  let failedDeliveries = 0;
+  let releasedReceipts = 0;
   for (const planned of digests) {
-    const d = isD1(db) ? { ...planned, items: await claimDailyMatches(db, planned, weekAgo) } : planned;
+    const claimed = isD1(db) ? await claimDailyMatches(db, planned, weekAgo) : null;
+    const d = claimed ? { ...planned, items: claimed.items } : planned;
     if (!d.items.length) continue;
     const place = dominantPlace(d.items.map((i) => ({ province: provinceByRfp.get(i.id) ?? null, country: i.country ?? null })));
-    await sendDailyMatches(d.email, {
-      subject: digestSubject(d),
-      smtpOnly: native,
-      items: d.items.map((i) => ({
-        title: i.title,
-        slug: i.slug,
-        trade: i.categoryNames.find(Boolean) ?? null,
-        region: i.regionName,
-        deadline: i.deadline,
-        summary: i.summary,
-      })),
-      unsubscribeUrl: unsubscribeUrl(base, d.userId),
-      mailingAddress,
-      recentAwards: (awardsByUser.get(d.userId) ?? []).map((a) => ({ slug: a.slug, line: awardLine(a, d.tradeLabel) })),
-      majorProjects: (projectsByUser.get(d.userId) ?? []).map((a) => ({ slug: a.slug, name: a.name, line: projectAlertLine(a, (n) => compactDollars(n)) })),
-      sponsorHtml: sponsorEmailBlock(
-        { placement: "alerts_email", categories: [d.tradeLabel], market: place.country, province: place.province, seed: d.userId },
-        base,
-        paidSponsors,
-        (u) => countImpression({ sponsor: u.id, placement: u.placement, trade: u.trade, region: u.region }),
-      ),
-    });
+    try {
+      await sendDailyMatches(d.email, {
+        subject: digestSubject(d),
+        smtpOnly: native,
+        items: d.items.map((i) => ({
+          title: i.title,
+          slug: i.slug,
+          trade: i.categoryNames.find(Boolean) ?? null,
+          region: i.regionName,
+          deadline: i.deadline,
+          summary: i.summary,
+        })),
+        unsubscribeUrl: unsubscribeUrl(base, d.userId),
+        mailingAddress,
+        recentAwards: (awardsByUser.get(d.userId) ?? []).map((a) => ({ slug: a.slug, line: awardLine(a, d.tradeLabel) })),
+        majorProjects: (projectsByUser.get(d.userId) ?? []).map((a) => ({ slug: a.slug, name: a.name, line: projectAlertLine(a, (n) => compactDollars(n)) })),
+        sponsorHtml: sponsorEmailBlock(
+          { placement: "alerts_email", categories: [d.tradeLabel], market: place.country, province: place.province, seed: d.userId },
+          base,
+          paidSponsors,
+          (u) => countImpression({ sponsor: u.id, placement: u.placement, trade: u.trade, region: u.region }),
+        ),
+      });
+    } catch (error) {
+      if (!claimed || !isD1(db)) throw error;
+      failedDeliveries++;
+      if (error instanceof HostingerDeliveryError && error.retryable) {
+        await releaseAlertReceipts(db, d.userId, claimed.receiptIds);
+        releasedReceipts += claimed.receiptIds.length;
+      }
+      continue;
+    }
     if (!isD1(db)) await db.from("notifications").insert(
       d.items.map((i) => ({
         user_id: d.userId,
@@ -308,12 +324,12 @@ export async function GET(request: Request) {
   }
   await flushImpressions(true);
 
-  return NextResponse.json({ sent, rfpsNotified });
+  return NextResponse.json({ sent, rfpsNotified, failedDeliveries, releasedReceipts }, { status: failedDeliveries ? 503 : 200 });
 }
 
 async function claimDailyMatches(db: D1Binding, digest: ReturnType<typeof buildDigests>[number], weekAgo: string) {
   const items = digest.items.map(item => ({ id: item.id, notice: crypto.randomUUID() }));
-  const inserted = await readD1<{ link_url: string }>(db, `INSERT INTO notifications(id,user_id,type,title,message,link_url)
+  const inserted = await readD1<{ id: string; link_url: string }>(db, `INSERT INTO notifications(id,user_id,type,title,message,link_url)
     SELECT json_extract(x.value,'$.notice'),u.id,'rfp_alert','New matching opportunity',r.title,'/rfps/'||r.slug
     FROM users_profile u CROSS JOIN json_each(?) x JOIN rfp_posts r ON r.id=json_extract(x.value,'$.id')
     LEFT JOIN notification_preferences p ON p.user_id=u.id
@@ -322,14 +338,14 @@ async function claimDailyMatches(db: D1Binding, digest: ReturnType<typeof buildD
       AND coalesce(p.channel_email,1)=1 AND coalesce(p.new_rfps,'daily')<>'off'
       AND EXISTS (SELECT 1 FROM organization_members m JOIN organizations o ON o.id=m.organization_id
         WHERE m.user_id=u.id AND o.status='active' AND o.is_demo=0
-        AND (EXISTS (SELECT 1 FROM subscriptions s WHERE s.organization_id=o.id AND s.status IN ('active','comped'))
-          OR EXISTS (SELECT 1 FROM trade_trials t WHERE t.organization_id=o.id AND julianday(t.started_at)<=julianday('now') AND julianday(t.ends_at)>julianday('now'))))
+        AND (EXISTS (SELECT 1 FROM subscriptions s WHERE s.organization_id=o.id AND ${paidTradeSubscription})
+          OR EXISTS (SELECT 1 FROM trade_trials t WHERE t.organization_id=o.id AND ${activeTradeTrial})))
       AND NOT EXISTS (SELECT 1 FROM notifications n WHERE n.user_id=u.id AND n.type='rfp_alert'
         AND n.link_url='/rfps/'||r.slug AND julianday(n.created_at)>=julianday(?))
       AND NOT EXISTS (SELECT 1 FROM lead_alert_log l WHERE l.user_id=u.id AND l.lead_key IN ('pmjob:'||r.id,'follow:'||r.id))
-    RETURNING link_url`, JSON.stringify(items), digest.userId, digest.email, weekAgo);
+    RETURNING id,link_url`, JSON.stringify(items), digest.userId, digest.email, weekAgo);
   const claimed = new Set(inserted.map(row => row.link_url));
-  return digest.items.filter(item => claimed.has(`/rfps/${item.slug}`));
+  return { items: digest.items.filter(item => claimed.has(`/rfps/${item.slug}`)), receiptIds: inserted.map(row => row.id) };
 }
 
 /**

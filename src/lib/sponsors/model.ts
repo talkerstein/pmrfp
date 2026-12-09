@@ -9,7 +9,8 @@
  *    (web pages or emails). A province sponsor holds its province; the
  *    national sponsor of a trade fills every province nobody holds, plus
  *    country-wide pages (the trade's forum). The digest tier holds emails only.
- *  - At most one sponsor unit per page or email, always labelled
+ *  - One sponsor unit per page or email (a tender page may add up to two
+ *    more house units, each a different sponsor: EXTRA_SPOTS), always labelled
  *    "Sponsored", links rel="sponsored noopener", clicks via /go/<slug>.
  *  - Never on dashboards' work areas, sign-up/sign-in, pricing, billing or
  *    checkout (EXCLUDED_ROUTES).
@@ -22,22 +23,66 @@ export type SponsorCountry = "CA" | "US";
 /** Where a sponsor unit can appear. Paid sponsors never appear on dashboards. */
 export type Placement =
   | "rfp_detail"
+  | "rfp_detail_mid"
+  | "rfp_detail_end"
   | "trade_page"
   | "benchmark"
   | "major_projects"
   | "forum"
+  | "home"
+  | "rfp_board"
+  | "directory"
+  | "feed"
+  | "feed_1"
+  | "feed_2"
+  | "feed_3"
+  | "feed_4"
+  | "feed_5"
+  | "feed_6"
+  | "feed_rail"
   | "alerts_email"
   | "digest_email";
 
 export const PLACEMENTS: readonly Placement[] = [
   "rfp_detail",
+  // Extra spots on a tender page (middle of the page, end of the side column).
+  // Counting names only: sponsors are matched as "rfp_detail" (EXTRA_SPOTS).
+  "rfp_detail_mid",
+  "rfp_detail_end",
   "trade_page",
   "benchmark",
   "major_projects",
   "forum",
+  "home",
+  "rfp_board",
+  "directory",
+  // The live feed: sponsors are matched as "feed"; each spot down the list and
+  // the side column is counted under its own name (FEED_SPOTS, lib/sponsors/feed-ads).
+  "feed",
+  "feed_1",
+  "feed_2",
+  "feed_3",
+  "feed_4",
+  "feed_5",
+  "feed_6",
+  "feed_rail",
   "alerts_email",
   "digest_email",
 ];
+
+/** The live feed's in-list ad spots, top to bottom. Counting names: a unit there is matched as "feed". */
+export const FEED_SPOTS: readonly Placement[] = ["feed_1", "feed_2", "feed_3", "feed_4", "feed_5", "feed_6"];
+
+/**
+ * Extra spots on a tender page. A unit there is picked as "rfp_detail" (same
+ * relevance rules) and only COUNTED under the spot's own name, so clicks and
+ * views say which spot earned them. Each shows a different house sponsor; a
+ * paid sponsor holding the page keeps it alone (lib/sponsors/pick pickSponsorUnits).
+ */
+export const EXTRA_SPOTS: readonly Placement[] = ["rfp_detail_mid", "rfp_detail_end"];
+
+/** Every counting-only name: never something a sponsor is matched on or sold. */
+export const COUNT_ONLY_SPOTS: readonly Placement[] = [...EXTRA_SPOTS, ...FEED_SPOTS, "feed_rail"];
 
 export const EMAIL_PLACEMENTS: readonly Placement[] = ["alerts_email", "digest_email"];
 export const WEB_PLACEMENTS: readonly Placement[] = PLACEMENTS.filter((p) => !EMAIL_PLACEMENTS.includes(p));
@@ -62,7 +107,7 @@ export const SPONSOR_STATUSES: readonly SponsorStatus[] = ["draft", "pending", "
 export const HOLDING_STATUSES: readonly SponsorStatus[] = ["pending", "approved", "paused"];
 
 /** Slugs taken by the house sponsors in registry.ts (their /go links). */
-export const RESERVED_SLUGS = ["maple", "cleverpays", "talkerstein"];
+export const RESERVED_SLUGS = ["maple", "cleverpays", "talkerstein", "kidicare", "archimat", "inspera", "mondialpay"];
 
 export interface PaidSponsor {
   id: string;
@@ -238,6 +283,18 @@ export interface PaidContext {
 
 export function torontoDay(now = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}
+
+/** How often the sponsor on a page with no listing of its own (home, tender board, directory) changes. */
+export const ROTATE_EVERY_MS = 60 * 60 * 1000;
+
+/**
+ * Seed for those pages: the same for everyone within one hour, different the
+ * next, so the equally good sponsors take turns through the day without the
+ * card changing on a reload.
+ */
+export function rotationSeed(page: string, now: number = Date.now()): string {
+  return `${page}|${Math.floor(now / ROTATE_EVERY_MS)}`;
 }
 
 export function hash(s: string): number {
@@ -451,6 +508,8 @@ export const EXCLUDED_ROUTES: readonly RegExp[] = [
   /^\/use-template(\/|$)/,
   /^\/suspended(\/|$)/,
   /^\/advertise(\/|$)/,
+  // Supplier ad self-service, the inquiry form and its click links (lib/ads).
+  /^\/(advertiser|ads)(\/|$)/,
 ];
 
 /** "/fr/rfps/x" → "/rfps/x". */

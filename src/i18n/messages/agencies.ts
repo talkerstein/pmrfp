@@ -12,7 +12,7 @@ const en = {
   signupLinkNote: "Your profile shows your website link",
   supplierLink: {
     title: "Your profile shows your website",
-    body: "Every approved listing shows your website next to your trades, regions and projects. Add our badge to your site or become a paying member, and once your profile has been live 14 days the link becomes a followed link. We don't promise rankings.",
+    body: "Every approved listing shows your website next to your trades, regions and projects. Become a paying member, and once your profile has been live 14 days the link becomes a followed link. We don't promise rankings.",
   },
   resourcesCard: {
     eyebrow: "Guide",
@@ -31,7 +31,7 @@ const en = {
     lead: "If you do marketing or SEO for trades, general contractors or building suppliers, a PMRFP listing is a free, relevant citation in a construction directory used by property managers and builders in Canada and the U.S.",
     getTitle: "What a listing gives your client",
     get: [
-      { t: "A website link that is earned", d: "The profile shows the company's website. The link is nofollow at first. It becomes a normal followed link once the profile has been live 14 days, has passed our spam checks, and the company has added our badge to its own site or become a paying member. We don't promise rankings." },
+      { t: "A website link that is earned", d: "The profile shows the company's website. The link is nofollow at first. It becomes a normal followed link once the profile has been live 14 days, has passed our spam checks, and the company has become a paying member. We don't promise rankings." },
       { t: "Consistent business details", d: "Company name, website, phone, email and service regions in one structured profile, so you can keep them matched with the rest of their citations." },
       { t: "Trade × city and region pages", d: "Approved companies appear on the directory pages for their trades and the regions they serve." },
       { t: "Project pages", d: "Case studies and past projects get their own pages, with photos and scope, linked from the profile." },
@@ -51,7 +51,7 @@ const en = {
     dontTitle: "What we do not do",
     dont: [
       "We do not sell links. A listing is free, and paid plans are membership on PMRFP, not a purchase of links.",
-      "We do not give followed links to free sign-ups. A followed link is earned: the badge on the company's own site or a paid plan, plus a profile that has been live 14 days and passes our checks.",
+      "We do not give followed links to free sign-ups. A followed link takes a paid plan, plus a profile that has been live 14 days and passes our checks.",
       "We do not accept satellite or doorway listings (keyword-stuffed names, several companies from one owner, blocked domains). We hold or reject them.",
       "We do not require keyword anchor text, and we do not edit anchors to order.",
       "A listing never depends on your client linking back to us. The badge is optional.",
@@ -61,8 +61,8 @@ const en = {
     guideCta: "Best directories for contractors (2026)",
     faqTitle: "Questions agencies ask",
     faq: [
-      { q: "Is the website link followed?", a: "Not at first. Every website link starts as nofollow. It becomes a normal followed link when the profile has been live 14 days, has passed our spam checks, and the company has installed our badge on its own site or has an active paid plan. We make no promise about rankings." },
-      { q: "Do you charge?", a: "No. Listing a company is free. Optional paid plans exist, and a paid plan is one way (not the only way) to earn the followed link." },
+      { q: "Is the website link followed?", a: "Not at first. Every website link starts as nofollow. It becomes a normal followed link when the profile has been live 14 days, has passed our spam checks, and the company has an active paid plan. We make no promise about rankings." },
+      { q: "Do you charge?", a: "No. Listing a company is free. Optional paid plans exist, and an active paid plan is what makes the website link a followed link." },
       { q: "Can I list multiple clients?", a: "Yes. Sign each one up with their own email, or email info@pmrfp.com and we will help you set up several at once." },
       { q: "Is the profile indexed?", a: "Approved profiles with real content (a description, a logo, a project or a business email on the company's own domain) are open to search engines and listed in our XML sitemap. Thin profiles are marked noindex until they have more." },
     ],
@@ -113,7 +113,7 @@ const fr: typeof en = {
   signupLinkNote: "Votre profil affiche le lien vers votre site Web",
   supplierLink: {
     title: "Votre profil affiche votre site Web",
-    body: "Chaque fiche approuvée affiche votre site Web avec vos métiers, régions et projets. Ajoutez notre badge à votre site ou devenez membre payant : une fois votre profil en ligne depuis 14 jours, le lien devient un lien suivi. Aucun classement n'est promis.",
+    body: "Chaque fiche approuvée affiche votre site Web avec vos métiers, régions et projets. Devenez membre payant : une fois votre profil en ligne depuis 14 jours, le lien devient un lien suivi. Aucun classement n'est promis.",
   },
   resourcesCard: {
     eyebrow: "Guide",
@@ -132,7 +132,7 @@ const fr: typeof en = {
     lead: "Si vous faites du marketing ou du SEO pour des entrepreneurs spécialisés, des entrepreneurs généraux ou des fournisseurs, une fiche PMRFP est une citation gratuite et pertinente dans un annuaire de la construction utilisé par des gestionnaires immobiliers et des constructeurs au Canada et aux États-Unis.",
     getTitle: "Ce que la fiche apporte à votre client",
     get: [
-      { t: "Un lien vers le site, à mériter", d: "Le profil affiche le site de l'entreprise. Le lien est d'abord nofollow. Il devient un lien suivi normal quand le profil est en ligne depuis 14 jours, a passé nos contrôles anti-pourriel, et que l'entreprise a ajouté notre badge à son propre site ou est devenue membre payante. Aucun classement n'est promis." },
+      { t: "Un lien vers le site, à mériter", d: "Le profil affiche le site de l'entreprise. Le lien est d'abord nofollow. Il devient un lien suivi normal quand le profil est en ligne depuis 14 jours, a passé nos contrôles anti-pourriel, et que l'entreprise est devenue membre payante. Aucun classement n'est promis." },
       { t: "Des coordonnées cohérentes", d: "Nom, site Web, téléphone, courriel et régions desservies dans un profil structuré, faciles à garder identiques aux autres citations." },
       { t: "Pages métier × ville et région", d: "Les entreprises approuvées apparaissent dans l'annuaire pour leurs métiers et les régions qu'elles desservent." },
       { t: "Pages de projets", d: "Études de cas et projets passés ont leur propre page, avec photos et portée, liée au profil." },
@@ -152,7 +152,7 @@ const fr: typeof en = {
     dontTitle: "Ce que nous ne faisons pas",
     dont: [
       "Nous ne vendons pas de liens. La fiche est gratuite; un forfait payant est un abonnement à PMRFP, pas un achat de liens.",
-      "Nous ne donnons pas de lien suivi aux inscriptions gratuites. Un lien suivi se mérite : le badge sur le site de l'entreprise ou un forfait payant, plus un profil en ligne depuis 14 jours qui passe nos contrôles.",
+      "Nous ne donnons pas de lien suivi aux inscriptions gratuites. Un lien suivi demande un forfait payant, plus un profil en ligne depuis 14 jours qui passe nos contrôles.",
       "Nous n'acceptons pas les fiches satellites ou de contournement (noms bourrés de mots-clés, plusieurs entreprises d'un même propriétaire, domaines bloqués). Nous les retenons ou les refusons.",
       "Nous n'exigeons pas d'ancre avec mots-clés et ne modifions pas les ancres sur demande.",
       "Une fiche ne dépend jamais d'un lien de votre client vers nous. Le badge est facultatif.",
@@ -162,8 +162,8 @@ const fr: typeof en = {
     guideCta: "Meilleurs annuaires pour entrepreneurs (2026)",
     faqTitle: "Questions fréquentes des agences",
     faq: [
-      { q: "Le lien vers le site est-il suivi (follow)?", a: "Pas au départ. Tout lien vers un site commence en nofollow. Il devient un lien suivi normal quand le profil est en ligne depuis 14 jours, a passé nos contrôles anti-pourriel, et que l'entreprise a installé notre badge sur son propre site ou a un forfait payant actif. Aucune promesse de classement." },
-      { q: "Est-ce payant?", a: "Non. L'inscription d'une entreprise est gratuite. Des forfaits payants facultatifs existent; un forfait payant est une façon (pas la seule) de mériter le lien suivi." },
+      { q: "Le lien vers le site est-il suivi (follow)?", a: "Pas au départ. Tout lien vers un site commence en nofollow. Il devient un lien suivi normal quand le profil est en ligne depuis 14 jours, a passé nos contrôles anti-pourriel, et que l'entreprise a un forfait payant actif. Aucune promesse de classement." },
+      { q: "Est-ce payant?", a: "Non. L'inscription d'une entreprise est gratuite. Des forfaits payants facultatifs existent; un forfait payant actif est ce qui rend le lien vers le site suivi." },
       { q: "Puis-je inscrire plusieurs clients?", a: "Oui. Inscrivez chacun avec son propre courriel, ou écrivez à info@pmrfp.com et nous vous aiderons à en créer plusieurs." },
       { q: "Le profil est-il indexé?", a: "Les profils approuvés avec du vrai contenu (description, logo, projet ou courriel professionnel sur le domaine de l'entreprise) sont ouverts aux moteurs de recherche et inscrits dans notre plan de site XML. Les profils trop minces sont en noindex tant qu'ils n'ont pas plus." },
     ],
@@ -214,7 +214,7 @@ const es: typeof en = {
   signupLinkNote: "Tu perfil muestra el enlace a tu sitio web",
   supplierLink: {
     title: "Tu perfil muestra tu sitio web",
-    body: "Cada ficha aprobada muestra tu sitio web junto a tus oficios, regiones y proyectos. Agrega nuestra insignia a tu sitio o hazte miembro de pago: cuando tu perfil lleve 14 días publicado, el enlace pasa a ser un enlace seguido. No prometemos posiciones.",
+    body: "Cada ficha aprobada muestra tu sitio web junto a tus oficios, regiones y proyectos. Hazte miembro de pago: cuando tu perfil lleve 14 días publicado, el enlace pasa a ser un enlace seguido. No prometemos posiciones.",
   },
   resourcesCard: {
     eyebrow: "Guía",
@@ -233,7 +233,7 @@ const es: typeof en = {
     lead: "Si haces marketing o SEO para contratistas de oficios, contratistas generales o proveedores, una ficha en PMRFP es una cita gratuita y relevante en un directorio de construcción que usan administradores de propiedades y constructores en Canadá y EE. UU.",
     getTitle: "Lo que la ficha le da a tu cliente",
     get: [
-      { t: "Un enlace a su web que se gana", d: "El perfil muestra el sitio de la empresa. El enlace es nofollow al principio. Pasa a ser un enlace seguido normal cuando el perfil lleva 14 días publicado, pasó nuestros controles antispam y la empresa agregó nuestra insignia a su propio sitio o es miembro de pago. No prometemos posiciones." },
+      { t: "Un enlace a su web que se gana", d: "El perfil muestra el sitio de la empresa. El enlace es nofollow al principio. Pasa a ser un enlace seguido normal cuando el perfil lleva 14 días publicado, pasó nuestros controles antispam y la empresa es miembro de pago. No prometemos posiciones." },
       { t: "Datos de negocio coherentes", d: "Nombre, sitio web, teléfono, correo y regiones en un perfil estructurado, fácil de mantener igual que sus otras citas." },
       { t: "Páginas por oficio × ciudad y región", d: "Las empresas aprobadas aparecen en el directorio por sus oficios y las regiones que atienden." },
       { t: "Páginas de proyectos", d: "Casos de estudio y proyectos pasados tienen su propia página, con fotos y alcance, enlazada desde el perfil." },
@@ -253,7 +253,7 @@ const es: typeof en = {
     dontTitle: "Lo que no hacemos",
     dont: [
       "No vendemos enlaces. La ficha es gratis; un plan de pago es una membresía en PMRFP, no la compra de enlaces.",
-      "No damos enlaces seguidos a los registros gratuitos. Un enlace seguido se gana: la insignia en el sitio de la empresa o un plan de pago, más un perfil con 14 días publicado que pasa nuestros controles.",
+      "No damos enlaces seguidos a los registros gratuitos. Un enlace seguido requiere un plan de pago, más un perfil con 14 días publicado que pasa nuestros controles.",
       "No aceptamos fichas satélite ni de puerta de entrada (nombres llenos de palabras clave, varias empresas de un mismo dueño, dominios bloqueados). Las retenemos o las rechazamos.",
       "No exigimos texto ancla con palabras clave ni editamos anclas por encargo.",
       "Una ficha nunca depende de que tu cliente nos enlace. La insignia es opcional.",
@@ -263,8 +263,8 @@ const es: typeof en = {
     guideCta: "Mejores directorios para contratistas (2026)",
     faqTitle: "Preguntas de las agencias",
     faq: [
-      { q: "¿El enlace al sitio web es follow?", a: "Al principio no. Todo enlace a un sitio web empieza como nofollow. Pasa a ser un enlace seguido normal cuando el perfil lleva 14 días publicado, pasó nuestros controles antispam y la empresa instaló nuestra insignia en su propio sitio o tiene un plan de pago activo. No prometemos posiciones." },
-      { q: "¿Cobran?", a: "No. Registrar una empresa es gratis. Hay planes de pago opcionales, y un plan de pago es una forma (no la única) de ganar el enlace seguido." },
+      { q: "¿El enlace al sitio web es follow?", a: "Al principio no. Todo enlace a un sitio web empieza como nofollow. Pasa a ser un enlace seguido normal cuando el perfil lleva 14 días publicado, pasó nuestros controles antispam y la empresa tiene un plan de pago activo. No prometemos posiciones." },
+      { q: "¿Cobran?", a: "No. Registrar una empresa es gratis. Hay planes de pago opcionales, y un plan de pago activo es lo que convierte el enlace al sitio en un enlace seguido." },
       { q: "¿Puedo registrar varios clientes?", a: "Sí. Registra a cada uno con su propio correo, o escribe a info@pmrfp.com y te ayudamos a crear varios." },
       { q: "¿El perfil está indexado?", a: "Los perfiles aprobados con contenido real (descripción, logotipo, un proyecto o un correo profesional en el dominio de la empresa) están abiertos a los buscadores e incluidos en nuestro sitemap XML. Los perfiles muy escasos llevan noindex hasta tener más." },
     ],

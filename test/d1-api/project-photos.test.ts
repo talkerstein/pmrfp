@@ -258,3 +258,46 @@ it('returns a protected 404 response for an asynchronous private-photo denial th
  const response=await handleRequest(new Request(request().url,{headers:{'x-pmrfp-gateway-key':secret,'x-pmrfp-native-session':'__Secure-better-auth.session_token=synthetic.signed.cookie'}}),env,async()=>Response.json({user:{id:other,email:'other@example.invalid',emailVerified:true,banned:false},session:{userId:other,expiresAt:'2099-01-01T00:00:00Z'}}));
  expect(response.status).toBe(404);expect(await response.json()).toEqual({error:'not_found'});expect(get).not.toHaveBeenCalled();
 });
+
+it("stores only the registered supplier ad WebP and serves it privately after readiness", async () => {
+  db.exec(readFileSync("deploy/vps/customer-app-authority.sql", "utf8"));
+  db.exec("INSERT INTO _customer_app_authority VALUES (1, 'native-v1')");
+  db.exec(readFileSync("deploy/vps/supplier-ads.sql", "utf8"));
+  const date = new Date().toISOString();
+  const image = await sharp({ create: { width: 8, height: 8, channels: 3, background: "#317678" } }).webp().toBuffer();
+  const digest = createHash("sha256").update(image).digest("hex");
+  db.prepare("INSERT INTO ad_advertisers(id,organization_id,display_name,country,created_at,updated_at) VALUES(?,?,?,'CA',?,?)")
+    .run(org, org, "Synthetic supplier", date, date);
+  db.prepare("INSERT INTO ad_creative_assets(id,advertiser_id,kind,sha256,width,height,bytes,created_by,created_at) VALUES(?,?,'image',?,8,8,?,?,?)")
+    .run(file, org, digest, image.length, user, date);
+  const metadata = { size: image.length, httpMetadata: { contentType: "image/webp" }, customMetadata: { sha256: digest } };
+  const put = vi.fn(async () => null);
+  const route = "/v1/ad-assets/" + file;
+  const secret = "a".repeat(64);
+  const ip = "192.0.2.10";
+  const env = { APP_DB: binding(), PRIVATE_FILES: {
+    put, head: async () => metadata,
+    get: async () => ({ ...metadata, body: new Response(new Uint8Array(image)).body! }),
+  }, GATEWAY_SECRET: secret, VPS_IP: ip, MODE: "serving" as const };
+  const call = (method: "PUT" | "GET", body?: Uint8Array, key = secret) =>
+    storageGateway.fetch(new Request("https://sandbox.invalid" + route, {
+      method, body: body ? new Uint8Array(body) : undefined,
+      headers: { "cf-connecting-ip": ip, "x-pmrfp-gateway-key": key, "content-type": "image/webp" },
+    }), env);
+  const altered = new Uint8Array(image);
+  altered[altered.length - 1] ^= 1;
+  expect((await call("PUT", altered)).status).toBe(400);
+  expect((await call("GET")).status).toBe(404);
+  expect(put).not.toHaveBeenCalled();
+  expect((await call("PUT", image)).status).toBe(204);
+  expect(put).toHaveBeenCalledWith("ad-assets/" + file, expect.any(ArrayBuffer), {
+    httpMetadata: { contentType: "image/webp" }, customMetadata: { sha256: digest },
+  });
+  db.prepare("UPDATE ad_creative_assets SET status='ready' WHERE id=?").run(file);
+  expect((await call("GET", undefined, "b".repeat(64))).ok).toBe(false);
+  expect((await call("PUT", image)).status).toBe(404);
+  const served = await call("GET");
+  expect(served.status).toBe(200);
+  expect(served.headers.get("cache-control")).toBe("private, no-store");
+  expect(Buffer.from(await served.arrayBuffer())).toEqual(image);
+});

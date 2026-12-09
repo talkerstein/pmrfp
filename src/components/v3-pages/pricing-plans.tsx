@@ -1,12 +1,14 @@
 "use client";
 
-import { annualSaving } from "@/lib/pricing/annual";
+import { shownSaving } from "@/lib/pricing/annual";
 import { useState, type ReactNode } from "react";
 import { PRICING } from "@/lib/site";
 import { signUpHrefForPlan } from "@/lib/billing/plan-intent";
 import { localizePath, type Locale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { Sk, useMoney } from "./price";
+import { useMe } from "@/lib/auth/me-client";
+import { MEMBER_BILLING_PATH, MEMBER_DASHBOARD_PATH } from "@/components/auth/member-links";
 
 export interface PricingPlansCopy {
   interval: string;
@@ -17,6 +19,10 @@ export interface PricingPlansCopy {
   noteMonthly: string;
   joinFree: string;
   postFree: string;
+  /** For a signed-in member: replaces the Free card's "Join free". */
+  memberDashboard?: string;
+  /** For a Trade Pro member: replaces the paid cards' sign-up buttons (no second checkout). */
+  memberBilling?: string;
   step: string;
   popular: string;
   perYear: string;
@@ -24,7 +30,7 @@ export interface PricingPlansCopy {
   forever: string;
   freeNote: string;
   annualOnly: string;
-  annualPlan: string;
+  featuredYearly: string;
   monthlyNote: string;
   annualNote: string;
   plans: { name: string; blurb: string; cta: string; features: string[] }[];
@@ -68,6 +74,7 @@ export function PricingPlans({
   steps?: boolean;
 }) {
   const m = useMoney(lang);
+  const me = useMe();
   const [monthly, setMonthly] = useState(false);
   const [tick, setTick] = useState(0);
   const L = (p: string) => localizePath(p, lang);
@@ -83,11 +90,12 @@ export function PricingPlans({
 
   const proM = monthly && proMonthly;
   // From the real price constants (lib/pricing/annual); 0 hides the "save" label when yearly isn't cheaper.
-  const proSave = annualSaving()?.save ?? 0;
+  // Worked out from the amounts on the page, so a converted price still adds up (lib/pricing/annual).
+  const shown = shownSaving(m.amount);
   const note = (tpl: string, vals: Record<string, number>) => {
     if (!m.known) return <Sk w="12em" />;
     const out: Record<string, string> = {};
-    for (const [k, v] of Object.entries(vals)) out[k] = m.money(v);
+    for (const [k, v] of Object.entries(vals)) out[k] = m.label(v);
     return fmt(tpl, out);
   };
 
@@ -100,14 +108,15 @@ export function PricingPlans({
     {
       i: 1, offset: 0, cls: " pro",
       price: price(proM ? PRICING.proMonthly : PRICING.proAnnual), per: per(proM),
-      note: proM ? note(t.monthlyNote, { total: PRICING.proMonthly * 12, save: proSave }) : monthly && !proMonthly ? t.annualOnly : note(t.annualNote, { n: Math.round(PRICING.proAnnual / 12) }),
+      note: proM ? note(t.monthlyNote, { total: shown.yearly, save: shown.save }) : monthly && !proMonthly ? t.annualOnly : note(t.annualNote, { n: shown.perMonth }),
       href: signUpHrefForPlan("pro", proM ? "monthly" : "annual"), btn: "ink", swap: true,
     },
     {
       i: 2, offset: 48, cls: " feat",
-      price: price(PRICING.featuredAnnual), per: per(false),
-      note: monthly ? t.annualOnly : t.annualPlan,
-      href: signUpHrefForPlan("featured"), btn: "mintline", swap: false,
+      // Featured leads with its monthly price on either switch; the yearly price is the note.
+      price: price(PRICING.featuredMonthly), per: per(true),
+      note: note(t.featuredYearly, { yearly: PRICING.featuredAnnual }),
+      href: signUpHrefForPlan("featured", "monthly"), btn: "mintline", swap: false,
     },
   ];
   const cards = all.filter((c) => show.includes(c.i as PlanCard));
@@ -122,7 +131,7 @@ export function PricingPlans({
             <div role="group" aria-label={t.interval} className="vp-toggle">
               <button type="button" aria-pressed={!monthly} onClick={() => pick(false)} className="tgl">
                 {t.annual}
-                {proSave > 0 && <span className="sv">{m.known ? fmt(t.save, { n: m.money(proSave) }) : <Sk w="4em" />}</span>}
+                {shown.save > 0 && <span className="sv">{m.known ? fmt(t.save, { n: m.label(shown.save) }) : <Sk w="4em" />}</span>}
               </button>
               <button type="button" aria-pressed={monthly} onClick={() => pick(true)} className="tgl">{t.monthly}</button>
             </div>
@@ -152,7 +161,13 @@ export function PricingPlans({
                 <div className="pr">{c.swap ? <span key={tick} className={swap}>{c.price}</span> : c.price}</div>
                 <div className="per">{c.per}</div>
                 <div className="nt">{c.note}</div>
-                <a href={L(c.href)} className={`cta ${c.btn}`}>{p.cta}</a>
+                {me?.pro && c.i > 0 && t.memberBilling ? (
+                  <a href={L(MEMBER_BILLING_PATH)} className={`cta ${c.btn}`}>{t.memberBilling}</a>
+                ) : me?.signedIn && c.i === 0 && t.memberDashboard ? (
+                  <a href={L(MEMBER_DASHBOARD_PATH)} className={`cta ${c.btn}`}>{t.memberDashboard}</a>
+                ) : (
+                  <a href={L(c.href)} className={`cta ${c.btn}`}>{p.cta}</a>
+                )}
                 <ul className="ft">
                   {p.features.map((f, k) => (
                     <li key={f} className={c.i > 0 && k === 0 ? "b" : undefined}><Tick stroke={c.i === 1 ? "#1B1D3A" : c.i === 2 ? "#91F2CF" : "#282B59"} />{f}</li>

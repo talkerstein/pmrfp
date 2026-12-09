@@ -11,7 +11,7 @@
  * can be unit-tested against real titles. The cron route owns the writes.
  */
 import { parseCsv } from "./csv";
-import { EXCLUDE, RULES, clean, slugify } from "./shared";
+import { CIVIL, CIVIL_SITE, EXCLUDE, NEVER_BUILDING, RULES, clean, slugify, specificTrades } from "./shared";
 import { canadabuysFetch } from "./canadabuys-access";
 
 export const CANADABUYS_OPEN_URL =
@@ -59,7 +59,12 @@ export function classifyTender(r: TenderRow, today: string): string[] {
 
   const title = (r[COL.title] ?? "").toLowerCase();
   const codes = `${r[COL.gsin] ?? ""} ${r[COL.unspsc] ?? ""}`.toLowerCase();
-  if (EXCLUDE.test(title)) return [];
+  if (EXCLUDE.test(title) || NEVER_BUILDING.test(title) || NOT_A_BID.test(title)) return [];
+  // Civil, marine and airfield works: a commodity code alone ("facilities
+  // maintenance") must not put harbour dredging or a dam on the board. A trade
+  // named in the title keeps the notice: "Snow removal - Greenwood Airfield"
+  // is a snow contract.
+  if ((CIVIL.test(title) || CNST_NOT_BIDS.test(title) || CIVIL_SITE.test(title)) && !specificTrades(title).length) return [];
 
   const head = `${title} ${codes}`;
   const matched = RULES.filter(([, p]) => p.test(head)).map(([slug]) => slug).slice(0, 3);
@@ -83,6 +88,9 @@ const CNST_RULES: [slug: string, pattern: RegExp][] = [
     /construction source list|general construction .*source list|quick response tenders?|apartments|rowhouses|accommodations? buildings?|housing construction|(administration|company|headquarters|hq) building|facilities at|new facility|interior redevelopment|modular office|detachment .*upgrades/,
   ],
 ];
+
+/** Advance notices and information requests: nothing to bid on yet, whatever trade they name. */
+const NOT_A_BID = /\bapn(?:\b|_)|advance procurement notice|\brfi\b|request for information|industry day/;
 
 /** Advance notices, information requests and marine/civil works aren't bids a building trade can place. */
 const CNST_NOT_BIDS =

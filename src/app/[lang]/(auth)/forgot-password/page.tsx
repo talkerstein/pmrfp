@@ -8,6 +8,11 @@ import { getDictionary } from "@/i18n/dictionaries";
 import { hasLocale } from "@/i18n/config";
 import { alternatesFor } from "@/i18n/metadata";
 
+// The form's account-server switch and Turnstile key are server settings the
+// release is built without. A prebuilt copy had neither, so every reset was
+// refused ("Please check your details."). Render on every visit instead.
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
   const l = hasLocale(lang) ? lang : "en";

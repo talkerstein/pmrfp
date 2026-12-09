@@ -93,13 +93,13 @@ export async function runAwardHistory(request: Request, group: HistoryGroup): Pr
         entry.written = written;
         if (d1) {
           const after = await countSourceRows(db, "award_history", source.key);
-          // SEAO's dataset page can sit behind a bot challenge; the saved file list then brings nothing new.
+          // A bundled SEAO list may be behind the publisher even if its files still download.
           const savedList = (extra as { fileList?: string }).fileList === "saved";
           health.push({
             feed: source.key, job, country: source.country, status: savedList ? "partial" : "ok", seen: rows.length,
             ...splitWritten(written.upserted, before, after), removed: 0,
             note: [
-              savedList ? "dataset page unreadable: read the saved file list, so no new weeks" : null,
+              savedList ? "current SEAO catalogue unavailable: used the bundled weekly list" : null,
               invalid ? `${invalid} rows failed validation and were skipped` : null,
             ].filter(Boolean).join("; ") || null,
             ms: Date.now() - started,

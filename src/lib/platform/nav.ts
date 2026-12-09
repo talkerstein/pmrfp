@@ -32,16 +32,21 @@ export const PLATFORM_HOME = "/";
 
 const item = (key: NavKey, href: string, icon: NavIcon): NavItem => ({ key, href, icon });
 
-/** Side menu per side, in the design's order. Links point at the redesigned page where one exists, otherwise at the live page. */
+/**
+ * Side menu per side, in the design's order. A link points at the public page
+ * Google can index wherever one exists (it wears the same shell); a /platform/*
+ * page is noindex, so it is linked only when it has no public twin (saved,
+ * tools, post a job, the previews).
+ */
 export const PLATFORM_NAV: Record<RoleKind, NavItem[]> = {
   work: [
     item("discover", PLATFORM_HOME, "compass"),
     item("findWork", "/rfps", "search"),
     item("saved", "/platform/saved", "mark"),
-    item("winners", "/platform/winners", "cup"),
+    item("winners", "/contract-winners", "cup"),
     item("directory", "/directory", "users"),
-    item("jobs", "/platform/jobs", "bag"),
-    item("forum", "/platform/forum", "chat"),
+    item("jobs", "/jobs", "bag"),
+    item("forum", "/forum", "chat"),
     item("tools", "/platform/tools", "grid"),
     item("company", "/dashboard/company", "bldg"),
   ],
@@ -52,17 +57,17 @@ export const PLATFORM_NAV: Record<RoleKind, NavItem[]> = {
     item("myJobs", "/platform/compare", "bag"),
     item("savedVendors", "/pm-dashboard/saved-vendors", "mark"),
     item("vendorTools", "/platform/tools", "grid"),
-    item("forum", "/platform/forum", "chat"),
+    item("forum", "/forum", "chat"),
     item("company", "/dashboard/company", "bldg"),
   ],
   intel: [
     item("discover", PLATFORM_HOME, "compass"),
-    item("winners", "/platform/winners", "cup"),
+    item("winners", "/contract-winners", "cup"),
     item("openTenders", "/rfps", "doc"),
     item("companies", "/directory", "users"),
     item("reports", "/reports/contract-winners", "chart"),
     item("savedSearches", "/dashboard/following", "mark"),
-    item("forum", "/platform/forum", "chat"),
+    item("forum", "/forum", "chat"),
   ],
 };
 
@@ -72,7 +77,7 @@ export const PLATFORM_TABS: NavItem[] = [
   item("directory", "/directory", "users"),
   item("postJob", "/platform/post-job", "plus"),
   item("saved", "/platform/saved", "mark"),
-  item("forum", "/platform/forum", "chat"),
+  item("forum", "/forum", "chat"),
 ];
 
 /** Stroke paths (24 x 24) for the menu icons, from the design. */
@@ -149,9 +154,11 @@ export interface MoreItem {
 const more = (key: MoreKey, href: string, icon: NavIcon): MoreItem => ({ key, href, icon });
 
 export const PLATFORM_MORE: { group: MoreGroup; items: MoreItem[] }[] = [
-  { group: "market", items: [more("buyers", "/platform/buyers", "bldg"), more("projects", "/platform/projects", "chart")] },
-  { group: "business", items: [more("passport", "/platform/passport", "doc"), more("shouldBid", "/platform/should-bid", "compass"), more("advertise", "/platform/advertise", "cup")] },
-  { group: "soon", items: [more("feed", "/platform/feed", "chat"), more("automations", "/platform/automations", "grid"), more("ads", "/platform/ads", "chart")] },
+  // The feed is real data since Dec 8, 2026 (lib/platform/live-feed), so it sits with the market, not the previews.
+  { group: "market", items: [more("feed", "/platform/feed", "chat"), more("buyers", "/buyers", "bldg"), more("projects", "/major-projects", "chart")] },
+  { group: "business", items: [more("passport", "/platform/passport", "doc"), more("shouldBid", "/platform/should-bid", "compass"), more("advertise", "/advertise", "cup")] },
+  // No "Coming soon" group: the sample-data previews (/platform/automations, /platform/ads) stay
+  // reachable by URL but are not in the menu (Rishon, Dec 8, 2026: nothing made-up in public).
 ];
 
 /** Pages that need an account. A signed-out visitor sees them locked, and the link goes to sign-up. */

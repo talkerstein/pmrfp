@@ -49,7 +49,13 @@ const UI = {
       h1: (trade: string, place: string) => `${trade} in ${place}: monthly market`,
       lead: (trade: string, place: string, month: string) => `Public tenders, awards and prices for ${trade} in ${place}, ${month}. Built from official notices; counts only, no advice.`,
       metaTitle: (trade: string, place: string, month: string) => `${trade} market in ${place}, ${month} | PMRFP`,
-      metaDesc: (trade: string, place: string, t: number | null, a: number) => `${t === null ? "" : `${t} new tenders and `}${a} awards for ${trade} in ${place} last month, with seasonality, price band and renewals from official notices.`,
+      // A zero is left out: "0 new tenders and 0 awards" in a search snippet reads as a dead market.
+      metaDesc: (trade: string, place: string, t: number | null, a: number) => {
+        const counts = [t ? `${t} new ${t === 1 ? "tender" : "tenders"}` : "", a ? `${a} ${a === 1 ? "award" : "awards"}` : ""].filter(Boolean).join(" and ");
+        return counts
+          ? `${counts} for ${trade} in ${place} last month, with seasonality, price band and renewals from official notices.`
+          : `Public tenders and awards for ${trade} in ${place}: seasonality, price band and renewals from official notices.`;
+      },
       stats: { tenders: "New tenders", awards: "Awards", prev: (n: number) => `${n} the month before`, ly: (n: number) => `${n} same month last year`, noLy: "Last year: not enough history yet", noHistory: "Not enough history yet: PMRFP started reading these sources recently", excluded: (n: number) => `${n} recently added ${n === 1 ? "source is" : "sources are"} left out` },
       sec: { summary: "This month in brief", pro: "For Trade Pro members", intel: "Award Intelligence", method: "How this is built", gaps: "What we can't say yet", others: "Other markets" },
       thin: "Not much on record for this market yet, so this page isn't in search results. It fills in as notices arrive.",
@@ -113,7 +119,12 @@ const UI = {
       h1: (trade: string, place: string) => `${trade} – ${place} : le marché du mois`,
       lead: (trade: string, place: string, month: string) => `Appels d'offres publics, octrois et prix – ${trade}, ${place}, ${month}. Tiré des avis officiels; des chiffres, pas de conseils.`,
       metaTitle: (trade: string, place: string, month: string) => `Marché ${trade} – ${place}, ${month} | PMRFP`,
-      metaDesc: (trade: string, place: string, t: number | null, a: number) => `${t === null ? "" : `${t} nouveaux appels d'offres et `}${a} octrois – ${trade}, ${place} le mois dernier : saisonnalité, fourchette de prix et renouvellements tirés des avis officiels.`,
+      metaDesc: (trade: string, place: string, t: number | null, a: number) => {
+        const counts = [t ? `${t} ${t === 1 ? "nouvel appel d'offres" : "nouveaux appels d'offres"}` : "", a ? `${a} ${a === 1 ? "octroi" : "octrois"}` : ""].filter(Boolean).join(" et ");
+        return counts
+          ? `${counts} – ${trade}, ${place} le mois dernier : saisonnalité, fourchette de prix et renouvellements tirés des avis officiels.`
+          : `Appels d'offres publics et octrois – ${trade}, ${place} : saisonnalité, fourchette de prix et renouvellements tirés des avis officiels.`;
+      },
       stats: { tenders: "Nouveaux appels d'offres", awards: "Octrois", prev: (n: number) => `${n} le mois précédent`, ly: (n: number) => `${n} le même mois l'an dernier`, noLy: "L'an dernier : pas encore assez d'historique", noHistory: "Pas encore assez d'historique : PMRFP lit ces sources depuis peu", excluded: (n: number) => `${n} ${n === 1 ? "source ajoutée récemment n'est pas comptée" : "sources ajoutées récemment ne sont pas comptées"}` },
       sec: { summary: "Le mois en bref", pro: "Pour les membres Trade Pro", intel: "Award Intelligence", method: "Méthode", gaps: "Ce qu'on ne peut pas encore dire", others: "Autres marchés" },
       thin: "Encore peu de données pour ce marché : la page n'apparaît pas dans les résultats de recherche. Elle se remplit à mesure que les avis arrivent.",
@@ -177,7 +188,12 @@ const UI = {
       h1: (trade: string, place: string) => `${trade} en ${place}: el mercado del mes`,
       lead: (trade: string, place: string, month: string) => `Licitaciones públicas, adjudicaciones y precios de ${trade} en ${place}, ${month}. Basado en avisos oficiales; solo cifras, sin consejos.`,
       metaTitle: (trade: string, place: string, month: string) => `Mercado de ${trade} en ${place}, ${month} | PMRFP`,
-      metaDesc: (trade: string, place: string, t: number | null, a: number) => `${t === null ? "" : `${t} licitaciones nuevas y `}${a} adjudicaciones de ${trade} en ${place} el mes pasado, con estacionalidad, rango de precios y renovaciones de avisos oficiales.`,
+      metaDesc: (trade: string, place: string, t: number | null, a: number) => {
+        const counts = [t ? `${t} ${t === 1 ? "licitación nueva" : "licitaciones nuevas"}` : "", a ? `${a} ${a === 1 ? "adjudicación" : "adjudicaciones"}` : ""].filter(Boolean).join(" y ");
+        return counts
+          ? `${counts} de ${trade} en ${place} el mes pasado, con estacionalidad, rango de precios y renovaciones de avisos oficiales.`
+          : `Licitaciones públicas y adjudicaciones de ${trade} en ${place}: estacionalidad, rango de precios y renovaciones de avisos oficiales.`;
+      },
       stats: { tenders: "Licitaciones nuevas", awards: "Adjudicaciones", prev: (n: number) => `${n} el mes anterior`, ly: (n: number) => `${n} el mismo mes del año pasado`, noLy: "Año pasado: todavía no hay suficiente historial", noHistory: "Todavía no hay suficiente historial: PMRFP lee estas fuentes desde hace poco", excluded: (n: number) => `${n} ${n === 1 ? "fuente añadida hace poco no se cuenta" : "fuentes añadidas hace poco no se cuentan"}` },
       sec: { summary: "El mes en resumen", pro: "Para miembros Trade Pro", intel: "Award Intelligence", method: "Cómo se calcula", gaps: "Lo que aún no podemos decir", others: "Otros mercados" },
       thin: "Todavía hay pocos datos para este mercado, así que la página no aparece en los buscadores. Se completa a medida que llegan avisos.",

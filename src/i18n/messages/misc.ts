@@ -7,7 +7,7 @@
  * Placeholders are filled from lib/site.ts at render time so the English
  * copy stays identical: {fee} REFERRAL.tradeFee, {feeMonthly}
  * REFERRAL.tradeFeeMonthly, {currency}, {annual} PRICING.proAnnual,
- * {monthly} PRICING.proMonthly, {featuredAnnual} PRICING.featuredAnnual, {email} SITE.email.
+ * {monthly} PRICING.proMonthly, {featuredMonthly} PRICING.featuredMonthly, {email} SITE.email.
  */
 import { COPY } from "@/lib/site";
 import { openDataAboutSources } from "@/lib/open-data/credits";
@@ -721,7 +721,7 @@ const en = {
       },
       {
         q: "How is this different from Trade Pro?",
-        a: "A free listing is visibility only. Trade Pro (${annual}/yr) adds the RFP board: see posted projects, get matching alerts, and express interest. Featured (${featuredAnnual}/yr) adds featured placement in your categories and regions. You can start free and upgrade any time.",
+        a: "A free listing is visibility only. Trade Pro (${annual}/yr) adds the RFP board: see posted projects, get matching alerts, and express interest. Featured (${featuredMonthly}/mo) adds featured placement in your categories and regions. You can start free and upgrade any time.",
       },
     ],
     eyebrow: "For trades & service companies",
@@ -768,7 +768,7 @@ const en = {
         ],
       },
       featured: {
-        name: "Featured — ${featuredAnnual}/yr",
+        name: "Featured — ${featuredMonthly}/mo",
         lines: [
           "Everything in Trade Pro",
           "Featured placement in your categories and service regions",
@@ -1620,7 +1620,7 @@ const fr: typeof en = {
       },
       {
         q: "En quoi est-ce différent de Trade Pro?",
-        a: "L'inscription gratuite, c'est de la visibilité seulement. Trade Pro ({annual} $/an) ajoute le tableau des appels d'offres : voyez les projets publiés, recevez des alertes correspondantes et manifestez votre intérêt. En vedette ({featuredAnnual} $/an) ajoute une place en vedette dans vos catégories et régions. Vous pouvez commencer gratuitement et passer à un forfait supérieur en tout temps.",
+        a: "L'inscription gratuite, c'est de la visibilité seulement. Trade Pro ({annual} $/an) ajoute le tableau des appels d'offres : voyez les projets publiés, recevez des alertes correspondantes et manifestez votre intérêt. En vedette ({featuredMonthly} $/mois) ajoute une place en vedette dans vos catégories et régions. Vous pouvez commencer gratuitement et passer à un forfait supérieur en tout temps.",
       },
     ],
     eyebrow: "Pour les entrepreneurs et les entreprises de services",
@@ -1667,7 +1667,7 @@ const fr: typeof en = {
         ],
       },
       featured: {
-        name: "En vedette — {featuredAnnual} $/an",
+        name: "En vedette — {featuredMonthly} $/mois",
         lines: [
           "Tout ce qu'offre Trade Pro",
           "Placement en vedette dans vos catégories et vos régions de service",
@@ -2519,7 +2519,7 @@ const es: typeof en = {
       },
       {
         q: "¿En qué se diferencia de Trade Pro?",
-        a: "La ficha gratuita es solo visibilidad. Trade Pro (${annual} al año) agrega el tablero de solicitudes de propuestas: vea los proyectos publicados, reciba alertas de coincidencias y manifieste interés. Destacado (${featuredAnnual} al año) agrega una ubicación destacada en sus categorías y regiones. Puede empezar gratis y mejorar su plan en cualquier momento.",
+        a: "La ficha gratuita es solo visibilidad. Trade Pro (${annual} al año) agrega el tablero de solicitudes de propuestas: vea los proyectos publicados, reciba alertas de coincidencias y manifieste interés. Destacado (${featuredMonthly} al mes) agrega una ubicación destacada en sus categorías y regiones. Puede empezar gratis y mejorar su plan en cualquier momento.",
       },
     ],
     eyebrow: "Para contratistas y empresas de servicios",
@@ -2566,7 +2566,7 @@ const es: typeof en = {
         ],
       },
       featured: {
-        name: "Destacado — ${featuredAnnual} al año",
+        name: "Destacado — ${featuredMonthly} al mes",
         lines: [
           "Todo lo de Trade Pro",
           "Ubicación destacada en sus categorías y regiones de servicio",

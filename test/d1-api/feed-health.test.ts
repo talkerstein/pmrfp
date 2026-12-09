@@ -201,6 +201,26 @@ describe("tender refresh on D1", () => {
     expect(healthOf(sqlite, "toronto").last_status).toBe("error");
   });
 
+  it("reports catalogue lag and keeps missing listings even when the match count is high enough", async () => {
+    const sqlite = productionDb();
+    const db = d1(sqlite);
+    const seed = source("toronto", () => [tender("tor", "a"), tender("tor", "b")], 1);
+    await run(db, [seed]);
+
+    const lagging: Source = {
+      ...seed,
+      collect: async () => Object.assign(
+        [tender("tor", "a"), tender("tor", "c")],
+        { archiveHold: "Catalogue is behind" },
+      ),
+    };
+    expect(await run(db, [lagging])).toMatchObject({ status: 200, body: { inserted: 1, archived: 0 } });
+    expect(count(sqlite, "SELECT count(*) AS n FROM rfp_posts WHERE status='published'")).toBe(3);
+    expect(healthOf(sqlite, "toronto")).toMatchObject({
+      last_status: "partial", last_note: "Catalogue is behind", rows_seen: 2, rows_removed: 0,
+    });
+  });
+
   it("leaves a failed source's rows alone while the others refresh, and reports switched-off feeds", async () => {
     const sqlite = productionDb();
     const db = d1(sqlite);
@@ -287,6 +307,34 @@ describe("replace-style open-data feeds on D1", () => {
 });
 
 describe("VPS timer generator", () => {
+  it("logs restricted delivery and feed summaries and fails the service when an HTTP 200 hides a source failure", () => {
+    const dir = mkdtempSync(join(tmpdir(), "pmrfp-cron-report-"));
+    try {
+      const out = join(dir, "units");
+      const env = { ...process.env, PMRFP_CRON_CONTAINER: "pmrfp-live-1", PMRFP_CRON_PORT: "4323", CRON_SECRET: "fixture" };
+      const dry = spawnSync(process.execPath, ["deploy/vps/render-cron-units.mjs", out, "/api/cron/rfp-alerts"], { env, encoding: "utf8" });
+      expect(dry.status).toBe(0);
+      const service = readFileSync(join(out, "pmrfp-cron-rfp-alerts.service"), "utf8");
+      expect(service).toContain("Restart=on-failure");
+      const line = service.split("\n").find(line => line.startsWith("ExecStart=")) ?? "";
+      const runner = JSON.parse(line.slice(line.indexOf("node -e ") + "node -e ".length, -"/api/cron/rfp-alerts".length).trim());
+      const invoke = (status: number, body: object) => spawnSync(process.execPath, [
+        "-e", `global.fetch = async () => Response.json(${JSON.stringify(body)}, {status:${status}}); ${runner}`,
+        "/api/cron/rfp-alerts",
+      ], { env, encoding: "utf8" });
+      const partial = invoke(200, { failed: ["ns-awards", "private@example.test"], inserted: 4 });
+      expect(partial.status).toBe(1);
+      expect(partial.stdout).toContain('"failedSources":["ns-awards"]');
+      expect(partial.stdout).not.toContain("private@example.test");
+      const deliveryFailure = invoke(503, { sent: 2, failedDeliveries: 1, releasedReceipts: 1 });
+      expect(deliveryFailure.status).toBe(1);
+      expect(deliveryFailure.stdout).toContain('"failedDeliveries":1');
+      expect(invoke(200, { sent: 2, failedDeliveries: 0 }).status).toBe(0);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("refuses to render without the live container and port, and renders only the routes asked for", () => {
     const script = "deploy/vps/render-cron-units.mjs";
     const env = { ...process.env, PMRFP_CRON_CONTAINER: "", PMRFP_CRON_PORT: "" };
@@ -296,15 +344,17 @@ describe("VPS timer generator", () => {
       expect(refused.status).not.toBe(0);
       expect(refused.stderr).toContain("PMRFP_CRON_CONTAINER");
       const out = join(dir, "units");
-      const ok = spawnSync(process.execPath, [script, out, "/api/cron/public-tenders", "/api/cron/award-history/weekly"], {
+      const ok = spawnSync(process.execPath, [script, out, "/api/cron/public-tenders", "/api/cron/award-history/weekly", "/api/cron/ads-maintenance"], {
         env: { ...env, PMRFP_CRON_CONTAINER: "pmrfp-live-app-1", PMRFP_CRON_PORT: "4323" }, encoding: "utf8",
       });
       expect(ok.status).toBe(0);
-      expect(ok.stdout).toContain("Generated 2 VPS schedules");
+      expect(ok.stdout).toContain("Generated 3 VPS schedules");
       expect(readdirSync(out).sort()).toEqual([
+        "pmrfp-cron-ads-maintenance.service", "pmrfp-cron-ads-maintenance.timer",
         "pmrfp-cron-award-history-weekly.service", "pmrfp-cron-award-history-weekly.timer",
         "pmrfp-cron-public-tenders.service", "pmrfp-cron-public-tenders.timer",
       ]);
+      expect(readFileSync(join(out, "pmrfp-cron-ads-maintenance.timer"), "utf8")).toContain("OnCalendar=*-*-* *:00,15,30,45:00 UTC");
       const service = readFileSync(join(out, "pmrfp-cron-public-tenders.service"), "utf8");
       expect(service).toContain("docker exec pmrfp-live-app-1 node -e");
       expect(service).toContain("http://127.0.0.1:4323");

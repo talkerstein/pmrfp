@@ -3,6 +3,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { ByMarket } from "@/components/geo/by-market";
 import { PricingPlans } from "@/components/v3-pages/pricing-plans";
+import { JoinOrDashboard, MEMBER_BILLING_PATH, MEMBER_DASHBOARD_PATH, ProOrBilling, SignedOutOnly } from "@/components/auth/member-links";
 import { FaqTabs } from "@/components/v3-pages/faq-tabs";
 import { PriceLine } from "@/components/v3-pages/price";
 import { boardStatsByCountry, countPostedLastNDays, countWinnersLastNDays } from "@/lib/data/site-counters";
@@ -11,6 +12,7 @@ import { listAllRfpsCached } from "@/lib/data/trade-city";
 import { daysUntil, isPastContract } from "@/lib/data/fomo";
 import { rfpMarket } from "@/lib/visitor-geo";
 import { publicTenderSource } from "@/lib/tenders/sources";
+import { isBadTenderTitle } from "@/lib/tenders/bad-title";
 import { signUpHrefForPlan } from "@/lib/billing/plan-intent";
 import { FOUNDING, FOUNDING_LOW_SPOTS, FOUNDING_PATH, foundingScarcity, spotsLeft } from "@/lib/founding/config";
 import { cachedLifetimeCount } from "@/lib/founding/server";
@@ -52,7 +54,9 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 /** Three real open tenders from the busiest trade in one country, for the email preview. */
 function previewItems(rfps: RfpListItem[], country: "CA" | "US"): { items: RfpListItem[]; trade: string } | null {
   const openCa = rfps.filter(
-    (r) => r.status === "open" && !isPastContract(r) && rfpMarket(r) === country && (daysUntil(r.deadline) ?? 99) >= 3,
+    (r) => r.status === "open" && !isPastContract(r) && rfpMarket(r) === country && (daysUntil(r.deadline) ?? 99) >= 3
+      // A sample email must read well: never a listing whose title is still a fragment.
+      && !isBadTenderTitle(r.title),
   );
   // English notices first: a French SEAO sample is the wrong first impression
   // for most buyers of this page. Fall back to everything if that's all there is.
@@ -173,6 +177,9 @@ export default async function PricingPage({ params }: { params: Promise<object> 
     </form>
   );
   const joinFreeHref = L("/sign-up?role=trade");
+  // Members see their dashboard and plan instead of the sign-up buttons (components/auth/member-links).
+  const dash = { dashboardLabel: v.plans.memberDashboard, dashboardHref: L(MEMBER_DASHBOARD_PATH) };
+  const bill = { billingLabel: v.plans.memberBilling, billingHref: L(MEMBER_BILLING_PATH) };
 
   const faqTabs = [
     { label: v.faq.tabPlans, items: [{ q: v.faq.refund.q, a: fmt(v.faq.refund.a, fv) }, ...v.faq.plans] },
@@ -190,9 +197,7 @@ export default async function PricingPage({ params }: { params: Promise<object> 
             <p className="vp-lead">{sales.pricing.lead}</p>
           </div>
           <dl className="vp-pstats">
-            {posted && posted.CA + posted.US > 0 && (
-              <div><dd>{byMarket((c) => num(posted[c]))}</dd><dt>{v.stats.rfps}</dt></div>
-            )}
+            {posted && byMarket((c) => (posted[c] > 0 ? <div><dd>{num(posted[c])}</dd><dt>{v.stats.rfps}</dt></div> : <></>))}
             <div><dd>{sales.stats.daily}</dd><dt>{sales.stats.dailyLabel}</dt></div>
             {categories.length > 0 && (
               <div><dd>{num(categories.length)}</dd><dt>{v.stats.trades}</dt></div>
@@ -208,10 +213,10 @@ export default async function PricingPage({ params }: { params: Promise<object> 
             trialOpen ? (
               <>
                 {trialForm("v3-pill mint")}
-                <a href={joinFreeHref} className="v3-pill ghost">{v.plans.joinFree}</a>
+                <JoinOrDashboard href={joinFreeHref} className="v3-pill ghost" {...dash}>{v.plans.joinFree}</JoinOrDashboard>
               </>
             ) : (
-              <a href={joinFreeHref} className="v3-pill mint">{v.plans.joinFree}</a>
+              <JoinOrDashboard href={joinFreeHref} className="v3-pill mint" {...dash}>{v.plans.joinFree}</JoinOrDashboard>
             )
           }
           actionsNote={trialOpen ? tl.trialNote : v.plans.trialOff}
@@ -224,7 +229,7 @@ export default async function PricingPage({ params }: { params: Promise<object> 
           <h2 className="vp-h2">{byMarket((c) => (c === "CA" && liveProjects > 0 ? tl.title : tl.titleUs))}</h2>
           <p className="vp-lead dark">{byMarket((c) => (c === "US" ? tl.bodyUs : liveProjects > 0 ? tl.body : tl.bodyNoProjects))}</p>
           <div className="ctas">
-            {trialOpen ? trialForm("v3-pill navy vp-big") : <a href={joinFreeHref} className="v3-pill navy vp-big">{v.mint.join}</a>}
+            {trialOpen ? trialForm("v3-pill navy vp-big") : <JoinOrDashboard href={joinFreeHref} className="v3-pill navy vp-big" {...dash}>{v.mint.join}</JoinOrDashboard>}
             <span className="nt">{trialOpen ? tl.trialNote : v.plans.trialOff}</span>
           </div>
         </div>
@@ -236,10 +241,9 @@ export default async function PricingPage({ params }: { params: Promise<object> 
               us={<></>}
             />
           )}
-          {boards.CA.open + boards.US.open > 0 && <div><dd>{byMarket((c) => num(boards[c].open))}</dd><dt>{tl.bids}</dt></div>}
-          {winners.CA + winners.US > 0 && (
-            <div><dd>{byMarket((c) => num(winners[c]))}</dd><dt>{tl.winners}</dt></div>
-          )}
+          {/* Per country: a U.S. visitor must not see "0 companies" because Canada has some. */}
+          {byMarket((c) => (boards[c].open > 0 ? <div><dd>{num(boards[c].open)}</dd><dt>{tl.bids}</dt></div> : <></>))}
+          {byMarket((c) => (winners[c] > 0 ? <div><dd>{num(winners[c])}</dd><dt>{tl.winners}</dt></div> : <></>))}
         </dl>
         {liveProjects > 0 && <p className="note">{tl.canadaNote}</p>}
         </div>
@@ -285,7 +289,7 @@ export default async function PricingPage({ params }: { params: Promise<object> 
                 <th scope="col" className="lbl">{v.compare.included}</th>
                 <th scope="col"><b>{p[0].name}</b><span>{lang === "fr" ? "0 $" : "$0"} · {v.plans.forever}</span></th>
                 <th scope="col" className="pro"><b>{p[1].name}</b><span><PriceLine tpl={v.compare.perYear} cad={{ price: PRICING.proAnnual }} lang={lang} w="7em" /></span></th>
-                <th scope="col"><b>{p[2].name}</b><span><PriceLine tpl={v.compare.perYear} cad={{ price: PRICING.featuredAnnual }} lang={lang} w="7em" /></span></th>
+                <th scope="col"><b>{p[2].name}</b><span><PriceLine tpl={v.compare.perMonth} cad={{ price: PRICING.featuredMonthly }} lang={lang} w="7em" /></span></th>
               </tr>
             </thead>
             <tbody>
@@ -308,9 +312,9 @@ export default async function PricingPage({ params }: { params: Promise<object> 
             <tfoot>
               <tr>
                 <th scope="row" className="note">{v.compare.cumulative} <PriceLine tpl={v.compare.currencyNote} cad={{}} lang={lang} w="16em" /></th>
-                <td><a href={joinFreeHref}>{p[0].cta} →</a></td>
-                <td className="pro"><a href={proHref} className="v3-pill ink">{p[1].cta}</a></td>
-                <td><a href={L(signUpHrefForPlan("featured"))}>{p[2].cta} →</a></td>
+                <td><JoinOrDashboard href={joinFreeHref} {...dash}>{p[0].cta} →</JoinOrDashboard></td>
+                <td className="pro"><ProOrBilling href={proHref} className="v3-pill ink" {...bill}>{p[1].cta}</ProOrBilling></td>
+                <td><ProOrBilling href={L(signUpHrefForPlan("featured", "monthly"))} {...bill}>{p[2].cta} →</ProOrBilling></td>
               </tr>
             </tfoot>
           </table>
@@ -407,8 +411,8 @@ export default async function PricingPage({ params }: { params: Promise<object> 
             <p className="b">{v.mint.body}</p>
           </div>
           <div className="ctas">
-            <a href={proHref} className="v3-pill ink">{v.mint.start}</a>
-            <a href={L("/sign-up?role=trade")} className="vp-ghost ink">{v.mint.join}</a>
+            <ProOrBilling href={proHref} className="v3-pill ink" {...bill}>{v.mint.start}</ProOrBilling>
+            <SignedOutOnly><a href={L("/sign-up?role=trade")} className="vp-ghost ink">{v.mint.join}</a></SignedOutOnly>
           </div>
         </div>
       </section>
@@ -422,8 +426,8 @@ export default async function PricingPage({ params }: { params: Promise<object> 
             <b>Trade Pro: <PriceLine tpl={proMonthly ? v.lineAnnualFirst : v.lineAnnual} cad={{ monthly: PRICING.proMonthly, annual: PRICING.proAnnual }} lang={lang} /></b>{" "}
             <span className="c">{byMarket((c) => fmt(v.sticky, { n: num(boards[c].open) }))}</span>
           </div>
-          <a href={joinFreeHref} className="v3-pill ghost">{v.mint.join}</a>
-          {trialOpen ? trialForm("v3-pill mint") : <a href={proHref} className="v3-pill mint">{v.sticky2}</a>}
+          <SignedOutOnly><a href={joinFreeHref} className="v3-pill ghost">{v.mint.join}</a></SignedOutOnly>
+          {trialOpen ? trialForm("v3-pill mint") : <ProOrBilling href={proHref} className="v3-pill mint" {...bill}>{v.sticky2}</ProOrBilling>}
         </div>
       </div>
     </ServerMarketProvider>

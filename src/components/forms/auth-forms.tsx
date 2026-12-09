@@ -9,6 +9,7 @@ import { Building2, Hammer, HardHat, KeyRound, Package, Search, Home, UserRound 
 import {
   forgotPasswordAction,
   finishNativeSignInLink,
+  relinkSignupAction,
   resetPasswordAction,
   signInAction,
   signInLinkAction,
@@ -318,6 +319,7 @@ export function ResetPasswordForm({ native = false, signup = false, next }: {
     setToken(fragment);
     window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
   }, [native]);
+  if (signup && state.linkExpired) return <SignupLinkRenewal token={token} next={next} message={state.error} />;
   return (
     <form action={action} className="space-y-4">
       <Alert state={state} />
@@ -337,5 +339,41 @@ export function ResetPasswordForm({ native = false, signup = false, next }: {
         {signup ? pending ? t.creating : t.createAccount : pending ? t.updating : t.updatePassword}
       </Button>
     </form>
+  );
+}
+
+/**
+ * The emailed sign-up link no longer works (expired, used or replaced). One tap
+ * sends a new one to the address it was made for (relinkSignupAction); nothing
+ * to type again. Signing in, or signing up again, stay one tap away.
+ */
+export function SignupLinkRenewal({ token, next, message }: { token: string; next?: string | null; message?: string }) {
+  const auth = useT("auth");
+  const [state, action, pending] = useActionState(relinkSignupAction, initial);
+  const answered = Boolean(state.error || state.success);
+  const back = next ? `?next=${encodeURIComponent(next)}` : "";
+  return (
+    <div className="space-y-4" data-testid="signup-link-renewal">
+      <Alert state={answered ? state : { error: message }} />
+      {!state.success && (
+        <form action={action}>
+          <LangField />
+          <input type="hidden" name="resetToken" value={token} />
+          {next && <input type="hidden" name="next" value={next} />}
+          <Button type="submit" className="w-full" disabled={pending || !token}>
+            {pending ? auth.forms.sending : auth.forms.sendNewLink}
+          </Button>
+        </form>
+      )}
+      <p className="text-sm text-muted-foreground">
+        {auth.signUp.haveAccount}{" "}
+        <Link href={`/sign-in${back}`} className="font-medium text-foreground underline underline-offset-4">{auth.signUp.signIn}</Link>
+      </p>
+      {state.error && (
+        <p className="text-sm">
+          <Link href={`/sign-up${back}`} className="font-medium underline underline-offset-4">{auth.forms.signUpAgain}</Link>
+        </p>
+      )}
+    </div>
   );
 }

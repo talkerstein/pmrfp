@@ -3,6 +3,7 @@ import { EMAIL_NOTICE_VERSION } from "../../src/lib/consent/email";
 import { normalizeEmail } from "../../src/lib/dedupe/email";
 import { customerAppAuthority, D1ApiError, UUID, readD1Json, type D1Binding } from "../../src/lib/d1/contracts";
 import { forgotPasswordSchema, nativeSignUpSchema } from "../../src/lib/validations";
+import { SIGNUP_LINK_FLOOR_MS, SIGNUP_LINK_MS } from "../../src/lib/auth/signup-link-expiry";
 import { z } from "zod";
 import { accountTokenPattern, hashAccountToken, nativeAuthAuthority, newAccountToken } from "./customer-password-reset";
 
@@ -64,7 +65,7 @@ export async function requestCustomerSignup(request: Request, db: D1Binding, app
         signed_up_at=excluded.signed_up_at,expires_at=excluded.expires_at
       RETURNING user_id`).bind(mailbox, await hashAccountToken(token), crypto.randomUUID(), email,
         fullName ?? "", role, lang, JSON.stringify({ ...preferences.data, primary_role: role }), new Date(now).toISOString(),
-        now + 15 * 60_000, mailbox),
+        now + SIGNUP_LINK_MS, mailbox),
   ]);
   if (!gate?.success || !write?.success) throw new D1ApiError(503, "signup_unavailable");
   return { token: write.results.length === 1 ? token : null };
@@ -83,10 +84,40 @@ export async function resendCustomerSignup(request: Request, db: D1Binding, app:
     db.prepare(`SELECT CASE WHEN ${nativeAuthAuthority} THEN 1 ELSE json('native_auth_authority_unavailable') END`),
     db.prepare(`UPDATE _auth_pending_signup SET token_hash=?, expires_at=?
       WHERE mailbox=? AND email=? AND confirmed=0 AND expires_at<=? AND NOT ${existingMailbox}
-      RETURNING user_id`).bind(await hashAccountToken(token), now + 15 * 60_000, mailbox, email, now + 14 * 60_000, mailbox),
+      RETURNING user_id`).bind(await hashAccountToken(token), now + SIGNUP_LINK_MS, mailbox, email,
+        now + SIGNUP_LINK_MS - SIGNUP_LINK_FLOOR_MS, mailbox),
   ]);
   if (!gate?.success || !write?.success) throw new D1ApiError(503, "signup_unavailable");
   return { token: write.results.length === 1 ? token : null };
+}
+
+/**
+ * "Send me a new link" from a sign-up link that no longer works. Nothing to
+ * type: the old link names the sign-up, and the new link goes only to the
+ * address it was made for (the caller emails it; it never goes back to the
+ * page). The old link stops working, so one link renews itself once, and at
+ * most once a minute, like the resend. A used link (the account exists) or one
+ * a newer link replaced gets `{ token: null }`.
+ */
+export async function relinkCustomerSignup(request: Request, db: D1Binding, app: D1Binding) {
+  const input = await readD1Json(request, 1024) as { token?: unknown } | null;
+  const old = input?.token;
+  if (typeof old !== "string" || !accountTokenPattern.test(old)) throw new D1ApiError(400, "invalid_signup_token");
+  const ready = await app.prepare(`SELECT 1 AS ready WHERE ${customerAppAuthority}`).first<{ ready: number }>();
+  if (!ready) throw new D1ApiError(503, "customer_app_authority_unavailable");
+  const token = newAccountToken();
+  const now = Date.now();
+  const [gate, write] = await db.batch<{ email: string }>([
+    db.prepare(`SELECT CASE WHEN ${nativeAuthAuthority} THEN 1 ELSE json('native_auth_authority_unavailable') END`),
+    db.prepare(`UPDATE _auth_pending_signup SET token_hash=?, expires_at=?
+      WHERE token_hash=? AND confirmed=0 AND expires_at<=?
+        AND NOT EXISTS (SELECT 1 FROM user WHERE ${mailboxKey}=_auth_pending_signup.mailbox)
+      RETURNING email`).bind(await hashAccountToken(token), now + SIGNUP_LINK_MS, await hashAccountToken(old),
+        now + SIGNUP_LINK_MS - SIGNUP_LINK_FLOOR_MS),
+  ]);
+  if (!gate?.success || !write?.success) throw new D1ApiError(503, "signup_unavailable");
+  const email = write.results.length === 1 ? write.results[0].email : null;
+  return email ? { token, email } : { token: null };
 }
 
 export async function finishCustomerSignup(request: Request, db: D1Binding, app: D1Binding) {
@@ -139,5 +170,7 @@ export async function finishCustomerSignup(request: Request, db: D1Binding, app:
   ]);
   if (appResults.length !== 4 || appResults.some(r => !r.success)) throw new D1ApiError(503, "signup_profile_unavailable");
   await db.prepare("DELETE FROM _auth_pending_signup WHERE token_hash=? AND confirmed=1").bind(tokenHash).run();
-  return { ok: true };
+  // `created`: this request made the profile. A second click racing the first, or a
+  // retry after the clean-up above failed, finds it there: a sign-up is never counted twice.
+  return { ok: true, created: appResults[2].meta.changes === 1, userId: id, role };
 }

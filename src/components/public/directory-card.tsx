@@ -1,6 +1,7 @@
 import Link from "@/i18n/link";
 import Image from "next/image";
 import { publicImageSource } from "@/lib/d1/public-asset-preview";
+import { loadsDirect } from "@/lib/images/direct";
 import { BadgeCheck, MapPin, Globe2, ShieldCheck, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -92,7 +93,7 @@ export function DirectoryCard({ vendor }: { vendor: VendorListItem }) {
               fill
               sizes="44px"
               className="object-contain p-1"
-              unoptimized={logo.unoptimized || logo.src.endsWith(".svg")}
+              unoptimized={logo.unoptimized || loadsDirect(logo.src)}
             />
           ) : (
             initials

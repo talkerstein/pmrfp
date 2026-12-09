@@ -136,6 +136,8 @@ export interface InsightData {
   refs: readonly BuyerRef[];
   /** Benchmark rows (lib/data/price-benchmarks benchmarkAwards). */
   benchmarkAwards: readonly BenchmarkAward[];
+  /** Region name → its province/state (taxonomy), to place listings that only name a city. Optional: without it only rows naming a province are placed. */
+  regionProvince?: ReadonlyMap<string, string | null>;
   /** The member's lead list (lib/leads), already in its trades and area. Null on public pages. */
   leads?: readonly LeadLike[] | null;
 }

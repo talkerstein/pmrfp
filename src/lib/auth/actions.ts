@@ -17,7 +17,7 @@ import { safeNextPath } from "@/lib/auth/next";
 import {
   canaryCookie, canaryCookieOptions, canaryPath, cloudflareCanaryConfig, cloudflareCanarySignIn, isCloudflareCanaryEmail,
 } from "@/lib/auth/cloudflare-canary";
-import { DEFAULT_SIGNUP_ROLE, onboardingPath, resolveRolePick } from "@/lib/auth/oauth";
+import { DEFAULT_SIGNUP_ROLE, onboardingPath, parseRoleChoice, resolveRolePick } from "@/lib/auth/oauth";
 import {
   companyProfileSchema,
   forgotPasswordSchema,
@@ -33,8 +33,12 @@ import { screenOrganization, recordOrgRisk } from "@/lib/spam/server";
 import { statusFromRisk } from "@/lib/spam/org-risk";
 import { lifecycleEnabled } from "@/lib/lifecycle/config";
 import { EVENT, trackEvent } from "@/lib/analytics";
+import { checkEmailPath } from "@/lib/auth/check-email";
+import { setUpPath } from "@/lib/onboarding/set-up";
+import { UUID } from "@/lib/d1/contracts";
 import { checkRateLimitByIp } from "@/lib/rate-limit";
 import { syncPmrfpUserToGhl } from "@/lib/ghl/sync";
+import { queueGhlLeadSync, queueGhlSignupSync } from "@/lib/ghl/lead-sync";
 import { gcFormPath, parseAwardRef } from "@/lib/gc/packages";
 import { parsePrefSlugs } from "@/lib/auth/signup-prefs";
 import { FRESH_SIGNUP_MS, recordSignupAttribution, recordSignupAttributionForEmail } from "@/lib/attribution/record";
@@ -56,6 +60,10 @@ import { isMissingRelation, orderedPair } from "@/lib/dedupe/review";
 import type { MatchReason } from "@/lib/dedupe/company";
 import { logAudit } from "@/lib/audit";
 import { getDictionary } from "@/i18n/dictionaries";
+import type { AccountEmailKind } from "@/lib/auth/account-email-label";
+import { accountEmail } from "@/lib/auth/account-email";
+import { SIGNUP_LINK_MINUTES } from "@/lib/auth/signup-link-expiry";
+import { fmt } from "@/i18n/format";
 
 async function authIp(): Promise<string> {
   const h = await headers();
@@ -88,6 +96,8 @@ export interface ActionState {
   duplicates?: DuplicateCompanyView[];
   /** Onboarding: the submitted fields, replayed by "It's a different company". */
   echo?: [string, string][];
+  /** The emailed sign-up link no longer works (expired, used or replaced): offer a new one. */
+  linkExpired?: true;
 }
 
 /** The submitted fields minus Next's own and the acknowledgement, to resubmit as hidden inputs. */
@@ -160,7 +170,7 @@ function slugify(s: string): string {
 }
 
 async function sendNativeAccountLink(
-  kind: "signup" | "reset" | "signin", email: string, token: string, lang: Locale, next?: string | null,
+  kind: AccountEmailKind, email: string, token: string, lang: Locale, next?: string | null,
 ) {
   const { sendHostingerMail } = await import("@/lib/email/smtp");
   const origin = new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "");
@@ -176,13 +186,8 @@ async function sendNativeAccountLink(
     if (next) url.searchParams.set("next", next);
   }
   url.hash = token;
-  const auth = getDictionary(lang).auth;
-  const label = kind === "signin" ? auth.meta.signIn : kind === "signup" ? auth.meta.signUp : auth.meta.resetPassword;
-  await sendHostingerMail({
-    to: email,
-    subject: "PMRFP · " + label,
-    html: `<p><a href="${url.href.replace(/&/g, "&amp;")}">${label}</a></p>`,
-  });
+  const { subject, html, text } = accountEmail(kind, { url: url.href, lang, email });
+  await sendHostingerMail({ to: email, subject, html, text });
 }
 
 export async function signUpAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -218,6 +223,10 @@ export async function signUpAction(_prev: ActionState, formData: FormData): Prom
     }
     const { email, fullName, role } = parsed.data;
     const next = safeNextPath(formData.get("next")?.toString());
+    const plan = formData.get("plan") === "pro" ? "pro" : null;
+    // Submitted, valid and past Turnstile: the same event as the Supabase path below.
+    // The live path always emails a link, whatever the form said.
+    await trackEvent(EVENT.SIGNUP_STARTED, { role, method: "link", plan, hasNext: !!next });
     const accountLimit = await checkStagingRateLimit("auth-account", email);
     if (accountLimit.status === 503) return { error: m.signUpFailed };
     if (accountLimit.status === 204) {
@@ -231,15 +240,17 @@ export async function signUpAction(_prev: ActionState, formData: FormData): Prom
           pref_categories: parsePrefSlugs(formData.getAll("pref_categories")),
           pref_regions: parsePrefSlugs(formData.getAll("pref_regions")),
         } });
-        if (token) await sendNativeAccountLink("signup", email, token, lang, next);
+        if (token) {
+          await sendNativeAccountLink("signup", email, token, lang, next);
+          // The Supabase path below does the same inline (GHL, after the response).
+          queueGhlSignupSync({ email, fullName, role, buyerKind: orgKind });
+        }
       } catch {
         console.error("[account signup] Request or delivery unavailable");
       }
     }
-    const done = new URLSearchParams({ email, role, method: "link" });
-    if (next) done.set("next", next);
-    if (formData.get("plan") === "pro") done.set("plan", "pro");
-    redirect(localizePath(`/check-email?${done}`, lang));
+    // The address goes to the check-email page in a short-lived cookie, never in the URL (lib/auth/check-email).
+    redirect(localizePath(await checkEmailPath(email, { role, method: "link", plan, next }), lang));
   }
   // The form was submitted and passed validation (signup_viewed is the page opening; lib/tracking/events).
   await trackEvent(EVENT.SIGNUP_STARTED, { role: parsed.data.role, method, plan: formData.get("plan") === "pro" ? "pro" : null, hasNext: !!safeNextPath(formData.get("next")?.toString()) });
@@ -310,11 +321,11 @@ export async function signUpAction(_prev: ActionState, formData: FormData): Prom
       role: parsed.data.role,
       subscriptionStatus: "none",
     }, { extraTags: buyerTags("pmrfp-signup", buyerKind) });
-    const done = new URLSearchParams({ email: parsed.data.email, role: isGc ? "general_contractor" : isLandlord ? "landlord" : parsed.data.role, method: "link" });
-    if (wantsPro) done.set("plan", "pro");
-    if (next) done.set("next", next);
+    const done = await checkEmailPath(parsed.data.email, {
+      role: isGc ? "general_contractor" : isLandlord ? "landlord" : parsed.data.role, method: "link", plan: wantsPro ? "pro" : null, next,
+    });
     (await cookies()).delete(SIGNUP_INTENT_COOKIE);
-    redirect(localizePath(`/check-email?${done.toString()}`, lang));
+    redirect(localizePath(done, lang));
   }
 
   // The confirmation link comes back through /auth/callback, like the emailed
@@ -358,10 +369,10 @@ export async function signUpAction(_prev: ActionState, formData: FormData): Prom
   // invited trades). The confirmation link itself carries them to /onboarding.
   (await cookies()).delete(SIGNUP_INTENT_COOKIE);
   if (!data.session) {
-    const done = new URLSearchParams({ email: parsed.data.email, role: isGc ? "general_contractor" : isLandlord ? "landlord" : parsed.data.role, method: "password" });
-    if (wantsPro) done.set("plan", "pro");
-    if (next) done.set("next", next);
-    redirect(localizePath(`/check-email?${done.toString()}`, lang));
+    const done = await checkEmailPath(parsed.data.email, {
+      role: isGc ? "general_contractor" : isLandlord ? "landlord" : parsed.data.role, method: "password", plan: wantsPro ? "pro" : null, next,
+    });
+    redirect(localizePath(done, lang));
   }
   if (isTalent) redirect(localizePath("/talent/edit", lang));
   redirect(localizePath(next ? `/onboarding?next=${encodeURIComponent(next)}` : "/onboarding", lang));
@@ -557,6 +568,36 @@ export async function resendSignupLinkAction(_prev: ActionState, formData: FormD
   return { success: m.linkSent };
 }
 
+/**
+ * "Send me a new link" on a sign-up link that no longer works (live site only).
+ * Nothing to type: the old link names the sign-up, and the new link goes only to
+ * the address it was made for, never back to this page. The old link stops
+ * working, so a link renews itself once, and at most once a minute. No
+ * Turnstile here, unlike the resend: that one takes any address, this one only
+ * reaches the person the link was sent to.
+ */
+export async function relinkSignupAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const lang = formLang(formData);
+  const m = messages(lang);
+  if (await checkRateLimitByIp(await authIp(), "auth")) return { error: m.rateLimit };
+  if (!isVpsNativeAccountSignup()) return { error: m.signUpFailed };
+  const limit = await checkStagingRateLimit("auth-ip", stagingClientIp(await headers()));
+  if (limit.status !== 204) return { error: limit.status === 429 ? m.rateLimit : m.signUpFailed };
+  const token = formData.get("resetToken");
+  if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) return { error: m.checkDetails };
+  const next = safeNextPath(formData.get("next")?.toString());
+  try {
+    const { relinkCustomerStagingSignup } = await import("@/lib/d1/customer-staging-session");
+    const renewed = await relinkCustomerStagingSignup(token);
+    if (!renewed) return { error: m.newLinkFailed };
+    await sendNativeAccountLink("signup", renewed.email, renewed.token, lang, next);
+  } catch {
+    console.error("[account signup relink] Request or delivery unavailable");
+    return { error: m.signUpFailed };
+  }
+  return { success: fmt(m.newLinkSent, { minutes: SIGNUP_LINK_MINUTES }) };
+}
+
 export async function signOutAction(): Promise<void> {
   if (usesD1CustomerAuth()) await (await import("@/lib/d1/customer-staging-session")).signOutCustomerStaging();
   else if (isIsolatedD1Staging()) await (await import("@/lib/d1/staging-session")).signOutOfStaging();
@@ -603,6 +644,21 @@ export async function forgotPasswordAction(_prev: ActionState, formData: FormDat
   return { success: m.resetSent };
 }
 
+/**
+ * On the live site the account is made when the emailed sign-up link is used,
+ * so that one step is both "account created" and "email confirmed" in the
+ * funnel. `created` is true only for the request that made the profile, so a
+ * retried or repeated link is never counted twice.
+ */
+async function recordNativeSignupConfirmed(result: unknown, hasNext: boolean): Promise<void> {
+  const r = (result ?? {}) as { created?: unknown; userId?: unknown; role?: unknown };
+  if (r.created !== true) return;
+  const userId = typeof r.userId === "string" && UUID.test(r.userId) ? r.userId : null;
+  const role = typeof r.role === "string" ? r.role : null;
+  await trackEvent(EVENT.SIGNUP_COMPLETED, { role, hasNext, method: "link" }, { userId });
+  await trackEvent(EVENT.EMAIL_CONFIRMED, { role, hasNext, method: "link" }, { userId });
+}
+
 export async function resetPasswordAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const lang = formLang(formData);
   const m = messages(lang);
@@ -616,16 +672,27 @@ export async function resetPasswordAction(_prev: ActionState, formData: FormData
     if (limit.status !== 204) return { error: limit.status === 429 ? m.rateLimit : m.demo };
     const token = formData.get("resetToken");
     if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) return { error: m.checkDetails };
+    // The account service takes at most 72 bytes and turns a longer password down like a bad
+    // link; answer it here, so a long password is never mistaken for a dead link.
+    if (new TextEncoder().encode(parsed.data.password).length > 72) return { error: m.passwordTooLong };
     const signup = formData.get("flow") === "signup";
     if (signup && !isVpsNativeAccountSignup()) return { error: m.signUpFailed };
     const { finishCustomerStagingReset, finishCustomerStagingSignup } = await import("@/lib/d1/customer-staging-session");
     const complete = signup ? finishCustomerStagingSignup : finishCustomerStagingReset;
+    let done: Awaited<ReturnType<typeof complete>>;
     try {
-      if (!await complete(token, parsed.data.password)) return { error: m.checkDetails };
+      done = await complete(token, parsed.data.password);
     } catch {
       return { error: m.checkDetails };
     }
+    // A sign-up link the service turned down: expired, used, or replaced by a newer one.
+    // Say so and offer a new link (relinkSignupAction), instead of "check your details".
+    if (signup && done === null) {
+      return { error: fmt(m.signupLinkDead, { minutes: SIGNUP_LINK_MINUTES }), linkExpired: true };
+    }
+    if (!done) return { error: m.checkDetails };
     const next = signup ? safeNextPath(formData.get("next")?.toString()) : null;
+    if (signup) await recordNativeSignupConfirmed(done, !!next);
     redirect(localizePath(next ? `/sign-in?next=${encodeURIComponent(next)}` : "/sign-in", lang));
   }
   if (!isSupabaseConfigured()) return { error: m.demo };
@@ -656,7 +723,22 @@ export async function chooseRoleAction(_prev: ActionState, formData: FormData): 
     });
     if (result.status === 401) redirect(localizePath("/sign-in", lang));
     if (!result.ok) return { error: result.status === 400 ? m.pickRole : m.saveFailed };
-    redirect(localizePath(onboardingPath({ next: safeNextPath(formData.get("next")?.toString()) }), lang));
+    // `created` is true only for the request that saved the role (once per account).
+    const saved = await result.json().catch(() => null) as
+      { created?: unknown; role?: unknown; builder?: unknown; orgKind?: unknown } | null;
+    const next = safeNextPath(formData.get("next")?.toString());
+    // A Google sign-up's first saved role: to GHL, as the Supabase path does below.
+    const picked = await getSession().catch(() => null);
+    const choice = parseRoleChoice(formData.get("role"));
+    if (picked) queueGhlLeadSync(picked.userId, "pmrfp-signup", choice === "general_contractor" ? "builder" : choice === "landlord" ? "landlord" : null);
+    // The Supabase path's signup_completed for a Google sign-up (no email or name).
+    if (saved?.created === true) {
+      await trackEvent(EVENT.SIGNUP_COMPLETED, {
+        role: typeof saved.role === "string" ? saved.role : null, hasNext: !!next,
+        gc: saved.builder === true, landlord: saved.orgKind === "landlord", method: "google",
+      }, { userId: picked?.userId ?? null });
+    }
+    redirect(localizePath(onboardingPath({ next }), lang));
   }
   if (!isSupabaseConfigured()) return { error: m.demo };
   const session = await getSession();
@@ -756,6 +838,8 @@ export async function completeOnboardingAction(_prev: ActionState, formData: For
   if (native && browsing) {
     const result = await submitNativeOnboarding(formData, lang, { browsing, company: null, buyerKind: null, acknowledged: [] });
     if (!("alreadyComplete" in result)) return result;
+    // Counted once: only the request that finished set-up (as the Supabase path below).
+    if (!result.alreadyComplete) await trackEvent(EVENT.ONBOARDING_COMPLETED, { role, browsing: true }, { userId: session.userId });
     redirect(localizePath(next ?? "/directory", lang));
   }
   if (browsing) {
@@ -832,9 +916,15 @@ export async function completeOnboardingAction(_prev: ActionState, formData: For
       },
     });
     if (!("alreadyComplete" in result)) return result;
+    // Already set up (a second tab, an old page): the account service saved none
+    // of this form, so no welcome, no conversion and no lead email; on to where
+    // they were going, else their company editor (lib/onboarding/set-up).
+    if (result.alreadyComplete) redirect(localizePath(next ?? setUpPath(role, !!session.organization, roleHome(role)), lang));
     // Only the request that moved the account to "set up" sends the lead email,
     // after the response so a slow mail server never holds up their next page.
-    if (!result.alreadyComplete) queueLeadAlert(session.userId);
+    queueLeadAlert(session.userId);
+    queueGhlLeadSync(session.userId, "pmrfp-onboarded");
+    await trackEvent(EVENT.ONBOARDING_COMPLETED, { role, gc: isBuilder, landlord: isLandlord }, { userId: session.userId });
     const onward = next ?? (isBuilder ? gcFormPath(parseAwardRef(formData.get("award")?.toString())) :
       isListing ? "/dashboard/company/finish?welcome=1" : "/pm-dashboard?welcome=1");
     redirect(localizePath(onward, lang));

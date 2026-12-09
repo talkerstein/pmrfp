@@ -7,6 +7,8 @@ import { INTEL_PRODUCT, intelPriceInfo } from "@/lib/intel/pricing";
 import { intelStatusFromStripe } from "@/lib/entitlement/intel";
 import { SPOTLIGHT_PRODUCT, spotlightPrice } from "@/lib/spotlight/config";
 import { d1LegacySeoPrice, d1SubscriptionPlan } from "./d1-prices";
+import { SUPPLIER_AD_PRODUCT } from "@/lib/ads/config";
+import { isSupplierAdEvent } from "@/lib/ads/stripe-events";
 
 /** Sandbox Stripe events delivered through the fixture-only billing Worker. */
 export async function rehearseD1TradeCheckout(
@@ -34,6 +36,10 @@ export async function deliverD1Billing(
   try { event = stripe.webhooks.constructEvent(body, signature, env.STRIPE_WEBHOOK_SECRET); }
   catch { throw new D1ApiError(400, "invalid_signature"); }
   if (event.livemode !== live) throw new D1ApiError(400, "incorrect_stripe_mode");
+  // Supplier ads have their own endpoint (/api/ads/billing/webhook). If this
+  // endpoint also receives their events, acknowledge them untouched so they
+  // are neither applied twice nor retried forever as "unsupported".
+  if (isSupplierAdEvent(event)) return { received: true, applied: false, duplicate: false };
 
   if (live && event.type === "checkout.session.expired") {
     return writeBilling("/v1/billing/expired-checkout", { eventId: event.id }, env, fetcher);
@@ -117,7 +123,12 @@ export async function deliverD1Billing(
   }
   let subscriptionId: string | null = null;
   if (session) {
-    if (session.mode !== "subscription" || (session.payment_status !== "paid" &&
+    // A 100%-off promotion code brings the checkout to $0, and Stripe reports no_payment_required
+    // instead of paid. Accept that only when a discount made the total zero (not a trial or a $0
+    // price); the subscription checks below still require an active subscription.
+    const discountedToZero = session.payment_status === "no_payment_required" && session.amount_total === 0 &&
+      (session.amount_subtotal ?? 0) > 0 && (session.total_details?.amount_discount ?? 0) > 0;
+    if (session.mode !== "subscription" || (session.payment_status !== "paid" && !discountedToZero &&
         !(live && session.metadata?.product === INTEL_PRODUCT && session.payment_status === "no_payment_required"))) {
       throw new D1ApiError(live ? 503 : 400, "unsupported_paid_checkout");
     }
@@ -134,6 +145,7 @@ export async function deliverD1Billing(
   if (!subscriptionId) throw new D1ApiError(400, "invalid_subscription_event");
 
   const sub = await stripe.subscriptions.retrieve(subscriptionId);
+  if (sub.metadata?.product === SUPPLIER_AD_PRODUCT) return { received: true, applied: false, duplicate: false };
   const item = sub.items.data[0];
   const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
   const organizationId = sub.metadata?.organization_id ?? "";
@@ -171,7 +183,7 @@ export async function deliverD1Billing(
   const legacySeo = !session && live && item && d1LegacySeoPrice(item.price.id, env);
   if (sub.id !== subscriptionId || sub.livemode !== live || !UUID.test(organizationId) || !UUID.test(userId) ||
       sub.items.data.length !== 1 || !item || (!plan && !legacySeo) || (!live && plan?.tier !== "pro") ||
-      item.price.currency !== "cad" || !Number.isSafeInteger(item.current_period_end)) {
+      item.price.currency !== (plan?.currency ?? "CAD").toLowerCase() || !Number.isSafeInteger(item.current_period_end)) {
     throw new D1ApiError(live ? 503 : 400, "subscription_mismatch");
   }
   if (session) {

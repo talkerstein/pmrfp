@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { fetchOpenTenders } from "@/lib/tenders/canadabuys";
-import { CANADABUYS_OFF_NOTE, allowedSources, canadabuysFetchAllowed } from "@/lib/tenders/canadabuys-access";
+import { CANADABUYS_OFF_NOTE, allowedSources, canadabuysFetchMode } from "@/lib/tenders/canadabuys-access";
 import { openTendersSource, pastAwardsSource } from "@/lib/tenders/canadabuys-feeds";
 import {
   classifyToronto,
@@ -50,8 +50,9 @@ const SOURCES: Source[] = [
     archiveMissingBefore: (today, row) => publicTenderSource(row.slug).past ? seaoAwardCutoff(today) : today,
     // Same files, two outputs: open calls, and past contracts (who won,
     // for how much) from award releases.
-    collect: async (today) =>
-      (await fetchSeaoReleases(today)).flatMap((r) => {
+    collect: async (today) => {
+      const { releases, archiveHold } = await fetchSeaoReleases(today);
+      const candidates = releases.flatMap((r) => {
         const open = classifySeao(r, today);
         if (open.length) {
           const insert = seaoToRfpInsert(r, today);
@@ -60,7 +61,9 @@ const SOURCES: Source[] = [
         const past = classifySeaoAward(r, today);
         const insert = past.length ? seaoAwardToRfpInsert(r, today) : null;
         return insert ? [{ insert, categories: past, regionSlug: regionForSeao(r) }] : [];
-      }),
+      });
+      return Object.assign(candidates, { archiveHold });
+    },
   },
   {
     // Toronto past contracts (winner; value on a minority of rows).
@@ -80,7 +83,7 @@ const SOURCES: Source[] = [
     key: "ns-awards",
     minMatchesToArchive: 20,
     collect: async (today) =>
-      (await fetchNsAwards()).flatMap((row) => {
+      (await fetchNsAwards(today)).flatMap((row) => {
         const categories = classifyNsAward(row, today);
         const insert = categories.length ? nsAwardToRfpInsert(row, today) : null;
         return insert ? [{ insert, categories, regionSlug: "nova-scotia" }] : [];
@@ -114,24 +117,38 @@ export const maxDuration = 300;
  * source_type='public_source' with the official notice link and the matching
  * Open Government Licence attribution. See syncPublicSources for the rules.
  * `?dry=1` reports what would change without writing anything.
- * Protect with CRON_SECRET if set.
+ * `?source=seao` retries only Quebec, with no forum writes. It requires CRON_SECRET.
+ * Protect scheduled full runs with CRON_SECRET if set.
  */
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
   if (secret && request.headers.get("authorization") !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  const params = new URL(request.url).searchParams;
+  const source = params.get("source");
+  if (source !== null && source !== "seao") {
+    return NextResponse.json({ error: "Unsupported source" }, { status: 400 });
+  }
+  const seaoOnly = source === "seao";
+  if (seaoOnly && !secret) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const db = tenderSyncDatabase();
   if (!db) return NextResponse.json({ skipped: "no service client" });
 
-  const dry = new URL(request.url).searchParams.get("dry") === "1";
-  const allowed = allowedSources(SOURCES);
+  const dry = params.get("dry") === "1";
+  const selected = seaoOnly ? SOURCES.filter((s) => s.key === "seao") : SOURCES;
+  const allowed = seaoOnly ? selected : allowedSources(selected);
   const { status, body } = await syncPublicSources(db, allowed, {
     today: new Date().toISOString().slice(0, 10),
     job: "public-tenders",
     dry,
-    off: SOURCES.filter((s) => !allowed.includes(s)).map((s) => ({ feed: s.key, note: CANADABUYS_OFF_NOTE })),
+    off: selected.filter((s) => !allowed.includes(s)).map((s) => ({ feed: s.key, note: CANADABUYS_OFF_NOTE })),
   });
+  if (seaoOnly) return NextResponse.json(body, { status });
+
   // New tenders/awards → one automatic "PMRFP Board" forum thread each
   // (idempotent; no-ops until the auto-threads migration is applied).
   let forum: unknown = "off";
@@ -143,7 +160,7 @@ export async function GET(request: Request) {
         return "error";
       });
   }
-  const canadabuys = canadabuysFetchAllowed() ? "on" : CANADABUYS_OFF_NOTE;
+  const canadabuys = canadabuysFetchMode() === "off" ? CANADABUYS_OFF_NOTE : canadabuysFetchMode();
   const forumFailed = "prepare" in db && autoThreadsEnabled() && status === 200 &&
     (forum === "error" || (typeof forum === "object" && forum !== null && "ready" in forum && !forum.ready));
   return NextResponse.json({ ...body, forum, canadabuys }, { status: forumFailed ? 503 : status });

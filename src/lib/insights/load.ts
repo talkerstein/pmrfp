@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { listAllRfpsCached } from "@/lib/data/trade-city";
-import { getCategories, getTaxonomyRows, type CategoryOption } from "@/lib/data/taxonomy";
+import { getCategories, getRegions, getTaxonomyRows, type CategoryOption } from "@/lib/data/taxonomy";
 import { loadIntel } from "@/lib/intel/load";
 import { loadBenchmarkData } from "@/lib/data/price-benchmarks-load";
 import { provinceFromSlug } from "@/lib/data/price-benchmarks";
@@ -28,13 +28,15 @@ import type { TradeRef } from "./types";
  * per request with React cache(), never inside unstable_cache.
  */
 export const loadInsightData = cache(async (): Promise<InsightData & { categories: CategoryOption[] }> => {
-  const [rfps, intel, bench, categories] = await Promise.all([
+  const [rfps, intel, bench, categories, regions] = await Promise.all([
     listAllRfpsCached().catch(() => [] as RfpListItem[]),
     loadIntel(),
     loadBenchmarkData(),
     getCategories().catch(() => [] as CategoryOption[]),
+    getRegions().catch(() => []),
   ]);
-  return { today: intel.today, rfps, awards: intel.awards, refs: intel.refs, benchmarkAwards: bench.awards, leads: null, categories };
+  const regionProvince = new Map(regions.map((r) => [r.name, r.province] as const));
+  return { today: intel.today, rfps, awards: intel.awards, refs: intel.refs, benchmarkAwards: bench.awards, regionProvince, leads: null, categories };
 });
 
 const PROJECT_KINDS: ReadonlySet<LeadKind> = new Set(["project", "permit", "application"]);

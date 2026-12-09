@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it, vi } from "vitest";
 import { customerAuthBootstrap, mapMigrationAccount } from "../../scripts/d1-auth/import-plan.mjs";
-import { CUSTOMER_SESSION_RENEW_AFTER_SECONDS, CUSTOMER_SESSION_SECONDS } from "../../scripts/d1-auth/customer-auth.mjs";
+import { CUSTOMER_SESSION_RENEW_SECONDS, CUSTOMER_SESSION_SECONDS } from "../../scripts/d1-auth/session-lifetime.mjs";
 import { handleCustomerAuth } from "../../workers/d1-api/customer-auth";
 import type { D1Binding, D1Statement } from "../../src/lib/d1/contracts";
 
@@ -36,7 +36,7 @@ afterEach(() => {
 
 it("keeps a member signed in for 30 days from their last visit, and signs them out after 30 idle days", async () => {
   expect(CUSTOMER_SESSION_SECONDS).toBe(30 * 24 * 60 * 60);
-  expect(CUSTOMER_SESSION_RENEW_AFTER_SECONDS).toBe(24 * 60 * 60);
+  expect(CUSTOMER_SESSION_RENEW_SECONDS).toBe(24 * 60 * 60);
 
   const auth = new DatabaseSync(":memory:");
   const app = new DatabaseSync(":memory:");

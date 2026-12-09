@@ -34,6 +34,9 @@ import { getTemplatesForTrade } from "@/lib/seo/rfp-templates";
 import { localizeRfpTemplate } from "@/lib/seo/rfp-templates.fr";
 import { PRICING, SITE } from "@/lib/site";
 import { SponsorSlot } from "@/components/sponsors/sponsor-slot";
+import { AdSlot } from "@/components/ads/ad-slot";
+import { tradeRegionContext } from "@/lib/ads/context";
+import { BidAlertBox } from "@/components/growth/bid-alert-box";
 import { OpenDataTradeBlocks } from "@/components/public/open-data-blocks";
 import { getLang, getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -547,20 +550,44 @@ export default async function TradeCityPage({
         </Container>
       )}
 
+      {/* Free, one field: the trade and the city's province/state come from the page. Nothing for US-wide pages. */}
+      {hasListings(combo) && (
+        <Container>
+          <BidAlertBox source="trade" province={region.province ?? region.name} trades={[cat.slug]} />
+        </Container>
+      )}
+
       {/* Open data (cities with data only): recent big permits; Calgary's most active contractors in this trade. Renders nothing otherwise. */}
       <OpenDataTradeBlocks city={region.name} tradeSlug={cat.slug} tradeLabel={cat.name} />
 
       <Container className="pb-12">
-        <SponsorSlot
+        {/* Supplier ads (lib/ads) when PMRFP_ADS_ENABLED; otherwise, or when nothing is sold here, the existing sponsor slot. */}
+        <AdSlot
           className="max-w-md"
-          ctx={{
-            placement: "trade_page",
-            categories: [cat.slug],
-            market: region.slug.startsWith("us-") || region.slug === "united-states" ? "US" : "CA",
-            // The trade × province slot: the city's province/state (a province-level region is its own).
-            province: region.province ?? region.name,
-            seed: `${cat.slug}|${region.slug}`,
-          }}
+          placement="trade_region_sponsor"
+          context={tradeRegionContext(
+            {
+              trade: cat.slug,
+              country: region.slug.startsWith("us-") || region.slug === "united-states" ? "US" : "CA",
+              province: region.province ?? region.name,
+              city: region.province ? region.name : null,
+              subject: `trade:${cat.slug}:${region.slug}`,
+            },
+            { lang },
+          )}
+          fallback={
+            <SponsorSlot
+              className="max-w-md"
+              ctx={{
+                placement: "trade_page",
+                categories: [cat.slug],
+                market: region.slug.startsWith("us-") || region.slug === "united-states" ? "US" : "CA",
+                // The trade × province slot: the city's province/state (a province-level region is its own).
+                province: region.province ?? region.name,
+                seed: `${cat.slug}|${region.slug}`,
+              }}
+            />
+          }
         />
       </Container>
 

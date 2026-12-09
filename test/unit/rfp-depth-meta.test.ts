@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
@@ -6,6 +7,7 @@ vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn, revalidatePa
 import { buildRfpMeta, metaBuyer, metaKindOf, specificIssuer, type MetaKind } from "@/lib/rfp-detail/meta";
 import { clip, cutAtWord } from "@/lib/seo/rfp-meta";
 import { getDictionary } from "@/i18n/dictionaries";
+import { frenchProvinceWhere } from "@/lib/tenders/summary-lang";
 import type { Locale } from "@/i18n/config";
 
 /**
@@ -163,5 +165,28 @@ describe("titles cut at a whole word", () => {
 
   it("only a single long token is ever cut hard", () => {
     expect(cutAtWord("Supercalifragilisticexpialidocious", 10)).toBe("Supercalif");
+  });
+});
+
+describe("French snippet for a Quebec tender with no city", () => {
+  // Dec 6, 2026: after PR 288 the page said "au Québec", but the description
+  // Google shows still said "... / BDA à Québec", which reads as Quebec City.
+  const t = getDictionary("fr").rfpDepth.meta;
+  const base = { t, kind: "public" as const, title: "Lavage de vitres - 2 lots", buyer: "Centre de services scolaire de Montréal / BDA", date: "14 déc. 2026" };
+
+  it("uses the province's own preposition", () => {
+    const { description } = buildRfpMeta({ ...base, city: null, province: "Québec", where: frenchProvinceWhere("fr", "Quebec") });
+    expect(description.startsWith("Appel d'offres public — Centre de services scolaire de Montréal / BDA au Québec. Clôture le 14 déc. 2026.")).toBe(true);
+    expect(description).not.toContain("à Québec");
+  });
+
+  it("keeps the template for a city, and when no override is given", () => {
+    expect(buildRfpMeta({ ...base, city: "Montréal", province: "Québec", where: null }).description).toContain("/ BDA à Montréal, Québec.");
+    expect(buildRfpMeta({ ...base, city: "Laval", province: "Québec" }).description).toContain("/ BDA à Laval, Québec.");
+  });
+
+  it("the tender page passes the override for its description", () => {
+    const page = readFileSync("src/app/[lang]/(v3)/rfps/[slug]/page.tsx", "utf8");
+    expect(page).toMatch(/where: frenchProvinceWhere\(lang, rfp\.city \? null : canonicalProvince\(rfp\.province\)\)/);
   });
 });

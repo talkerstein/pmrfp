@@ -5,7 +5,7 @@ import sharp from "sharp";
 import { customerAuthBootstrap, mapMigrationAccount, refreshCustomerAuthStatements } from "../../scripts/d1-auth/import-plan.mjs";
 import { handleCustomerAuth } from "../../workers/d1-api/customer-auth";
 import { readVpsBillingAccount } from "../../src/lib/d1/vps-billing-account";
-import { provisionVpsGoogleProfile } from "../../src/lib/auth/vps-google-provision";
+import { findOrLinkGoogleAccount, provisionVpsGoogleProfile } from "../../src/lib/auth/vps-google-provision";
 import { callVpsCustomer } from "../../src/lib/d1/vps-customer";
 import { readVpsCompanySelections, updateVpsCompanyProfile } from "../../src/lib/d1/vps-company-profile";
 import { companyProfileSchema, interestSchema } from "../../src/lib/validations";
@@ -305,6 +305,68 @@ it("recomputes directory signals from D1 without writing during a dry run", asyn
   }
 });
 
+it("links a verified Google identity to the original unconfirmed customer and opens their session", async () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    db.exec(readFileSync("workers/auth-preview/schema.sql", "utf8").split("-- Explicit sandbox marker")[0]);
+    db.exec(readFileSync("deploy/vps/customer-auth-authority.sql", "utf8"));
+    db.exec("INSERT INTO _auth_native_authority VALUES(1,'native-v1')");
+    db.exec(readFileSync("d1/production-staging-copy-2026-11-05.sql", "utf8"));
+    const auth = d1(db);
+    const userId = "b91b7c26-3f35-4328-b2bb-397eff208ca7";
+    const otherId = "4fe9478c-3061-4777-a9da-6abe2d798493";
+    const email = "existing@company.example";
+    const otherEmail = "existing@gmail.com";
+    const addUser = db.prepare("INSERT INTO user(id,name,email,emailVerified,createdAt,updatedAt,role,banned) VALUES(?,'Customer',?,?,1,1,'user',0)");
+    const addPassword = db.prepare("INSERT INTO account(id,accountId,providerId,userId,password,createdAt,updatedAt) VALUES(?,?,'credential',?,'fixture-password',1,1)");
+    addUser.run(userId, email, 0);
+    addUser.run(otherId, otherEmail, 1);
+    addPassword.run("credential:" + userId, userId, userId);
+    addPassword.run("credential:" + otherId, otherId, otherId);
+    db.prepare("INSERT INTO session(id,token,userId,expiresAt,createdAt,updatedAt) VALUES('old','fixture-token',?,'2099-01-01',1,1)").run(userId);
+    db.prepare("INSERT INTO _auth_users VALUES(?)").run(userId);
+    db.prepare("INSERT INTO users_profile(id,email,primary_role,onboarding_completed) VALUES(?,?,'supplier',1)").run(userId, email);
+
+    db.exec("CREATE TRIGGER fail_google BEFORE DELETE ON session BEGIN SELECT RAISE(ABORT,'fixture failure'); END");
+    await expect(findOrLinkGoogleAccount(auth, email, "100")).rejects.toThrow("fixture failure");
+    expect(db.prepare("SELECT emailVerified FROM user WHERE id=?").get(userId)?.emailVerified).toBe(0);
+    expect(db.prepare("SELECT password FROM account WHERE userId=?").get(userId)?.password).toBe("fixture-password");
+    expect(db.prepare("SELECT count(*) AS n FROM account WHERE providerId='google'").get()?.n).toBe(0);
+    db.exec("DROP TRIGGER fail_google");
+
+    db.prepare("UPDATE user SET banned=1 WHERE id=?").run(userId);
+    await expect(findOrLinkGoogleAccount(auth, email, "100")).resolves.toBeNull();
+    db.prepare("UPDATE user SET banned=0 WHERE id=?").run(userId);
+    await expect(findOrLinkGoogleAccount(auth, email, "100")).resolves.toEqual({ id: userId, email, googleSignup: 0 });
+    await expect(findOrLinkGoogleAccount(auth, email, "100")).resolves.toEqual({ id: userId, email, googleSignup: 0 });
+    await expect(findOrLinkGoogleAccount(auth, email, "101")).resolves.toBeNull();
+    await expect(findOrLinkGoogleAccount(auth, otherEmail, "100")).resolves.toBeNull();
+    await expect(findOrLinkGoogleAccount(auth, otherEmail, "101")).resolves.toEqual({ id: otherId, email: otherEmail, googleSignup: 0 });
+    await expect(findOrLinkGoogleAccount(auth, "missing@company.example", "102")).resolves.toBeNull();
+    expect(db.prepare("SELECT count(*) AS n FROM user").get()?.n).toBe(2);
+    expect(db.prepare("SELECT emailVerified FROM user WHERE id=?").get(userId)?.emailVerified).toBe(1);
+    expect(db.prepare("SELECT password FROM account WHERE id=?").get("credential:" + userId)?.password).toBeNull();
+    expect(db.prepare("SELECT password FROM account WHERE id=?").get("credential:" + otherId)?.password).toBe("fixture-password");
+    expect(db.prepare("SELECT id FROM session WHERE id='old'").get()).toBeUndefined();
+
+    const { requestCustomerLoginLink, finishCustomerLoginLink } = await import("../../workers/d1-api/customer-login-link");
+    const origin = "https://google-link-fixture.test";
+    const secret = "google-link-cookie-secret-fixture-only";
+    const proof = "a".repeat(64);
+    const request = (body: object) => new Request(origin, {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
+    });
+    const { token } = await requestCustomerLoginLink(request({ email, proof }), auth, secret, origin);
+    expect(token).toMatch(/^[a-f0-9]{64}$/);
+    expect((await finishCustomerLoginLink(request({ token, proof }), auth, secret, origin)).status).toBe(204);
+    expect(db.prepare("SELECT userId FROM session").get()?.userId).toBe(userId);
+    expect(db.prepare("SELECT primary_role,onboarding_completed FROM users_profile WHERE id=?").get(userId))
+      .toEqual({ primary_role: "supplier", onboarding_completed: 1 });
+  } finally {
+    db.close();
+  }
+});
+
 it("provisions Google signup once, repairs a failed profile write and rejects mailbox aliases", async () => {
   const auth = new DatabaseSync(":memory:");
   const app = new DatabaseSync(":memory:");
@@ -326,6 +388,7 @@ it("provisions Google signup once, repairs a failed profile write and rejects ma
     await expect(sign(email, "100")).rejects.toThrow("test profile failure");
     const { id } = auth.prepare("SELECT id FROM user WHERE email=?").get(email) as { id: string };
     expect(app.prepare("SELECT 1 FROM _auth_users WHERE id=?").get(id)).toBeUndefined();
+    expect(await findOrLinkGoogleAccount(d1(auth), email, "100")).toEqual({ id, email, googleSignup: 1 });
     app.exec("DROP TRIGGER fixture_fail_profile");
     expect(await sign(email, "100", false)).toBe(email);
     expect(await sign(email, "100", true)).toBe(email);
@@ -850,6 +913,11 @@ it("uses each authenticated account's D1 data and revokes access on suspension o
       return response.headers.getSetCookie().find(cookie => cookie.startsWith("__Secure-better-auth.session_token="))!.split(";")[0];
     };
     const [cookieA, cookieB] = await Promise.all([logIn(0), logIn(1)]);
+    // A sign-in lasts 30 days, not the rehearsal's hour (members were signed out mid-visit until Dec 9, 2026).
+    for (const row of auth.prepare("SELECT expiresAt FROM session").all() as { expiresAt: string | number }[]) {
+      const left = new Date(typeof row.expiresAt === "string" && /^\d+$/.test(row.expiresAt) ? Number(row.expiresAt) : row.expiresAt).getTime() - Date.now();
+      expect(left).toBeGreaterThan(29 * 24 * 3600 * 1000);
+    }
     const profile = (cookie: string) => call("/api/auth/get-session", undefined, cookie);
     expect(await (await profile(cookieA)).json()).toMatchObject({ userId: a, profile: { primary_role: "trade" }, organization: { name: "Company 0" }, hasTradeAccess: true });
     expect(await (await profile(cookieB)).json()).toMatchObject({ userId: b, organization: { name: "Company 1" }, hasTradeAccess: false });
@@ -972,8 +1040,10 @@ it("verifies a native password signup and can finish it after an application-pro
     app.exec(readFileSync("deploy/vps/customer-app-authority.sql","utf8"));
     const origin = "https://signup-fixture.test";
     const gateway = "account-signup-gateway-fixture-only";
+    auth.exec("DROP TABLE IF EXISTS _staging_saved_rfps");
     const env = {
       PMRFP_VPS_CUSTOMER_ENGINE: "d1",
+      PMRFP_VPS_LIVE_AUTH: "enabled",
       PMRFP_CUSTOMER_AUTH_ORIGIN: origin,
       PMRFP_CUSTOMER_AUTH_GATEWAY_SECRET: gateway,
       PMRFP_CUSTOMER_AUTH_SESSION_SECRET: "account-signup-cookie-fixture-only",
@@ -1052,8 +1122,10 @@ it("verifies a native password signup and can finish it after an application-pro
     expect(app.prepare("SELECT count(*) AS n FROM _auth_users").get()?.n).toBe(0);
     expect(auth.prepare("SELECT confirmed FROM _auth_pending_signup").get()?.confirmed).toBe(1);
     app.exec("DROP TRIGGER fail_profile");
-    expect(await (await confirm(replacement)).json()).toEqual({ok:true});
+    const confirmed = await (await confirm(replacement)).json();
     const stored=auth.prepare("SELECT id,emailVerified FROM user").get();
+    // The request that made the profile says so, with who it is (the app's funnel event, counted once).
+    expect(confirmed).toEqual({ok:true,created:true,userId:stored?.id,role:"supplier"});
     expect(stored?.emailVerified).toBe(1);
     expect(app.prepare("SELECT id,primary_role FROM users_profile").get()).toMatchObject({id:stored?.id,primary_role:"supplier"});
     expect(app.prepare("SELECT scope,lang FROM email_consents").get()).toMatchObject({scope:"service",lang:"fr"});
@@ -1108,6 +1180,24 @@ it("verifies a native password signup and can finish it after an application-pro
     expect(app.prepare("SELECT role FROM organization_members").get()?.role).toBe("owner");
     expect(app.prepare("SELECT category_id FROM organization_categories").get()?.category_id).toBe("roof");
     expect(app.prepare("SELECT region_id FROM organization_regions").get()?.region_id).toBe("tor");
+    app.exec("INSERT INTO rfp_posts(id,title,slug,status,keep_alive_token) VALUES('b91b7c26-3f35-4328-b2bb-397eff208cb0','Published tender','published-tender','published','saved-fixture-only')");
+    const saved = (body?: object) => callVpsCustomer(new Request(origin + "/v1/saved-rfps", {
+      method: body ? "POST" : "GET",
+      headers: { "x-pmrfp-auth-gateway": gateway, cookie,
+        ...(body ? { origin, "content-type": "application/json" } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    }), env, fetcher);
+    expect((await saved({ rfpSlug: "published-tender", action: "save" })).status).toBe(200);
+    expect((await saved({ rfpSlug: "published-tender", action: "save" })).status).toBe(200);
+    expect(app.prepare("SELECT user_id,rfp_id FROM saved_rfps").all()).toEqual([{ user_id: stored?.id, rfp_id: "b91b7c26-3f35-4328-b2bb-397eff208cb0" }]);
+    expect(await (await saved()).json()).toMatchObject({ items: [{ slug: "published-tender" }] });
+    app.exec("UPDATE rfp_posts SET status='archived' WHERE slug='published-tender'");
+    expect(await (await saved()).json()).toMatchObject({ items: [{ slug: "published-tender", status: "archived" }] });
+    app.exec("UPDATE rfp_posts SET status='draft' WHERE slug='published-tender'");
+    expect(await (await saved()).json()).toEqual({ items: [] });
+    app.exec("UPDATE rfp_posts SET status='archived' WHERE slug='published-tender'");
+    expect((await saved({ rfpId: "b91b7c26-3f35-4328-b2bb-397eff208cb0", action: "unsave" })).status).toBe(200);
+    expect(await (await saved()).json()).toEqual({ items: [] });
     expect(app.prepare("SELECT onboarding_completed FROM users_profile").get()?.onboarding_completed).toBe(1);
     expect(app.prepare("SELECT count(*) AS n FROM duplicate_reviews").get()?.n).toBe(1);
 
@@ -1149,10 +1239,27 @@ it("verifies a native password signup and can finish it after an application-pro
       body:JSON.stringify({role,award:null}),
     }),env,fetcher);
     expect((await pick("admin")).status).toBe(400);
-    expect((await pick("landlord")).status).toBe(200);
-    expect((await pick("supplier")).status).toBe(200);
+    // The pick that saves the role says so (the app counts the Google sign-up once);
+    // a second pick saves nothing and says that too.
+    const firstPick = await pick("landlord");
+    expect(firstPick.status).toBe(200);
+    expect(await firstPick.json()).toEqual({ok:true,created:true,role:"property_manager",builder:false,orgKind:"landlord"});
+    const secondPick = await pick("supplier");
+    expect(secondPick.status).toBe(200);
+    expect(await secondPick.json()).toEqual({ok:true,created:false});
     expect(await (await readPrefs()).json()).toMatchObject({primary_role:"property_manager",org_kind:"landlord"});
     expect(app.prepare("SELECT primary_role FROM users_profile").get()?.primary_role).toBe("property_manager");
+
+    // The link's clean-up fails after the profile was made: the retry finishes the
+    // account but reports it was not this request that made it (never counted twice).
+    const second = {...input,email:"second.person@example.test",role:"trade"};
+    const {token:secondToken} = await (await post(requestPath,second)).json();
+    auth.exec("CREATE TRIGGER keep_pending BEFORE DELETE ON _auth_pending_signup BEGIN SELECT RAISE(ABORT,'fixture failure'); END");
+    expect((await confirm(secondToken)).status).toBe(503);
+    auth.exec("DROP TRIGGER keep_pending");
+    const secondId = auth.prepare("SELECT id FROM user WHERE email=?").get(second.email)?.id;
+    expect(await (await confirm(secondToken)).json()).toEqual({ok:true,created:false,userId:secondId,role:"trade"});
+    expect((await confirm(secondToken)).status).toBe(400);
   } finally {
     app.close();
     auth.close();

@@ -27,14 +27,17 @@ export async function requireSaveAccess(db: D1Binding, userId: string, now: stri
 }
 
 /** Explicit public projection: no buyer email, scope, price or documents cross this boundary. */
-export async function listSavedRfps(db: D1Binding, userId: string, now: string): Promise<SavedRfpItem[]> {
+export async function listSavedRfps(db: D1Binding, userId: string, now: string, includeHistory = false): Promise<SavedRfpItem[]> {
   await requireSaveAccess(db, userId, now);
-  const { results } = await db.prepare(`
+  const { results, success } = await db.prepare(`
     SELECT r.id AS rfpId,r.title,r.slug,s.created_at AS savedAt
+      ${includeHistory ? ",r.status,r.deadline,r.source_type AS sourceType" : ""}
     FROM saved_rfps s JOIN rfp_posts r ON r.id=s.rfp_id
-    WHERE s.user_id=? AND r.status='published' AND ${ELIGIBLE}
+    WHERE s.user_id=? AND r.status IN (${includeHistory ? "'published','closed','awarded','expired','archived'" : "'published'"})
+      AND ${ELIGIBLE}
     ORDER BY julianday(s.created_at) DESC,s.id DESC LIMIT 500
   `).bind(userId, userId, now).all<SavedRfpItem>();
+  if (!success) throw new D1ApiError(503, "saved_list_unavailable");
   return results;
 }
 

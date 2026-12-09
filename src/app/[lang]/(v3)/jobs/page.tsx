@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { DirectoryList, LIST_PATH, PER_PAGE, listHref, paginate } from "@/components/home-v3/directory-list";
 import { listOpenJobs } from "@/lib/jobs/data";
-import { EMPLOYMENT_TYPES, FREE_JOB_LIMIT } from "@/lib/jobs/rules";
+import { EMPLOYMENT_TYPES, FREE_JOB_LIMIT, jobsBoardIndexable } from "@/lib/jobs/rules";
 import { getCategories, getRegions } from "@/lib/data/taxonomy";
 import { getVisitorListCounts } from "@/lib/data/list-counts";
 import { getVisitorCountry } from "@/lib/visitor-geo.server";
@@ -14,11 +14,18 @@ import { alternatesFor } from "@/i18n/metadata";
 import { fmt, formatNumber } from "@/i18n/format";
 import { regionName, tradeName } from "@/i18n/terms";
 
-export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
-  const { lang } = await params;
+export async function generateMetadata({ params, searchParams }: { params: Promise<{ lang: string }>; searchParams: Promise<Record<string, string | undefined>> }): Promise<Metadata> {
+  const [{ lang }, sp] = await Promise.all([params, searchParams]);
   const l = hasLocale(lang) ? lang : "en";
   const t = getDictionary(l).jobs.board.meta;
-  return { title: t.title, description: t.description, alternates: alternatesFor(l, "/jobs") };
+  const open = (await listOpenJobs().catch(() => ({ jobs: [] }))).jobs.length;
+  return {
+    title: t.title,
+    description: t.description,
+    alternates: alternatesFor(l, "/jobs"),
+    // An empty board, or a filtered or paged cut of it, is not a page for search (the sitemap follows the same rule).
+    ...(jobsBoardIndexable(open, sp) ? {} : { robots: { index: false, follow: true } }),
+  };
 }
 
 const clip = (s: string, n = 140) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
@@ -68,7 +75,7 @@ export default async function JobsPage({
       h1Size={48}
       sub={t.sub}
       links={[{ href: gcFormPath(), label: `${getT("jobs").board.gcCta} →` }]}
-      stats={ready ? [{ n: n(pool.length), l: t.stats.open }, { n: n(EMPLOYMENT_TYPES.length), l: t.stats.types }] : []}
+      stats={ready && pool.length > 0 ? [{ n: n(pool.length), l: t.stats.open }, { n: n(EMPLOYMENT_TYPES.length), l: t.stats.types }] : []}
       search={null}
       ctas={[{ href: "/jobs/post", label: t.cta1 }, { href: "/talent/edit", label: t.cta2 }]}
       tabs={{ trades: counts.trades, suppliers: counts.suppliers, winners: counts.winners, jobs: ready ? pool.length : null, talent: counts.talent }}

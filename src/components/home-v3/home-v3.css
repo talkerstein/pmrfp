@@ -44,7 +44,10 @@
 .v3-label.ink { color: var(--ink); }
 .v3-h2 { font-family: var(--fp); font-weight: 700; font-size: 48px; line-height: 1.06; letter-spacing: -.03em; color: var(--navy); margin-top: 10px !important; }
 .v3-h3 { font-family: var(--fp); font-weight: 700; font-size: 30px; letter-spacing: -.02em; color: var(--navy); }
-.v3-wrap { max-width: 1200px; margin: 0 auto; padding-left: 32px; padding-right: 32px; }
+/* min(…, 100%): inside the platform frame a .v3-wrap is a flex item with auto side
+   margins, so without the 100% cap a wide child (the /pricing compare table) widens
+   the whole page on a phone instead of scrolling inside its own box. */
+.v3-wrap { max-width: min(1200px, 100%); margin: 0 auto; padding-left: 32px; padding-right: 32px; }
 /* A label longer than its column (French and Spanish run long) wraps inside the pill
    instead of pushing the page sideways; a label that fits stays on one line, and never
    shrinks to make room for a neighbour (flex-shrink: 0). max-width: stretch caps the

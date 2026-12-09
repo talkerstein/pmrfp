@@ -12,6 +12,8 @@ vi.mock("@/lib/analytics", async original => ({
   trackEvent: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock("server-only", () => ({}));
+// A company with no subscription yet: the plain new-checkout path.
+vi.mock("@/lib/billing/current-subscription", () => ({ currentSubscription: async () => null }));
 
 import { createTradeCheckout } from "@/lib/billing/checkout";
 

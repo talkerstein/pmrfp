@@ -68,6 +68,11 @@ export function pickLeadAlerts(
 }
 
 /** "3 new leads for Painting in Toronto" (English; the email is English like the other alerts). */
+/** The area in the subject line: one place, or "your service area" when the company serves several provinces. */
+export function leadAlertArea(scope: { place: string | null; provinces: number }, country: "CA" | "US"): string {
+  return scope.place ?? (scope.provinces > 1 ? "your service area" : country === "US" ? "the U.S." : "Canada");
+}
+
 export function leadAlertSubject(n: number, trade: string, area: string): string {
   return `${n} new lead${n === 1 ? "" : "s"} for ${trade} in ${area}`;
 }

@@ -9,7 +9,9 @@
 .lf-dots i { flex: 1; height: 6px; border-radius: 3px; background: var(--ob-line); }
 .lf-dots i.done { background: var(--ob-navy); }
 .lf-dots i.on { background: var(--ob-mint); box-shadow: 0 0 0 2px var(--ob-navy) inset; }
-.lf input[type="file"] { min-height: 0; width: auto; border: 0; padding: 0; border-radius: 0; }
+/* :not(.sr-only): the logo uploader's hidden file input must stay 1px. With width: auto it measured the
+   full card width from the card's edge and pushed "Finish your listing" 32px wider than a phone. */
+.lf input[type="file"]:not(.sr-only) { min-height: 0; width: auto; border: 0; padding: 0; border-radius: 0; }
 .lf-why { margin: -6px 0 0; color: var(--ob-meta); max-width: 60ch; }
 .lf-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 4px; }
 .lf-nav .ob-go { display: inline-flex; align-items: center; gap: 8px; }

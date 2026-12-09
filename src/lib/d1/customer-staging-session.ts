@@ -7,6 +7,7 @@ import { UUID } from "./contracts";
 import { nativePreviewTokenPattern } from "./native-auth-preview";
 import { isVpsLiveCustomerAuth, isHostingerCloudflareStaging, usesD1CustomerAuth } from "./staging-config";
 import { publicRfpPhotoSource } from "./public-asset-preview";
+import { CUSTOMER_SESSION_SECONDS } from "../../../scripts/d1-auth/session-lifetime.mjs";
 
 function hostedPublicImage(url: string | null): string | null {
   if (!url) return null;
@@ -22,13 +23,6 @@ function hostedPublicImage(url: string | null): string | null {
 const cookieName = () => isVpsLiveCustomerAuth() ? "__Host-pmrfp-customer" : "__Host-pmrfp-customer-staging";
 const upstreamCookie = "__Secure-better-auth.session_token";
 const options = { path: "/", httpOnly: true, secure: true, sameSite: "lax" as const };
-/**
- * The browser keeps the sign-in cookie for 400 days (the longest browsers allow).
- * The cookie only carries the token: the sign-in service decides whether it is
- * still good (30 days from the last visit, see scripts/d1-auth/customer-auth.mjs),
- * so a cookie that outlives its sign-in is simply treated as signed out.
- */
-export const CUSTOMER_COOKIE_MAX_AGE = 400 * 24 * 60 * 60;
 const loginLinkCookie = "__Host-pmrfp-login-link";
 const loginLinkProof = (nonce: string) => createHash("sha256").update(nonce).digest("hex");
 
@@ -129,6 +123,21 @@ export async function resendCustomerStagingSignup(email: string) {
   return requestAccountLink("/v1/account/signup-resend", { email });
 }
 
+/**
+ * A sign-up link that no longer works asks for a new one: the service answers
+ * with the new link and the address it was made for, so the caller can email
+ * it there. Null when that link can't be renewed (used, or replaced by a newer one).
+ */
+export async function relinkCustomerStagingSignup(token: string): Promise<{ token: string; email: string } | null> {
+  const response = await call("/v1/account/signup-relink", { body: { token } });
+  if (!response.ok) throw new Error("Account recovery unavailable");
+  const result = await response.json() as { token?: unknown; email?: unknown };
+  if (result.token === null) return null;
+  if (typeof result.token !== "string" || !/^[a-f0-9]{64}$/.test(result.token) ||
+      typeof result.email !== "string" || !/^[^@\s]+@[^@\s]+$/.test(result.email)) throw new Error("Invalid recovery response");
+  return { token: result.token, email: result.email };
+}
+
 export const customerStagingSignupPreferences = cache(async (): Promise<Record<string, unknown>> => {
   const token = await readCustomerWebSessionToken();
   if (!token) return {};
@@ -155,9 +164,12 @@ export async function finishCustomerStagingSignup(token: string, password: strin
 
 async function completeAccountLink(path: string, token: string, password: string) {
   const response = await call(path, { body: { token, password } });
-  if (!response.ok || (await response.json()).ok !== true) return false;
+  // The service's answer (a sign-up's says whether this request made the account), or a failure:
+  // null when the service turned the link down (expired, used or replaced: 400), false otherwise.
+  const result = response.ok ? await response.json() as { ok?: unknown } : null;
+  if (result?.ok !== true) return response.status === 400 ? null : false;
   (await cookies()).delete(cookieName());
-  return true;
+  return result;
 }
 
 export async function signInCustomerStaging(email: string, password: string) {
@@ -174,7 +186,8 @@ async function establishCustomerSession(response: Response) {
     await call("/api/auth/sign-out", { token, body: {} });
     return null;
   }
-  (await cookies()).set(cookieName(), token, { ...options, maxAge: CUSTOMER_COOKIE_MAX_AGE });
+  // As long as the sign-in service keeps the session (scripts/d1-auth/session-lifetime), not one hour.
+  (await cookies()).set(cookieName(), token, { ...options, maxAge: CUSTOMER_SESSION_SECONDS });
   return session;
 }
 

@@ -28,9 +28,9 @@ const en = {
       from: "From {price} a month. One sponsor per trade.",
     },
     sources: {
-      label: "Tenders pulled every morning from",
+      label: "Public tenders collected from",
       names: ["CanadaBuys", "SAM.gov", "City of Toronto", "Québec SEAO", "Nova Scotia", "Yukon"],
-      more: "+ property managers",
+      more: "+ RFPs posted by property managers",
     },
     reach: {
       open: "open tenders and RFPs right now",
@@ -40,7 +40,7 @@ const en = {
       awarded: "in past public contracts on the board",
       posted: "tenders and RFPs posted in the last 30 days",
       trades: "trade companies listed",
-      sources: "public tender sources, checked every morning",
+      sources: "public tender sources",
       note: "Live from the board, refreshed hourly. We don't quote traffic estimates. Sponsors get a monthly report of real clicks.",
     },
     audiences: {
@@ -472,9 +472,9 @@ const fr: typeof en = {
       from: "À partir de {price} par mois. Un seul commanditaire par corps de métier.",
     },
     sources: {
-      label: "Appels d'offres recueillis chaque matin auprès de",
+      label: "Appels d'offres publics recueillis auprès de",
       names: ["AchatsCanada", "SAM.gov", "Ville de Toronto", "SEAO du Québec", "Nouvelle-Écosse", "Yukon"],
-      more: "+ gestionnaires immobiliers",
+      more: "+ appels d'offres publiés par des gestionnaires immobiliers",
     },
     reach: {
       open: "appels d'offres ouverts en ce moment",
@@ -484,7 +484,7 @@ const fr: typeof en = {
       awarded: "en contrats publics octroyés sur le tableau",
       posted: "appels d'offres publiés au cours des 30 derniers jours",
       trades: "entreprises inscrites au répertoire",
-      sources: "sources d'appels d'offres publics, vérifiées chaque matin",
+      sources: "sources d'appels d'offres publics",
       note: "En direct du tableau, mis à jour toutes les heures. Nous ne citons aucune estimation d'achalandage. Les commanditaires reçoivent un rapport mensuel des clics réels.",
     },
     audiences: {
@@ -539,7 +539,7 @@ const fr: typeof en = {
         },
         {
           title: "Clics suivis, rapportés chaque mois",
-          body: "Chaque clic passe par un lien suivi et arrive sur votre site avec des balises UTM, pour que vous voyiez aussi les visites dans vos propres statistiques.",
+          body: "Chaque clic passe par un lien de suivi et arrive sur votre site avec des balises UTM, pour que vous voyiez aussi les visites dans vos propres statistiques.",
         },
       ],
     },
@@ -948,9 +948,9 @@ const es: typeof en = {
       from: "Desde {price} al mes. Un solo patrocinador por oficio.",
     },
     sources: {
-      label: "Licitaciones recopiladas cada mañana de",
+      label: "Licitaciones públicas recopiladas de",
       names: ["CanadaBuys", "SAM.gov", "Ciudad de Toronto", "SEAO de Quebec", "Nueva Escocia", "Yukon"],
-      more: "+ administradores de propiedades",
+      more: "+ RFP publicadas por administradores de propiedades",
     },
     reach: {
       open: "licitaciones y RFP abiertas en este momento",
@@ -960,7 +960,7 @@ const es: typeof en = {
       awarded: "en contratos públicos anteriores en el tablero",
       posted: "licitaciones y RFP publicadas en los últimos 30 días",
       trades: "empresas de oficios en el directorio",
-      sources: "fuentes de licitaciones públicas, revisadas cada mañana",
+      sources: "fuentes de licitaciones públicas",
       note: "En vivo desde el tablero, actualizado cada hora. No damos estimaciones de tráfico. Los patrocinadores reciben un informe mensual de clics reales.",
     },
     audiences: {

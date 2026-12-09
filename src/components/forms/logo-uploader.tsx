@@ -14,6 +14,7 @@
  */
 import { useRef, useState, useTransition } from "react";
 import Image from "next/image";
+import { loadsDirect } from "@/lib/images/direct";
 import { ImagePlus, Loader2, AlertTriangle, Trash2 } from "lucide-react";
 import { createClient as createBrowserClient } from "@/lib/supabase/browser";
 import { Label } from "@/components/ui/label";
@@ -182,7 +183,7 @@ export function LogoUploader({
               fill
               sizes="128px"
               className="object-contain p-2"
-              unoptimized={nativeMedia || logoUrl.endsWith(".svg")}
+              unoptimized={nativeMedia || loadsDirect(logoUrl)}
             />
           ) : (
             <div className="flex size-full items-center justify-center text-xs text-muted-foreground">

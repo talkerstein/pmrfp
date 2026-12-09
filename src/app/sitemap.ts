@@ -38,7 +38,9 @@ const TORONTO_SITEMAP_LIMIT = 2000;
 /** Above this many URLs the single sitemap should become a sitemap index. */
 const SITEMAP_SPLIT_AT = 45_000;
 import { localizePath } from "@/i18n/config";
-import { translationsOf } from "@/i18n/translated";
+import { indexedTranslationsOf } from "@/i18n/translated";
+import { sitemapDate } from "@/lib/seo/sitemap-date";
+import { PERMITS_PATH, isPermitCityIndexable, loadPermitCityStats, permitCityPath, permitsIndexPath } from "@/lib/open-data/permit-pages";
 
 // The standalone release is built without access to the live D1 dataset.
 // Generate the sitemap after the runtime has its database configuration.
@@ -46,7 +48,6 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = (process.env.NEXT_PUBLIC_SITE_URL || SITE.url).replace(/\/$/, "");
-  const now = new Date();
 
   const staticPaths: { path: string; priority: number; freq: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
     { path: "/", priority: 1, freq: "weekly" },
@@ -56,7 +57,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/suppliers", priority: 0.8, freq: "weekly" },
     { path: "/become-a-supplier", priority: 0.8, freq: "monthly" },
     { path: "/rfps", priority: 0.8, freq: "daily" },
-    { path: "/jobs", priority: 0.8, freq: "daily" },
     { path: "/talent", priority: 0.6, freq: "daily" },
     { path: "/marketplace", priority: 0.7, freq: "daily" },
     { path: "/marketplace/rules", priority: 0.3, freq: "yearly" },
@@ -81,6 +81,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/regions", priority: 0.8, freq: "weekly" },
     ...Object.values(PROVINCES).map((p) => ({ path: `/${p.slug}`, priority: 0.8, freq: "daily" as const })),
     { path: "/toronto-contracts", priority: 0.7, freq: "daily" },
+    { path: PERMITS_PATH, priority: 0.7, freq: "weekly" },
     { path: "/vs", priority: 0.7, freq: "monthly" },
     { path: "/for", priority: 0.7, freq: "monthly" },
     { path: "/cost-guides", priority: 0.7, freq: "monthly" },
@@ -115,88 +116,98 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const entries: MetadataRoute.Sitemap = staticPaths.map((p) => ({
     url: `${base}${p.path}`,
-    lastModified: now,
     changeFrequency: p.freq,
     priority: p.priority,
   }));
 
-  entries.push({ url: `${base}/contract-winners`, lastModified: now, changeFrequency: "weekly", priority: 0.8 });
-  entries.push({ url: `${base}/gc-hub`, lastModified: now, changeFrequency: "daily", priority: 0.7 });
+  entries.push({ url: `${base}/contract-winners`, changeFrequency: "weekly", priority: 0.8 });
+  entries.push({ url: `${base}/gc-hub`, changeFrequency: "daily", priority: 0.7 });
   // Major projects (Canada): the list plus every project page that isn't thin (thin ones are noindexed).
-  entries.push({ url: `${base}/major-projects`, lastModified: now, changeFrequency: "weekly", priority: 0.7 });
+  entries.push({ url: `${base}/major-projects`, changeFrequency: "weekly", priority: 0.7 });
   for (const p of (await getMajorProjects()).filter((x) => !isThinProject(x)).slice(0, 5000))
-    entries.push({ url: `${base}/major-projects/${p.slug}`, lastModified: new Date(`${p.lastSeen}T12:00:00Z`), changeFrequency: "weekly", priority: 0.5 });
+    entries.push({ url: `${base}/major-projects/${p.slug}`, lastModified: sitemapDate(p.sourceUpdated), changeFrequency: "weekly", priority: 0.5 });
   // Buyer directory ("where every buyer posts bids"): the index plus buyer pages with PMRFP data,
   // a verified buyer or permission. Town pages with none of those are noindexed and stay out.
-  entries.push({ url: `${base}/buyers`, lastModified: now, changeFrequency: "weekly", priority: 0.7 });
+  entries.push({ url: `${base}/buyers`, changeFrequency: "weekly", priority: 0.7 });
   const buyerPages = (await loadBuyers()).pages;
   // Province pages (/buyers/<province>): every town and buyer in the province, always indexable.
-  for (const p of provinceList(buyerPages)) entries.push({ url: `${base}${provincePath(p.provinceSlug)}`, lastModified: now, changeFrequency: "weekly", priority: 0.6 });
+  for (const p of provinceList(buyerPages)) entries.push({ url: `${base}${provincePath(p.provinceSlug)}`, changeFrequency: "weekly", priority: 0.6 });
   // Followers don't count here: a town page is listed only by its own content (isIndexablePage).
   for (const b of await indexablePages(buyerPages))
-    entries.push({ url: `${base}${b.path}`, lastModified: now, changeFrequency: "weekly", priority: 0.5 });
-  entries.push({ url: `${base}/reports/public-building-contracts`, lastModified: now, changeFrequency: "weekly", priority: 0.8 });
+    entries.push({ url: `${base}${b.path}`, changeFrequency: "weekly", priority: 0.5 });
+  entries.push({ url: `${base}/reports/public-building-contracts`, changeFrequency: "weekly", priority: 0.8 });
   // Monthly contract-winner reports: only months that have a page (complete, 10+ awards).
-  entries.push({ url: `${base}/reports/contract-winners`, lastModified: now, changeFrequency: "weekly", priority: 0.7 });
+  entries.push({ url: `${base}/reports/contract-winners`, changeFrequency: "weekly", priority: 0.7 });
   for (const m of reportMonths(monthlyAwards(rfps), torontoToday()))
-    entries.push({ url: `${base}/reports/contract-winners/${m.month}`, lastModified: now, changeFrequency: "monthly", priority: 0.6 });
+    entries.push({ url: `${base}/reports/contract-winners/${m.month}`, changeFrequency: "monthly", priority: 0.6 });
   // Contract-winner profiles: every one the page renders AND indexes (isWinnerIndexable,
   // 2+ awards). One-award profiles exist but are noindexed, so they stay out.
-  for (const w of indexableWinners(rfps)) entries.push({ url: `${base}/contract-winners/${w.slug}`, lastModified: now, changeFrequency: "weekly", priority: 0.6 });
+  for (const w of indexableWinners(rfps)) entries.push({ url: `${base}/contract-winners/${w.slug}`, changeFrequency: "weekly", priority: 0.6 });
   // City of Toronto suppliers: the page's own rule (isTorontoSupplierIndexable); thin
   // ones (one small award) are noindexed, so they stay out.
+  // Building permits by city: only cities with enough permits (the page's own rule, isPermitCityIndexable).
+  const permitCities = (await loadPermitCityStats().catch(() => [])).filter((x) => isPermitCityIndexable(x.count));
+  for (const c of permitCities)
+    entries.push({ url: `${base}${permitCityPath(c)}`, lastModified: sitemapDate(c.newest), changeFrequency: "weekly", priority: 0.6 });
+  // The US view of the index (/building-permits?country=us, canonical to itself) once a US city has a page.
+  if (permitCities.some((c) => c.country === "US"))
+    entries.push({ url: `${base}${permitsIndexPath("US")}`, changeFrequency: "weekly", priority: 0.6 });
   for (const s of torontoContractSlugsForSitemap(toronto, TORONTO_SITEMAP_LIMIT))
-    entries.push({ url: `${base}/toronto-contracts/${s.slug}`, lastModified: s.latest ? new Date(`${s.latest}T12:00:00Z`) : now, changeFrequency: "monthly", priority: 0.5 });
+    entries.push({ url: `${base}/toronto-contracts/${s.slug}`, lastModified: sitemapDate(s.latest), changeFrequency: "monthly", priority: 0.5 });
   // Only open RFPs are indexable (see isIndexableRfp); everything else stays out.
-  for (const r of rfps.filter(isIndexableRfp)) entries.push({ url: `${base}/rfps/${r.slug}`, lastModified: now, changeFrequency: "weekly", priority: 0.7 });
+  for (const r of rfps.filter(isIndexableRfp)) entries.push({ url: `${base}/rfps/${r.slug}`, lastModified: sitemapDate(r.publishedAt ?? r.createdAt), changeFrequency: "weekly", priority: 0.7 });
   // Thin or spam-flagged profiles are noindex (lib/links/indexing), so they stay out of the sitemap too.
-  for (const v of vendors.filter((x) => !noindexSlugs.has(x.slug))) entries.push({ url: `${base}/directory/${v.slug}`, lastModified: now, changeFrequency: "monthly", priority: 0.6 });
-  for (const a of resources) entries.push({ url: `${base}/resources/${a.slug}`, lastModified: now, changeFrequency: "monthly", priority: 0.6 });
+  for (const v of vendors.filter((x) => !noindexSlugs.has(x.slug))) entries.push({ url: `${base}/directory/${v.slug}`, changeFrequency: "monthly", priority: 0.6 });
+  for (const a of resources) entries.push({ url: `${base}/resources/${a.slug}`, changeFrequency: "monthly", priority: 0.6 });
   // Same thin-content guard as the trade page: a trade with no companies and no
   // RFPs is noindexed there, so it must not be in the sitemap either.
   for (const c of categories) {
     const hasContent = vendors.some((v) => v.categories.includes(c.name)) || rfps.some((r) => r.categories.includes(c.name));
-    if (hasContent) entries.push({ url: `${base}/trades/${c.slug}`, lastModified: now, changeFrequency: "weekly", priority: 0.7 });
+    if (hasContent) entries.push({ url: `${base}/trades/${c.slug}`, changeFrequency: "weekly", priority: 0.7 });
   }
   // Same thin-content guard as the region page (no companies and no RFPs there
   // → noindex). Listing those sent Google noindexed URLs (e.g. /regions/edmonton).
-  for (const rg of regions.filter((rg) => vendors.some((v) => v.regions.includes(rg.name)) || rfps.some((r) => r.regionName === rg.name))) entries.push({ url: `${base}/regions/${rg.slug}`, lastModified: now, changeFrequency: "weekly", priority: 0.7 });
+  for (const rg of regions.filter((rg) => vendors.some((v) => v.regions.includes(rg.name)) || rfps.some((r) => r.regionName === rg.name))) entries.push({ url: `${base}/regions/${rg.slug}`, changeFrequency: "weekly", priority: 0.7 });
   // Trade×city pages exist only for combos that clear the vendor gate, so the
   // sitemap stays in lockstep with what actually renders.
-  for (const tc of tradeCityCombos) entries.push({ url: `${base}/trades/${tc.category.slug}/${tc.region.slug}`, lastModified: now, changeFrequency: "weekly", priority: 0.7 });
+  for (const tc of tradeCityCombos) entries.push({ url: `${base}/trades/${tc.category.slug}/${tc.region.slug}`, changeFrequency: "weekly", priority: 0.7 });
   // Price benchmarks: only trade × province pages with a real range (5+ valued
   // awards) — the same rule that keeps the others noindexed.
   const benchCombos = benchmarkCombos(benchmarkAwards(rfps, { regionProvince: new Map(regions.map((rg) => [rg.name, rg.province] as const)) }), torontoToday()).filter((c) => c.enough);
-  if (benchCombos.length) entries.push({ url: `${base}/benchmarks`, lastModified: now, changeFrequency: "weekly", priority: 0.7 });
+  if (benchCombos.length) entries.push({ url: `${base}/benchmarks`, changeFrequency: "weekly", priority: 0.7 });
   // Award Intelligence: only the public landing page; every /intel/* page is noindexed paid analysis.
-  entries.push({ url: `${base}/intel`, lastModified: now, changeFrequency: "weekly", priority: 0.6 });
+  entries.push({ url: `${base}/intel`, changeFrequency: "weekly", priority: 0.6 });
   for (const c of benchCombos) {
     const slug = categories.find((cat) => cat.name === c.trade)?.slug;
-    if (slug) entries.push({ url: `${base}/benchmarks/${slug}/${provinceSlug(c.province)}`, lastModified: now, changeFrequency: "weekly", priority: 0.6 });
+    if (slug) entries.push({ url: `${base}/benchmarks/${slug}/${provinceSlug(c.province)}`, changeFrequency: "weekly", priority: 0.6 });
   }
   // Monthly market insights: only trade × province pages with enough records (the page's own noindex rule).
   {
     const today = torontoToday();
+    const regionProvince = new Map(regions.map((rg) => [rg.name, rg.province] as const));
     const awards = intelAwards(rfps, {
-      regionProvince: new Map(regions.map((rg) => [rg.name, rg.province] as const)),
+      regionProvince,
       tradeSlug: new Map(categories.map((c) => [c.name, c.slug] as const)),
     });
-    const data = { today, rfps, awards, refs: [], benchmarkAwards: [], leads: null };
+    const data = { today, rfps, awards, refs: [], benchmarkAwards: [], regionProvince, leads: null };
     const tradeRefs = categories.map((c) => ({ slug: c.slug, name: c.name }));
     const markets = [...indexableMarkets(data, "CA", tradeRefs), ...indexableMarkets(data, "US", tradeRefs)];
-    if (markets.length) entries.push({ url: `${base}/insights`, lastModified: now, changeFrequency: "weekly", priority: 0.6 });
-    for (const m of markets) entries.push({ url: `${base}${insightsMarketPath(m.trade.slug, m.province)}`, lastModified: now, changeFrequency: "monthly", priority: 0.6 });
+    if (markets.length) entries.push({ url: `${base}/insights`, changeFrequency: "weekly", priority: 0.6 });
+    for (const m of markets) entries.push({ url: `${base}${insightsMarketPath(m.trade.slug, m.province)}`, changeFrequency: "monthly", priority: 0.6 });
   }
   // Public projects only (listCaseStudies drops unlisted and private). The
   // /projects gallery is noindexed while it's empty, so it's listed only then.
-  if (caseStudies.length > 0) entries.push({ url: `${base}/projects`, lastModified: now, changeFrequency: "weekly", priority: 0.7 });
-  for (const cs of caseStudies) entries.push({ url: `${base}/case-studies/${cs.slug}`, lastModified: now, changeFrequency: "monthly", priority: 0.6 });
-  for (const c of COMPETITORS) entries.push({ url: `${base}/vs/${c.slug}`, lastModified: now, changeFrequency: "monthly", priority: 0.6 });
-  for (const v of VERTICALS) entries.push({ url: `${base}/for/${v.slug}`, lastModified: now, changeFrequency: "monthly", priority: 0.7 });
-  for (const g of COST_GUIDES) entries.push({ url: `${base}/cost-guides/${g.slug}`, lastModified: now, changeFrequency: "monthly", priority: 0.7 });
-  for (const t of RFP_TEMPLATES) entries.push({ url: `${base}/rfp-templates/${t.slug}`, lastModified: now, changeFrequency: "monthly", priority: 0.7 });
+  if (caseStudies.length > 0) entries.push({ url: `${base}/projects`, changeFrequency: "weekly", priority: 0.7 });
+  for (const cs of caseStudies) entries.push({ url: `${base}/case-studies/${cs.slug}`, changeFrequency: "monthly", priority: 0.6 });
+  for (const c of COMPETITORS) entries.push({ url: `${base}/vs/${c.slug}`, changeFrequency: "monthly", priority: 0.6 });
+  for (const v of VERTICALS) entries.push({ url: `${base}/for/${v.slug}`, changeFrequency: "monthly", priority: 0.7 });
+  for (const g of COST_GUIDES) entries.push({ url: `${base}/cost-guides/${g.slug}`, changeFrequency: "monthly", priority: 0.7 });
+  for (const t of RFP_TEMPLATES) entries.push({ url: `${base}/rfp-templates/${t.slug}`, changeFrequency: "monthly", priority: 0.7 });
   // Open jobs (Google for Jobs reads the JobPosting markup on each page).
-  for (const j of (await listOpenJobs()).jobs) entries.push({ url: `${base}/jobs/${j.slug}`, lastModified: new Date(j.createdAt), changeFrequency: "daily", priority: 0.6 });
+  // The job board itself is noindexed while no job is open, so it is listed only when one is.
+  const openJobs = (await listOpenJobs()).jobs;
+  if (openJobs.length > 0) entries.push({ url: `${base}/jobs`, changeFrequency: "daily", priority: 0.8 });
+  for (const j of openJobs) entries.push({ url: `${base}/jobs/${j.slug}`, lastModified: new Date(j.createdAt), changeFrequency: "daily", priority: 0.6 });
 
   // Marketplace: live listings, plus category / category×region landings that clear the
   // LANDING_MIN_LISTINGS gate (thinner ones are noindexed on the page). Empty before the migration.
@@ -204,10 +215,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const l of market) entries.push({ url: `${base}/marketplace/${l.slug}`, lastModified: new Date(l.updatedAt), changeFrequency: "weekly", priority: 0.5 });
   for (const c of CATEGORIES) {
     const inCat = market.filter((l) => l.category === c);
-    if (landingIndexable(inCat.length)) entries.push({ url: `${base}/marketplace/category/${c}`, lastModified: now, changeFrequency: "daily", priority: 0.6 });
+    if (landingIndexable(inCat.length)) entries.push({ url: `${base}/marketplace/category/${c}`, changeFrequency: "daily", priority: 0.6 });
     for (const rg of new Set(inCat.map((l) => l.regionSlug).filter((s): s is string => Boolean(s)))) {
       if (landingIndexable(inCat.filter((l) => l.regionSlug === rg).length)) {
-        entries.push({ url: `${base}/marketplace/category/${c}/${rg}`, lastModified: now, changeFrequency: "daily", priority: 0.5 });
+        entries.push({ url: `${base}/marketplace/category/${c}/${rg}`, changeFrequency: "daily", priority: 0.5 });
       }
     }
   }
@@ -217,7 +228,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const forumThreads = await listIndexableThreads().catch(() => []);
   if (forumThreads.length) {
     entries.push({ url: `${base}/forum`, lastModified: new Date(forumThreads[0].lastPostAt), changeFrequency: "daily", priority: 0.6 });
-    for (const c of FORUM_CATEGORY_SLUGS.filter((c) => forumThreads.some((t) => t.path.startsWith(`/forum/${c}/`)))) entries.push({ url: `${base}/forum/${c}`, lastModified: now, changeFrequency: "daily", priority: 0.5 });
+    for (const c of FORUM_CATEGORY_SLUGS.filter((c) => forumThreads.some((t) => t.path.startsWith(`/forum/${c}/`)))) entries.push({ url: `${base}/forum/${c}`, changeFrequency: "daily", priority: 0.5 });
     for (const t of forumThreads) entries.push({ url: `${base}${isFrenchForum(t.path.split("/")[2]) ? localizePath(t.path, "fr") : t.path}`, lastModified: new Date(t.lastPostAt), changeFrequency: "weekly", priority: 0.6 });
   }
 
@@ -227,7 +238,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const localized: MetadataRoute.Sitemap = [];
   for (const e of entries) {
     const path = e.url.slice(base.length) || "/";
-    const langs = translationsOf(path);
+    // Pages whose text is English source data list English only (indexedTranslationsOf).
+    const langs = indexedTranslationsOf(path);
     if (!langs.length) continue;
     const languages: Record<string, string> = { en: e.url, "x-default": e.url };
     for (const l of langs) languages[l] = `${base}${localizePath(path, l)}`;

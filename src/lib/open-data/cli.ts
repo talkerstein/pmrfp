@@ -4,7 +4,11 @@
  *   node scripts/run-open-data.mjs <command> [file] [--apply] [--city=key] [--limit=N] [--since=YYYY-MM-DD]
  *
  *   arcgis                   city permit leads (all pilot cities, or --city=surrey)
- *   calgary                  Calgary contractor activity (3 requests)
+ *   socrata                  city permit leads from Socrata portals (all, or --city=calgary)
+ *   regina                   Regina permit leads (3 yearly .xlsx files, 10 s apart)
+ *   toronto-permits          Toronto permit leads with a business builder (CKAN, ~2 requests)
+ *   red-deer                 Red Deer permit leads (~6 requests)
+ *   calgary                Calgary contractor activity (3 requests)
  *   toronto-pipeline         Toronto capital project pipeline (1 request)
  *   toronto-noncompetitive   Toronto sole-source contracts (3 requests)
  *   vancouver-awards <file>  Vancouver awarded contracts, from a file you downloaded in a browser
@@ -22,6 +26,9 @@ import { applyHistory, prepareAwards } from "@/lib/contract-history/sync";
 import type { AwardHistoryInput, ParsedBatch } from "@/lib/contract-history/model";
 import { coverageOf } from "@/lib/contract-history/coverage";
 import { ARCGIS_CITIES } from "./arcgis-permits";
+import { SOCRATA_CITIES } from "./socrata-permits";
+import { REGINA_SOURCE } from "./regina";
+import { TORONTO_LEADS_SOURCE } from "./toronto-permits";
 import { federalSeedToAward } from "./federal-load";
 import { OPEN_DATA_JOBS, runJobs } from "./run";
 import { allEstimates } from "./sources";
@@ -30,7 +37,11 @@ import { recordRun, writePermitLeads } from "./store";
 import { collectTorontoNonCompetitive, TORONTO_NC_SOURCE } from "./toronto";
 import { parseVancouverAwards, parseVancouverPermits, vancouverRecords, VANCOUVER_AWARDS_SOURCE, VANCOUVER_PERMITS_SOURCE } from "./vancouver";
 import { FEDERAL_SOURCE } from "./federal-filter.mjs";
-import { permitWindowStart } from "./permits";
+import { PERMIT_MIN_VALUE_CAD, permitWindowStart } from "./permits";
+
+/** Vancouver permits kept by a local load. 4,000 at $100K; not measured at $5K (Dec 7, 2026), so set with room. */
+const VANCOUVER_PERMIT_ROWS = 10_000;
+import { REDDEER_SOURCE } from "./reddeer";
 
 function loadEnv(): void {
   for (const p of [".env.local", ".env"]) {
@@ -92,11 +103,23 @@ export async function main(argv: string[]): Promise<void> {
   };
 
   switch (command) {
+    case "socrata": {
+      const city = flag(argv, "city");
+      const jobs = OPEN_DATA_JOBS.filter((j) => SOCRATA_CITIES.some((c) => c.source === j.key && (!city || c.key === city)));
+      if (!jobs.length) throw new Error(`no such city: ${city}. Socrata cities: ${SOCRATA_CITIES.map((c) => c.key).join(", ")}`);
+      const { reports, failed } = await runJobs(jobs, { today, db: apply ? connect() : null, limit });
+      print({ today, apply, failed, reports });
+      return;
+    }
     case "arcgis":
+    case "regina":
+    case "toronto-permits":
+    case "red-deer":
     case "calgary":
     case "toronto-pipeline": {
       const city = flag(argv, "city");
-      const wanted = command === "calgary" ? "calgary-trade-permits" : "toronto-capital-pipeline";
+      const wanted =
+        command === "calgary" ? "calgary-trade-permits" : command === "red-deer" ? REDDEER_SOURCE : command === "regina" ? REGINA_SOURCE : command === "toronto-permits" ? TORONTO_LEADS_SOURCE : "toronto-capital-pipeline";
       const jobs = OPEN_DATA_JOBS.filter((j) =>
         command === "arcgis" ? ARCGIS_CITIES.some((c) => c.source === j.key && (!city || c.key === city)) : j.key === wanted,
       );
@@ -117,10 +140,10 @@ export async function main(argv: string[]): Promise<void> {
     case "vancouver-permits": {
       const records = await vancouverRecords(need("the CSV or JSON file downloaded from opendata.vancouver.ca (Export tab)"));
       const batch = parseVancouverPermits(records, today);
-      assertRunWithinEstimate(VANCOUVER_PERMITS_SOURCE, "permit_leads", batch.leads.length, 4_000);
+      assertRunWithinEstimate(VANCOUVER_PERMITS_SOURCE, "permit_leads", batch.leads.length, VANCOUVER_PERMIT_ROWS);
       const out: Record<string, unknown> = {
         source: VANCOUVER_PERMITS_SOURCE,
-        window: `${permitWindowStart(today)} to ${today}, value >= $100,000, business contractor`,
+        window: `${permitWindowStart(today)} to ${today}, value >= $${PERMIT_MIN_VALUE_CAD.toLocaleString("en-CA")}, business contractor`,
         read: batch.read,
         kept: batch.leads.length,
         skipped: batch.skipped,
@@ -153,7 +176,7 @@ export async function main(argv: string[]): Promise<void> {
       return;
     }
     default:
-      console.error("Commands: arcgis | calgary | toronto-pipeline | toronto-noncompetitive | vancouver-awards <file> | vancouver-permits <file> | load-federal-seed <file> | footprint   (add --apply to write)");
+      console.error("Commands: arcgis | socrata | regina | toronto-permits | red-deer | calgary | toronto-pipeline | toronto-noncompetitive | vancouver-awards <file> | vancouver-permits <file> | load-federal-seed <file> | footprint   (add --apply to write)");
       process.exitCode = 1;
   }
 }

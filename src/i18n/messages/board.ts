@@ -12,6 +12,8 @@ const en = {
       one: "{n} Open Commercial Property RFP & Tender — Free, Updated Daily",
       other: "{n} Open Commercial Property RFPs & Tenders — Free, Updated Daily",
     },
+    // The awarded tab (?view=awarded): it lists closed contracts, so it must not claim an open count.
+    titleAwarded: "Recently Awarded Commercial Property Contracts & Tenders",
     lead: { one: "{n} open", other: "{n} open" },
     leadNone: "Open",
     description:
@@ -270,6 +272,7 @@ const fr: typeof en = {
       one: "{n} appel d'offres ouvert en immobilier commercial — gratuit, mis à jour chaque jour",
       other: "{n} appels d'offres ouverts en immobilier commercial — gratuit, mis à jour chaque jour",
     },
+    titleAwarded: "Contrats récemment attribués en immobilier commercial",
     lead: { one: "{n} appel d'offres ouvert", other: "{n} appels d'offres ouverts" },
     leadNone: "Appels d'offres ouverts",
     description:
@@ -558,6 +561,27 @@ const fr: typeof en = {
         attribution:
           "Source : South Carolina Business Opportunities (SCBO), Division of Procurement Services de la Caroline du Sud — annonce publique.",
       },
+      "wa-webs": {
+        issuer: "un organisme de l'État de Washington",
+        portal: "WEBS, le portail d'appels d'offres de l'État de Washington",
+        bidLabel: "Ouvrir le calendrier WEBS",
+        attribution:
+          "Source : Washington's Electronic Business Solution (WEBS), Department of Enterprise Services de l'État de Washington — calendrier public des appels d'offres.",
+      },
+      "wa-omwbe": {
+        issuer: "un organisme public de l'État de Washington ou son entrepreneur",
+        portal: "le tableau des appels d'offres de l'OMWBE",
+        bidLabel: "Ouvrir l'annonce OMWBE",
+        attribution:
+          "Source : Office of Minority and Women's Business Enterprises (OMWBE) de l'État de Washington, tableau des appels d'offres — annonce telle que publiée; l'OMWBE ne vérifie pas les appels d'offres de tiers.",
+      },
+      "austin-afo": {
+        issuer: "la Ville d'Austin",
+        portal: "Austin Finance Online",
+        bidLabel: "Ouvrir sur Austin Finance Online",
+        attribution:
+          "Source : Ville d'Austin, Austin Finance Online (financeonline.austintexas.gov) — avis d'appel d'offres public.",
+      },
       "la-city": {
         issuer: "un service de la Ville de Los Angeles",
         portal: "RAMP LA",
@@ -656,6 +680,7 @@ const es: typeof en = {
       one: "{n} licitación abierta de propiedades comerciales — gratis, actualizada a diario",
       other: "{n} licitaciones abiertas de propiedades comerciales — gratis, actualizadas a diario",
     },
+    titleAwarded: "Contratos adjudicados recientemente en propiedades comerciales",
     lead: {
       one: "{n} solicitud de propuestas o licitación pública abierta",
       other: "{n} solicitudes de propuestas y licitaciones públicas abiertas",
@@ -944,6 +969,27 @@ const es: typeof en = {
         bidLabel: "Abrir el anuncio de SCBO",
         attribution:
           "Fuente: South Carolina Business Opportunities (SCBO), Division of Procurement Services de Carolina del Sur — anuncio público.",
+      },
+      "wa-webs": {
+        issuer: "una agencia del estado de Washington",
+        portal: "WEBS, el portal de licitaciones del estado de Washington",
+        bidLabel: "Abrir el calendario de WEBS",
+        attribution:
+          "Fuente: Washington's Electronic Business Solution (WEBS), Department of Enterprise Services del estado de Washington — calendario público de licitaciones.",
+      },
+      "wa-omwbe": {
+        issuer: "una agencia pública del estado de Washington o su contratista",
+        portal: "el tablero de licitaciones de OMWBE",
+        bidLabel: "Abrir el anuncio de OMWBE",
+        attribution:
+          "Fuente: Office of Minority and Women's Business Enterprises (OMWBE) del estado de Washington, tablero de licitaciones — anuncio tal como se publicó; OMWBE no verifica las licitaciones de terceros.",
+      },
+      "austin-afo": {
+        issuer: "la Ciudad de Austin",
+        portal: "Austin Finance Online",
+        bidLabel: "Abrir en Austin Finance Online",
+        attribution:
+          "Fuente: Ciudad de Austin, Austin Finance Online (financeonline.austintexas.gov) — aviso de licitación pública.",
       },
       "la-city": {
         issuer: "un departamento de la Ciudad de Los Ángeles",

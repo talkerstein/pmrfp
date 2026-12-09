@@ -8,6 +8,9 @@ const en = {
     title: "Your market this month",
     sub: "{trades} in {area}",
     subNoArea: "{trades}",
+    tradesMore: { one: "{trades} and {n} more trade", other: "{trades} and {n} more trades" },
+    areaProvinces: { one: "{n} province", other: "{n} provinces and territories" },
+    areaStates: { one: "{n} state", other: "{n} states" },
     counts: {
       bids: "Open bids",
       bidsHint: "Tenders and RFPs you can bid now",
@@ -42,6 +45,8 @@ const en = {
     application: "Development application",
   },
   areas: { city: "Your city", region: "Your area", province: "Your province" },
+  /** A place the company picked as a service area but is not based in. */
+  served: { city: "A city you serve", region: "An area you serve", province: "A province you serve" },
   lead: {
     closes: "Closes {date}",
     noDeadline: "No fixed closing date",
@@ -116,6 +121,9 @@ const fr: typeof en = {
     title: "Votre marché ce mois-ci",
     sub: "{trades} · {area}",
     subNoArea: "{trades}",
+    tradesMore: { one: "{trades} et {n} autre corps de métier", other: "{trades} et {n} autres corps de métier" },
+    areaProvinces: { one: "{n} province", other: "{n} provinces et territoires" },
+    areaStates: { one: "{n} État", other: "{n} États" },
     counts: {
       bids: "Appels d'offres ouverts",
       bidsHint: "Appels d'offres où vous pouvez soumissionner",
@@ -150,6 +158,7 @@ const fr: typeof en = {
     application: "Demande d'aménagement",
   },
   areas: { city: "Votre ville", region: "Votre région", province: "Votre province" },
+  served: { city: "Une ville que vous desservez", region: "Une région que vous desservez", province: "Une province que vous desservez" },
   lead: {
     closes: "Clôture le {date}",
     noDeadline: "Pas de date de clôture fixe",
@@ -224,6 +233,9 @@ const es: typeof en = {
     title: "Su mercado este mes",
     sub: "{trades} en {area}",
     subNoArea: "{trades}",
+    tradesMore: { one: "{trades} y {n} oficio más", other: "{trades} y {n} oficios más" },
+    areaProvinces: { one: "{n} provincia", other: "{n} provincias y territorios" },
+    areaStates: { one: "{n} estado", other: "{n} estados" },
     counts: {
       bids: "Licitaciones abiertas",
       bidsHint: "Licitaciones y RFP en las que puede presentar una oferta hoy",
@@ -258,6 +270,7 @@ const es: typeof en = {
     application: "Solicitud de desarrollo",
   },
   areas: { city: "Su ciudad", region: "Su zona", province: "Su provincia" },
+  served: { city: "Una ciudad que atiende", region: "Una zona que atiende", province: "Una provincia que atiende" },
   lead: {
     closes: "Cierra el {date}",
     noDeadline: "Sin fecha de cierre fija",

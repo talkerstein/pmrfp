@@ -32,9 +32,9 @@ export default async function PlatformCheckoutPage({ params, searchParams }: { p
   const monthlyOn = Boolean(process.env.STRIPE_PRICE_TRADE_PRO_MONTHLY);
   const picks: Pick[] = monthlyOn ? ["yearly", "monthly", "featured"] : ["yearly", "featured"];
   const pick: Pick = picks.includes(sp.plan as Pick) ? (sp.plan as Pick) : "yearly";
-  const cad = { yearly: PRICING.proAnnual, monthly: PRICING.proMonthly, featured: PRICING.featuredAnnual };
-  const per = (p: Pick) => (p === "monthly" ? t.perMonth : t.perYear);
-  const go = pick === "featured" ? checkoutPath("featured", "annual") : checkoutPath("pro", pick === "monthly" ? "monthly" : "annual");
+  const cad = { yearly: PRICING.proAnnual, monthly: PRICING.proMonthly, featured: PRICING.featuredMonthly };
+  const per = (p: Pick) => (p === "yearly" ? t.perYear : t.perMonth);
+  const go = pick === "featured" ? checkoutPath("featured", "monthly") : checkoutPath("pro", pick === "monthly" ? "monthly" : "annual");
   const features = pick === "featured" ? [t.f1, t.f2, t.f3, t.f4, t.f5] : [t.f1, t.f2, t.f3, t.f4];
 
   return (

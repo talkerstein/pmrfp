@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { track, trackPageView } from "@/lib/tracking/client";
 import { upgradeIntent } from "@/lib/tracking/intent";
+import { gaEvent, sendLandingConversion } from "@/lib/tracking/ga-events";
 
 /**
  * First-party page views and upgrade clicks (lib/tracking/client → /api/t).
@@ -22,6 +23,8 @@ export function SiteTracker() {
     const ref = first.current && document.referrer ? document.referrer : null;
     first.current = false;
     trackPageView(pathname, ref);
+    // GA4 key events for sign-up, set-up done and paid landings (only if the visitor accepted analytics).
+    sendLandingConversion(pathname, window.location.search);
   }, [pathname]);
 
   useEffect(() => {
@@ -39,11 +42,15 @@ export function SiteTracker() {
       }
       if (tagged?.dataset.track === "upgrade_clicked") {
         track("upgrade_clicked", { plan: tagged.dataset.plan ?? null, where: tagged.dataset.where ?? null });
+        gaEvent("begin_checkout", { currency: "CAD", item_name: tagged.dataset.plan ?? "pro", where: tagged.dataset.where ?? undefined });
         return;
       }
       const link = target.closest<HTMLAnchorElement>("a[href]");
       const plan = link ? upgradeIntent(link.getAttribute("href"), window.location.origin) : null;
-      if (plan) track("upgrade_clicked", { plan, where: link?.dataset.where ?? null });
+      if (plan) {
+        track("upgrade_clicked", { plan, where: link?.dataset.where ?? null });
+        gaEvent("begin_checkout", { currency: "CAD", item_name: plan, where: link?.dataset.where ?? undefined });
+      }
     }
     document.addEventListener("click", onClick, { capture: true });
     return () => document.removeEventListener("click", onClick, { capture: true });
