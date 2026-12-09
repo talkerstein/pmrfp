@@ -11,6 +11,9 @@ import { useLang, useT } from "@/i18n/provider";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { LanguageBanner } from "@/components/language-banner";
 import { MarketSwitcher } from "@/components/geo/market-switcher";
+import { useMe } from "@/lib/auth/me-client";
+import { VISITOR_UPGRADE_PATH } from "@/lib/auth/visitor-upgrade";
+import { MEMBER_ACCOUNT_PATH } from "@/components/home-v3/account-link";
 
 const NAV_KEY = {
   "/rfps": "rfps",
@@ -33,6 +36,10 @@ export function SiteHeader() {
     ? { show: "2xl:flex", hide: "2xl:hidden", pad: "" }
     : { show: "min-[1700px]:flex", hide: "min-[1700px]:hidden", pad: "" };
   const [open, setOpen] = useState(false);
+  // Signed in (asked once per page, lib/auth/me-client): "Account" instead of "Sign In" + "Join PMRFP".
+  // Dec 9: a Trade Pro member saw "Sign In / Join PMRFP" on Hiring, Marketplace and the RFP writer.
+  const me = useMe();
+  const member = me?.signedIn ? (me.visitor ? { href: VISITOR_UPGRADE_PATH, label: t.listBusiness } : { href: MEMBER_ACCOUNT_PATH, label: t.account }) : null;
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -75,12 +82,20 @@ export function SiteHeader() {
         <div className={cn("hidden items-center gap-2", bp.show)}>
           <MarketSwitcher />
           <LanguageSwitcher />
-          <Link href="/sign-in" className={buttonVariants({ variant: "ghost", size: "sm" })}>
-            {t.signIn}
-          </Link>
-          <Link href="/sign-up" className={buttonVariants({ size: "sm" })}>
-            {t.join}
-          </Link>
+          {member ? (
+            <Link href={member.href} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+              {member.label}
+            </Link>
+          ) : (
+            <>
+              <Link href="/sign-in" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+                {t.signIn}
+              </Link>
+              <Link href="/sign-up" className={buttonVariants({ size: "sm" })}>
+                {t.join}
+              </Link>
+            </>
+          )}
         </div>
 
         <button
@@ -113,20 +128,32 @@ export function SiteHeader() {
                 <MarketSwitcher />
                 <LanguageSwitcher />
               </div>
-              <Link
-                href="/sign-in"
-                onClick={() => setOpen(false)}
-                className={cn(buttonVariants({ variant: "outline" }), "w-full")}
-              >
-                {t.signIn}
-              </Link>
-              <Link
-                href="/sign-up"
-                onClick={() => setOpen(false)}
-                className={cn(buttonVariants(), "w-full")}
-              >
-                {t.join}
-              </Link>
+              {member ? (
+                <Link
+                  href={member.href}
+                  onClick={() => setOpen(false)}
+                  className={cn(buttonVariants({ variant: "outline" }), "w-full")}
+                >
+                  {member.label}
+                </Link>
+              ) : (
+                <>
+                  <Link
+                    href="/sign-in"
+                    onClick={() => setOpen(false)}
+                    className={cn(buttonVariants({ variant: "outline" }), "w-full")}
+                  >
+                    {t.signIn}
+                  </Link>
+                  <Link
+                    href="/sign-up"
+                    onClick={() => setOpen(false)}
+                    className={cn(buttonVariants(), "w-full")}
+                  >
+                    {t.join}
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </div>
