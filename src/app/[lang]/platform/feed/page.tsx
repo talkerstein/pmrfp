@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import { LiveFeed } from "@/components/platform/live/live-feed";
 import { SavePill } from "@/components/platform/save-pill";
-import { HomeSponsor } from "@/components/sponsors/home-sponsor";
+import { SponsorTile } from "@/components/sponsors/sponsor-tile";
+import { hasActiveTradeAccess } from "@/lib/access/access";
+import { getSponsorSnapshot } from "@/lib/sponsors/data";
+import { planFeedAds, planRailAd } from "@/lib/sponsors/feed-ads";
+import { rotationSeed } from "@/lib/sponsors/model";
+import type { SponsorUnit } from "@/lib/sponsors/pick";
 import { listRfps } from "@/lib/data/rfps";
 import { awardsOnRecord, isOpenListing } from "@/lib/data/site-counters";
 import type { RfpListItem } from "@/lib/data/types";
@@ -79,6 +84,19 @@ export default async function PlatformFeedPage({ params, searchParams }: { param
   // The same numbers as the signed-out home strip: activity, not size, and a zero is left out.
   const stats = visitorStats({ open, awardsValue: awardsOnRecord(rows, country).value, permits: cityStats.reduce((a, c) => a + c.count, 0) });
 
+  // Ads down the list (lib/sponsors/feed-ads): spacing and sponsors change with the hour and the view,
+  // each matched to the post above it, each counted under its own spot name. Trade Pro members keep
+  // the one spot the feed always had and no side-column ad.
+  const [paid, member] = await Promise.all([getSponsorSnapshot(), hasActiveTradeAccess().catch(() => false)]);
+  const adOptions = { market: country, seed: rotationSeed(`feed|${show}`), paid, lang };
+  const listAds = planFeedAds(
+    items.map((it) => (it.kind === "tender" ? { categories: it.r.categories, province: it.r.province } : it.kind === "award" ? { categories: it.a.categories } : {})),
+    { ...adOptions, max: member ? 1 : undefined },
+  );
+  const railUnit = member ? null : planRailAd(adOptions, listAds);
+  const sponsorT = getT("common").sponsor;
+  const tile = (unit: SponsorUnit, compact = false) => <SponsorTile key={unit.placement} unit={unit} label={sponsorT[unit.label]} compact={compact} />;
+
   const saveT = getT("boardClient").save;
   const errorLabel = getT("platformCore").tender.saveError;
   const save = ctx.canSave
@@ -93,7 +111,8 @@ export default async function PlatformFeedPage({ params, searchParams }: { param
       rings={tradeRings(open, ctx.categories)}
       closing={closing}
       stats={stats}
-      sponsor={<HomeSponsor market={country} />}
+      ads={new Map(listAds.map((a) => [a.after, tile(a.unit)]))}
+      railAd={railUnit ? tile(railUnit, true) : undefined}
       save={save}
       credits={creditsFor(items, closing.slice(0, 3), cities)}
       signedIn={Boolean(ctx.session)}

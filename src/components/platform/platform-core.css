@@ -340,6 +340,8 @@
 /* The home page's sponsor tile: same shape as a door, a logo panel where the photo goes. */
 .pf-vad-art { position: relative; height: 150px; border-radius: 12px; background: #f3f5f8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
 .pf-vdoor .pf-vad-art img, .pf-vad-mono { width: 72px; height: 72px; object-fit: contain; border-radius: 16px; background: #fff; border: 1px solid var(--pf-line); padding: 8px; }
+.pf-vad.sm .pf-vad-art { height: 104px; }
+.pf-vad.sm .pf-vad-art img, .pf-vad.sm .pf-vad-mono { width: 48px; height: 48px; border-radius: 12px; padding: 5px; }
 .pf-vad-mono { display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--pf-indigo); }
 .pf-vad-name { font-weight: 700; color: var(--pf-card); }
 .pf-vad-label { position: absolute; top: 10px; left: 12px; font-family: var(--pf-fm); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--pf-sub); }

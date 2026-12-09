@@ -164,8 +164,13 @@ describe("live feed: real records only", () => {
     for (const src of [page, comp]) {
       for (const banned of ["@/lib/platform/demo", "@/lib/photos", "platformFeed", "DemoToggle", "DemoIcon", "[n]", "likes"]) expect(src).not.toContain(banned);
     }
-    // The sponsor is the site's real, labelled sponsor slot.
-    expect(page).toContain("<HomeSponsor");
+    // The ads are the site's real, labelled sponsor units, planned by lib/sponsors/feed-ads.
+    expect(page).toContain("<SponsorTile");
+    expect(page).toContain("planFeedAds(");
+    expect(page).toContain("max: member ? 1 : undefined");
+    const tileSrc = read("components", "sponsors", "sponsor-tile.tsx");
+    expect(tileSrc).toContain('rel="sponsored noopener"');
+    expect(tileSrc).toContain("<SponsorSeen ");
   });
 
   it("has every line in every language, with no number written into the copy", () => {
