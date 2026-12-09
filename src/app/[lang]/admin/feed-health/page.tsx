@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/access/access";
 import { PageHeader, StatCard } from "@/components/dashboard/stat-card";
 import { AdminTable } from "@/components/admin/admin-table";
+import { RunImportButton } from "@/components/admin/run-import-button";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { setLangFrom } from "@/i18n/server";
 import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
@@ -63,6 +64,31 @@ export default async function AdminFeedHealthPage({ params }: { params: Promise<
         <StatCard label="Failing now" value={failing.length} />
         <StatCard label="Jobs with no report yet" value={neverRan.length} />
       </div>
+      {native && (
+        <section className="mb-8">
+          <h2 className="mb-1 text-lg font-semibold">Run an import now</h2>
+          <p className="mb-3 text-sm text-muted-foreground">
+            Starts the same run the server does on its schedule. It works in the background and can take a few
+            minutes: reload this page to see the result in the tables below. These jobs only import data; none sends email.
+          </p>
+          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {Object.entries(IMPORT_JOBS).map(([job, cadence]) => {
+              const feeds = rows.filter((row) => row.job === job).map((row) => row.feed);
+              return (
+                <li key={job} className="flex items-start justify-between gap-3 rounded-lg border border-border bg-card px-3 py-2">
+                  <div className="min-w-0">
+                    <div className="text-sm font-medium">{job}</div>
+                    <div className="truncate text-xs text-muted-foreground" title={feeds.join(", ")}>
+                      {cadence}{feeds.length ? ` · ${feeds.join(", ")}` : " · no report yet"}
+                    </div>
+                  </div>
+                  <RunImportButton job={job} />
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
       {groups.map((group) => (
         <section key={group.country ?? "other"} className="mb-8">
           <h2 className="mb-2 text-lg font-semibold">{group.country ? COUNTRY[group.country] : "Other"}</h2>
