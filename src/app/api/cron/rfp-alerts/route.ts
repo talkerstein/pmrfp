@@ -5,7 +5,7 @@ import { hostingerMailConfigured, HostingerDeliveryError } from "@/lib/email/smt
 import { allowedAlertMailbox, releaseAlertReceipts } from "@/lib/d1/saved-alerts";
 import { sendDailyMatches } from "@/lib/email/send";
 import { unsubscribeUrl } from "@/lib/email/unsubscribe";
-import { expandRegionIds, type RegionNode } from "@/lib/data/region-tree";
+import { servedRegionIds, type RegionNode } from "@/lib/data/region-tree";
 import { buildDigests, digestSubject, type DigestRfp } from "@/lib/alerts/digest";
 import { displayTitle } from "@/lib/tenders/title";
 import { sponsorEmailBlock } from "@/lib/sponsors/email";
@@ -139,7 +139,7 @@ export async function GET(request: Request) {
       (supabase, ids) => supabase.from("organization_regions").select("organization_id,region_id").in("organization_id", ids)),
     forIds<Pair>(db, paidOrgIds, `SELECT organization_id,user_id FROM organization_members WHERE organization_id ${inList}`,
       (supabase, ids) => supabase.from("organization_members").select("organization_id,user_id").in("organization_id", ids)),
-    read<Region>(db, "SELECT id,name,parent_id,country,province FROM regions", [], supabase => supabase.from("regions").select("id,name,parent_id,country,province")),
+    read<Region>(db, "SELECT id,slug,name,parent_id,country,province FROM regions", [], supabase => supabase.from("regions").select("id,slug,name,parent_id,country,province")),
     forIds<Check>(db, rows.map(row => row.id), `SELECT rfp_id,result FROM rfp_bid_checks WHERE rfp_id ${inList} AND result IS NOT NULL`,
       (supabase, ids) => supabase.from("rfp_bid_checks").select("rfp_id,result").in("rfp_id", ids).not("result", "is", null)),
   ]);
@@ -186,7 +186,7 @@ export async function GET(request: Request) {
     regionsByOrg: new Map(
       [...group((orgRegs ?? []) as Pair[], "organization_id", "region_id")].map(([org, regionIds]) => [
         org,
-        expandRegionIds(regionIds, tree),
+        servedRegionIds(regionIds, tree),
       ]),
     ),
     usersByOrg: group((members ?? []) as Pair[], "organization_id", "user_id"),

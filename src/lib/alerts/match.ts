@@ -9,9 +9,9 @@
  * A tender matches a company when it is filed under one of the company's
  * trades, is in a country the company works in, and is in a region the
  * company serves (a region covers everything under it: Ontario covers
- * Toronto) or has no region at all.
+ * Toronto), is filed for the whole country, or has no region at all.
  */
-import { expandRegionIds, type RegionNode } from "@/lib/data/region-tree";
+import { servedRegionIds, type RegionNode } from "@/lib/data/region-tree";
 import { isPastContract } from "@/lib/data/fomo";
 import type { CountryCode } from "@/lib/visitor-geo";
 import { orgCountries } from "./country";
@@ -19,7 +19,7 @@ import { orgCountries } from "./country";
 export interface MatchProfile {
   /** Trade (category) ids the company works in. */
   categories: ReadonlySet<string>;
-  /** The regions it serves plus every region under them. */
+  /** The regions it serves, every region under them, and the national regions (region-tree servedRegionIds). */
   regions: ReadonlySet<string>;
   /** The countries it works in (country.ts orgCountries). */
   countries: ReadonlySet<CountryCode>;
@@ -44,7 +44,8 @@ export function tenderMatches(t: MatchTender, p: MatchProfile): boolean {
 /**
  * A company's profile from the trades and regions it saved, built the way
  * the alert cron builds it: the regions it picked plus everything under
- * them, and the countries of those regions (Canada when it picked none).
+ * them and the national regions, and the countries of the regions it picked
+ * (Canada when it picked none).
  */
 export function matchProfile(
   categoryIds: Iterable<string>,
@@ -55,7 +56,7 @@ export function matchProfile(
   const own = [...ownRegionIds];
   return {
     categories: new Set(categoryIds),
-    regions: expandRegionIds(own, tree),
+    regions: servedRegionIds(own, tree),
     countries: orgCountries({}, own, countryByRegion),
   };
 }

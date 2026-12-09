@@ -21,6 +21,7 @@ import { fmt, formatNumber } from "@/i18n/format";
 import { useT } from "@/i18n/provider";
 import { useLanguageLinks } from "@/components/language-switcher";
 import { V3AccountLink } from "./account-link";
+import { useMe } from "@/lib/auth/me-client";
 import { LanguageBanner } from "@/components/language-banner";
 
 import { inPlatformShell } from "@/lib/platform/real-pages";
@@ -179,6 +180,7 @@ export function V3Header({
   const router = useRouter();
   const market = useVisitorMarket();
   const [menu, setMenu] = useState(false);
+  const me = useMe();
   const L = (p: string) => localizePath(p, lang);
   // splitLocale also drops /en: a prerendered English page renders with its internal /en path.
   const path = splitLocale(usePathname() ?? "/").path;
@@ -236,11 +238,14 @@ export function V3Header({
               ))}
             </div>
             <V3LangSwitch />
-            <V3AccountLink L={L} signIn={{ href: V3H.signIn, label: t.nav.signIn }} listBusiness={t.nav.listBusiness} />
+            <V3AccountLink L={L} me={me} signIn={{ href: V3H.signIn, label: t.nav.signIn }} account={t.nav.account} listBusiness={t.nav.listBusiness} />
           </nav>
-          <a href={L(join)} onClick={pmSide ? undefined : onJoin} className="v3-join">
-            <span className="d">{t.nav.join}</span><span className="m">{t.nav.joinShort}</span>
-          </a>
+          {/* A member already joined: no "Join free" for them (Dec 8, a Pro member saw it on Hiring). */}
+          {!me?.signedIn && (
+            <a href={L(join)} onClick={pmSide ? undefined : onJoin} className="v3-join">
+              <span className="d">{t.nav.join}</span><span className="m">{t.nav.joinShort}</span>
+            </a>
+          )}
           <button type="button" className="v3-burger" aria-label={menu ? t.nav.closeMenu : t.nav.openMenu} aria-expanded={menu} aria-controls="v3-nav" onClick={() => setMenu((m) => !m)}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2" aria-hidden><path d={menu ? "M5 5l14 14M19 5L5 19" : "M3 7h18M3 12h18M3 17h18"} /></svg>
           </button>
@@ -355,6 +360,7 @@ export function V3Sticky({
   where: Record<"CA" | "US", string>;
 }) {
   const market = useVisitorMarket();
+  const me = useMe();
   const L = (p: string) => localizePath(p, lang);
   const num = (n: number) => (lang === "en" ? String(n) : formatNumber(n, lang));
   const pmSide = isPmAudiencePath(splitLocale(usePathname() ?? "/").path);
@@ -373,8 +379,8 @@ export function V3Sticky({
         </div>
         {/* Property managers write the RFP first; sign-up only at "Post it free". */}
         <a href={L(V3H.writer)} onClick={() => rememberAudience("pm")} className="v3-pill ghost">{t.sticky.post}</a>
-        {/* On property-manager / condo-board pages, "Join free" is the buyer sign-up. */}
-        <a href={L(pmSide ? V3H.joinPm : V3H.joinTrade)} className="v3-pill mint">{t.nav.join} →</a>
+        {/* On property-manager / condo-board pages, "Join free" is the buyer sign-up. Never shown to a member. */}
+        {!me?.signedIn && <a href={L(pmSide ? V3H.joinPm : V3H.joinTrade)} className="v3-pill mint">{t.nav.join} →</a>}
       </div>
     </div>
   );

@@ -66,7 +66,7 @@ export async function PlatformShell({ lang, bare = false, children }: { lang: Lo
         <main>{children}</main>
       ) : (
         <div className="pf-frame">
-          <PlatformSideNav label={t.shell.platformNav} note={t.shell.freeNote} groups={side} lang={lang} lockedLabel={g.locked} join={join} />
+          <PlatformSideNav label={t.shell.platformNav} note={t.shell.freeNote} groups={side} lang={lang} lockedLabel={g.locked} join={join} signedIn={!!session} />
           <main className="pf-main">{children}</main>
         </div>
       )}

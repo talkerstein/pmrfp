@@ -160,7 +160,7 @@ async function liveBoard(): Promise<BoardSource> {
       deadline: r.deadline,
       sourceType: r.sourceType,
     })),
-    regions: regions.map((r) => ({ id: r.id, parent_id: r.parent_id ?? null, name: r.name, country: r.country ?? null })),
+    regions: regions.map((r) => ({ id: r.id, parent_id: r.parent_id ?? null, slug: r.slug, name: r.name, country: r.country ?? null })),
     tradeNames: new Map(trades.map((t) => [t.id, t.name])),
   };
 }

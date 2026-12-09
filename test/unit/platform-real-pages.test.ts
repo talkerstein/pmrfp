@@ -38,13 +38,11 @@ describe("platform shell on the live, indexed pages", () => {
     expect(cached).toContain("locked: true, memberHref: href");
     expect(cached.match(/ probe \/>/g)).toHaveLength(2);
     const chrome = readFileSync(join(process.cwd(), "src", "components", "platform", "platform-chrome.tsx"), "utf8");
-    expect(chrome).toContain('fetch("/api/me"');
+    expect(chrome).toContain("fetchMe()");
     expect(chrome).toContain("href: n.memberHref, locked: false");
-    const me = readFileSync(join(process.cwd(), "src", "app", "api", "me", "route.ts"), "utf8");
-    expect(me).toContain("signedIn: !!(await getSession())");
-    expect(me).toContain("private, no-store");
-    // One boolean only: nothing about the account leaves the server.
-    expect(me).not.toMatch(/email|userId|profile|organization/);
+    const client = readFileSync(join(process.cwd(), "src", "lib", "auth", "me-client.ts"), "utf8");
+    expect(client).toContain('fetch("/api/me"');
+    // /api/me's exact answer is checked in test/unit/api-me.test.ts.
   });
 
   it("sends the menu and the phone tabs to the real addresses", () => {
