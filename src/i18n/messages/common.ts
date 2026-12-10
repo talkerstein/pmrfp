@@ -18,6 +18,10 @@ const en = {
     pricing: "Pricing",
     signIn: "Sign In",
     join: "Join PMRFP",
+    /** Shown instead of "Sign In" and "Join PMRFP" to a signed-in member. */
+    account: "Account",
+    /** A signed-in "just looking" account: switch to a free listing. */
+    listBusiness: "List your business",
     toggleMenu: "Toggle menu",
   },
   lang: {
@@ -128,6 +132,8 @@ const fr: typeof en = {
     pricing: "Tarifs",
     signIn: "Connexion",
     join: "S'inscrire",
+    account: "Compte",
+    listBusiness: "Inscrire votre entreprise",
     toggleMenu: "Ouvrir le menu",
   },
   lang: {
@@ -237,6 +243,8 @@ const es: typeof en = {
     pricing: "Precios",
     signIn: "Iniciar sesión",
     join: "Registrarse",
+    account: "Cuenta",
+    listBusiness: "Publique su negocio",
     toggleMenu: "Abrir el menú",
   },
   lang: {

@@ -122,7 +122,7 @@ export default async function PricingPage({ params }: { params: Promise<object> 
             <h2 className="vp-h2">{sales.pricing.preview.title}</h2>
             <p className="vp-lead dark">{sales.pricing.preview.description}</p>
             <div className="ctas">
-              <a href={proHref} className="v3-pill navy">{v.mail.cta}</a>
+              <ProOrBilling href={proHref} className="v3-pill navy" {...bill}>{v.mail.cta}</ProOrBilling>
               <span><PriceLine tpl={proMonthly ? v.lineAnnualFirst : v.lineAnnual} cad={{ monthly: PRICING.proMonthly, annual: PRICING.proAnnual }} lang={lang} /></span>
             </div>
           </div>
