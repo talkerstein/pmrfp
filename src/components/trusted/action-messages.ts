@@ -22,6 +22,7 @@ const ACTION_MESSAGE_KEYS: Record<string, keyof ClientMessages["partnersClient"]
   "Could not save that company. Please try again.": "saveFailed",
   "Save a trade first.": "saveFirst",
   "Could not save the note.": "noteFailed",
+  "Could not save the order.": "orderFailed",
   "Pick a link of at least 3 characters.": "handleShort",
   "Add your name.": "nameShort",
   "That email doesn't look right.": "emailInvalid",

@@ -295,9 +295,12 @@ const en = {
     meta: {
       notFound: "Page not found",
       title: "{name}'s trusted trades",
+      /** /trusted/<handle>/<service>: one service from the page. */
+      serviceTitle: "{service}: {name}'s trusted trades",
       description: "The trades {who} trusts with clients' homes and buildings.",
     },
     eyebrow: "Trusted trades",
+    services: { label: "Show one service", all: "All" },
     headline: "The trades {first} trusts with clients' homes and buildings.",
     call: "Call {first}",
     email: "Email {first}",
@@ -765,9 +768,11 @@ const fr: typeof en = {
     meta: {
       notFound: "Page introuvable",
       title: "Les entrepreneurs de confiance de {name}",
+      serviceTitle: "{service} : les entrepreneurs de confiance de {name}",
       description: "Les entrepreneurs à qui {who} confie les maisons et les immeubles de ses clients.",
     },
     eyebrow: "Entrepreneurs de confiance",
+    services: { label: "Afficher un seul service", all: "Tous" },
     headline: "Les entrepreneurs à qui {first} confie les maisons et les immeubles de ses clients.",
     call: "Appeler {first}",
     email: "Écrire à {first}",
@@ -1232,9 +1237,11 @@ const es: typeof en = {
     meta: {
       notFound: "Página no encontrada",
       title: "Los contratistas de confianza de {name}",
+      serviceTitle: "{service}: los contratistas de confianza de {name}",
       description: "Los contratistas a los que {who} les confía las casas y los edificios de sus clientes.",
     },
     eyebrow: "Contratistas de confianza",
+    services: { label: "Mostrar un solo servicio", all: "Todos" },
     headline: "Los contratistas a los que {first} les confía las casas y los edificios de sus clientes.",
     call: "Llamar a {first}",
     email: "Escribir a {first}",

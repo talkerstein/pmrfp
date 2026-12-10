@@ -2,12 +2,13 @@
 
 import { useActionState, useState, useTransition } from "react";
 import Link from "@/i18n/link";
-import { Check, Copy, ExternalLink, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Copy, ExternalLink, MessageSquare, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
+  reorderTrustedTradesAction,
   toggleTrustedTradeAction,
   updateTrustedNoteAction,
   updateTrustedPageAction,
@@ -18,7 +19,7 @@ import { fmt } from "@/i18n/format";
 import { useTrustedActionMessage } from "./action-messages";
 
 /** The public link with Copy and View buttons. */
-export function ShareLink({ url, path }: { url: string; path: string }) {
+export function ShareLink({ url, path, published = true }: { url: string; path: string; published?: boolean }) {
   const t = useT("partnersClient").editor;
   const [copied, setCopied] = useState(false);
   const copy = async () => {
@@ -37,11 +38,119 @@ export function ShareLink({ url, path }: { url: string; path: string }) {
         <Button type="button" onClick={copy} className="flex-1 sm:flex-none">
           {copied ? <Check className="size-4" /> : <Copy className="size-4" />} {copied ? t.copied : t.copyLink}
         </Button>
-        <Link href={path} target="_blank" className={buttonVariants({ variant: "outline", className: "flex-1 sm:flex-none" })}>
-          <ExternalLink className="size-4" /> {t.view}
-        </Link>
+        {/* A hidden page answers "not found", so there is nothing to view yet. */}
+        {published && (
+          <Link href={path} target="_blank" className={buttonVariants({ variant: "outline", className: "flex-1 sm:flex-none" })}>
+            <ExternalLink className="size-4" /> {t.view}
+          </Link>
+        )}
       </div>
     </div>
+  );
+}
+
+/** One-service links: copy one, or open the phone's text app with it ready to send. */
+export function ServiceLinks({ services }: { services: { name: string; url: string }[] }) {
+  const t = useT("partnersClient").editor;
+  const [copied, setCopied] = useState<string | null>(null);
+  const copy = async (url: string) => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(url);
+      setTimeout(() => setCopied((c) => (c === url ? null : c)), 1800);
+    } catch {
+      toast.error(t.copyFailed);
+    }
+  };
+  return (
+    <ul className="divide-y divide-border rounded-xl border border-border">
+      {services.map((s) => (
+        <li key={s.url} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5">
+          <span className="min-w-0 truncate text-sm font-medium">{s.name}</span>
+          <span className="flex gap-2">
+            <Button type="button" variant="outline" size="sm" onClick={() => copy(s.url)}>
+              {copied === s.url ? <Check className="size-4" /> : <Copy className="size-4" />} {copied === s.url ? t.copied : t.copyLink}
+            </Button>
+            <a
+              href={`sms:?&body=${encodeURIComponent(fmt(t.smsBody, { service: s.name, url: s.url }))}`}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              <MessageSquare className="size-4" /> {t.textIt}
+            </a>
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export interface TrustedTradeItem {
+  organizationId: string;
+  name: string;
+  slug: string;
+  detail: string;
+  note: string | null;
+}
+
+/**
+ * The saved trades in the owner's order, with arrows to move one up or down.
+ * `freeLimit` (free pages only) marks the trades clients don't see.
+ */
+export function TrustedTradeList({ items, freeLimit }: { items: TrustedTradeItem[]; freeLimit?: number }) {
+  const t = useT("partnersClient").editor;
+  const say = useTrustedActionMessage();
+  const [order, setOrder] = useState(items);
+  const [pending, start] = useTransition();
+  const move = (index: number, by: -1 | 1) => {
+    const to = index + by;
+    if (to < 0 || to >= order.length) return;
+    const before = order;
+    const next = [...order];
+    [next[index], next[to]] = [next[to], next[index]];
+    setOrder(next);
+    start(async () => {
+      const res = await reorderTrustedTradesAction(next.map((i) => i.organizationId));
+      if (res.error) {
+        setOrder(before);
+        toast.error(say(res.error));
+      }
+    });
+  };
+  return (
+    <ul className="mt-3 space-y-3">
+      {order.map((item, index) => (
+        <TrustedTradeRow
+          key={item.organizationId}
+          {...item}
+          hidden={freeLimit !== undefined && index >= freeLimit}
+          onRemoved={() => setOrder((o) => o.filter((i) => i.organizationId !== item.organizationId))}
+          controls={
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => move(index, -1)}
+                disabled={pending || index === 0}
+                aria-label={fmt(t.moveUp, { name: item.name })}
+              >
+                <ArrowUp className="size-4" />
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => move(index, 1)}
+                disabled={pending || index === order.length - 1}
+                aria-label={fmt(t.moveDown, { name: item.name })}
+              >
+                <ArrowDown className="size-4" />
+              </Button>
+            </>
+          }
+        />
+      ))}
+    </ul>
   );
 }
 
@@ -52,12 +161,15 @@ export function TrustedTradeRow({
   slug,
   detail,
   note,
-}: {
-  organizationId: string;
-  name: string;
-  slug: string;
-  detail: string;
-  note: string | null;
+  hidden,
+  controls,
+  onRemoved,
+}: TrustedTradeItem & {
+  /** Past the free page's limit: clients don't see this one. */
+  hidden?: boolean;
+  /** Move up / down buttons, from the list. */
+  controls?: React.ReactNode;
+  onRemoved?: () => void;
 }) {
   const t = useT("partnersClient").editor;
   const say = useTrustedActionMessage();
@@ -82,7 +194,10 @@ export function TrustedTradeRow({
     start(async () => {
       const res = await toggleTrustedTradeAction(organizationId);
       if (res.error) toast.error(say(res.error));
-      else setRemoved(true);
+      else {
+        setRemoved(true);
+        onRemoved?.();
+      }
     });
 
   return (
@@ -93,10 +208,14 @@ export function TrustedTradeRow({
             {name}
           </Link>
           <p className="mt-0.5 truncate text-sm text-muted-foreground">{detail}</p>
+          {hidden && <p className="mt-1 text-xs font-medium text-amber-700">{t.hiddenOnFree}</p>}
         </div>
-        <Button type="button" variant="outline" size="sm" onClick={remove} disabled={pending} aria-label={fmt(t.remove, { name })}>
-          <Trash2 className="size-4" />
-        </Button>
+        <div className="flex shrink-0 gap-1.5">
+          {controls}
+          <Button type="button" variant="outline" size="sm" onClick={remove} disabled={pending} aria-label={fmt(t.remove, { name })}>
+            <Trash2 className="size-4" />
+          </Button>
+        </div>
       </div>
       <Input
         className="mt-3"

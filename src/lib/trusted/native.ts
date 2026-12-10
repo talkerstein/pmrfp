@@ -4,7 +4,7 @@ import type { SessionContext } from "@/lib/access/access";
 import type { D1Binding } from "@/lib/d1/contracts";
 import { vpsAppDatabase } from "@/lib/d1/http-binding";
 import { customerAppAuthority } from "../../../workers/d1-api/customer-signup";
-import { FREE_LIMIT, handleFromName } from "./rules";
+import { FREE_LIMIT, applyOrder, handleFromName } from "./rules";
 
 const ownerRole = "u.status='active' AND u.primary_role IN ('real_estate_agent','property_manager')";
 const ownerScope = `EXISTS(SELECT 1 FROM users_profile u WHERE u.id=? AND ${ownerRole}) AND ${customerAppAuthority}`;
@@ -68,6 +68,40 @@ export async function updateVpsTrustedNote(user: string, target: string, note: s
     RETURNING (SELECT handle FROM trusted_lists WHERE owner_id=?) AS handle`)
     .bind(note || null, user, target, user, user).first<{ handle: string }>();
   return row?.handle ?? null;
+}
+
+/** The owner's new order (see applyOrder). Returns their handle, or null when nothing was theirs to move. */
+export async function reorderVpsTrustedTrades(user: string, wanted: string[], db: D1Binding = vpsAppDatabase()) {
+  const list = await vpsOwnerHandle(db, user);
+  if (!list) return null;
+  const current = await db.prepare("SELECT organization_id FROM trusted_list_items WHERE owner_id=? ORDER BY position,organization_id")
+    .bind(user).all<{ organization_id: string }>();
+  const order = current.success ? applyOrder(current.results.map((row) => row.organization_id), wanted) : null;
+  if (!order) return null;
+  if (!order.length) return list.handle;
+  const result = await db.batch(order.map((id, position) =>
+    db.prepare(`UPDATE trusted_list_items SET position=? WHERE owner_id=? AND organization_id=? AND ${ownerScope}`)
+      .bind(position, user, id, user)));
+  if (result.length !== order.length || result.some(row => !row.success)) throw new Error("Trusted list reorder failed");
+  return list.handle;
+}
+
+export interface TrustedIntroRow { id: string; name: string | null; organizationId: string; createdAt: string }
+
+/**
+ * Quote requests clients sent through this owner's page: who, which trade, when.
+ * Matched on the tag recordVpsTrustedQuote writes, the owner's current link and
+ * the trades on their list, and never from before their page existed. The owner
+ * is already copied on each of these emails.
+ */
+export async function listVpsTrustedIntros(user: string, db: D1Binding = vpsAppDatabase()) {
+  const rows = await db.prepare(`SELECT c.id,c.requester_name AS name,c.target_organization_id AS organizationId,c.created_at AS createdAt
+    FROM trusted_lists l JOIN trusted_list_items i ON i.owner_id=l.owner_id
+    JOIN contact_requests c ON c.target_organization_id=i.organization_id
+    WHERE l.owner_id=? AND ${ownerScope} AND c.request_type='directory_intro' AND c.status<>'spam'
+      AND c.created_at>=l.created_at AND substr(c.message,1,length(l.handle)+29)='[Quote request via /trusted/'||l.handle||']'
+    ORDER BY c.created_at DESC LIMIT 20`).bind(user, user).all<TrustedIntroRow>();
+  return rows.success ? rows.results : [];
 }
 
 export async function updateVpsTrustedPage(session: SessionContext, data: {
