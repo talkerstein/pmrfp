@@ -14,10 +14,13 @@ export const dynamic = "force-dynamic";
 const LIST_LIMIT = 200;
 const PATH = "/toronto-contracts";
 
+// Worded the way people search: "city of toronto awarded contracts" was shown
+// 85 times at position 8 with 0 clicks under "contract awards" (Search Console,
+// Sep 6 to Dec 5 2026).
 export const metadata: Metadata = {
-  title: "City of Toronto contract awards: who wins",
+  title: "City of Toronto awarded contracts: who wins",
   description:
-    "City of Toronto contract awards grouped by supplier. Browse published amounts, award dates and descriptions from Toronto Open Data.",
+    "Every City of Toronto awarded contract, grouped by supplier: who won, for how much and when. Published amounts, award dates and descriptions from Toronto Open Data.",
   alternates: { canonical: PATH },
 };
 
@@ -88,7 +91,7 @@ export default async function TorontoContractsPage({
         type="winners"
         action={PATH}
         t={all}
-        eyebrow="City of Toronto contract awards"
+        eyebrow="City of Toronto awarded contracts"
         h1="Who wins City of Toronto contracts."
         h1Size={56}
         sub="Published City of Toronto award records, grouped by supplier: how often each company wins, for how much, and for which divisions. Spelling variants (“Ltd.” vs “Limited”, capitals) are merged so each company’s record is in one place."

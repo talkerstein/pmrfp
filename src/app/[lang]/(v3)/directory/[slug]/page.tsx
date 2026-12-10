@@ -30,7 +30,7 @@ import { insuranceText } from "@/lib/organizations/insurance";
 import { getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
 import { hasLocale, localizePath } from "@/i18n/config";
-import { alternatesFor } from "@/i18n/metadata";
+import { alternatesFor, searchRobots } from "@/i18n/metadata";
 import { fmt, formatDate, formatNumber, plural } from "@/i18n/format";
 import { propertyTypeName, regionName, tradeName } from "@/i18n/terms";
 
@@ -53,8 +53,9 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const base = SITE.url.replace(/\/$/, "");
   const url = `${base}${localizePath(path, l)}`;
   // Absolute on SITE.url (as before). A profile's own description stays in the
-  // language it was written in, so the French and Spanish copies are for
-  // readers: they canonicalize to English and carry no hreflang (alternatesFor).
+  // language it was written in, so the French copy is for readers: it
+  // canonicalizes to English and carries no hreflang (alternatesFor). The
+  // Spanish copy is kept out of Google: noindex, canonical to itself (searchRobots).
   const alt = alternatesFor(l, path);
   const canonical = `${base}${String(alt.canonical)}`;
   const languages = alt.languages
@@ -74,7 +75,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   return {
     title,
     description,
-    ...(indexable ? {} : { robots: { index: false, follow: true } }),
+    ...searchRobots(l, path, indexable),
     alternates: { canonical, ...(languages ? { languages } : {}) },
     // The colocated opengraph-image.tsx supplies the og:image / twitter:image.
     openGraph: { type: "profile", title, description, url },

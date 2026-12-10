@@ -19,7 +19,7 @@ import { PRICING } from "@/lib/site";
 import { getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
 import { hasLocale, localizePath } from "@/i18n/config";
-import { alternatesFor } from "@/i18n/metadata";
+import { alternatesFor, searchRobots } from "@/i18n/metadata";
 import { fmt, formatNumber } from "@/i18n/format";
 import { propertyTypeName, regionName, tradeName } from "@/i18n/terms";
 
@@ -34,7 +34,7 @@ export async function generateMetadata({ params, searchParams }: { params: Promi
     description: t.description,
     // Filtered views (?category=, ?region=, ?q=, ?page=) are the same listings re-cut: canonical to the directory, kept out of the index.
     alternates: alternatesFor(l, "/directory"),
-    ...(filtered ? { robots: { index: false, follow: true } } : {}),
+    ...searchRobots(l, "/directory", !filtered),
   };
 }
 
