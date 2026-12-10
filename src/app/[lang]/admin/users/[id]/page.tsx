@@ -9,6 +9,9 @@ import { fmtDate } from "@/lib/admin/queries";
 import { setLangFrom } from "@/i18n/server";
 import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
 import { LEAD_ID, loadLeadRecord, type LeadDetail } from "@/lib/registration/record";
+import { getCategories, getRegions } from "@/lib/data/taxonomy";
+import { regionCountry } from "@/lib/visitor-geo";
+import { adminCreateCompanyAction } from "@/lib/admin/company-actions";
 import { leadFacts, missingLabel, qualifyLead, stageLabel, type LeadStage } from "@/lib/registration/lead";
 
 export const metadata: Metadata = { title: "Account · Admin · PMRFP", robots: { index: false, follow: false } };
@@ -37,7 +40,19 @@ const STAGE_TONE: Record<LeadStage, string> = {
  * lands here (lib/registration/lead adminLeadLink). Admin-only on the server;
  * an unknown or malformed id is a 404, never another account.
  */
-export default async function AdminUserRecordPage({ params }: { params: Promise<{ lang: string; id: string }> }) {
+const COMPANY_NOTE: Record<string, { tone: string; text: string }> = {
+  created: { tone: "border-teal-200 bg-teal-50 text-teal-900", text: "Company created. The member can now sign in and edit it on their Company Profile page." },
+  already: { tone: "border-slate-200 bg-slate-50 text-slate-800", text: "Nothing changed: this account already has a company, or has asked to join one." },
+  invalid: { tone: "border-amber-200 bg-amber-50 text-amber-950", text: "Not created: check the company name, trade and region, and that this is a trade or supplier account." },
+  error: { tone: "border-red-200 bg-red-50 text-red-900", text: "Not created: the save did not go through. Refresh this page and try again." },
+};
+
+const FIELD = "mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm";
+
+export default async function AdminUserRecordPage({ params, searchParams }: {
+  params: Promise<{ lang: string; id: string }>;
+  searchParams?: Promise<{ company?: string }>;
+}) {
   await setLangFrom(params);
   const admin = await requireRole(["admin", "super_admin"]);
   if (isVpsLiveCustomerAuth() && admin.profile.status !== "active") notFound();
@@ -67,6 +82,13 @@ export default async function AdminUserRecordPage({ params }: { params: Promise<
 
   const q = qualifyLead(lead);
   const facts = leadFacts(lead, q);
+
+  // A trade or supplier account with no company: staff can create it here
+  // (lib/d1/vps-admin-company), for members who got stuck in set-up.
+  const note = COMPANY_NOTE[(await searchParams)?.company ?? ""];
+  const canCreateCompany = isVpsLiveCustomerAuth() && lead.status === "active" && !lead.orgId && !lead.company &&
+    (lead.role === "trade" || lead.role === "supplier");
+  const [categories, regions] = canCreateCompany ? await Promise.all([getCategories(), getRegions()]) : [[], []];
 
   return (
     <>
@@ -103,6 +125,60 @@ export default async function AdminUserRecordPage({ params }: { params: Promise<
         Qualified means: email verified, a person&apos;s name, setup finished, and for trades and suppliers a company, a category and a region.
         It does not mean a licence, insurance or a business registration was checked, or that they agreed to marketing.
       </p>
+
+      {note && <p role="status" className={`mb-6 rounded-lg border p-4 text-sm ${note.tone}`}>{note.text}</p>}
+
+      {canCreateCompany && (
+        <section className="mb-6 rounded-lg border border-border p-4">
+          <h2 className="font-semibold">Create this member&apos;s company</h2>
+          <p className="mb-4 mt-1 text-sm text-muted-foreground">
+            This account has no company, so it cannot save a profile. Fill this in and the company is created with them as owner,
+            their set-up is marked finished, and the listing goes live in the directory right away. They can edit everything after. No email is sent.
+          </p>
+          <form action={adminCreateCompanyAction} className="grid gap-4 sm:grid-cols-2">
+            <input type="hidden" name="userId" value={lead.userId} />
+            <label className="text-sm sm:col-span-2">Company name
+              <input name="name" required minLength={2} maxLength={160} className={FIELD} />
+            </label>
+            <label className="text-sm">Trade
+              <select name="category" required defaultValue="" className={FIELD}>
+                <option value="" disabled>Choose one</option>
+                {categories.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+              </select>
+            </label>
+            <label className="text-sm">Service area
+              <select name="region" required defaultValue="" className={FIELD}>
+                <option value="" disabled>Choose one</option>
+                {/* Country first, never mixed. */}
+                {(["Canada", "United States"] as const).map((country) => (
+                  <optgroup key={country} label={country}>
+                    {regions.filter((r) => (regionCountry(r) === "US" ? "United States" : "Canada") === country)
+                      .map((r) => <option key={r.slug} value={r.slug}>{r.name}</option>)}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+            <label className="text-sm">Website (optional)
+              <input name="website" type="url" maxLength={300} placeholder="https://" className={FIELD} />
+            </label>
+            <label className="text-sm">Phone (optional)
+              <input name="phone" maxLength={40} className={FIELD} />
+            </label>
+            <label className="text-sm">Company email (blank = {lead.email})
+              <input name="email" type="email" maxLength={254} className={FIELD} />
+            </label>
+            <label className="text-sm">City (optional)
+              <input name="city" maxLength={80} className={FIELD} />
+            </label>
+            <label className="text-sm">Province or state (optional)
+              <input name="province" maxLength={80} placeholder="Ontario" className={FIELD} />
+            </label>
+            <div className="sm:col-span-2">
+              <button type="submit" className="rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800">Create company</button>
+            </div>
+          </form>
+        </section>
+      )}
 
       <div className="flex flex-wrap gap-3 text-sm">
         {lead.orgSlug && lead.listingStatus === "approved" && (
