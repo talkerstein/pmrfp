@@ -24,7 +24,7 @@ const PREVIEW = 3;
  */
 const FORM_ROLES = ["trade", "property_manager", "real_estate_agent", "supplier", "general_contractor"] as const;
 
-export function VisitorHome({ countryName, open, stats, regions, sponsor }: { countryName: string; open: RfpListItem[]; stats: VisitorStat[]; regions: { slug: string; label: string }[]; /** One labelled sponsor tile after the doors (components/sponsors/home-sponsor). */ sponsor?: ReactNode }) {
+export function VisitorHome({ countryName, open, stats, regions, sponsor, work }: { countryName: string; open: RfpListItem[]; stats: VisitorStat[]; regions: { slug: string; label: string }[]; /** One labelled sponsor tile after the doors (components/sponsors/home-sponsor). */ sponsor?: ReactNode; /** Recently added work from listed companies (components/work/recent-work). */ work?: ReactNode }) {
   const t = getT("platformGate").home;
   const f = t.form;
   const lang = getLang();
@@ -84,6 +84,8 @@ export function VisitorHome({ countryName, open, stats, regions, sponsor }: { co
           <MemberWall held={open.length - Math.min(open.length, PREVIEW)} />
         </section>
       )}
+
+      {work}
 
       <section className="pf-stack" style={{ gap: 16 }}>
         <div className="pf-mo">{t.insideEyebrow}</div>

@@ -1,0 +1,226 @@
+{
+ "slug": "goldstar-appliance-repair",
+ "site": "https://www.goldstarappliancerepair.ca/",
+ "importId": "goldstar-appliance-repair-20261210-140230",
+ "importedAt": "2026-12-10T14:02:30.945Z",
+ "updatedAt": "2026-12-10T14:02:30.945Z",
+ "crawledAt": "2026-12-10T13:53:18.131Z",
+ "reviewedBy": "Claude (vision review), 2026-12-10",
+ "permission": {
+  "basis": "Photos published on the company's own website. PMRFP's owner named this business for import on 2026-12-10 and states an existing relationship with it. Written confirmation from the business is not on file.",
+  "confirmedBy": "PMRFP owner",
+  "confirmedOn": "2026-12-10"
+ },
+ "flagged": [
+  {
+   "id": "76dab71f3c48",
+   "concern": "Marketing overlay baked into the photo (company logo, two phone numbers, a warranty seal and a HomeStars badge). The post calls the picture a replacement unit, but the coil shown has a broken end, so it may be the removed part; the description says only what is visible. Samsung is named by the post, not visible in the photo."
+  },
+  {
+   "id": "1f80b5eddf67",
+   "concern": "Before and after are one composite image with the company logo covering the centre, so there is no separate before or after file. The post says it is a client's washer; a fingertip is in view but nothing identifies the customer."
+  },
+  {
+   "id": "58069b4a593f",
+   "concern": "Held back, not published. Not clearly the company's own photo; needs the business to confirm. Plain phone photo with no branding, used on a general advice post. The post does not say it is from one of the company's jobs; confirm it is their own photo."
+  },
+  {
+   "id": "7f2bfd2a95f7",
+   "concern": "Held back, not published. Not clearly the company's own photo; needs the business to confirm. Small (800x600) and the van is unbranded. Shows a residential street with neighbouring houses and a parked car (no plate or house number readable). The page does not caption it; confirm it is the company's van and that the street view is acceptable."
+  }
+ ],
+ "profileSuggestions": {
+  "phone": {
+   "value": "(905) 218-3567 (Toronto and GTA); (613) 288-5812 (Ottawa)",
+   "sourcePage": "https://www.goldstarappliancerepair.ca/"
+  },
+  "email": {
+   "value": "goldstarappliancerepairca@gmail.com",
+   "sourcePage": "https://www.goldstarappliancerepair.ca/"
+  },
+  "address": {
+   "value": null,
+   "note": "No street address or postal code is published anywhere on the crawled pages (the site's structured data has an empty address). City as stated: Toronto and the GTA, plus Ottawa.",
+   "sourcePage": "https://www.goldstarappliancerepair.ca/services"
+  },
+  "hours": {
+   "value": null,
+   "note": "No opening hours are published. Several area pages offer same-day or next-day bookings.",
+   "sourcePage": "https://www.goldstarappliancerepair.ca/appliance-repair-scarborough"
+  },
+  "serviceAreas": {
+   "value": [
+    "Toronto (East York, Fort York, East Chinatown, East Danforth, Bedford Park, Casa Loma, Deer Park, Forest Hill, Lawrence Park, Scarborough, Etobicoke)",
+    "York Region (Vaughan, Woodbridge, Maple, Richmond Hill, Markham, Aurora, Newmarket, King, King City, Nobleton, East Gwillimbury, Georgina, Whitchurch-Stouffville)",
+    "Peel (Mississauga, Port Credit, Streetsville, Brampton, Caledon)",
+    "Halton (Oakville, Burlington, Milton, Halton Hills)",
+    "Durham (Ajax, Pickering, Whitby, Oshawa, Uxbridge, Scugog, Brock)",
+    "New Tecumseth",
+    "Ottawa and area (Nepean, Barrhaven, Stittsville, The Glebe, Sandy Hill, Riverside South, Rockland, Russell and other neighbourhoods)"
+   ],
+   "note": "Taken from the site's area pages. The crawl stopped at its 120-page limit, so the site may list more areas.",
+   "sourcePage": "https://www.goldstarappliancerepair.ca/services"
+  },
+  "services": {
+   "value": [
+    "Refrigerator repair",
+    "Stove, oven and range repair",
+    "Dishwasher repair and installation",
+    "Washing machine repair",
+    "Dryer repair",
+    "Microwave repair",
+    "Wine cooler repair",
+    "Appliance installation (residential and commercial)",
+    "Commercial appliance repair",
+    "Dryer vent and duct cleaning",
+    "Diagnostics (the diagnostic fee is deducted from the repair cost)"
+   ],
+   "sourcePage": "https://www.goldstarappliancerepair.ca/services"
+  },
+  "brandsServiced": {
+   "value": [
+    "Samsung",
+    "LG",
+    "Whirlpool",
+    "Maytag",
+    "KitchenAid",
+    "Kenmore",
+    "Bosch",
+    "Miele",
+    "GE",
+    "Frigidaire",
+    "Jenn-Air",
+    "Inglis",
+    "Hotpoint",
+    "Blomberg",
+    "Moffat"
+   ],
+   "note": "The first six have their own brand pages; the rest are named in lists on the Ottawa and Mississauga pages.",
+   "sourcePage": "https://www.goldstarappliancerepair.ca/appliance-repair-ottawa"
+  },
+  "social": {
+   "value": [
+    "https://www.facebook.com/goldstarappliancerepairca/",
+    "http://www.instagram.com/gold_star_appliance_repair/",
+    "https://homestars.com/companies/2933602-gold-star-appliance-repair-inc"
+   ],
+   "sourcePage": "https://www.goldstarappliancerepair.ca/"
+  },
+  "warranty": {
+   "value": "\"Warranty for Parts and Labour. Your Fee is deducted from your Repairs Cost.\"",
+   "note": "No warranty length is given on the main pages. One Ottawa area page (Overbrook) says each repair is guaranteed for 30 days; confirm with the business before publishing a length.",
+   "sourcePage": "https://www.goldstarappliancerepair.ca/services"
+  },
+  "certifications": {
+   "value": [
+    "HomeStars Best of Award winner 2020, 2021 and 2022 (badges on the home page)",
+    "\"Licensed and insured\" (stated on area pages, no licence number given)"
+   ],
+   "sourcePage": "https://www.goldstarappliancerepair.ca/"
+  },
+  "yearFounded": {
+   "value": null,
+   "note": "Not stated. One blog post says \"over 15 years of experience\"; that is not a founding year.",
+   "sourcePage": "https://www.goldstarappliancerepair.ca/blog/7wbev3xycqc9z2plh204h27wcmhmpr"
+  },
+  "about": {
+   "value": "Family-run appliance repair company; repair, installation and vent cleaning.",
+   "sourcePage": "https://www.goldstarappliancerepair.ca/about"
+  }
+ },
+ "counts": {
+  "imagesDiscovered": 108,
+  "imagesUnique": 72,
+  "imagesApproved": 2,
+  "rejected": 68
+ },
+ "entries": [
+  {
+   "slug": "samsung-dryer-heater-assembly-replacement",
+   "kind": "project",
+   "title": "Samsung dryer not heating: heater assembly replaced",
+   "description": "A customer's Samsung dryer was running but not heating, leaving clothes wet. The fault was traced to the heater assembly, which was replaced. The photo shows a dryer heater assembly on its metal plate, with one end of the heating coil broken away from its supports.",
+   "trade": "Appliance Repair",
+   "tradeSlug": "appliance-repair",
+   "service": "Dryer repair",
+   "sector": "residential",
+   "propertyType": null,
+   "city": null,
+   "workPerformed": [
+    "Diagnosed a dryer that was not heating",
+    "Replaced the heater assembly"
+   ],
+   "materials": [
+    "Dryer heater assembly"
+   ],
+   "tags": [
+    "dryer repair",
+    "samsung",
+    "heating element",
+    "heater assembly",
+    "not heating",
+    "diagnostics"
+   ],
+   "cover": "76dab71f3c48",
+   "images": [
+    {
+     "id": "76dab71f3c48",
+     "alt": "Dryer heater assembly on its metal plate with a broken section of heating coil, with the company's contact banner across the top.",
+     "role": "detail",
+     "width": 1890,
+     "height": 1890,
+     "src": "/portfolio/goldstar-appliance-repair/76dab71f3c48-1600.webp",
+     "thumb": "/portfolio/goldstar-appliance-repair/76dab71f3c48-640.webp",
+     "sourceUrl": "https://images.squarespace-cdn.com/content/v1/606627080d693451b807a2a7/1706709621913-LD8R9AQHD0RAAT2OX287/IMG_1690.jpg/?format=2500w",
+     "sourcePage": "https://www.goldstarappliancerepair.ca/blog"
+    }
+   ],
+   "sourcePages": [
+    "https://www.goldstarappliancerepair.ca/blog/troubleshooting-tips-for-a-cold-dryer-is-your-samsung-dryer-not-heating"
+   ],
+   "importedAt": "2026-12-10T14:02:30.945Z"
+  },
+  {
+   "slug": "front-load-washer-door-gasket-cleaning",
+   "kind": "project",
+   "title": "Front-load washer door gasket cleaning, before and after",
+   "description": "A client's front-load washing machine had a door gasket that needed urgent cleaning. The left half of the picture shows the rubber gasket pulled back with dark residue built up in its folds. The right half shows the same gasket clean.",
+   "trade": "Appliance Repair",
+   "tradeSlug": "appliance-repair",
+   "service": "Washing machine repair",
+   "sector": "residential",
+   "propertyType": null,
+   "city": null,
+   "workPerformed": [
+    "Cleaned the washing machine door gasket"
+   ],
+   "materials": [],
+   "tags": [
+    "washing machine",
+    "washer repair",
+    "door gasket",
+    "gasket cleaning",
+    "before and after",
+    "front-load washer"
+   ],
+   "cover": "1f80b5eddf67",
+   "images": [
+    {
+     "id": "1f80b5eddf67",
+     "alt": "Split picture of a front-load washer door gasket: dirty with dark residue on the left, clean on the right, with the company logo in the middle.",
+     "role": null,
+     "width": 1080,
+     "height": 1080,
+     "src": "/portfolio/goldstar-appliance-repair/1f80b5eddf67-1600.webp",
+     "thumb": "/portfolio/goldstar-appliance-repair/1f80b5eddf67-640.webp",
+     "sourceUrl": "https://images.squarespace-cdn.com/content/v1/606627080d693451b807a2a7/1652297230525-CVKBSV7P1A50158I9HEI/before+afterr.png/?format=2500w",
+     "sourcePage": "https://www.goldstarappliancerepair.ca/blog"
+    }
+   ],
+   "sourcePages": [
+    "https://www.goldstarappliancerepair.ca/blog/before-after"
+   ],
+   "importedAt": "2026-12-10T14:02:30.945Z"
+  }
+ ]
+}

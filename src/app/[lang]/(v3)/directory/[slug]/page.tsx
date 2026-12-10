@@ -1,5 +1,9 @@
 import "@/components/v3-pages/directory.css";
+import "@/components/work/work.css";
 import type { Metadata } from "next";
+import { portfolioFor, workPath } from "@/lib/portfolio-imports/store";
+import { workCardData } from "@/components/work/work-card";
+import { WorkGrid } from "@/components/work/work-grid";
 import Image from "next/image";
 import { publicImageSource } from "@/lib/d1/public-asset-preview";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -116,6 +120,8 @@ export default async function VendorProfilePage({ params }: { params: Promise<{ 
     getPropertyTypes(),
   ]);
   const rating = reviewStats(reviews);
+  const tw = getT("work");
+  const work = portfolioFor(v.slug);
   const showContact = v.contactVisibility === "show_contact";
   // The website link: followed only when earned (lib/links/policy), else a
   // nofollow link through /out/<slug>, which counts the visit.
@@ -273,6 +279,24 @@ export default async function VendorProfilePage({ params }: { params: Promise<{ 
                   {facts.slice(0, 3).map((f) => <div key={f.l}><div className="n">{f.n}</div><div className="l">{f.l}</div></div>)}
                 </div>
               )}
+            </section>
+          )}
+
+          {/* Work imported from the company's own website (lib/portfolio-imports), labelled as such. */}
+          {work && work.entries.length > 0 && (
+            <section id="work">
+              <div className="v3-eyebrow">{tw.eyebrow}</div>
+              <h2 className="v3-cp-h2">{tw.heading}</h2>
+              <WorkGrid
+                allLabel={tw.all}
+                cards={work.entries.map((e) => workCardData(e, {
+                  href: L(workPath(v.slug, e.slug)),
+                  kind: tw.kind[e.kind],
+                  count: e.images.length > 1 ? plural(e.images.length, tw.photos) : null,
+                  by: null,
+                }))}
+              />
+              <p className="pw-note">{fmt(tw.sub, { name: v.name })} {fmt(tw.sourceShort, { date: formatDate(work.importedAt, lang) })}</p>
             </section>
           )}
 

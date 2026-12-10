@@ -1,0 +1,341 @@
+{
+ "slug": "crystal-ball-windows",
+ "site": "https://crystal-ball.ca/",
+ "importId": "crystal-ball-windows-20261210-140205",
+ "importedAt": "2026-12-10T14:02:05.830Z",
+ "updatedAt": "2026-12-10T14:02:05.830Z",
+ "crawledAt": "2026-12-10T13:52:13.778Z",
+ "reviewedBy": "Claude (vision review), 2026-12-10",
+ "permission": {
+  "basis": "Photos published on the company's own website. PMRFP's owner named this business for import on 2026-12-10 and states an existing relationship with it. Written confirmation from the business is not on file.",
+  "confirmedBy": "PMRFP owner",
+  "confirmedOn": "2026-12-10"
+ },
+ "flagged": [
+  {
+   "id": "0e397fc69096",
+   "concern": "Held back, not published. Looks like a third party's professional photograph; needs the business to confirm it may be republished. Professional architectural photograph of 1620 Main St. E; may belong to the architect, builder or a photographer rather than Crystal Ball."
+  },
+  {
+   "id": "30aa50743719",
+   "concern": "Held back, not published. Looks like a third party's professional photograph; needs the business to confirm it may be republished. Professional-looking interior photo of 82 Wilson Ave.; may belong to the builder or a photographer."
+  },
+  {
+   "id": "29e8111204f0",
+   "concern": "Held back, not published. Looks like a third party's professional photograph; needs the business to confirm it may be republished. Small (560 px wide) professional photograph of 216 Murray St.; may belong to the architect or a photographer."
+  },
+  {
+   "id": "1772b62ab244",
+   "concern": "A passer-by is visible at the bottom right (small, face not clear). Building signage reads Richcraft Hope Centre."
+  },
+  {
+   "id": "88fd0716c717",
+   "concern": "Small figures of people on the street at the bottom of the frame; not identifiable at this size, but worth a look."
+  },
+  {
+   "id": "1cf11fa4c73c",
+   "concern": "Interior of a private custom home (Algonquin). No identifying details seen, but confirm the owner is fine with interior photos."
+  },
+  {
+   "id": "5c82bcd8393d",
+   "concern": "Interior (bathroom) of a private custom home. Confirm the owner is fine with interior photos."
+  },
+  {
+   "id": "0cdd6d79bc6f",
+   "concern": "Held back, not published. The website lists this as the principal's past role at another company, not a Crystal Ball job, and the photo is likely a third party's. Professional architectural photograph of the Woodbine hotel; likely a third party's photo. The site lists the role as Senior PM for Krisro Metal Industries, so the facade work was another company's contract."
+  },
+  {
+   "id": "22e44c77c8e4",
+   "concern": "Held back, not published. The website lists this as the principal's past role at another company, not a Crystal Ball job, and the photo is likely a third party's. Professional architectural photograph; likely a third party's photo. Role on the site is Senior PM for Krisro Metal Industries, not a Crystal Ball supply job."
+  },
+  {
+   "id": "76d3d5528695",
+   "concern": "Held back, not published. The website lists this as the principal's past role at another company, not a Crystal Ball job, and the photo is likely a third party's. Professional architectural photograph; likely a third party's photo. Role on the site is Senior PM for Krisro Metal Industries, not a Crystal Ball supply job."
+  },
+  {
+   "id": "776087765d6a",
+   "concern": "Held back, not published. The website lists this as the principal's past role at another company, not a Crystal Ball job, and the photo is likely a third party's. Professional architectural photograph of 81 Bay St.; likely a third party's photo. Role on the site is Senior PM for Tagg Industries, not a Crystal Ball supply job."
+  },
+  {
+   "id": "59b47a1e4722",
+   "concern": "Held back, not published. The website lists this as the principal's past role at another company, not a Crystal Ball job, and the photo is likely a third party's. The site files this photo under 141 Bay St. but it shows both towers, with the finished 81 Bay St. tower in front. Role on the site is Senior PM for BESI, not a Crystal Ball supply job."
+  },
+  {
+   "id": "907d6f5a14f3",
+   "concern": "Held back, not published. The website lists this as the principal's past role at another company, not a Crystal Ball job, and the photo is likely a third party's. Role on the site is Senior PM for BESI, not a Crystal Ball supply job. Street-level theatre signage and hoarding are visible; no people identifiable."
+  }
+ ],
+ "profileSuggestions": {
+  "phone": {
+   "value": "416-227-5330",
+   "sourcePage": "https://crystal-ball.ca/contact"
+  },
+  "phoneAlternate": {
+   "value": "+1-647-622-3226 (appears only in the site's structured data, not in visible page text; confirm which number the business wants shown)",
+   "sourcePage": "https://crystal-ball.ca/"
+  },
+  "email": {
+   "value": "info@crystal-ball.ca",
+   "sourcePage": "https://crystal-ball.ca/contact"
+  },
+  "serviceAreas": {
+   "value": [
+    "Ontario (office)",
+    "Projects across Canada"
+   ],
+   "sourcePage": "https://crystal-ball.ca/contact"
+  },
+  "services": {
+   "value": [
+    "Supply only",
+    "Supply and installation",
+    "Facade advisory and coordination",
+    "Project management and advisory"
+   ],
+   "sourcePage": "https://crystal-ball.ca/services"
+  }
+ },
+ "counts": {
+  "imagesDiscovered": 97,
+  "imagesUnique": 77,
+  "imagesApproved": 10,
+  "rejected": 58
+ },
+ "entries": [
+  {
+   "slug": "1620-main-st-hamilton-passive-house-residential",
+   "kind": "project",
+   "title": "1620 Main St. E, Hamilton: Passive House residential building",
+   "description": "The company's site lists 1620 Main St. in Hamilton as a Passive House low-rise residential project, with a role of technical advisory for BESI. The photos show a six-storey building clad in grey panels with punched windows set in yellow surrounds.",
+   "trade": "Windows & Doors",
+   "tradeSlug": "glass-and-windows",
+   "service": "Technical advisory",
+   "sector": "residential",
+   "propertyType": "low-rise residential building",
+   "city": "Hamilton",
+   "workPerformed": [
+    "Technical advisory"
+   ],
+   "materials": [],
+   "tags": [
+    "passive house",
+    "low-rise residential",
+    "hamilton",
+    "technical advisory",
+    "windows",
+    "building envelope"
+   ],
+   "cover": "f2fcad0eb0da",
+   "images": [
+    {
+     "id": "f2fcad0eb0da",
+     "alt": "Street elevation of the building at 1620 Main St E showing rows of punched windows with yellow surrounds.",
+     "role": null,
+     "width": 1280,
+     "height": 960,
+     "src": "/portfolio/crystal-ball-windows/f2fcad0eb0da-1600.webp",
+     "thumb": "/portfolio/crystal-ball-windows/f2fcad0eb0da-640.webp",
+     "sourceUrl": "https://crystal-ball.ca/img/project-1620-main-hamilton-3.webp",
+     "sourcePage": "https://crystal-ball.ca/portfolio"
+    },
+    {
+     "id": "02b992e0d0ea",
+     "alt": "Corner view of the building with young trees and a covered entrance in the foreground.",
+     "role": null,
+     "width": 1280,
+     "height": 960,
+     "src": "/portfolio/crystal-ball-windows/02b992e0d0ea-1600.webp",
+     "thumb": "/portfolio/crystal-ball-windows/02b992e0d0ea-640.webp",
+     "sourceUrl": "https://crystal-ball.ca/img/project-1620-main-hamilton-2.webp",
+     "sourcePage": "https://crystal-ball.ca/portfolio"
+    }
+   ],
+   "sourcePages": [
+    "https://crystal-ball.ca/portfolio",
+    "https://crystal-ball.ca/products"
+   ],
+   "importedAt": "2026-12-10T14:02:05.830Z"
+  },
+  {
+   "slug": "82-wilson-ave-kitchener-low-rise-residential",
+   "kind": "project",
+   "title": "82 Wilson Ave., Kitchener: low-rise residential envelope",
+   "description": "The company's site lists 82 Wilson Ave. in Kitchener as a low-rise residential envelope project, with a role of technical advisory for Trust Pro Build. The photos show a white metal-clad building with dark balconies and a glazed ground-floor entrance, taken in winter near the end of construction, plus one unit interior with a window and a glazed balcony door.",
+   "trade": "Windows & Doors",
+   "tradeSlug": "glass-and-windows",
+   "service": "Technical advisory",
+   "sector": "residential",
+   "propertyType": "multi-unit residential building",
+   "city": "Kitchener",
+   "workPerformed": [
+    "Technical advisory"
+   ],
+   "materials": [],
+   "tags": [
+    "low-rise residential",
+    "kitchener",
+    "building envelope",
+    "technical advisory",
+    "windows",
+    "balcony doors"
+   ],
+   "cover": "6df6ccdf78b2",
+   "images": [
+    {
+     "id": "6df6ccdf78b2",
+     "alt": "White metal-clad residential building with dark balconies and ground-floor glazing, with construction equipment on site in winter.",
+     "role": null,
+     "width": 2560,
+     "height": 1704,
+     "src": "/portfolio/crystal-ball-windows/6df6ccdf78b2-1600.webp",
+     "thumb": "/portfolio/crystal-ball-windows/6df6ccdf78b2-640.webp",
+     "sourceUrl": "https://crystal-ball.ca/img/project-82-wilson-kitchener.jpeg",
+     "sourcePage": "https://crystal-ball.ca/"
+    },
+    {
+     "id": "a74f88986ad1",
+     "alt": "Glazed double-height entrance set under a curved white metal-clad corner of the building.",
+     "role": "detail",
+     "width": 1800,
+     "height": 1350,
+     "src": "/portfolio/crystal-ball-windows/a74f88986ad1-1600.webp",
+     "thumb": "/portfolio/crystal-ball-windows/a74f88986ad1-640.webp",
+     "sourceUrl": "https://crystal-ball.ca/img/project-82-wilson-kitchener-2.webp",
+     "sourcePage": "https://crystal-ball.ca/portfolio"
+    }
+   ],
+   "sourcePages": [
+    "https://crystal-ball.ca/portfolio"
+   ],
+   "importedAt": "2026-12-10T14:02:05.830Z"
+  },
+  {
+   "slug": "216-murray-st-ottawa-low-rise-residential",
+   "kind": "project",
+   "title": "216 Murray St., Ottawa: low-rise residential building",
+   "description": "The company's site lists 216 Murray St. in Ottawa as low-rise residential project experience, with a technical advisory role on the building envelope. The photos show a building clad in white panels, dark brick and red brick, with dark-framed windows and a full-height glazed stair tower. Signage on the building reads Richcraft Hope Centre.",
+   "trade": "Windows & Doors",
+   "tradeSlug": "glass-and-windows",
+   "service": "Technical advisory",
+   "sector": "residential",
+   "propertyType": "multi-unit residential building",
+   "city": "Ottawa",
+   "workPerformed": [
+    "Technical advisory"
+   ],
+   "materials": [],
+   "tags": [
+    "low-rise residential",
+    "ottawa",
+    "building envelope",
+    "technical advisory",
+    "windows",
+    "glazing"
+   ],
+   "cover": "88fd0716c717",
+   "images": [
+    {
+     "id": "88fd0716c717",
+     "alt": "Elevated view of the building at 216 Murray St. with white panel, dark brick and red brick cladding and dark-framed windows.",
+     "role": null,
+     "width": 1012,
+     "height": 1350,
+     "src": "/portfolio/crystal-ball-windows/88fd0716c717-1600.webp",
+     "thumb": "/portfolio/crystal-ball-windows/88fd0716c717-640.webp",
+     "sourceUrl": "https://crystal-ball.ca/img/project-216-murray-ottawa-6.webp",
+     "sourcePage": "https://crystal-ball.ca/portfolio"
+    },
+    {
+     "id": "1772b62ab244",
+     "alt": "Corner view from street level showing the panel-clad upper floors, glazed lower floors and Richcraft Hope Centre signage.",
+     "role": null,
+     "width": 1012,
+     "height": 1350,
+     "src": "/portfolio/crystal-ball-windows/1772b62ab244-1600.webp",
+     "thumb": "/portfolio/crystal-ball-windows/1772b62ab244-640.webp",
+     "sourceUrl": "https://crystal-ball.ca/img/project-216-murray-ottawa-5.webp",
+     "sourcePage": "https://crystal-ball.ca/portfolio"
+    }
+   ],
+   "sourcePages": [
+    "https://crystal-ball.ca/portfolio"
+   ],
+   "importedAt": "2026-12-10T14:02:05.830Z"
+  },
+  {
+   "slug": "algonquin-custom-home-glazing",
+   "kind": "project",
+   "title": "Algonquin custom home: large-format glazing",
+   "description": "The company's site lists Algonquin, Ontario as a custom home envelope project, with a role of technical advisory for Trust Pro Build. The photos show a black-framed folding glass door wall opening onto a deck, a floor-to-ceiling glass corner around a bathtub, tall fixed glazing beside an open stair, and a projecting glass box window during framing.",
+   "trade": "Windows & Doors",
+   "tradeSlug": "glass-and-windows",
+   "service": "Technical advisory",
+   "sector": "residential",
+   "propertyType": "detached house",
+   "city": null,
+   "workPerformed": [
+    "Technical advisory"
+   ],
+   "materials": [],
+   "tags": [
+    "custom home",
+    "ontario",
+    "folding doors",
+    "fixed glazing",
+    "building envelope",
+    "technical advisory"
+   ],
+   "cover": "1cf11fa4c73c",
+   "images": [
+    {
+     "id": "1cf11fa4c73c",
+     "alt": "Living room with a black-framed folding glass door wall, one panel open to a wood deck and a lake view.",
+     "role": null,
+     "width": 2048,
+     "height": 1536,
+     "src": "/portfolio/crystal-ball-windows/1cf11fa4c73c-1600.webp",
+     "thumb": "/portfolio/crystal-ball-windows/1cf11fa4c73c-640.webp",
+     "sourceUrl": "https://crystal-ball.ca/img/project-algonquin-1.jpg",
+     "sourcePage": "https://crystal-ball.ca/portfolio"
+    },
+    {
+     "id": "5c82bcd8393d",
+     "alt": "Freestanding bathtub in a floor-to-ceiling glass corner with black frames, looking onto trees.",
+     "role": null,
+     "width": 1536,
+     "height": 2048,
+     "src": "/portfolio/crystal-ball-windows/5c82bcd8393d-1600.webp",
+     "thumb": "/portfolio/crystal-ball-windows/5c82bcd8393d-640.webp",
+     "sourceUrl": "https://crystal-ball.ca/img/project-algonquin-3.jpg",
+     "sourcePage": "https://crystal-ball.ca/portfolio"
+    },
+    {
+     "id": "a5066ff5d3d3",
+     "alt": "Tall black-framed fixed windows beside an open-tread stair with a glass guard.",
+     "role": "detail",
+     "width": 1536,
+     "height": 2048,
+     "src": "/portfolio/crystal-ball-windows/a5066ff5d3d3-1600.webp",
+     "thumb": "/portfolio/crystal-ball-windows/a5066ff5d3d3-640.webp",
+     "sourceUrl": "https://crystal-ball.ca/img/project-algonquin-2.jpg",
+     "sourcePage": "https://crystal-ball.ca/portfolio"
+    },
+    {
+     "id": "8fb35368e088",
+     "alt": "Projecting glass box window installed in a sheathed gable wall during construction, with a ladder alongside.",
+     "role": "progress",
+     "width": 3024,
+     "height": 4032,
+     "src": "/portfolio/crystal-ball-windows/8fb35368e088-1600.webp",
+     "thumb": "/portfolio/crystal-ball-windows/8fb35368e088-640.webp",
+     "sourceUrl": "https://crystal-ball.ca/img/project-algonquin-4.jpg",
+     "sourcePage": "https://crystal-ball.ca/portfolio"
+    }
+   ],
+   "sourcePages": [
+    "https://crystal-ball.ca/portfolio"
+   ],
+   "importedAt": "2026-12-10T14:02:05.830Z"
+  }
+ ]
+}
