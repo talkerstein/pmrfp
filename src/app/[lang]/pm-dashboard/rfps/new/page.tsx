@@ -13,6 +13,7 @@ import { parseAwardRef } from "@/lib/gc/packages";
 import { retenderDefaults } from "@/lib/contracts/server";
 import { postAgainDefaults } from "@/lib/pm-jobs/post-again-server";
 import { SITE } from "@/lib/site";
+import { similarWorkDefaults } from "@/lib/portfolio-imports/rfp";
 import type { Metadata } from "next";
 import { getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -26,12 +27,12 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 
 export default async function NewRfpPage({
   searchParams, params }: {
-  searchParams: Promise<{ template?: string; draft?: string; kind?: string; award?: string; contract?: string; again?: string }>;
+  searchParams: Promise<{ template?: string; draft?: string; kind?: string; award?: string; contract?: string; again?: string; similar?: string }>;
 } & { params: Promise<object> }) {
   await setLangFrom(params);
   const t = getT("pm").newRfp;
   const session = await requireRole(["property_manager", "real_estate_agent"]);
-  const [{ template: templateSlug, draft, kind, award: awardParam, contract, again }, categories, regions, propertyTypes, geo] = await Promise.all([
+  const [{ template: templateSlug, draft, kind, award: awardParam, contract, again, similar }, categories, regions, propertyTypes, geo] = await Promise.all([
     searchParams,
     getCategories(),
     getRegions(),
@@ -86,6 +87,9 @@ export default async function NewRfpPage({
   const renewal = contract ? await retenderDefaults(session, contract, getLang(), categories) : null;
   // ?again=<id>: "Post again" on one of the manager's own RFPs. Dates stay blank.
   const copy = !renewal && again ? await postAgainDefaults(session, again, { categories, regions, propertyTypes }, t.againNotice) : null;
+  // ?similar=<company>/<entry>: "I need something like this" on an imported work
+  // example. Starts the RFP from that example; the manager edits everything.
+  const like = !renewal && !copy && !template ? await similarWorkDefaults(similar, categories.map((c) => c.slug), getT("work").rfp) : null;
   const defaults: RfpPostDefaults | undefined = renewal
     ? { ...geoDefaults, ...renewal }
     : copy
@@ -101,6 +105,8 @@ export default async function NewRfpPage({
         templateName: template.shortName,
         ...geoDefaults,
       }
+    : like
+    ? { ...geoDefaults, ...like }
     : geoDefaults;
 
   return (

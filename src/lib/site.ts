@@ -160,6 +160,7 @@ export const ADMIN_NAV = [
   { href: "/admin/regions", label: "Regions" },
   { href: "/admin/resources", label: "Resources" },
   { href: "/admin/case-studies", label: "Case Studies" },
+  { href: "/admin/portfolio-imports", label: "Portfolio Imports" },
   { href: "/admin/reviews", label: "Reviews" },
   { href: "/admin/sponsors", label: "Sponsors" },
   { href: "/admin/ads", label: "Supplier Ads" },

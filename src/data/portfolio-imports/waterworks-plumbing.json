@@ -1,0 +1,889 @@
+{
+ "slug": "waterworks-plumbing",
+ "site": "https://waterworkscanada.com/",
+ "importId": "waterworks-plumbing-20261210-140431",
+ "importedAt": "2026-12-10T14:03:57.948Z",
+ "updatedAt": "2026-12-10T14:04:31.046Z",
+ "crawledAt": "2026-12-10T13:55:57.407Z",
+ "reviewedBy": "Claude (vision review), 2026-12-10",
+ "permission": {
+  "basis": "Photos published on the company's own website. PMRFP's owner named this business for import on 2026-12-10 and states an existing relationship with it. Written confirmation from the business is not on file.",
+  "confirmedBy": "PMRFP owner",
+  "confirmedOn": "2026-12-10"
+ },
+ "flagged": [
+  {
+   "id": "28b55efbdcd5",
+   "concern": "Front of a private house is visible (no house number or person). Confirm the owner is fine with it."
+  },
+  {
+   "id": "5d75e7a6ccab",
+   "concern": "Front of the same private house is visible after the walkway was restored. Same check."
+  },
+  {
+   "id": "1beb0748d89c",
+   "concern": "Crew members' faces and other companies' trailers are visible in the background. Confirm staff consent."
+  },
+  {
+   "id": "24f391cf4133",
+   "concern": "A staff member's face is visible while working. Confirm consent."
+  },
+  {
+   "id": "444e09ed1939",
+   "concern": "A staff member's face is visible while working; same scene as 24f391cf4133. Confirm consent."
+  },
+  {
+   "id": "97ba210be6b2",
+   "concern": "Held back, not published. A customer's personal item is in the frame; needs a cropped copy. A customer's personal toiletry bag sits on the counter in the corner. Not identifying, but consider a crop."
+  },
+  {
+   "id": "00366ed2b4b3",
+   "concern": "The shower base photos look like one bathroom, but the site shows them as an album and does not say they are one job, so they are filed as a showcase. Ask the business; it may be a single tub-to-shower project."
+  },
+  {
+   "id": "0b44e11b7c02",
+   "concern": "Rejected as AI-generated or AI-altered: garbled logo on the cap and shirt, shovel with a copper-pipe handle, nonsense label on the boiler. The business may want to take it off its own site."
+  },
+  {
+   "id": "73fdff271b5a",
+   "concern": "Rejected as AI-generated or AI-altered: garbled text on the pump box, wrong crest, nonsense sleeve patch."
+  },
+  {
+   "id": "72b9aae78fd6",
+   "concern": "Rejected: the site's alt text calls it a finished bathroom, but it shows two different display vanities with price tags, which looks like a showroom."
+  },
+  {
+   "id": "3aa610c42559",
+   "concern": "Rejected from the portfolio (posed owner beside the branded van, no licence plate visible). It could serve as a profile or cover photo if the business agrees."
+  },
+  {
+   "id": "59a3450d9f90",
+   "concern": "Held back, not published. Its matching 'after' photo is held back, and a before-only entry does not show the work."
+  }
+ ],
+ "profileSuggestions": {
+  "phone": {
+   "value": "(416) 489-0000",
+   "sourcePage": "https://waterworkscanada.com/contact/"
+  },
+  "email": {
+   "value": null,
+   "sourcePage": null
+  },
+  "address": {
+   "value": "1212 The Queensway, Etobicoke, ON M8Z 1R8",
+   "sourcePage": "https://waterworkscanada.com/contact/"
+  },
+  "hours": {
+   "value": "No opening hours are posted. The contact page says: Evenings and weekends: Phones answered. Overnight calls booked first thing in the morning.",
+   "sourcePage": "https://waterworkscanada.com/contact/"
+  },
+  "serviceAreas": {
+   "value": [
+    "Etobicoke",
+    "Mississauga",
+    "North York",
+    "York",
+    "East York",
+    "Toronto",
+    "Scarborough",
+    "Thornhill"
+   ],
+   "sourcePage": "https://waterworkscanada.com/"
+  },
+  "services": {
+   "value": [
+    "Drain cleaning",
+    "Drain camera inspection",
+    "Hydro jetting",
+    "Sewer line repair",
+    "Trenchless sewer repair",
+    "Backwater valve installation",
+    "Sump pump installation and battery backup",
+    "Water heaters (tank and tankless)",
+    "Lead water service replacement",
+    "Kitec pipe replacement",
+    "Repiping",
+    "Leak repair and leak detection",
+    "Toilet, faucet, shower and bathtub repair and installation",
+    "Tub to shower conversion",
+    "Condo plumbing",
+    "Landlord plumbing",
+    "Plumbing maintenance",
+    "Water treatment",
+    "Garburator repair",
+    "Dishwasher installation",
+    "Emergency plumbing"
+   ],
+   "sourcePage": "https://waterworkscanada.com/plumbing-services/"
+  },
+  "social": {
+   "value": [
+    "https://www.facebook.com/waterworkscanada/",
+    "https://www.instagram.com/waterworkscanada/",
+    "https://homestars.com/companies/2773030-waterworks-plumbing-ltd"
+   ],
+   "sourcePage": "https://waterworkscanada.com/"
+  },
+  "certifications": {
+   "value": [
+    "Metro master plumbing licence 15791",
+    "WSIB Ontario",
+    "Insured by Desjardins Insurance",
+    "BBB Accredited, A+",
+    "HomeStars Best of Award 2026",
+    "ThreeBestRated 2026"
+   ],
+   "sourcePage": "https://waterworkscanada.com/about/"
+  },
+  "yearFounded": {
+   "value": null,
+   "sourcePage": null
+  }
+ },
+ "counts": {
+  "imagesDiscovered": 235,
+  "imagesUnique": 84,
+  "imagesApproved": 38,
+  "rejected": 44
+ },
+ "entries": [
+  {
+   "slug": "lead-water-service-replacement-west-end-toronto",
+   "kind": "project",
+   "title": "Lead water service replacement, west end Toronto",
+   "description": "A leak showed up above the water meter on an old lead water service in October 2026. The crew dug at the front walkway and at the foundation, then pulled about 25 feet of new 3/4 inch Type K copper underground with a hydraulic torpedo. The new line comes up through the basement floor to the meter with a full port ball valve. The walkway was put back and the basement floor patched with fresh concrete. Job done November 5, 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Lead water service replacement",
+   "sector": "residential",
+   "propertyType": "House",
+   "city": "Toronto",
+   "workPerformed": [
+    "Excavation at the front walkway and at the foundation",
+    "About 25 feet of new copper water service pulled underground with a hydraulic torpedo",
+    "New line brought up through the basement floor to the water meter",
+    "Full port ball valve installed",
+    "Backfill, walkway reinstated, basement floor patched with concrete"
+   ],
+   "materials": [
+    "Type K copper pipe, 3/4 inch",
+    "Full port ball valve",
+    "Concrete"
+   ],
+   "tags": [
+    "lead pipe",
+    "water service",
+    "copper",
+    "excavation",
+    "water meter",
+    "toronto"
+   ],
+   "cover": "b63902002a4d",
+   "images": [
+    {
+     "id": "28b55efbdcd5",
+     "alt": "Front walkway of the house before any work started.",
+     "role": "before",
+     "width": 480,
+     "height": 640,
+     "src": "/portfolio/waterworks-plumbing/28b55efbdcd5-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/28b55efbdcd5-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2Fwater-line-front-walk-before.f5eeb278.jpg&w=1600&q=75",
+     "sourcePage": "https://waterworkscanada.com/job-stories/"
+    },
+    {
+     "id": "b63902002a4d",
+     "alt": "Excavation by the front walkway with the new copper line pulled through underground.",
+     "role": "progress",
+     "width": 360,
+     "height": 640,
+     "src": "/portfolio/waterworks-plumbing/b63902002a4d-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/b63902002a4d-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2Fwater-line-dig-at-foundation.fbd9eede.jpg&w=1600&q=75",
+     "sourcePage": "https://waterworkscanada.com/job-stories/lead-water-service-replacement-west-end-toronto-2026-11/"
+    },
+    {
+     "id": "c73e51dd6737",
+     "alt": "Old water service exposed in the excavation next to the new copper line.",
+     "role": "progress",
+     "width": 360,
+     "height": 640,
+     "src": "/portfolio/waterworks-plumbing/c73e51dd6737-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/c73e51dd6737-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2Fwater-line-old-and-new-line.cded87ef.jpg&w=1600&q=75",
+     "sourcePage": "https://waterworkscanada.com/job-stories/lead-water-service-replacement-west-end-toronto-2026-11/"
+    },
+    {
+     "id": "6986d85e6f40",
+     "alt": "New copper water line coming up through the basement floor to the meter.",
+     "role": "progress",
+     "width": 360,
+     "height": 640,
+     "src": "/portfolio/waterworks-plumbing/6986d85e6f40-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/6986d85e6f40-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2Fwater-line-new-line-at-meter.623b8528.jpg&w=1600&q=75",
+     "sourcePage": "https://waterworkscanada.com/job-stories/lead-water-service-replacement-west-end-toronto-2026-11/"
+    },
+    {
+     "id": "5d340c61a901",
+     "alt": "New full port ball valve on the copper water service.",
+     "role": "detail",
+     "width": 360,
+     "height": 640,
+     "src": "/portfolio/waterworks-plumbing/5d340c61a901-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/5d340c61a901-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2Fwater-line-new-shutoff-valve.7e611f96.jpg&w=1600&q=75",
+     "sourcePage": "https://waterworkscanada.com/job-stories/lead-water-service-replacement-west-end-toronto-2026-11/"
+    },
+    {
+     "id": "70c95dcf5cb6",
+     "alt": "Water meter and valves connected to the new service line.",
+     "role": "detail",
+     "width": 640,
+     "height": 360,
+     "src": "/portfolio/waterworks-plumbing/70c95dcf5cb6-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/70c95dcf5cb6-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2Fwater-line-meter-and-valves.18547c40.jpg&w=1600&q=75",
+     "sourcePage": "https://waterworkscanada.com/job-stories/lead-water-service-replacement-west-end-toronto-2026-11/"
+    },
+    {
+     "id": "5d75e7a6ccab",
+     "alt": "Front walkway put back after the excavation was backfilled.",
+     "role": "after",
+     "width": 360,
+     "height": 640,
+     "src": "/portfolio/waterworks-plumbing/5d75e7a6ccab-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/5d75e7a6ccab-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2Fwater-line-walkway-restored.5b0c7a8f.jpg&w=1600&q=75",
+     "sourcePage": "https://waterworkscanada.com/job-stories/lead-water-service-replacement-west-end-toronto-2026-11/"
+    },
+    {
+     "id": "9f52c074037a",
+     "alt": "Basement floor patched with fresh concrete around the new water line.",
+     "role": null,
+     "width": 360,
+     "height": 640,
+     "src": "/portfolio/waterworks-plumbing/9f52c074037a-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/9f52c074037a-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2Fwater-line-basement-floor-patched.3ff4eec5.jpg&w=1600&q=75",
+     "sourcePage": "https://waterworkscanada.com/job-stories/lead-water-service-replacement-west-end-toronto-2026-11/"
+    }
+   ],
+   "sourcePages": [
+    "https://waterworkscanada.com/job-stories/lead-water-service-replacement-west-end-toronto-2026-11/"
+   ],
+   "importedAt": "2026-12-10T14:03:57.948Z"
+  },
+  {
+   "slug": "backwater-valves-and-under-floor-drain-work",
+   "kind": "showcase",
+   "title": "Backwater valves and under-floor drain work",
+   "description": "Photos from several jobs where a basement floor was opened to reach the drain. They show a backwater valve set in the floor, new drain pipework and cleanouts, and floors patched with concrete afterwards. The site presents these as project views and work stages, not as one job.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Backwater valve installation and drain repair",
+   "sector": "residential",
+   "propertyType": null,
+   "city": null,
+   "workPerformed": [
+    "Basement floor opened to reach the drain",
+    "Backwater valve installed in the drain line",
+    "New drain pipework and cleanouts",
+    "Floor patched with concrete"
+   ],
+   "materials": [
+    "PVC drain pipe",
+    "Backwater valve",
+    "Concrete"
+   ],
+   "tags": [
+    "backwater valve",
+    "basement",
+    "sewer",
+    "drain repair",
+    "flood protection",
+    "cleanout"
+   ],
+   "cover": "15c09c84b898",
+   "images": [
+    {
+     "id": "15c09c84b898",
+     "alt": "Backwater valve installed in an opened basement floor.",
+     "role": null,
+     "width": 900,
+     "height": 1600,
+     "src": "/portfolio/waterworks-plumbing/15c09c84b898-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/15c09c84b898-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2FclientDrainwork2.79f8198d.webp&w=1600&q=60",
+     "sourcePage": "https://waterworkscanada.com/sewage-backup-repair/"
+    },
+    {
+     "id": "31e51bc2dd70",
+     "alt": "Sewer drain pipework exposed under an opened basement floor.",
+     "role": "progress",
+     "width": 1200,
+     "height": 1600,
+     "src": "/portfolio/waterworks-plumbing/31e51bc2dd70-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/31e51bc2dd70-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2FclientDrainwork9.218920c2.webp&w=1600&q=75",
+     "sourcePage": "https://waterworkscanada.com/sewer-line-repair/"
+    },
+    {
+     "id": "43cfc76240f6",
+     "alt": "Exposed PVC drain pipework below a floor that has been opened up.",
+     "role": "progress",
+     "width": 1200,
+     "height": 1600,
+     "src": "/portfolio/waterworks-plumbing/43cfc76240f6-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/43cfc76240f6-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2FdrainRepair.e77e0ba6.webp&w=1600&q=75",
+     "sourcePage": "https://waterworkscanada.com/drain-repair/"
+    },
+    {
+     "id": "1ab3731b6565",
+     "alt": "Opened floor with new drain pipework and a cleanout.",
+     "role": "progress",
+     "width": 900,
+     "height": 1600,
+     "src": "/portfolio/waterworks-plumbing/1ab3731b6565-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/1ab3731b6565-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2FclientDrainwork1.52b7b10d.webp&w=1600&q=60",
+     "sourcePage": "https://waterworkscanada.com/basement-bathroom-plumbing/"
+    },
+    {
+     "id": "08e05a4dbf13",
+     "alt": "Fresh concrete patched around a floor drain.",
+     "role": null,
+     "width": 1200,
+     "height": 1600,
+     "src": "/portfolio/waterworks-plumbing/08e05a4dbf13-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/08e05a4dbf13-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2FclientDrainwork6.e518f4eb.webp&w=1600&q=75",
+     "sourcePage": "https://waterworkscanada.com/sewer-line-repair/"
+    },
+    {
+     "id": "e13ae245ed05",
+     "alt": "Patched hallway floor with a floor drain and a cleanout cover.",
+     "role": null,
+     "width": 900,
+     "height": 1600,
+     "src": "/portfolio/waterworks-plumbing/e13ae245ed05-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/e13ae245ed05-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2FclientDrainwork4.93e6aaf9.webp&w=1600&q=60",
+     "sourcePage": "https://waterworkscanada.com/slab-leak-repair/"
+    }
+   ],
+   "sourcePages": [
+    "https://waterworkscanada.com/backwater-valve-installation/",
+    "https://waterworkscanada.com/sewer-line-repair/"
+   ],
+   "importedAt": "2026-12-10T14:03:57.948Z"
+  },
+  {
+   "slug": "drain-camera-inspection",
+   "kind": "showcase",
+   "title": "Drain camera inspection",
+   "description": "Views from the inspection camera monitor during drain and sewer inspections. Each frame shows the inside of a pipe with the distance counter on screen. The site notes that the views are not labelled before and after.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Drain camera inspection",
+   "sector": "unknown",
+   "propertyType": null,
+   "city": null,
+   "workPerformed": [
+    "Camera inspection of drain and sewer lines"
+   ],
+   "materials": [],
+   "tags": [
+    "camera inspection",
+    "sewer",
+    "drain",
+    "diagnosis"
+   ],
+   "cover": "978801ae4fad",
+   "images": [
+    {
+     "id": "978801ae4fad",
+     "alt": "Inspection camera monitor showing the inside of a drain pipe at 32.4 feet.",
+     "role": null,
+     "width": 1200,
+     "height": 1600,
+     "src": "/portfolio/waterworks-plumbing/978801ae4fad-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/978801ae4fad-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2FcameraScreen.bbe4b4c3.webp&w=1600&q=60",
+     "sourcePage": "https://waterworkscanada.com/plumbing-second-opinion/"
+    },
+    {
+     "id": "827bfdf54412",
+     "alt": "Inspection camera monitor showing the inside of a drain pipe at 25.2 feet.",
+     "role": null,
+     "width": 1200,
+     "height": 1600,
+     "src": "/portfolio/waterworks-plumbing/827bfdf54412-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/827bfdf54412-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2FclientCamera5.befdcd8b.webp&w=1600&q=75",
+     "sourcePage": "https://waterworkscanada.com/drain-camera-inspection/"
+    },
+    {
+     "id": "f691ce499744",
+     "alt": "Inspection camera monitor showing the inside of a drain pipe at 27.5 feet.",
+     "role": null,
+     "width": 1200,
+     "height": 1600,
+     "src": "/portfolio/waterworks-plumbing/f691ce499744-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/f691ce499744-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2FclientCamera4.80abe76c.webp&w=1600&q=75",
+     "sourcePage": "https://waterworkscanada.com/drain-camera-inspection/"
+    }
+   ],
+   "sourcePages": [
+    "https://waterworkscanada.com/drain-camera-inspection/",
+    "https://waterworkscanada.com/sewer-line-repair/"
+   ],
+   "importedAt": "2026-12-10T14:03:57.948Z"
+  },
+  {
+   "slug": "drain-cleaning",
+   "kind": "showcase",
+   "title": "Drain cleaning",
+   "description": "Two views of drain cleaning work. One shows a cable drain machine set up at a double sink with the drain piping taken apart. The other shows a crew running a sewer machine at an open access cover outdoors.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Drain cleaning",
+   "sector": "unknown",
+   "propertyType": null,
+   "city": null,
+   "workPerformed": [
+    "Sink drain taken apart and cleared with a cable machine",
+    "Main line cleared with a sewer machine from an outdoor access point"
+   ],
+   "materials": [],
+   "tags": [
+    "drain cleaning",
+    "clogged drain",
+    "sewer machine",
+    "main drain"
+   ],
+   "cover": "23a28344340a",
+   "images": [
+    {
+     "id": "23a28344340a",
+     "alt": "Cable drain machine in front of a double sink cabinet with the drain piping taken apart.",
+     "role": null,
+     "width": 1200,
+     "height": 1600,
+     "src": "/portfolio/waterworks-plumbing/23a28344340a-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/23a28344340a-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2FclientSinkDrainCleaning.a8728cb8.webp&w=1600&q=75",
+     "sourcePage": "https://waterworkscanada.com/drain-cleaning/"
+    },
+    {
+     "id": "1beb0748d89c",
+     "alt": "Crew running a sewer machine at an open access cover in a yard.",
+     "role": null,
+     "width": 1200,
+     "height": 1600,
+     "src": "/portfolio/waterworks-plumbing/1beb0748d89c-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/1beb0748d89c-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2Fsewer-repair-yard-excavation.c88004dc.jpg&w=1600&q=60",
+     "sourcePage": "https://waterworkscanada.com/main-drain-blocked/"
+    }
+   ],
+   "sourcePages": [
+    "https://waterworkscanada.com/drain-cleaning/",
+    "https://waterworkscanada.com/main-drain-blocked/"
+   ],
+   "importedAt": "2026-12-10T14:03:57.948Z"
+  },
+  {
+   "slug": "sump-pump-work",
+   "kind": "showcase",
+   "title": "Sump pump work",
+   "description": "Photos from sump pump jobs shown on the sump pump page. They show a pump assembly set in a sump pit, a pit emptied out with the discharge pipe removed, a pump sitting in water, and discharge piping run along an outside wall.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Sump pump installation",
+   "sector": "residential",
+   "propertyType": null,
+   "city": null,
+   "workPerformed": [
+    "Sump pump set in the pit",
+    "Sump pit emptied and cleaned out",
+    "Discharge piping run outside"
+   ],
+   "materials": [],
+   "tags": [
+    "sump pump",
+    "sump pit",
+    "basement",
+    "flood protection",
+    "discharge pipe"
+   ],
+   "cover": "5caac0594462",
+   "images": [
+    {
+     "id": "5caac0594462",
+     "alt": "Sump pump assembly with piping set in a sump pit.",
+     "role": null,
+     "width": 480,
+     "height": 640,
+     "src": "/portfolio/waterworks-plumbing/5caac0594462-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/5caac0594462-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2FsumpAssembly.8c04c0ba.webp&w=1600&q=60",
+     "sourcePage": "https://waterworkscanada.com/basement-waterproofing-toronto/"
+    },
+    {
+     "id": "b182e76efa12",
+     "alt": "Emptied sump pit with the discharge pipe and debris laid on the floor beside it.",
+     "role": "progress",
+     "width": 480,
+     "height": 640,
+     "src": "/portfolio/waterworks-plumbing/b182e76efa12-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/b182e76efa12-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2FclientJob10.6e04695b.webp&w=1600&q=75",
+     "sourcePage": "https://waterworkscanada.com/sump-pump-installation/"
+    },
+    {
+     "id": "8b57dfecb3d8",
+     "alt": "Submersible pump sitting in water at the bottom of a sump pit.",
+     "role": null,
+     "width": 480,
+     "height": 640,
+     "src": "/portfolio/waterworks-plumbing/8b57dfecb3d8-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/8b57dfecb3d8-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2FclientJob19.da496b47.webp&w=1600&q=75",
+     "sourcePage": "https://waterworkscanada.com/sump-pump-installation/"
+    },
+    {
+     "id": "6b202e9565af",
+     "alt": "Sump discharge piping running along the outside brick wall of a house.",
+     "role": null,
+     "width": 480,
+     "height": 640,
+     "src": "/portfolio/waterworks-plumbing/6b202e9565af-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/6b202e9565af-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2FclientJob22.618b03bc.webp&w=1600&q=75",
+     "sourcePage": "https://waterworkscanada.com/sump-pump-installation/"
+    }
+   ],
+   "sourcePages": [
+    "https://waterworkscanada.com/sump-pump-installation/"
+   ],
+   "importedAt": "2026-12-10T14:03:57.948Z"
+  },
+  {
+   "slug": "shower-base-rebuild-work-stages",
+   "kind": "showcase",
+   "title": "Shower base rebuild: work stages",
+   "description": "Work stages of a tiled shower base from the tub to shower conversion page. The photos show the subfloor with the drain roughed in, the waterproof liner and mortar bed going in, the finished mortar bed, and the tiled base with its drain and curb.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Shower installation",
+   "sector": "residential",
+   "propertyType": null,
+   "city": null,
+   "workPerformed": [
+    "Shower drain roughed in at the subfloor",
+    "Waterproof liner and backer board installed",
+    "Mortar bed sloped to the drain",
+    "Shower floor tiled with a new drain cover and curb"
+   ],
+   "materials": [
+    "DensShield tile backer",
+    "Waterproof shower liner",
+    "Mortar",
+    "Mosaic floor tile"
+   ],
+   "tags": [
+    "shower",
+    "shower base",
+    "bathroom",
+    "shower drain",
+    "tile",
+    "waterproofing"
+   ],
+   "cover": "00366ed2b4b3",
+   "images": [
+    {
+     "id": "f1c01587d3e4",
+     "alt": "Shower subfloor stripped to OSB with the drain roughed in.",
+     "role": "progress",
+     "width": 1200,
+     "height": 1600,
+     "src": "/portfolio/waterworks-plumbing/f1c01587d3e4-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/f1c01587d3e4-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2FclientShower4.d8341d46.webp&w=1600&q=75",
+     "sourcePage": "https://waterworkscanada.com/tub-to-shower-conversion/"
+    },
+    {
+     "id": "44496a3fcfa8",
+     "alt": "Mortar being spread over the waterproof liner in the shower base, with a laser level set up.",
+     "role": "progress",
+     "width": 1200,
+     "height": 1600,
+     "src": "/portfolio/waterworks-plumbing/44496a3fcfa8-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/44496a3fcfa8-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2FclientShower8.8bf7202c.webp&w=1600&q=75",
+     "sourcePage": "https://waterworkscanada.com/tub-to-shower-conversion/"
+    },
+    {
+     "id": "54c98062e031",
+     "alt": "Finished mortar bed in the shower base with tile backer board around it.",
+     "role": "progress",
+     "width": 1200,
+     "height": 1600,
+     "src": "/portfolio/waterworks-plumbing/54c98062e031-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/54c98062e031-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2FclientShower6.3442a8af.webp&w=1600&q=75",
+     "sourcePage": "https://waterworkscanada.com/tub-to-shower-conversion/"
+    },
+    {
+     "id": "00366ed2b4b3",
+     "alt": "Finished tiled shower base with square drain and curb.",
+     "role": null,
+     "width": 1400,
+     "height": 1050,
+     "src": "/portfolio/waterworks-plumbing/00366ed2b4b3-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/00366ed2b4b3-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2FclientShower2.66325c66.webp&w=1600&q=75",
+     "sourcePage": "https://waterworkscanada.com/tub-to-shower-conversion/"
+    },
+    {
+     "id": "36916c143318",
+     "alt": "Close view of the tiled shower floor, drain cover and curb.",
+     "role": "detail",
+     "width": 1200,
+     "height": 1600,
+     "src": "/portfolio/waterworks-plumbing/36916c143318-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/36916c143318-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2FclientShower0.6979e878.webp&w=1600&q=75",
+     "sourcePage": "https://waterworkscanada.com/tub-to-shower-conversion/"
+    }
+   ],
+   "sourcePages": [
+    "https://waterworkscanada.com/tub-to-shower-conversion/",
+    "https://waterworkscanada.com/shower-installation/"
+   ],
+   "importedAt": "2026-12-10T14:03:57.948Z"
+  },
+  {
+   "slug": "water-heaters",
+   "kind": "showcase",
+   "title": "Water heaters",
+   "description": "Two photos from the water heater pages. One shows a tank water heater in a utility closet with its supply piping. The other shows copper water piping and valves under a wall-hung heating unit.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Water heater installation and repair",
+   "sector": "residential",
+   "propertyType": null,
+   "city": null,
+   "workPerformed": [
+    "Tank water heater in a utility closet",
+    "Water piping and valves at a wall-hung unit"
+   ],
+   "materials": [
+    "Copper pipe"
+   ],
+   "tags": [
+    "water heater",
+    "hot water tank",
+    "copper piping",
+    "utility room"
+   ],
+   "cover": "396067e4f24b",
+   "images": [
+    {
+     "id": "396067e4f24b",
+     "alt": "Tank water heater in a utility closet with supply piping above it.",
+     "role": null,
+     "width": 480,
+     "height": 640,
+     "src": "/portfolio/waterworks-plumbing/396067e4f24b-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/396067e4f24b-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2FclientJob38.2569a6d8.webp&w=1600&q=75",
+     "sourcePage": "https://waterworkscanada.com/water-heaters/"
+    },
+    {
+     "id": "b9adc32ed7c2",
+     "alt": "Copper water piping and valves beneath a wall-hung heating unit.",
+     "role": "detail",
+     "width": 640,
+     "height": 480,
+     "src": "/portfolio/waterworks-plumbing/b9adc32ed7c2-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/b9adc32ed7c2-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2FclientJob37.e1e6946f.webp&w=1600&q=75",
+     "sourcePage": "https://waterworkscanada.com/water-heaters/"
+    }
+   ],
+   "sourcePages": [
+    "https://waterworkscanada.com/water-heaters/"
+   ],
+   "importedAt": "2026-12-10T14:03:57.948Z"
+  },
+  {
+   "slug": "shut-off-valves-and-leak-protection",
+   "kind": "showcase",
+   "title": "Shut-off valves and leak protection",
+   "description": "Photos of water shut-off work from several pages of the site. They show a plumber fitting an automatic shut-off valve on a water line in a mechanical room, old and new shut-off valves side by side, a cracked brass valve, and a seized fixture shut-off.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Water shut-off valves and leak protection",
+   "sector": "residential",
+   "propertyType": null,
+   "city": null,
+   "workPerformed": [
+    "Automatic water shut-off valve fitted on a water line",
+    "Old shut-off valves replaced",
+    "Failed valves identified"
+   ],
+   "materials": [
+    "WaterCop automatic shut-off valve",
+    "Brass valves",
+    "Copper pipe"
+   ],
+   "tags": [
+    "shut-off valve",
+    "leak protection",
+    "water line",
+    "valve replacement",
+    "burst pipe"
+   ],
+   "cover": "24f391cf4133",
+   "images": [
+    {
+     "id": "24f391cf4133",
+     "alt": "Plumber working on water line piping with an automatic shut-off valve in a mechanical room.",
+     "role": null,
+     "width": 1200,
+     "height": 1600,
+     "src": "/portfolio/waterworks-plumbing/24f391cf4133-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/24f391cf4133-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2Fmechanical-room-piping.35ce0852.jpg&w=1600&q=75",
+     "sourcePage": "https://waterworkscanada.com/"
+    },
+    {
+     "id": "444e09ed1939",
+     "alt": "Plumber fitting an automatic shut-off valve on a basement water line.",
+     "role": "detail",
+     "width": 1200,
+     "height": 1600,
+     "src": "/portfolio/waterworks-plumbing/444e09ed1939-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/444e09ed1939-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2Fwater-line-valves-basement.a4b989fb.jpg&w=1600&q=75",
+     "sourcePage": "https://waterworkscanada.com/lead-water-service-replacement/"
+    },
+    {
+     "id": "09c87e6fdcb3",
+     "alt": "Old and new water shut-off valves side by side.",
+     "role": "detail",
+     "width": 1600,
+     "height": 1600,
+     "src": "/portfolio/waterworks-plumbing/09c87e6fdcb3-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/09c87e6fdcb3-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2Fold-and-new-shutoff-valves.dea058db.jpg&w=1600&q=75",
+     "sourcePage": "https://waterworkscanada.com/water-shut-off-toronto/"
+    },
+    {
+     "id": "217c94e73710",
+     "alt": "Cracked brass valve removed from a water line.",
+     "role": "detail",
+     "width": 1200,
+     "height": 1600,
+     "src": "/portfolio/waterworks-plumbing/217c94e73710-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/217c94e73710-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2Fcracked-brass-valve.f7e6e4b7.jpg&w=1600&q=60",
+     "sourcePage": "https://waterworkscanada.com/burst-pipe/"
+    },
+    {
+     "id": "83589173c1fe",
+     "alt": "Corroded, seized shut-off valve under a bathroom fixture.",
+     "role": "detail",
+     "width": 480,
+     "height": 640,
+     "src": "/portfolio/waterworks-plumbing/83589173c1fe-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/83589173c1fe-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2FclientJob21.2594bd02.webp&w=1600&q=75",
+     "sourcePage": "https://waterworkscanada.com/home-plumbing-repairs/"
+    }
+   ],
+   "sourcePages": [
+    "https://waterworkscanada.com/water-shut-off-toronto/",
+    "https://waterworkscanada.com/burst-pipe/",
+    "https://waterworkscanada.com/home-plumbing-repairs/",
+    "https://waterworkscanada.com/emergency-plumbing/"
+   ],
+   "importedAt": "2026-12-10T14:03:57.948Z"
+  },
+  {
+   "slug": "sink-and-drain-pipe-repairs",
+   "kind": "showcase",
+   "title": "Sink and drain pipe repairs",
+   "description": "Drain pipe repairs from different jobs. The photos show new ABS drain piping and trap under a double sink, a drain pipe joined with a coupling inside an opened wall, and an incorrectly fitted bathtub drain found before repair.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Drain pipe repair",
+   "sector": "residential",
+   "propertyType": null,
+   "city": null,
+   "workPerformed": [
+    "Under-sink drain and trap replaced",
+    "Drain pipe repaired inside an opened wall",
+    "Incorrect bathtub drain found for repair"
+   ],
+   "materials": [
+    "ABS drain pipe",
+    "Mechanical coupling"
+   ],
+   "tags": [
+    "drain repair",
+    "sink drain",
+    "abs pipe",
+    "bathtub drain",
+    "leak repair"
+   ],
+   "cover": "cb055b07bfaf",
+   "images": [
+    {
+     "id": "cb055b07bfaf",
+     "alt": "ABS drain piping and trap under a double sink.",
+     "role": null,
+     "width": 640,
+     "height": 480,
+     "src": "/portfolio/waterworks-plumbing/cb055b07bfaf-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/cb055b07bfaf-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2FclientJob28.1e6901bb.webp&w=1600&q=75",
+     "sourcePage": "https://waterworkscanada.com/home-plumbing-repairs/"
+    },
+    {
+     "id": "2ff80aabd7fd",
+     "alt": "Drain pipe joined with a coupling inside an opened wall and ceiling.",
+     "role": null,
+     "width": 480,
+     "height": 640,
+     "src": "/portfolio/waterworks-plumbing/2ff80aabd7fd-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/2ff80aabd7fd-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2FclientJob15.0b2fa71f.webp&w=1600&q=60",
+     "sourcePage": "https://waterworkscanada.com/laundry-room-plumbing/"
+    },
+    {
+     "id": "c8f526b712c3",
+     "alt": "Incorrectly fitted bathtub drain trap seen from below before repair.",
+     "role": null,
+     "width": 480,
+     "height": 640,
+     "src": "/portfolio/waterworks-plumbing/c8f526b712c3-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/c8f526b712c3-640.webp",
+     "sourceUrl": "https://waterworkscanada.com/_next/image/?url=%2F_next%2Fstatic%2Fmedia%2FclientJob20.ad531383.webp&w=1600&q=75",
+     "sourcePage": "https://waterworkscanada.com/sewer-line-repair/"
+    }
+   ],
+   "sourcePages": [
+    "https://waterworkscanada.com/home-plumbing-repairs/",
+    "https://waterworkscanada.com/sewer-line-repair/",
+    "https://waterworkscanada.com/leak-detection-toronto/"
+   ],
+   "importedAt": "2026-12-10T14:03:57.948Z"
+  }
+ ]
+}

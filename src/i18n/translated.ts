@@ -17,6 +17,7 @@ const PAGES: RegExp[] = [
   /^\/$/,
   /^\/rfps(\/[^/]+)?$/,
   /^\/directory(\/[^/]+)?$/,
+  /^\/directory\/[^/]+\/work\/[^/]+$/,
   /^\/suppliers$/,
   /^\/pricing$/,
   /^\/for-trades$/,
@@ -100,6 +101,8 @@ const SOURCE_DATA: RegExp[] = [
   /^\/buyers\/[a-z-]+\/[^/]+$/,
   /^\/contract-winners\/[^/]+$/,
   /^\/directory\/[^/]+$/,
+  // An imported work entry is written in English from the company's own site.
+  /^\/directory\/[^/]+\/work\/[^/]+$/,
   // A monthly market page (trade × province/state) is built from tender and award
   // notices. Only Quebec's are in French; every Spanish copy and every other French
   // copy (e.g. /fr/insights/electrical/us-massachusetts) is a copy of the English page.

@@ -6,6 +6,8 @@ import { SponsorSlot } from "@/components/sponsors/sponsor-slot";
 import { rotationSeed } from "@/lib/sponsors/model";
 import { JsonLd, itemListSchema } from "@/lib/seo/jsonld";
 import { listVendors } from "@/lib/data/directory";
+import { workSummary } from "@/lib/portfolio-imports/store";
+import { plural } from "@/i18n/format";
 import { getCategories, getPropertyTypes, getRegions } from "@/lib/data/taxonomy";
 import { getRegionLiquidityBySlug } from "@/lib/data/liquidity";
 import { getVisitorListCounts } from "@/lib/data/list-counts";
@@ -26,7 +28,7 @@ export async function generateMetadata({ params, searchParams }: { params: Promi
   const sp = await searchParams;
   const l = hasLocale(lang) ? lang : "en";
   const t = getDictionary(l).directory.meta;
-  const filtered = Boolean(sp.category || sp.region || sp.propertyType || sp.verified || sp.q || sp.sort || (Number(sp.page) || 1) > 1);
+  const filtered = Boolean(sp.category || sp.region || sp.propertyType || sp.verified || sp.photos || sp.q || sp.sort || (Number(sp.page) || 1) > 1);
   return {
     title: t.title,
     description: t.description,
@@ -48,7 +50,10 @@ export default async function DirectoryPage({
   const t = all.trades;
   const meta = getT("directory").meta;
   const sp = await searchParams;
-  const hasFilters = Boolean(sp.category || sp.region || sp.propertyType || sp.verified || sp.q);
+  const hasFilters = Boolean(sp.category || sp.region || sp.propertyType || sp.verified || sp.photos || sp.q);
+  const tw = getT("work");
+  // Companies with imported photos of their work (lib/portfolio-imports).
+  const work = workSummary();
   const sort = sp.sort === "alpha" ? "alpha" : "featured";
 
   // Country-first: one country's companies (a picked region decides it, else
@@ -66,7 +71,8 @@ export default async function DirectoryPage({
     getPropertyTypes(),
     getVisitorListCounts(country),
   ]);
-  const vendors = sort === "alpha" ? found : provinceFirst(found, country === where.country ? where.province : null, (v) => v.province);
+  const matching = sp.photos ? found.filter((v) => work.has(v.slug)) : found;
+  const vendors = sort === "alpha" ? matching : provinceFirst(matching, country === where.country ? where.province : null, (v) => v.province);
   const pool = allVendors ?? vendors;
 
   const activeRegion = sp.region ? regions.find((r) => r.slug === sp.region) ?? null : null;
@@ -86,7 +92,7 @@ export default async function DirectoryPage({
     .filter((c) => c.count > 0)
     .sort((a, b) => b.count - a.count);
 
-  const keep = { category: sp.category, region: sp.region, propertyType: sp.propertyType, verified: sp.verified, sort: sp.sort === "alpha" ? "alpha" : undefined, country: sp.country };
+  const keep = { category: sp.category, region: sp.region, propertyType: sp.propertyType, verified: sp.verified, photos: sp.photos ? "1" : undefined, sort: sp.sort === "alpha" ? "alpha" : undefined, country: sp.country };
   const n = (x: number) => formatNumber(x, lang);
   const featCard = feat
     ? {
@@ -141,6 +147,7 @@ export default async function DirectoryPage({
           { name: "category", label: all.filters.category, value: sp.category ?? "", options: [{ value: "", label: all.filters.allCategories }, ...categories.map((c) => ({ value: c.slug, label: tradeName(c.name, lang) }))] },
           { name: "region", label: all.filters.region, value: sp.region ?? "", options: [{ value: "", label: all.filters.allRegions }, ...regions.map((r) => ({ value: r.slug, label: regionName(r.name, lang) }))] },
           { name: "propertyType", label: all.filters.propertyType, value: sp.propertyType ?? "", options: [{ value: "", label: all.filters.allPropertyTypes }, ...propertyTypes.map((p) => ({ value: p.slug, label: propertyTypeName(p.name, lang) }))] },
+          ...(work.size > 0 ? [{ name: "photos", label: tw.directory.filter, value: sp.photos ? "1" : "", options: [{ value: "", label: tw.directory.any }, { value: "1", label: tw.directory.only }] }] : []),
           { name: "sort", label: all.sort.label, value: sort, options: [{ value: "featured", label: all.sort.featured }, { value: "alpha", label: all.sort.alpha }] },
         ]}
         verified={Boolean(sp.verified)}
@@ -178,7 +185,10 @@ export default async function DirectoryPage({
           rows.length || feat
             ? {
                 title: t.listTitle,
-                cards: slice.map((v) => vendorCard(v, lang, all)),
+                cards: slice.map((v) => {
+                  const w = work.get(v.slug);
+                  return { ...vendorCard(v, lang, all), work: w ? { thumbs: w.thumbs, label: plural(w.count, tw.entries) } : null };
+                }),
                 cardCta: all.viewProfile,
                 band: { eyebrow: t.bandEyebrow, head: t.bandHead, text: t.bandText, cta: { href: "/sign-up?role=trade", label: t.bandCta }, big: lang === "fr" ? "0 $" : "$0" },
                 page,
