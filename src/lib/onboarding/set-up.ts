@@ -30,6 +30,20 @@ export function setUpDestination(session: SetUpSession, role: string, home: stri
 }
 
 /**
+ * The company editor (/dashboard/company) saves into a company, so an account
+ * without one must never get the form: every save would fail with "No
+ * organization found" and wipe what they typed.
+ * - "edit": in a company, the editor as usual.
+ * - "onboarding": no company and set-up never finished. /onboarding creates it.
+ * - "no_company": set-up finished without a company. /onboarding would only send
+ *   them back here, so the page says so and points at support instead.
+ */
+export function companyEditorGate(session: SetUpSession): "edit" | "onboarding" | "no_company" {
+  if (session.organization != null) return "edit";
+  return session.profile.onboarding_completed ? "no_company" : "onboarding";
+}
+
+/**
  * Where a set-up account goes instead of the onboarding form: a trade or
  * supplier with a company to its listing editor, anyone else to `home` (their
  * role's home page). Never back to /onboarding (the editor needs a company),

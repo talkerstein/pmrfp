@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { companyEditorGate } from "@/lib/onboarding/set-up";
 import { RFPS_TAG } from "@/lib/supabase/public-cache";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { headers } from "next/headers";
@@ -195,7 +196,11 @@ export async function updateCompanyProfileAction(_prev: ActionState, formData: F
   if (!native && !isSupabaseConfigured()) return { error: t.demo };
   const session = await getSession();
   if (!session) redirect(localizePath("/sign-in", lang));
-  if (!session.organization) return { error: t.noOrg };
+  // No company to save into: finish set-up (it creates one) rather than an error they can't act on.
+  if (!session.organization) {
+    if (companyEditorGate(session) === "onboarding") redirect(localizePath("/onboarding", lang));
+    return { error: t.noOrg };
+  }
 
   const categories = formData.getAll("categories").map(String);
   const regions = formData.getAll("regions").map(String);
@@ -322,7 +327,10 @@ export async function saveListingStepAction(_prev: ActionState, formData: FormDa
   if (!native && !isSupabaseConfigured()) return { error: t.demo };
   const session = await getSession();
   if (!session) redirect(localizePath("/sign-in", lang));
-  if (!session.organization) return { error: t.noOrg };
+  if (!session.organization) {
+    if (companyEditorGate(session) === "onboarding") redirect(localizePath("/onboarding", lang));
+    return { error: t.noOrg };
+  }
   const step = formData.get("step");
   if (!isListingStep(step) || !stepsFor(session.organization).includes(step)) return { error: t.checkForm };
 

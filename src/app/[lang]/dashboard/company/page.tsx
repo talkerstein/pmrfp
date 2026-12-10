@@ -13,6 +13,8 @@ import { hasLocale, localizePath } from "@/i18n/config";
 import { getLang, getT, setLangFrom } from "@/i18n/server";
 import type { Metadata } from "next";
 import { getDictionary } from "@/i18n/dictionaries";
+import { redirect } from "next/navigation";
+import { companyEditorGate } from "@/lib/onboarding/set-up";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -23,6 +25,19 @@ export default async function CompanyProfilePage({ params }: { params: Promise<o
   await setLangFrom(params);
   const t = getT("dash").company;
   const session = await requireRole(["trade", "supplier"]);
+  // No company yet: this form has nothing to save into (lib/onboarding/set-up).
+  const gate = isDemoMode() ? "edit" : companyEditorGate(session);
+  if (gate === "onboarding") redirect(localizePath("/onboarding", getLang()));
+  if (gate === "no_company") {
+    return (
+      <div>
+        <PageHeader title={t.title} description={t.description} />
+        <p role="alert" className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          {getT("dash").actions.noOrg}
+        </p>
+      </div>
+    );
+  }
   const [categories, regions, propertyTypes] = await Promise.all([
     getCategories(),
     getRegions(),
