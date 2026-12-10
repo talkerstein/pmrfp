@@ -407,7 +407,7 @@ const en = {
   /** Messages returned by src/lib/dashboard/actions.ts. */
   actions: {
     demo: "Demo mode: connect a Supabase project to save changes.",
-    noOrg: "No organization found.",
+    noOrg: "Your account has no company yet, so there is nothing to save. Email info@pmrfp.com and we will set it up with you.",
     checkForm: "Please check the form.",
     saveFailed: "Could not save profile.",
     saved: "Profile saved. It will be reviewed before going live.",
@@ -858,7 +858,7 @@ const fr: typeof en = {
   },
   actions: {
     demo: "Mode démo : connectez un projet Supabase pour enregistrer les modifications.",
-    noOrg: "Aucune entreprise trouvée.",
+    noOrg: "Votre compte n'a pas encore d'entreprise, il n'y a donc rien à enregistrer. Écrivez à info@pmrfp.com et nous la créerons avec vous.",
     checkForm: "Veuillez vérifier le formulaire.",
     saveFailed: "Impossible d'enregistrer le profil.",
     saved: "Profil enregistré. Il sera vérifié avant sa mise en ligne.",
@@ -1301,7 +1301,7 @@ const es: typeof en = {
   },
   actions: {
     demo: "Modo de demostración: conecte un proyecto de Supabase para guardar los cambios.",
-    noOrg: "No se encontró ninguna organización.",
+    noOrg: "Su cuenta todavía no tiene una empresa, así que no hay nada que guardar. Escriba a info@pmrfp.com y la crearemos con usted.",
     checkForm: "Revise el formulario.",
     saveFailed: "No se pudo guardar el perfil.",
     saved: "Perfil guardado. Se revisará antes de publicarse.",
