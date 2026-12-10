@@ -117,6 +117,8 @@ describe("a mistyped mail provider at sign-up (lib/auth/email-typo)", () => {
       lang, role: "trade", email: "pat.example@gnail.com", method: "link", "cf-turnstile-response": "ok",
     }));
     expect(state.error).toContain(question);
+    // The form uses this to go back to the email field.
+    expect(state.field).toBe("email");
     expect(h.signupRequest).not.toHaveBeenCalled();
     expect(h.mail).not.toHaveBeenCalled();
   });

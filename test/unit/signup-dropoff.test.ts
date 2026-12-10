@@ -354,3 +354,29 @@ describe("new copy exists in all three languages", () => {
     }
   });
 });
+
+describe("a refused sign-up is seen", () => {
+  const flow = read("src/components/home-v3/signup-flow.tsx");
+
+  it("scrolls the server's message into view, since the button sits a screen below it", () => {
+    expect(flow).toContain('<div ref={errRef} role="alert" className="v3-su-err">');
+    expect(flow).toMatch(/errRef\.current\?\.scrollIntoView\(\{ block: "center", behavior: "instant" \}\)/);
+  });
+
+  it("goes back to the email field when the address is the problem", () => {
+    expect(flow).toContain('if (state.field === "email") setStep(1);');
+  });
+
+  // React empties a form after its action: the email, on a hidden step, came back
+  // blank and required, and the button then did nothing (seen in a browser, Dec 10).
+  it("keeps what was typed after a refusal, so the button works a second time", () => {
+    expect(flow).toContain("<form action={action} onSubmit={submit}>");
+    expect(flow).toMatch(/e\.preventDefault\(\);\s+const data = new FormData\(e\.currentTarget\);\s+startTransition\(\(\) => action\(data\)\);/);
+  });
+
+  // One reused button changed from "button" to "submit" mid-click and sent the form.
+  it("does not send the form from the Continue click", () => {
+    expect(flow).toContain('<button key="next" type="button" className="v3-su-go"');
+    expect(flow).toContain('<button key="create" type="submit" className="v3-su-go"');
+  });
+});

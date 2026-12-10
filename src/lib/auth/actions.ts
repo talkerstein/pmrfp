@@ -90,6 +90,8 @@ export interface DuplicateCompanyView {
 
 export interface ActionState {
   error?: string;
+  /** Sign-up: the error is about this field, so the form goes back to it. */
+  field?: "email";
   success?: string;
   stagingSignedIn?: true;
   customerStagingPath?: string;
@@ -216,7 +218,7 @@ export async function signUpAction(_prev: ActionState, formData: FormData): Prom
   if (parsed.data.company_website) return { success: m.thanks }; // honeypot
   // "gnail.com": the sign-up link would go nowhere. Ask before sending (lib/auth/email-typo).
   const meant = suggestEmailFix(parsed.data.email);
-  if (meant) return { error: fmt(m.emailTypo, { email: meant }) };
+  if (meant) return { error: fmt(m.emailTypo, { email: meant }), field: "email" };
   if (nativeSignup) {
     const ip = stagingClientIp(await headers());
     const limit = await checkStagingRateLimit("auth-ip", ip);
