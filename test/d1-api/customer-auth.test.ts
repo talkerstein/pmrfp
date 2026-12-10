@@ -1125,7 +1125,8 @@ it("verifies a native password signup and can finish it after an application-pro
     const confirmed = await (await confirm(replacement)).json();
     const stored=auth.prepare("SELECT id,emailVerified FROM user").get();
     // The request that made the profile says so, with who it is (the app's funnel event, counted once).
-    expect(confirmed).toEqual({ok:true,created:true,userId:stored?.id,role:"supplier"});
+    // The address the link was for goes back to the web app, which signs the person in with it.
+    expect(confirmed).toEqual({ok:true,created:true,userId:stored?.id,role:"supplier",email:input.email});
     expect(stored?.emailVerified).toBe(1);
     expect(app.prepare("SELECT id,primary_role FROM users_profile").get()).toMatchObject({id:stored?.id,primary_role:"supplier"});
     expect(app.prepare("SELECT scope,lang FROM email_consents").get()).toMatchObject({scope:"service",lang:"fr"});
@@ -1258,7 +1259,7 @@ it("verifies a native password signup and can finish it after an application-pro
     expect((await confirm(secondToken)).status).toBe(503);
     auth.exec("DROP TRIGGER keep_pending");
     const secondId = auth.prepare("SELECT id FROM user WHERE email=?").get(second.email)?.id;
-    expect(await (await confirm(secondToken)).json()).toEqual({ok:true,created:false,userId:secondId,role:"trade"});
+    expect(await (await confirm(secondToken)).json()).toEqual({ok:true,created:false,userId:secondId,role:"trade",email:second.email});
     expect((await confirm(secondToken)).status).toBe(400);
   } finally {
     app.close();

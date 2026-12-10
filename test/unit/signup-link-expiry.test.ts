@@ -107,6 +107,21 @@ it("is one number, used for the link, its email and the check-email cookie", () 
   expect(SIGNUP_LINK_MINUTES).toBe(15);
 });
 
+describe("a mistyped mail provider at sign-up (lib/auth/email-typo)", () => {
+  it.each([
+    ["en", "Did you mean pat.example@gmail.com?"],
+    ["fr", "Vouliez-vous dire pat.example@gmail.com?"],
+    ["es", "¿Quiso decir pat.example@gmail.com?"],
+  ] as const)("asks before sending a link nowhere, in %s", async (lang, question) => {
+    const state = await signUpAction({}, form({
+      lang, role: "trade", email: "pat.example@gnail.com", method: "link", "cf-turnstile-response": "ok",
+    }));
+    expect(state.error).toContain(question);
+    expect(h.signupRequest).not.toHaveBeenCalled();
+    expect(h.mail).not.toHaveBeenCalled();
+  });
+});
+
 describe("the sign-up email says how long its link works", () => {
   it.each(LANGS)("in %s", async (lang, minutes) => {
     await redirectOf(signUpAction({}, form({

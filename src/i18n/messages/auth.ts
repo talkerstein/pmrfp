@@ -278,6 +278,8 @@ const en = {
     linkSent: "If there's an account for that email, a sign-in link is on its way. Open it in this browser.",
     checkPassword: "Check your password.",
     /** A sign-up link the service turned down, and the "Send me a new link" answers ({minutes}: lib/auth/signup-link-expiry). */
+    /** A mistyped mail provider at sign-up ({email}: the address they most likely meant, lib/auth/email-typo). */
+    emailTypo: "Did you mean {email}? Please fix your email address and try again.",
     signupLinkDead: "This link no longer works. Sign-up links work for {minutes} minutes, and only the newest one works.",
     newLinkSent: "A new link is on its way to your email. Open the newest one: it works for {minutes} minutes.",
     newLinkFailed: "We couldn't renew this link: it was already used, or a newer one replaced it. Open the newest email from us, sign in if you already created your account, or sign up again.",
@@ -583,6 +585,7 @@ const fr: typeof en = {
     resetSent: "Si ce courriel existe, nous vous avons envoyé un lien de réinitialisation.",
     linkSent: "S'il existe un compte pour ce courriel, un lien de connexion s'en vient. Ouvrez-le dans ce navigateur.",
     checkPassword: "Vérifiez votre mot de passe.",
+    emailTypo: "Vouliez-vous dire {email}? Corrigez votre adresse courriel et réessayez.",
     signupLinkDead: "Ce lien ne fonctionne plus. Les liens d'inscription fonctionnent pendant {minutes} minutes, et seul le plus récent est valide.",
     newLinkSent: "Un nouveau lien s'en vient dans votre boîte de courriel. Ouvrez le plus récent : il fonctionne pendant {minutes} minutes.",
     newLinkFailed: "Nous n'avons pas pu renouveler ce lien : il a déjà servi, ou un lien plus récent l'a remplacé. Ouvrez notre courriel le plus récent, connectez-vous si votre compte est déjà créé, ou inscrivez-vous de nouveau.",
@@ -885,6 +888,7 @@ const es: typeof en = {
     resetSent: "Si ese correo electrónico existe, le enviamos un enlace para restablecer la contraseña.",
     linkSent: "Si hay una cuenta con ese correo, le enviamos un enlace para iniciar sesión. Ábralo en este navegador.",
     checkPassword: "Revise su contraseña.",
+    emailTypo: "¿Quiso decir {email}? Corrija su correo electrónico y vuelva a intentarlo.",
     signupLinkDead: "Este enlace ya no funciona. Los enlaces de registro funcionan durante {minutes} minutos y solo el más reciente es válido.",
     newLinkSent: "Le enviamos un nuevo enlace por correo. Abra el más reciente: funciona durante {minutes} minutos.",
     newLinkFailed: "No pudimos renovar este enlace: ya se usó o uno más reciente lo reemplazó. Abra nuestro correo más reciente, inicie sesión si ya creó su cuenta, o regístrese de nuevo.",
