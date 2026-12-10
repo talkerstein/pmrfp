@@ -1,0 +1,465 @@
+{
+ "slug": "baths-only",
+ "site": "https://bathsonly.ca/",
+ "importId": "baths-only-20261210-140148",
+ "importedAt": "2026-12-10T14:01:48.919Z",
+ "updatedAt": "2026-12-10T14:01:48.919Z",
+ "crawledAt": "2026-12-10T13:50:15.437Z",
+ "reviewedBy": "Claude (vision review), 2026-12-10",
+ "permission": {
+  "basis": "Photos published on the company's own website. PMRFP's owner named this business for import on 2026-12-10 and states an existing relationship with it. Written confirmation from the business is not on file.",
+  "confirmedBy": "PMRFP owner",
+  "confirmedOn": "2026-12-10"
+ },
+ "flagged": [
+  {
+   "id": "5930b282459f",
+   "concern": "Held back, not published. Carries a third-party photographer's copyright mark; needs the business or the photographer to confirm PMRFP may show it. Visible watermark '(c) 360 Home Photography 2017': a third-party photographer's copyright mark. Confirm the business has the right to let PMRFP republish."
+  },
+  {
+   "id": "bff0e64631a2",
+   "concern": "Held back, not published. Carries a third-party photographer's copyright mark; needs the business or the photographer to confirm PMRFP may show it. Visible watermark '(c) 360 Home Photography 2017'. Same concern."
+  },
+  {
+   "id": "419033611a3a",
+   "concern": "Held back, not published. Carries a third-party photographer's copyright mark; needs the business or the photographer to confirm PMRFP may show it. Visible watermark '(c) 360 Home Photography 2017'. Same concern."
+  },
+  {
+   "id": "3fec1de46e71",
+   "concern": "Held back, not published. Carries a third-party photographer's copyright mark; needs the business or the photographer to confirm PMRFP may show it. Visible watermark '(c) 360 Home Photography 2017'. Same concern."
+  },
+  {
+   "id": "4d8543897d4a",
+   "concern": "Held back, not published. Carries a third-party photographer's copyright mark; needs the business or the photographer to confirm PMRFP may show it. Visible watermark '(c) 360 Home Photography 2017'. Same concern."
+  },
+  {
+   "id": "65680e8ef92b",
+   "concern": "Held back, not published. Carries a third-party photographer's copyright mark; needs the business or the photographer to confirm PMRFP may show it. Visible watermark '(c) 360 Home Photography 2017'. Same concern."
+  },
+  {
+   "id": "0ec3b1a4977b",
+   "concern": "Source page title is a private unit address (street number plus suite). Address left out of the title and text, but the source page URL contains it. Decide whether to show source links."
+  },
+  {
+   "id": "be63c978562f",
+   "concern": "The site shows this photo in two galleries (333 Clark Ave Suite 408 and 120 Promenade suite 1012). Placed with the Suite 408 photos because the room matches them."
+  },
+  {
+   "id": "b9a90ffb9755",
+   "concern": "Grouped with the two phone photos of the single-vanity bathroom because of consecutive file names, matching floor tile and matching lighting. The shower itself is not visible in the other two photos, so confirm it is the same room."
+  },
+  {
+   "id": "93c4272acf42",
+   "concern": "The site shows the same six photos under two different addresses (7 Townsgate Dr. Suite 714 and 70 Montclair Ave. Forest Hills), and those six photos show four different bathrooms. Shown as a service example only, no location."
+  },
+  {
+   "id": "d6191a053342",
+   "concern": "Same duplicated-gallery problem (Townsgate and Montclair pages are identical). Shown as a service example only, no location."
+  },
+  {
+   "id": "4f24d0741d12",
+   "concern": "Overexposed and the weakest photo of the set; same duplicated-gallery problem (Townsgate and Montclair pages are identical). Keep or drop."
+  }
+ ],
+ "profileSuggestions": {
+  "phone": {
+   "value": "416-712-1119",
+   "sourcePage": "https://bathsonly.ca/contact/"
+  },
+  "serviceAreas": {
+   "value": [
+    "Thornhill",
+    "Greater Toronto Area"
+   ],
+   "sourcePage": "https://bathsonly.ca/completed-projects/"
+  },
+  "services": {
+   "value": [
+    "Full bathroom renovations",
+    "Bathroom design",
+    "Demolition",
+    "Plumbing",
+    "Electrical work",
+    "Tiling",
+    "Cabinetry",
+    "Glass installations",
+    "Painting",
+    "Permit handling"
+   ],
+   "sourcePage": "https://bathsonly.ca/our-process/"
+  },
+  "certifications": {
+   "value": [
+    "Licensed and insured (stated on the site, no licence number given)"
+   ],
+   "sourcePage": "https://bathsonly.ca/"
+  }
+ },
+ "counts": {
+  "imagesDiscovered": 48,
+  "imagesUnique": 26,
+  "imagesApproved": 12,
+  "rejected": 8
+ },
+ "entries": [
+  {
+   "slug": "grey-vanity-glass-shower-renovation",
+   "kind": "project",
+   "title": "Bathroom renovation with grey vanity and glass shower",
+   "description": "Completed bathroom renovation in a residential suite. The room has a grey double vanity with two sinks, storage towers and a silver framed mirror. A glass shower enclosure with a wall niche, rain head and hand shower sits across from the vanity.",
+   "trade": "Bathroom Renovation",
+   "tradeSlug": "general-contracting",
+   "service": "Full bathroom renovation",
+   "sector": "residential",
+   "propertyType": "condo suite",
+   "city": null,
+   "workPerformed": [
+    "Double vanity with storage towers",
+    "Walk-in shower with glass enclosure",
+    "Shower niche",
+    "Wall and floor tile",
+    "Toilet installation"
+   ],
+   "materials": [
+    "Frameless glass",
+    "Mosaic shower floor tile"
+   ],
+   "tags": [
+    "bathroom renovation",
+    "double vanity",
+    "walk-in shower",
+    "shower niche",
+    "glass enclosure",
+    "cabinetry"
+   ],
+   "cover": "0ec3b1a4977b",
+   "images": [
+    {
+     "id": "0ec3b1a4977b",
+     "alt": "Bathroom with a long vanity and two sinks on the left, a one-piece toilet on the far wall and a glass shower on the right.",
+     "role": null,
+     "width": 1280,
+     "height": 853,
+     "src": "/portfolio/baths-only/0ec3b1a4977b-1600.webp",
+     "thumb": "/portfolio/baths-only/0ec3b1a4977b-640.webp",
+     "sourceUrl": "https://bathsonly.ca/_next/image/?url=%2Fassets%2F133f5dbe-20180122164741__MG_7481-2.jpg.webp&w=3840&q=90",
+     "sourcePage": "https://bathsonly.ca/completed-projects/"
+    },
+    {
+     "id": "47e1f6a02af9",
+     "alt": "Grey double vanity with two storage towers, square pulls and a silver framed mirror.",
+     "role": null,
+     "width": 1280,
+     "height": 853,
+     "src": "/portfolio/baths-only/47e1f6a02af9-1600.webp",
+     "thumb": "/portfolio/baths-only/47e1f6a02af9-640.webp",
+     "sourceUrl": "https://bathsonly.ca/_next/image/?url=%2Fassets%2F5f4e902e-20180122164757__MG_7482.jpg.webp&w=3840&q=90",
+     "sourcePage": "https://bathsonly.ca/completed-projects/"
+    },
+    {
+     "id": "be63c978562f",
+     "alt": "Glass shower enclosure with veined wall tile, a niche, rain head and hand shower beside a one-piece toilet.",
+     "role": null,
+     "width": 1280,
+     "height": 853,
+     "src": "/portfolio/baths-only/be63c978562f-1600.webp",
+     "thumb": "/portfolio/baths-only/be63c978562f-640.webp",
+     "sourceUrl": "https://bathsonly.ca/_next/image/?url=%2Fassets%2Ff92074b6-20180122164807__MG_7483.jpg.webp&w=3840&q=90",
+     "sourcePage": "https://bathsonly.ca/completed-projects/"
+    }
+   ],
+   "sourcePages": [
+    "https://bathsonly.ca/333-clark-ave-suite-408/",
+    "https://bathsonly.ca/completed-projects/"
+   ],
+   "importedAt": "2026-12-10T14:01:48.919Z"
+  },
+  {
+   "slug": "bold-veined-tile-shower-grey-double-vanity",
+   "kind": "showcase",
+   "title": "Bold-veined tile shower with grey double vanity",
+   "description": "Example of a completed bathroom from the company's portfolio. A corner shower with frameless glass is tiled floor to ceiling in white tile with bold grey veining, with a niche and a mosaic floor. The grey double vanity has a tall linen tower and a wall-width mirror.",
+   "trade": "Bathroom Renovation",
+   "tradeSlug": "general-contracting",
+   "service": "Walk-in shower and vanity",
+   "sector": "residential",
+   "propertyType": null,
+   "city": null,
+   "workPerformed": [
+    "Walk-in shower with glass enclosure",
+    "Shower niche",
+    "Double vanity with linen tower",
+    "Wall and floor tile"
+   ],
+   "materials": [
+    "Frameless glass",
+    "Mosaic shower floor tile"
+   ],
+   "tags": [
+    "walk-in shower",
+    "tile work",
+    "double vanity",
+    "glass enclosure",
+    "shower niche",
+    "linen tower"
+   ],
+   "cover": "1f77ebfb2c40",
+   "images": [
+    {
+     "id": "1f77ebfb2c40",
+     "alt": "Corner shower with frameless glass, bold-veined white tile on walls and ceiling, a niche and a mosaic floor.",
+     "role": null,
+     "width": 1280,
+     "height": 853,
+     "src": "/portfolio/baths-only/1f77ebfb2c40-1600.webp",
+     "thumb": "/portfolio/baths-only/1f77ebfb2c40-640.webp",
+     "sourceUrl": "https://bathsonly.ca/_next/image/?url=%2Fassets%2Ff32e82c3-20180122164126_IMG_7980-1.jpg.webp&w=3840&q=90",
+     "sourcePage": "https://bathsonly.ca/completed-projects/"
+    },
+    {
+     "id": "d6191a053342",
+     "alt": "View through the shower glass toward a grey double vanity, linen tower and one-piece toilet.",
+     "role": null,
+     "width": 1280,
+     "height": 853,
+     "src": "/portfolio/baths-only/d6191a053342-1600.webp",
+     "thumb": "/portfolio/baths-only/d6191a053342-640.webp",
+     "sourceUrl": "https://bathsonly.ca/_next/image/?url=%2Fassets%2F75274151-20180122164016_IMG_7977.jpg.webp&w=3840&q=90",
+     "sourcePage": "https://bathsonly.ca/completed-projects/"
+    },
+    {
+     "id": "65c71348a7f0",
+     "alt": "Grey double vanity with a speckled stone top, large mirror and tall linen tower.",
+     "role": null,
+     "width": 1280,
+     "height": 853,
+     "src": "/portfolio/baths-only/65c71348a7f0-1600.webp",
+     "thumb": "/portfolio/baths-only/65c71348a7f0-640.webp",
+     "sourceUrl": "https://bathsonly.ca/_next/image/?url=%2Fassets%2Fedbdc60c-20180122164115_IMG_7979.jpg.webp&w=3840&q=90",
+     "sourcePage": "https://bathsonly.ca/completed-projects/"
+    }
+   ],
+   "sourcePages": [
+    "https://bathsonly.ca/completed-projects/",
+    "https://bathsonly.ca/7-townsgate-dr-suite-714/",
+    "https://bathsonly.ca/70-montclair-ave-forest-hills/"
+   ],
+   "importedAt": "2026-12-10T14:01:48.919Z"
+  },
+  {
+   "slug": "tub-shower-vertical-mosaic-accent",
+   "kind": "showcase",
+   "title": "Tub and shower with vertical mosaic tile accent",
+   "description": "Example of a completed bathroom from the company's portfolio. The tub has a fixed glass panel and a beige tile surround with a vertical strip of dark mosaic tile. A grey single vanity with a stone top and a framed mirror sits beside the toilet.",
+   "trade": "Bathroom Renovation",
+   "tradeSlug": "general-contracting",
+   "service": "Tub and shower with tile surround",
+   "sector": "residential",
+   "propertyType": null,
+   "city": null,
+   "workPerformed": [
+    "Bathtub with tile surround",
+    "Fixed glass tub panel",
+    "Mosaic tile accent",
+    "Single vanity"
+   ],
+   "materials": [
+    "Mosaic accent tile",
+    "Glass tub panel"
+   ],
+   "tags": [
+    "bathtub",
+    "tub surround",
+    "mosaic tile",
+    "tile work",
+    "vanity",
+    "glass panel"
+   ],
+   "cover": "805b393dfa42",
+   "images": [
+    {
+     "id": "805b393dfa42",
+     "alt": "Bathtub with a fixed glass panel and beige tile surround with a vertical dark mosaic strip, next to a grey vanity and toilet.",
+     "role": null,
+     "width": 1280,
+     "height": 853,
+     "src": "/portfolio/baths-only/805b393dfa42-1600.webp",
+     "thumb": "/portfolio/baths-only/805b393dfa42-640.webp",
+     "sourceUrl": "https://bathsonly.ca/_next/image/?url=%2Fassets%2Fa3428b78-20180122164136_IMG_7984-1.jpg.webp&w=3840&q=90",
+     "sourcePage": "https://bathsonly.ca/completed-projects/"
+    }
+   ],
+   "sourcePages": [
+    "https://bathsonly.ca/completed-projects/",
+    "https://bathsonly.ca/7-townsgate-dr-suite-714/",
+    "https://bathsonly.ca/70-montclair-ave-forest-hills/"
+   ],
+   "importedAt": "2026-12-10T14:01:48.919Z"
+  },
+  {
+   "slug": "white-vanity-glass-enclosed-tile-shower",
+   "kind": "showcase",
+   "title": "White vanity with glass-enclosed tile shower",
+   "description": "Example of a completed bathroom from the company's portfolio. A white single vanity with a stone top sits under a silver framed mirror. The shower beside the toilet has a glass enclosure, veined wall tile and a square rain head.",
+   "trade": "Bathroom Renovation",
+   "tradeSlug": "general-contracting",
+   "service": "Walk-in shower and vanity",
+   "sector": "residential",
+   "propertyType": null,
+   "city": null,
+   "workPerformed": [
+    "Walk-in shower with glass enclosure",
+    "Single vanity",
+    "Wall tile"
+   ],
+   "materials": [
+    "Glass shower enclosure"
+   ],
+   "tags": [
+    "walk-in shower",
+    "white vanity",
+    "glass enclosure",
+    "tile work",
+    "bathroom"
+   ],
+   "cover": "93c4272acf42",
+   "images": [
+    {
+     "id": "93c4272acf42",
+     "alt": "White vanity with a stone top and silver framed mirror beside a toilet and a glass-enclosed shower with veined tile.",
+     "role": null,
+     "width": 1280,
+     "height": 853,
+     "src": "/portfolio/baths-only/93c4272acf42-1600.webp",
+     "thumb": "/portfolio/baths-only/93c4272acf42-640.webp",
+     "sourceUrl": "https://bathsonly.ca/_next/image/?url=%2Fassets%2F157d6ba4-20180122163929__MG_5728-1.jpg.webp&w=3840&q=90",
+     "sourcePage": "https://bathsonly.ca/completed-projects/"
+    }
+   ],
+   "sourcePages": [
+    "https://bathsonly.ca/completed-projects/",
+    "https://bathsonly.ca/7-townsgate-dr-suite-714/",
+    "https://bathsonly.ca/70-montclair-ave-forest-hills/"
+   ],
+   "importedAt": "2026-12-10T14:01:48.919Z"
+  },
+  {
+   "slug": "tub-surround-horizontal-mosaic-band",
+   "kind": "showcase",
+   "title": "Tub surround with horizontal mosaic tile band",
+   "description": "Example of a completed bathroom from the company's portfolio. The tub surround is beige tile with a horizontal band of mosaic tile near the top. A white vanity with a stone top and a silver framed mirror is on the opposite side of the toilet.",
+   "trade": "Bathroom Renovation",
+   "tradeSlug": "general-contracting",
+   "service": "Tub and shower with tile surround",
+   "sector": "residential",
+   "propertyType": null,
+   "city": null,
+   "workPerformed": [
+    "Bathtub with tile surround",
+    "Mosaic tile accent",
+    "Single vanity"
+   ],
+   "materials": [
+    "Mosaic accent tile"
+   ],
+   "tags": [
+    "bathtub",
+    "tub surround",
+    "mosaic tile",
+    "white vanity",
+    "tile work"
+   ],
+   "cover": "4f24d0741d12",
+   "images": [
+    {
+     "id": "4f24d0741d12",
+     "alt": "White vanity and toilet beside a bathtub with beige tile surround and a horizontal mosaic band.",
+     "role": null,
+     "width": 1280,
+     "height": 853,
+     "src": "/portfolio/baths-only/4f24d0741d12-1600.webp",
+     "thumb": "/portfolio/baths-only/4f24d0741d12-640.webp",
+     "sourceUrl": "https://bathsonly.ca/_next/image/?url=%2Fassets%2Fc62113ae-20180122164001__MG_5729.jpg.webp&w=3840&q=90",
+     "sourcePage": "https://bathsonly.ca/completed-projects/"
+    }
+   ],
+   "sourcePages": [
+    "https://bathsonly.ca/completed-projects/",
+    "https://bathsonly.ca/7-townsgate-dr-suite-714/",
+    "https://bathsonly.ca/70-montclair-ave-forest-hills/"
+   ],
+   "importedAt": "2026-12-10T14:01:48.919Z"
+  },
+  {
+   "slug": "single-vanity-linen-cabinet-shower-grab-bar",
+   "kind": "showcase",
+   "title": "Single vanity, linen cabinet and shower with grab bar",
+   "description": "Example of a completed bathroom from the company's portfolio. A grey single vanity with a veined stone top sits under a bevelled mirror, with a matching floor-to-ceiling linen cabinet beside it. The glass shower has light veined tile, a mosaic floor and a wall-mounted grab bar.",
+   "trade": "Bathroom Renovation",
+   "tradeSlug": "general-contracting",
+   "service": "Vanity, cabinetry and shower",
+   "sector": "residential",
+   "propertyType": null,
+   "city": null,
+   "workPerformed": [
+    "Single vanity",
+    "Built-in linen cabinet",
+    "Walk-in shower with glass door",
+    "Grab bar"
+   ],
+   "materials": [
+    "Glass shower door",
+    "Mosaic shower floor tile"
+   ],
+   "tags": [
+    "vanity",
+    "linen cabinet",
+    "custom cabinetry",
+    "walk-in shower",
+    "grab bar",
+    "tile work"
+   ],
+   "cover": "422a52a94492",
+   "images": [
+    {
+     "id": "422a52a94492",
+     "alt": "Grey single vanity with a veined stone top and bevelled mirror, with a toilet to the right and a tall cabinet to the left.",
+     "role": null,
+     "width": 1920,
+     "height": 2560,
+     "src": "/portfolio/baths-only/422a52a94492-1600.webp",
+     "thumb": "/portfolio/baths-only/422a52a94492-640.webp",
+     "sourceUrl": "https://bathsonly.ca/_next/image/?url=%2Fassets%2F42e76bc9-20180122170038_IMG_8749-scaled.jpg.webp&w=3840&q=90",
+     "sourcePage": "https://bathsonly.ca/completed-projects/"
+    },
+    {
+     "id": "7162cd3bb8f2",
+     "alt": "Floor-to-ceiling grey linen cabinet with two doors and three drawers.",
+     "role": "detail",
+     "width": 1920,
+     "height": 2560,
+     "src": "/portfolio/baths-only/7162cd3bb8f2-1600.webp",
+     "thumb": "/portfolio/baths-only/7162cd3bb8f2-640.webp",
+     "sourceUrl": "https://bathsonly.ca/_next/image/?url=%2Fassets%2F988bb206-20180122170012_IMG_8746-scaled.jpg.webp&w=3840&q=90",
+     "sourcePage": "https://bathsonly.ca/completed-projects/"
+    },
+    {
+     "id": "b9a90ffb9755",
+     "alt": "Glass shower with light veined wall tile, mosaic floor, hand shower and a chrome grab bar.",
+     "role": null,
+     "width": 1920,
+     "height": 2560,
+     "src": "/portfolio/baths-only/b9a90ffb9755-1600.webp",
+     "thumb": "/portfolio/baths-only/b9a90ffb9755-640.webp",
+     "sourceUrl": "https://bathsonly.ca/_next/image/?url=%2Fassets%2F25bafe90-20180122170104_IMG_8750-scaled.jpg.webp&w=3840&q=90",
+     "sourcePage": "https://bathsonly.ca/completed-projects/"
+    }
+   ],
+   "sourcePages": [
+    "https://bathsonly.ca/120-promenade-suite-1012/",
+    "https://bathsonly.ca/completed-projects/"
+   ],
+   "importedAt": "2026-12-10T14:01:48.919Z"
+  }
+ ]
+}

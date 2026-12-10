@@ -43,6 +43,7 @@ import { sitemapDate } from "@/lib/seo/sitemap-date";
 import { PERMITS_PATH, isPermitCityIndexable, loadPermitCityStats, permitCityPath, permitsIndexPath } from "@/lib/open-data/permit-pages";
 import { isAgendaPageIndexable, loadAgendaPage } from "@/lib/agendas/store";
 import { isCspPageIndexable, loadCspPage } from "@/lib/csp/store";
+import { listWork, workPath } from "@/lib/portfolio-imports/store";
 
 // The standalone release is built without access to the live D1 dataset.
 // Generate the sitemap after the runtime has its database configuration.
@@ -168,6 +169,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const r of rfps.filter(isIndexableRfp)) entries.push({ url: `${base}/rfps/${r.slug}`, lastModified: sitemapDate(r.publishedAt ?? r.createdAt), changeFrequency: "weekly", priority: 0.7 });
   // Thin or spam-flagged profiles are noindex (lib/links/indexing), so they stay out of the sitemap too.
   for (const v of vendors.filter((x) => !noindexSlugs.has(x.slug))) entries.push({ url: `${base}/directory/${v.slug}`, changeFrequency: "monthly", priority: 0.6 });
+  // Imported work pages, with their photos, for the same indexable profiles only.
+  for (const w of listWork(vendors.filter((x) => !noindexSlugs.has(x.slug)).map((x) => x.slug)))
+    entries.push({
+      url: `${base}${workPath(w.orgSlug, w.entry.slug)}`,
+      lastModified: sitemapDate(w.entry.importedAt),
+      changeFrequency: "monthly",
+      priority: 0.5,
+      images: w.entry.images.map((i) => `${base}${i.src}`),
+    });
   for (const a of resources) entries.push({ url: `${base}/resources/${a.slug}`, changeFrequency: "monthly", priority: 0.6 });
   // Same thin-content guard as the trade page: a trade with no companies and no
   // RFPs is noindexed there, so it must not be in the sitemap either.

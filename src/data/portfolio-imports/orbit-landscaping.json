@@ -1,0 +1,584 @@
+{
+ "slug": "orbit-landscaping",
+ "site": "https://orbitlandscaping.ca/",
+ "importId": "orbit-landscaping-20261210-140215",
+ "importedAt": "2026-12-10T14:02:15.213Z",
+ "updatedAt": "2026-12-10T14:02:15.213Z",
+ "crawledAt": "2026-12-10T13:50:14.930Z",
+ "reviewedBy": "Claude (vision review), 2026-12-10",
+ "permission": {
+  "basis": "Photos published on the company's own website. PMRFP's owner named this business for import on 2026-12-10 and states an existing relationship with it. Written confirmation from the business is not on file.",
+  "confirmedBy": "PMRFP owner",
+  "confirmedOn": "2026-12-10"
+ },
+ "flagged": [
+  {
+   "id": "a8231f40e438",
+   "concern": "Held back, not published. A house number is readable; needs a cropped copy or the owner's OK. House number 37 is readable on the garage in both halves of the snow photo. No street name is visible, but a person should decide whether to keep it."
+  },
+  {
+   "id": "6add4fca21d5",
+   "concern": "Held back, not published. A house number is readable; needs a cropped copy or the owner's OK. A handwritten number sign is visible on the storm door and a parked car is in the background (no plate readable). No street name visible. Paver work is not in the PMRFP listing's service description; the site shows it under 'Fencing, gates and exterior projects' with the caption 'Banded paver walkway'."
+  },
+  {
+   "id": "6288b5a477ba",
+   "concern": "A vehicle with part of a company logo is at the right edge of the frame. The lettering is cut off and cannot be confirmed as Orbit's."
+  },
+  {
+   "id": "6cdfefa1e8db",
+   "concern": "The fence page says its gallery photos are 'from other properties', not the Downsview job the page is named for, so this is filed as a showcase with no city. The green surface looks like artificial turf; the site calls it 'new lawn'."
+  },
+  {
+   "id": "79439c6f5f94",
+   "concern": "Tools and loose pavers are still on site (work in progress). People are visible far off in a park behind the fence, too small to identify."
+  },
+  {
+   "id": "66685b7ac0f6",
+   "concern": "Shown on the fence page as work from 'other properties'. It cannot be told from the site whether this and f365d0a44cf0 are the same property; they are grouped only as examples of horizontal board fencing."
+  },
+  {
+   "id": "93a28f360259",
+   "concern": "The page URL for this job says 'toronto' but the page itself gives the location as Thornhill, Vaughan. The page text was used. The same mismatch applies to the front corner bed and cedar hedge bed jobs (URLs say 'north-york', pages say Thornhill, Vaughan) and the rear lawn job (URL 'north-york', page 'The Promenade area, Vaughan')."
+  }
+ ],
+ "profileSuggestions": {
+  "phone": {
+   "value": "(437) 324-6505",
+   "sourcePage": "https://orbitlandscaping.ca/"
+  },
+  "hours": {
+   "value": "Sunday to Thursday 7:00 am to 7:00 pm; Friday 7:00 am to 5:00 pm; Saturday not listed (from the site's structured data)",
+   "sourcePage": "https://orbitlandscaping.ca/"
+  },
+  "serviceAreas": {
+   "value": "Toronto (Bathurst and Lawrence, Willowdale, Bayview Village, York Mills, Hogg's Hollow, Don Mills, Lawrence Manor, Bathurst Manor, Armour Heights, Newtonbrook, Henry Farm, Parkwoods, Downsview), Vaughan (Thornhill, Beverley Glen, Brownridge, Uplands, Chabad Gate, Promenade, Patterson), Richmond Hill (Richvale), Markham. The home page also lists Scarborough, Etobicoke, East York, Aurora and Newmarket.",
+   "sourcePage": "https://orbitlandscaping.ca/areas"
+  },
+  "services": {
+   "value": "Fall cleanup and leaf removal; snow clearing and ice management; aeration, overseeding, sod and lawn repair; recurring property care; fencing, gates and exterior projects (walkways and small exterior projects); commercial property care for storefronts, offices and managed properties",
+   "sourcePage": "https://orbitlandscaping.ca/services"
+  },
+  "social": {
+   "value": "Facebook: https://www.facebook.com/p/Orbit-Landscaping-61579046186480/ ; Google Business Profile: https://share.google/2DMDTJmZ7koUZT8oT",
+   "sourcePage": "https://orbitlandscaping.ca/"
+  }
+ },
+ "counts": {
+  "imagesDiscovered": 23,
+  "imagesUnique": 23,
+  "imagesApproved": 17,
+  "rejected": 4
+ },
+ "entries": [
+  {
+   "slug": "side-gate-rebuild-thornhill",
+   "kind": "project",
+   "title": "Side gate rebuild between house and garage",
+   "description": "A weathered side gate between a brick house and its garage had warped and dropped on a rotted top frame. The framing was dealt with first, then a new gate was built to fit the opening with vertical cedar boards and new hardware. The site lists the job in Thornhill, Vaughan.",
+   "trade": "Landscaping",
+   "tradeSlug": "landscaping",
+   "service": "Gate and fence work",
+   "sector": "residential",
+   "propertyType": "house",
+   "city": "Vaughan",
+   "workPerformed": [
+    "Old gate removed",
+    "Framing repaired",
+    "New gate built to the opening",
+    "Hinges and latch fitted"
+   ],
+   "materials": [
+    "Cedar boards"
+   ],
+   "tags": [
+    "gate",
+    "side gate",
+    "fence",
+    "cedar",
+    "carpentry",
+    "thornhill"
+   ],
+   "cover": "ea57539c4245",
+   "images": [
+    {
+     "id": "93a28f360259",
+     "alt": "Weathered grey wood side gate between a brick house and garage, with warped boards and a sagging frame.",
+     "role": "before",
+     "width": 1400,
+     "height": 1050,
+     "src": "/portfolio/orbit-landscaping/93a28f360259-1600.webp",
+     "thumb": "/portfolio/orbit-landscaping/93a28f360259-640.webp",
+     "sourceUrl": "https://orbitlandscaping.ca/projects/gate-before.webp",
+     "sourcePage": "https://orbitlandscaping.ca/work"
+    },
+    {
+     "id": "ea57539c4245",
+     "alt": "New vertical-board wood side gate with a black latch handle fitted in the same opening between the brick walls.",
+     "role": "after",
+     "width": 1400,
+     "height": 1050,
+     "src": "/portfolio/orbit-landscaping/ea57539c4245-1600.webp",
+     "thumb": "/portfolio/orbit-landscaping/ea57539c4245-640.webp",
+     "sourceUrl": "https://orbitlandscaping.ca/projects/gate-after.webp",
+     "sourcePage": "https://orbitlandscaping.ca/work/side-gate-rebuild-toronto"
+    }
+   ],
+   "sourcePages": [
+    "https://orbitlandscaping.ca/work/side-gate-rebuild-toronto",
+    "https://orbitlandscaping.ca/work"
+   ],
+   "importedAt": "2026-12-10T14:02:15.213Z"
+  },
+  {
+   "slug": "front-corner-garden-bed-reset-thornhill",
+   "kind": "project",
+   "title": "Front corner garden bed reset",
+   "description": "Groundcover had spread across the walkway edge of a front corner bed beside a brick wall. The groundcover was removed and the existing barberry, shrubs and hostas were kept. The bed was re-cut to a curve along the concrete, a few fieldstone boulders were set in, and dark mulch was laid. The site lists the job in Thornhill, Vaughan.",
+   "trade": "Landscaping",
+   "tradeSlug": "landscaping",
+   "service": "Cleanup and bed reset",
+   "sector": "residential",
+   "propertyType": "house",
+   "city": "Vaughan",
+   "workPerformed": [
+    "Groundcover removed",
+    "Bed edge re-cut to a curve",
+    "Boulders placed",
+    "Mulch laid"
+   ],
+   "materials": [
+    "Fieldstone boulders",
+    "Dark mulch"
+   ],
+   "tags": [
+    "garden bed",
+    "cleanup",
+    "mulch",
+    "edging",
+    "front yard",
+    "thornhill"
+   ],
+   "cover": "6288b5a477ba",
+   "images": [
+    {
+     "id": "245ff0ba8227",
+     "alt": "Front corner garden bed beside a brick wall, covered in spreading groundcover that reaches the concrete walkway.",
+     "role": "before",
+     "width": 1400,
+     "height": 1050,
+     "src": "/portfolio/orbit-landscaping/245ff0ba8227-1600.webp",
+     "thumb": "/portfolio/orbit-landscaping/245ff0ba8227-640.webp",
+     "sourceUrl": "https://orbitlandscaping.ca/projects/front-bed-before.webp",
+     "sourcePage": "https://orbitlandscaping.ca/work"
+    },
+    {
+     "id": "6288b5a477ba",
+     "alt": "The same corner bed cleared, with dark mulch, rounded boulders, hostas and the existing shrubs along a curved concrete edge.",
+     "role": "after",
+     "width": 1400,
+     "height": 1050,
+     "src": "/portfolio/orbit-landscaping/6288b5a477ba-1600.webp",
+     "thumb": "/portfolio/orbit-landscaping/6288b5a477ba-640.webp",
+     "sourceUrl": "https://orbitlandscaping.ca/projects/front-bed-after.webp",
+     "sourcePage": "https://orbitlandscaping.ca/work/front-corner-bed-reset-north-york"
+    }
+   ],
+   "sourcePages": [
+    "https://orbitlandscaping.ca/work/front-corner-bed-reset-north-york",
+    "https://orbitlandscaping.ca/work"
+   ],
+   "importedAt": "2026-12-10T14:02:15.213Z"
+  },
+  {
+   "slug": "cedar-hedge-garden-bed-thornhill",
+   "kind": "project",
+   "title": "New curved bed at the base of a cedar hedge",
+   "description": "A strip of weeds and leftover perennials ran along the base of a mature cedar hedge in a back yard beside a concrete pool deck. The strip was cleared to soil and a curved bed was cut and planted with ornamental grasses, hosta and a compact evergreen. The bed was mulched and the lawn edge runs to the concrete. The site lists the job in Thornhill, Vaughan.",
+   "trade": "Landscaping",
+   "tradeSlug": "landscaping",
+   "service": "Cleanup and bed reset",
+   "sector": "residential",
+   "propertyType": "house",
+   "city": "Vaughan",
+   "workPerformed": [
+    "Weeds and old growth removed",
+    "Curved bed cut",
+    "New planting",
+    "Mulch laid",
+    "Lawn edged to the concrete"
+   ],
+   "materials": [
+    "Dark mulch",
+    "Ornamental grasses",
+    "Hosta"
+   ],
+   "tags": [
+    "garden bed",
+    "cedar hedge",
+    "planting",
+    "mulch",
+    "backyard",
+    "thornhill"
+   ],
+   "cover": "f0814f8cba8a",
+   "images": [
+    {
+     "id": "ed063c82305c",
+     "alt": "Back yard with a tall cedar hedge, a weedy unedged strip at its base and patchy lawn beside a concrete pool deck.",
+     "role": "before",
+     "width": 1400,
+     "height": 1050,
+     "src": "/portfolio/orbit-landscaping/ed063c82305c-1600.webp",
+     "thumb": "/portfolio/orbit-landscaping/ed063c82305c-640.webp",
+     "sourceUrl": "https://orbitlandscaping.ca/projects/hedge-bed-before.webp",
+     "sourcePage": "https://orbitlandscaping.ca/work"
+    },
+    {
+     "id": "f0814f8cba8a",
+     "alt": "The same yard with a curved mulched bed holding a small evergreen, grasses and a hosta, and even green lawn up to the concrete.",
+     "role": "after",
+     "width": 1400,
+     "height": 1050,
+     "src": "/portfolio/orbit-landscaping/f0814f8cba8a-1600.webp",
+     "thumb": "/portfolio/orbit-landscaping/f0814f8cba8a-640.webp",
+     "sourceUrl": "https://orbitlandscaping.ca/projects/hedge-bed-after.webp",
+     "sourcePage": "https://orbitlandscaping.ca/work/cedar-hedge-bed-north-york"
+    }
+   ],
+   "sourcePages": [
+    "https://orbitlandscaping.ca/work/cedar-hedge-bed-north-york",
+    "https://orbitlandscaping.ca/work"
+   ],
+   "importedAt": "2026-12-10T14:02:15.213Z"
+  },
+  {
+   "slug": "backyard-sod-replacement-bathurst-lawrence",
+   "kind": "project",
+   "title": "Backyard lawn replaced with new sod",
+   "description": "A fenced back yard had gone to weeds, moss and bare soil beside a dark paver patio. The old surface was stripped, the ground was graded, and new sod was laid from the patio edge to the fence line. The site lists the job at Bathurst and Lawrence, Toronto, as a one-day job.",
+   "trade": "Landscaping",
+   "tradeSlug": "landscaping",
+   "service": "Sod and lawn installation",
+   "sector": "residential",
+   "propertyType": "house",
+   "city": "Toronto",
+   "workPerformed": [
+    "Old lawn stripped",
+    "Grading",
+    "Sod laid",
+    "Sod cut to the patio edge"
+   ],
+   "materials": [
+    "Sod"
+   ],
+   "tags": [
+    "sod",
+    "lawn",
+    "backyard",
+    "grading",
+    "lawn replacement",
+    "toronto"
+   ],
+   "cover": "3e3d5ba3fbdd",
+   "images": [
+    {
+     "id": "e68295d47a81",
+     "alt": "Fenced back yard with weedy, patchy ground beside a dark paver patio.",
+     "role": "before",
+     "width": 1400,
+     "height": 1050,
+     "src": "/portfolio/orbit-landscaping/e68295d47a81-1600.webp",
+     "thumb": "/portfolio/orbit-landscaping/e68295d47a81-640.webp",
+     "sourceUrl": "https://orbitlandscaping.ca/projects/yard-lawn-before.webp",
+     "sourcePage": "https://orbitlandscaping.ca/work"
+    },
+    {
+     "id": "3e3d5ba3fbdd",
+     "alt": "The same yard with fresh sod laid from the patio edge to the wood fence.",
+     "role": "after",
+     "width": 1400,
+     "height": 1050,
+     "src": "/portfolio/orbit-landscaping/3e3d5ba3fbdd-1600.webp",
+     "thumb": "/portfolio/orbit-landscaping/3e3d5ba3fbdd-640.webp",
+     "sourceUrl": "https://orbitlandscaping.ca/projects/yard-lawn-after.webp",
+     "sourcePage": "https://orbitlandscaping.ca/work/backyard-lawn-replacement-toronto"
+    }
+   ],
+   "sourcePages": [
+    "https://orbitlandscaping.ca/work/backyard-lawn-replacement-toronto",
+    "https://orbitlandscaping.ca/work"
+   ],
+   "importedAt": "2026-12-10T14:02:15.213Z"
+  },
+  {
+   "slug": "rear-yard-sod-promenade-vaughan",
+   "kind": "project",
+   "title": "Rear yard graded and sodded along a curved walkway",
+   "description": "A rear yard had been left with compacted soil and patchy grass after other work on the property. The ground was loosened and graded away from the hard surfaces, and sod was laid and cut to follow the curved walkway. Bed lines along the property edge were cut. The site lists the job in the Promenade area of Vaughan.",
+   "trade": "Landscaping",
+   "tradeSlug": "landscaping",
+   "service": "Sod and lawn installation",
+   "sector": "residential",
+   "propertyType": "house",
+   "city": "Vaughan",
+   "workPerformed": [
+    "Compacted ground loosened",
+    "Grading",
+    "Sod laid and cut to the walkway curve",
+    "Bed lines cut"
+   ],
+   "materials": [
+    "Sod"
+   ],
+   "tags": [
+    "sod",
+    "lawn",
+    "backyard",
+    "grading",
+    "walkway",
+    "vaughan"
+   ],
+   "cover": "c57bfc0660bb",
+   "images": [
+    {
+     "id": "21d943b0b472",
+     "alt": "Rear yard with patchy grass, a freshly cut bed edge and bare soil beside a curved stamped concrete walkway.",
+     "role": "before",
+     "width": 1400,
+     "height": 1050,
+     "src": "/portfolio/orbit-landscaping/21d943b0b472-1600.webp",
+     "thumb": "/portfolio/orbit-landscaping/21d943b0b472-640.webp",
+     "sourceUrl": "https://orbitlandscaping.ca/projects/side-lawn-before.webp",
+     "sourcePage": "https://orbitlandscaping.ca/work"
+    },
+    {
+     "id": "c57bfc0660bb",
+     "alt": "The same yard with new sod laid up to the curved walkway and the bed edge.",
+     "role": "after",
+     "width": 1400,
+     "height": 1050,
+     "src": "/portfolio/orbit-landscaping/c57bfc0660bb-1600.webp",
+     "thumb": "/portfolio/orbit-landscaping/c57bfc0660bb-640.webp",
+     "sourceUrl": "https://orbitlandscaping.ca/projects/side-lawn-after.webp",
+     "sourcePage": "https://orbitlandscaping.ca/work/rear-lawn-and-walkway-north-york"
+    }
+   ],
+   "sourcePages": [
+    "https://orbitlandscaping.ca/work/rear-lawn-and-walkway-north-york",
+    "https://orbitlandscaping.ca/work"
+   ],
+   "importedAt": "2026-12-10T14:02:15.213Z"
+  },
+  {
+   "slug": "side-yard-bed-cleanup-armour-heights",
+   "kind": "project",
+   "title": "Side-yard bed cleanup along a cedar hedge",
+   "description": "A bed beside an interlock driveway had filled with volunteer growth between the cedars, and a shrub had grown out over the pavers. The growth was cleared, the shrub was pruned back, the edge was re-cut and dark mulch was laid. The site lists the job in Armour Heights, Toronto.",
+   "trade": "Landscaping",
+   "tradeSlug": "landscaping",
+   "service": "Cleanup and bed reset",
+   "sector": "residential",
+   "propertyType": "house",
+   "city": "Toronto",
+   "workPerformed": [
+    "Weeds and volunteer growth cleared",
+    "Shrub pruned",
+    "Bed edge re-cut",
+    "Mulch laid"
+   ],
+   "materials": [
+    "Dark mulch"
+   ],
+   "tags": [
+    "garden bed",
+    "cleanup",
+    "pruning",
+    "mulch",
+    "cedars",
+    "toronto"
+   ],
+   "cover": "7f85a2b500e4",
+   "images": [
+    {
+     "id": "34f443944009",
+     "alt": "Garden bed beside interlock pavers with overgrown shrub growth between pyramid cedars and bare, weedy soil.",
+     "role": "before",
+     "width": 485,
+     "height": 1200,
+     "src": "/portfolio/orbit-landscaping/34f443944009-1600.webp",
+     "thumb": "/portfolio/orbit-landscaping/34f443944009-640.webp",
+     "sourceUrl": "https://orbitlandscaping.ca/projects/project-01-before.webp",
+     "sourcePage": "https://orbitlandscaping.ca/"
+    },
+    {
+     "id": "7f85a2b500e4",
+     "alt": "The same bed with the shrub pruned to a clear stem, fresh dark mulch and a clean stone edge along the pavers.",
+     "role": "after",
+     "width": 532,
+     "height": 1200,
+     "src": "/portfolio/orbit-landscaping/7f85a2b500e4-1600.webp",
+     "thumb": "/portfolio/orbit-landscaping/7f85a2b500e4-640.webp",
+     "sourceUrl": "https://orbitlandscaping.ca/projects/project-01-after.webp",
+     "sourcePage": "https://orbitlandscaping.ca/"
+    }
+   ],
+   "sourcePages": [
+    "https://orbitlandscaping.ca/work/garden-bed-reset-toronto",
+    "https://orbitlandscaping.ca/work"
+   ],
+   "importedAt": "2026-12-10T14:02:15.213Z"
+  },
+  {
+   "slug": "front-lawn-restoration-thornhill",
+   "kind": "project",
+   "title": "Front lawn rebuilt around existing stonework",
+   "description": "The front lawn between existing armour stone, a curved paver walkway and a Japanese maple had thinned out. The old turf was stripped, the grade was corrected and new sod was cut to follow the walkway curve. The photo shows the finished lawn; the stone and walkway were already in place. The site lists the job in Thornhill, Vaughan.",
+   "trade": "Landscaping",
+   "tradeSlug": "landscaping",
+   "service": "Lawn repair and restoration",
+   "sector": "residential",
+   "propertyType": "house",
+   "city": "Vaughan",
+   "workPerformed": [
+    "Old turf stripped",
+    "Grade corrected",
+    "Sod laid and cut to the walkway curve",
+    "Bed edges finished"
+   ],
+   "materials": [
+    "Sod"
+   ],
+   "tags": [
+    "sod",
+    "lawn repair",
+    "front yard",
+    "armour stone",
+    "thornhill"
+   ],
+   "cover": "b1b441a9468c",
+   "images": [
+    {
+     "id": "b1b441a9468c",
+     "alt": "New front lawn running to a curved paver walkway, with stacked armour stone and a Japanese maple behind it.",
+     "role": null,
+     "width": 995,
+     "height": 540,
+     "src": "/portfolio/orbit-landscaping/b1b441a9468c-1600.webp",
+     "thumb": "/portfolio/orbit-landscaping/b1b441a9468c-640.webp",
+     "sourceUrl": "https://orbitlandscaping.ca/projects/project-02.webp",
+     "sourcePage": "https://orbitlandscaping.ca/"
+    }
+   ],
+   "sourcePages": [
+    "https://orbitlandscaping.ca/work/front-lawn-restoration-york-region",
+    "https://orbitlandscaping.ca/work"
+   ],
+   "importedAt": "2026-12-10T14:02:15.213Z"
+  },
+  {
+   "slug": "wood-privacy-fence-cedar-planting",
+   "kind": "showcase",
+   "title": "Wood privacy fence with cedar planting and walkway",
+   "description": "An example of fence and boundary work. A vertical-board wood fence with a cap rail runs behind a mulched strip planted with young cedars, edged by a stone curb and a slab walkway. A matching gate is set into the fence run.",
+   "trade": "Landscaping",
+   "tradeSlug": "landscaping",
+   "service": "Fencing, gates and exterior projects",
+   "sector": "residential",
+   "propertyType": null,
+   "city": null,
+   "workPerformed": [],
+   "materials": [
+    "Wood fence boards"
+   ],
+   "tags": [
+    "fence",
+    "privacy fence",
+    "gate",
+    "cedars",
+    "walkway",
+    "planting"
+   ],
+   "cover": "6cdfefa1e8db",
+   "images": [
+    {
+     "id": "6cdfefa1e8db",
+     "alt": "Vertical-board wood privacy fence with a cap rail behind a mulched bed of young cedars, a stone curb, a slab walkway and green turf.",
+     "role": null,
+     "width": 1400,
+     "height": 1050,
+     "src": "/portfolio/orbit-landscaping/6cdfefa1e8db-1600.webp",
+     "thumb": "/portfolio/orbit-landscaping/6cdfefa1e8db-640.webp",
+     "sourceUrl": "https://orbitlandscaping.ca/projects/fence-cedars.webp",
+     "sourcePage": "https://orbitlandscaping.ca/work"
+    },
+    {
+     "id": "79439c6f5f94",
+     "alt": "Low wood gate set into a vertical-board fence at the end of a slab walkway, with a shovel leaning on the fence.",
+     "role": "progress",
+     "width": 1050,
+     "height": 1400,
+     "src": "/portfolio/orbit-landscaping/79439c6f5f94-1600.webp",
+     "thumb": "/portfolio/orbit-landscaping/79439c6f5f94-640.webp",
+     "sourceUrl": "https://orbitlandscaping.ca/projects/fence-gate-walk.webp",
+     "sourcePage": "https://orbitlandscaping.ca/work/fencing-and-gates-downsview"
+    }
+   ],
+   "sourcePages": [
+    "https://orbitlandscaping.ca/work/fencing-and-gates-downsview"
+   ],
+   "importedAt": "2026-12-10T14:02:15.213Z"
+  },
+  {
+   "slug": "horizontal-board-wood-fencing",
+   "kind": "showcase",
+   "title": "Horizontal board wood fencing",
+   "description": "Examples of horizontal board wood fencing around back yards. The boards run between evenly spaced posts along the lawn, and in one photo the fence continues past a paved patio.",
+   "trade": "Landscaping",
+   "tradeSlug": "landscaping",
+   "service": "Fencing, gates and exterior projects",
+   "sector": "residential",
+   "propertyType": null,
+   "city": null,
+   "workPerformed": [],
+   "materials": [
+    "Wood fence boards"
+   ],
+   "tags": [
+    "fence",
+    "horizontal fence",
+    "wood fence",
+    "backyard",
+    "privacy fence"
+   ],
+   "cover": "66685b7ac0f6",
+   "images": [
+    {
+     "id": "66685b7ac0f6",
+     "alt": "Horizontal board wood fence enclosing a back yard lawn, with trees behind it.",
+     "role": null,
+     "width": 1400,
+     "height": 1050,
+     "src": "/portfolio/orbit-landscaping/66685b7ac0f6-1600.webp",
+     "thumb": "/portfolio/orbit-landscaping/66685b7ac0f6-640.webp",
+     "sourceUrl": "https://orbitlandscaping.ca/projects/fence-horizontal.webp",
+     "sourcePage": "https://orbitlandscaping.ca/work/fencing-and-gates-downsview"
+    },
+    {
+     "id": "f365d0a44cf0",
+     "alt": "Horizontal board wood fence running along a lawn toward a paved patio beside a brick house.",
+     "role": null,
+     "width": 1400,
+     "height": 1050,
+     "src": "/portfolio/orbit-landscaping/f365d0a44cf0-1600.webp",
+     "thumb": "/portfolio/orbit-landscaping/f365d0a44cf0-640.webp",
+     "sourceUrl": "https://orbitlandscaping.ca/projects/fence-patio.webp",
+     "sourcePage": "https://orbitlandscaping.ca/work/fencing-and-gates-downsview"
+    }
+   ],
+   "sourcePages": [
+    "https://orbitlandscaping.ca/work/fencing-and-gates-downsview"
+   ],
+   "importedAt": "2026-12-10T14:02:15.213Z"
+  }
+ ]
+}

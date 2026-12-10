@@ -50,6 +50,7 @@ import karma from "./messages/karma";
 import majorProjects from "./messages/majorProjects";
 import portfolio from "./messages/portfolio";
 import portfolioClient from "./messages/portfolioClient";
+import work from "./messages/work";
 import growth from "./messages/growth";
 import growthClient from "./messages/growthClient";
 import leads from "./messages/leads";
@@ -135,6 +136,7 @@ const NAMESPACES = {
   majorProjects,
   portfolio,
   portfolioClient,
+  work,
   growth,
   growthClient,
   leads,
