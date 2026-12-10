@@ -39,6 +39,54 @@ export function visibleTrades<T>(items: T[], pro: boolean): T[] {
   return pro ? items : items.slice(0, FREE_LIMIT);
 }
 
+/**
+ * The owner's new order for their saved trades. `current` is every saved id in
+ * saved order (hidden listings included); `wanted` is the ids the editor shows,
+ * in the order the owner put them. The shown ids take the slots they already
+ * hold between them; anything the editor doesn't show keeps its slot. Null when
+ * `wanted` repeats an id or names one that isn't saved.
+ */
+export function applyOrder(current: string[], wanted: string[]): string[] | null {
+  const want = new Set(wanted);
+  if (want.size !== wanted.length || wanted.some((id) => !current.includes(id))) return null;
+  let next = 0;
+  return current.map((id) => (want.has(id) ? wanted[next++] : id));
+}
+
+/** A service's place in a link: "Painting & Decorating" → "painting-decorating". */
+export function serviceSlug(name: string): string {
+  return name
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/**
+ * The services on a page, in the order they first appear, for the one-service
+ * links. Built only from the trades handed in, so a free page never names a
+ * service whose trades it doesn't show.
+ */
+export function servicesOf<T extends { vendor: { categories: string[] } }>(trades: T[]): { slug: string; name: string; count: number }[] {
+  const out = new Map<string, { slug: string; name: string; count: number }>();
+  for (const t of trades) {
+    for (const slug of new Set(t.vendor.categories.map(serviceSlug))) {
+      if (!slug) continue;
+      const name = t.vendor.categories.find((c) => serviceSlug(c) === slug)!;
+      const seen = out.get(slug);
+      if (seen) seen.count++;
+      else out.set(slug, { slug, name, count: 1 });
+    }
+  }
+  return [...out.values()];
+}
+
+/** The trades that offer one service (by its link slug). */
+export function tradesForService<T extends { vendor: { categories: string[] } }>(trades: T[], slug: string): T[] {
+  return trades.filter((t) => t.vendor.categories.some((c) => serviceSlug(c) === slug));
+}
+
 /** "Call or text" link target: digits and a leading + only. */
 export function telHref(phone: string): string | null {
   const digits = phone.replace(/[^\d+]/g, "");
