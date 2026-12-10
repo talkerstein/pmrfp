@@ -172,5 +172,7 @@ export async function finishCustomerSignup(request: Request, db: D1Binding, app:
   await db.prepare("DELETE FROM _auth_pending_signup WHERE token_hash=? AND confirmed=1").bind(tokenHash).run();
   // `created`: this request made the profile. A second click racing the first, or a
   // retry after the clean-up above failed, finds it there: a sign-up is never counted twice.
-  return { ok: true, created: appResults[2].meta.changes === 1, userId: id, role };
+  // `email`: for the web app only, so it can sign the person in with the password they
+  // just chose (lib/auth/actions resetPasswordAction). It never goes to the browser.
+  return { ok: true, created: appResults[2].meta.changes === 1, userId: id, role, email };
 }

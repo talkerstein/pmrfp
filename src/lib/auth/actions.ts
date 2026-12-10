@@ -64,6 +64,7 @@ import type { AccountEmailKind } from "@/lib/auth/account-email-label";
 import { accountEmail } from "@/lib/auth/account-email";
 import { SIGNUP_LINK_MINUTES } from "@/lib/auth/signup-link-expiry";
 import { fmt } from "@/i18n/format";
+import { suggestEmailFix } from "@/lib/auth/email-typo";
 
 async function authIp(): Promise<string> {
   const h = await headers();
@@ -213,6 +214,9 @@ export async function signUpAction(_prev: ActionState, formData: FormData): Prom
     return { error: translated("validation", "Password must be at least 8 characters", lang, m.checkDetails) };
   }
   if (parsed.data.company_website) return { success: m.thanks }; // honeypot
+  // "gnail.com": the sign-up link would go nowhere. Ask before sending (lib/auth/email-typo).
+  const meant = suggestEmailFix(parsed.data.email);
+  if (meant) return { error: fmt(m.emailTypo, { email: meant }) };
   if (nativeSignup) {
     const ip = stagingClientIp(await headers());
     const limit = await checkStagingRateLimit("auth-ip", ip);
@@ -659,6 +663,37 @@ async function recordNativeSignupConfirmed(result: unknown, hasNext: boolean): P
   await trackEvent(EVENT.EMAIL_CONFIRMED, { role, hasNext, method: "link" }, { userId });
 }
 
+/**
+ * Signs a just-confirmed sign-up in with the password it chose, and says where
+ * to send it: set-up, or (already set up) where it was going. The account
+ * service names the address the link was made for; the page never does. Null
+ * when signing in is not possible (an older service that names no address, a
+ * password that is not this account's, the service down): the caller falls
+ * back to the sign-in page. Never throws.
+ */
+async function signInAfterSignup(result: unknown, password: string, next: string | null, lang: Locale): Promise<string | null> {
+  const email = (result as { email?: unknown } | null)?.email;
+  if (typeof email !== "string" || !email.includes("@")) return null;
+  try {
+    const { signInCustomerStaging } = await import("@/lib/d1/customer-staging-session");
+    const session = await signInCustomerStaging(email, password);
+    if (!session) return null;
+    // Where they came from (first-touch cookie), as the sign-in page records it for a fresh account.
+    if (isVpsLiveCustomerAuth()) {
+      const age = Date.now() - Date.parse(session.profile.created_at);
+      if (age >= 0 && age <= FRESH_SIGNUP_MS) after(() => recordSignupAttribution({
+        userId: session.userId, orgId: session.organization?.id, role: session.profile.primary_role,
+        method: "password", lang, signedUpAt: session.profile.created_at,
+      }));
+    }
+    return session.profile.onboarding_completed ? next ?? roleHome(session.profile.primary_role)
+      : next ? `/onboarding?next=${encodeURIComponent(next)}` : "/onboarding";
+  } catch {
+    console.error("[account signup] Sign-in after confirmation unavailable");
+    return null;
+  }
+}
+
 export async function resetPasswordAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const lang = formLang(formData);
   const m = messages(lang);
@@ -693,6 +728,10 @@ export async function resetPasswordAction(_prev: ActionState, formData: FormData
     if (!done) return { error: m.checkDetails };
     const next = signup ? safeNextPath(formData.get("next")?.toString()) : null;
     if (signup) await recordNativeSignupConfirmed(done, !!next);
+    // A new member is signed in with the password they just chose and goes straight to
+    // set-up. Sending them to the sign-in page to type it again lost most sign-ups there.
+    const onward = signup ? await signInAfterSignup(done, parsed.data.password, next, lang) : null;
+    if (onward) redirect(localizePath(onward, lang));
     redirect(localizePath(next ? `/sign-in?next=${encodeURIComponent(next)}` : "/sign-in", lang));
   }
   if (!isSupabaseConfigured()) return { error: m.demo };
