@@ -11,6 +11,7 @@ import { ShareButton } from "@/components/work/share-button";
 import { getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
 import { hasLocale, localizePath } from "@/i18n/config";
+import { alternatesFor, searchRobots } from "@/i18n/metadata";
 import { fmt, formatDate, plural } from "@/i18n/format";
 import { tradeName } from "@/i18n/terms";
 
@@ -34,8 +35,10 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return {
     title,
     description,
-    // The entry is written in English: the French and Spanish copies are for readers and point here.
-    alternates: { canonical: `${base}${path}` },
+    // The entry is written in English: the French copy is for readers and points
+    // here; the Spanish copy is kept out of Google (noindex, canonical to itself).
+    alternates: { canonical: `${base}${String(alternatesFor(l, path).canonical)}` },
+    ...searchRobots(l, path),
     openGraph: { type: "article", title, description, url: `${base}${localizePath(path, l)}`, images: [{ url: `${base}${cover.src}`, width: Math.min(cover.width, 1600), alt: cover.alt }] },
     twitter: { card: "summary_large_image", title, description, images: [`${base}${cover.src}`] },
   };

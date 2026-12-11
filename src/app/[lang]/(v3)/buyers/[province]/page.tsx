@@ -15,7 +15,7 @@ import { ProvinceBuyerList, type ProvinceListLabels } from "@/components/follows
 import { getLang, getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
 import { LOCALE_TAG, hasLocale, localizePath } from "@/i18n/config";
-import { alternatesFor } from "@/i18n/metadata";
+import { alternatesFor, searchRobots } from "@/i18n/metadata";
 import { fmt, formatNumber } from "@/i18n/format";
 import { regionName } from "@/i18n/terms";
 import { SH2, SimplePage } from "@/components/v3/simple";
@@ -39,6 +39,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title: fmt(t.metaTitle, { province: name, inProvince: inProvince(province, l, name) }),
     description: fmt(t.metaDescription, { inProvince: inProvince(province, l, name), n: formatNumber(total, l) }),
     alternates: alternatesFor(l, provincePath(slug)),
+    ...searchRobots(l, provincePath(slug)),
   };
 }
 

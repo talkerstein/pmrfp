@@ -109,6 +109,28 @@ const SOURCE_DATA: RegExp[] = [
   /^\/insights\/[^/]+\/[^/]+$/,
 ];
 
+/**
+ * Language copies kept out of Google altogether. They stay readable from the
+ * language switcher, but carry noindex, follow and a canonical to themselves,
+ * get no hreflang and stay out of the sitemap (metadata.ts searchRobots and
+ * alternatesFor).
+ *
+ * Spanish directory and buyer pages (hubs included): Google showed them to
+ * English and French searchers in Canada (Search Console, Sep 6 to Dec 5 2026:
+ * 749 impressions, 4 clicks), because it does not honour a canonical that
+ * points to another language. Decided Dec 10, 2026.
+ */
+const KEPT_OUT: Partial<Record<Locale, RegExp[]>> = {
+  es: [/^\/directory(\/.*)?$/, /^\/buyers(\/.*)?$/],
+};
+
+/** Whether the `lang` copy of `path` (English path, no prefix) is kept out of Google. English never is. */
+export function isKeptOutOfSearch(path: string, lang: Locale): boolean {
+  if (lang === "en") return false;
+  const bare = bareOf(path);
+  return (KEPT_OUT[lang] ?? []).some((re) => re.test(bare));
+}
+
 /** Records written in French: Quebec tenders and past contracts from SEAO, Quebec buyer pages and Quebec market pages. */
 function hasFrenchSource(bare: string): boolean {
   if (/^\/buyers\/quebec\/[^/]+$/.test(bare)) return true;
@@ -131,7 +153,7 @@ export function hasSourceData(path: string): boolean {
 export function indexedTranslationsOf(path: string): Locale[] {
   const bare = bareOf(path);
   if (ENGLISH_DATA.some((re) => re.test(bare))) return [];
-  const langs = translationsOf(path);
+  const langs = translationsOf(path).filter((l) => !isKeptOutOfSearch(bare, l));
   if (!SOURCE_DATA.some((re) => re.test(bare))) return langs;
   return langs.filter((l) => l === "fr" && hasFrenchSource(bare));
 }

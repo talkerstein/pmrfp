@@ -30,7 +30,7 @@ import { inSentence } from "@/lib/towns/names";
 import { getLang, getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
 import { hasLocale, localizePath, type Locale } from "@/i18n/config";
-import { alternatesFor } from "@/i18n/metadata";
+import { alternatesFor, searchRobots } from "@/i18n/metadata";
 import { fmt, formatDate, formatNumber } from "@/i18n/format";
 import { regionName, tradeName } from "@/i18n/terms";
 import { SH2, SimplePage } from "@/components/v3/simple";
@@ -50,7 +50,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!p) return { title: t.index.h1, robots: { index: false } };
   const { indexable } = await buyerPageExtras(p);
   // Only pages with PMRFP data beyond the link (or a verified buyer, or permission) are indexed; the rest stay out.
-  const robots = indexable ? {} : { robots: { index: false, follow: true } };
+  // Spanish copies stay out too (translated.ts KEPT_OUT).
+  const robots = searchRobots(l, p.path, indexable);
   if (pageKind(p) === "town" && p.town) {
     const tt = getDictionary(l).towns.meta;
     const name = buyerDisplayName(p, l);

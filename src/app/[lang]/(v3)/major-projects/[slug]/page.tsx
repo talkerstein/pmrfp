@@ -19,6 +19,7 @@ import { regionName } from "@/i18n/terms";
 import { SH2, SimplePage } from "@/components/v3/simple";
 import { SponsorSlot } from "@/components/sponsors/sponsor-slot";
 import { FreeGate } from "@/components/growth/free-gate";
+import { BidAlertBox } from "@/components/growth/bid-alert-box";
 
 // Live D1 board queries require request-time rendering.
 export const dynamic = "force-dynamic";
@@ -171,6 +172,10 @@ export default async function MajorProjectPage({ params }: { params: Promise<{ s
         </div>
         <ViewerPro slug={p.slug} labels={labels} />
         <ViewerRelated slug={p.slug} labels={labels} />
+
+        {/* "Email me bids like this", free: this project's trades and province, one field.
+            Major projects are Canadian; one with no province asks for the visitor's own. */}
+        <BidAlertBox source="project" province={p.province} country="CA" trades={p.tradesNeeded} />
 
         <div className="g-cta">
           <h3 className="hd">{t.ctaHead}</h3>
