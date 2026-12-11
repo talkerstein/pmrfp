@@ -42,6 +42,7 @@ describe("weekly admin report", () => {
     const report = buildWeeklyReport({
       now, users: [], subscriptions: [], pmRfps: [], tenders: { total: 0, us: 0 },
       interests: 0, interestsPrev: 0, contactRequests: 0,
+      stripe: null,
       traffic: { ...EMPTY_REPORT, daily: [
         { day: "2026-09-28", market: "CA", visitors: 3, page_views: 8 },
         { day: "2026-09-28", market: "US", visitors: 2, page_views: 4 },
