@@ -111,6 +111,7 @@ export default async function AnalyticsPage({ params, searchParams }: { params: 
             Page views come from our own cookie-free beacon (/api/t). A visitor is a daily hash, so one person on three days counts as three visits. Bots,
             the website widgets and browsers sending Do-Not-Track or Global Privacy Control are not counted.
           </li>
+          <li><a href="https://db-ip.com" className="underline">IP Geolocation by DB-IP</a> estimates visitor country.</li>
           <li>Sign-ups come from the sign-up record saved with each account (password, email link and Google). Funnel steps count distinct people.</li>
           {report.accounts && (
             <li>

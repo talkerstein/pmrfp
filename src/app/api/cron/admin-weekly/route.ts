@@ -33,7 +33,10 @@ export async function GET(request: Request) {
       if (!dry && !hostingerMailConfigured()) return NextResponse.json({ error: "Report mail unavailable" }, { status: 503 });
       const report = await buildD1WeeklyReport();
       if (dry) return NextResponse.json({ dry: true, signups: report.signups.count, tenders: report.activity.tendersImported,
-        stripe: Boolean(report.stripe), traffic: Boolean(report.traffic) });
+        stripe: Boolean(report.stripe), traffic: Boolean(report.traffic),
+        trafficMarkets: report.traffic ? {
+          canada: report.traffic.canada[0], us: report.traffic.us[0],
+        } : null });
       await sendAdminWeeklyReport(report, { smtpOnly: true });
       return NextResponse.json({ sent: true, signups: report.signups.count, stripe: Boolean(report.stripe) });
     } catch {
