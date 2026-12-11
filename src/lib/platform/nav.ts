@@ -129,6 +129,7 @@ export const DASH_ICONS: Record<string, NavIcon> = {
   "/pm-dashboard/roster": "clock",
   "/pm-dashboard/vendor-insurance": "shield",
   "/pm-dashboard/contracts": "doc",
+  "/pm-dashboard/properties": "bldg",
   "/buyer-dashboard": "home",
   "/buyer-dashboard/jobs": "doc",
   "/buyer-dashboard/edit": "pen",

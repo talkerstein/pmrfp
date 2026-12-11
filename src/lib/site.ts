@@ -128,6 +128,18 @@ export const PM_NAV = [
   { href: "/jobs/manage", label: "Hiring" },
 ] as const;
 
+/**
+ * The Property Command Centre's menu item. Added after Home by the PM layout
+ * only once its tables exist (Dev's pm-properties.sql), so nobody is sent to
+ * a page that cannot work yet.
+ */
+export const PM_PROPERTIES_NAV = { href: "/pm-dashboard/properties", label: "Properties" } as const;
+
+/** PM_NAV with the Command Centre after Home, when it is switched on. */
+export function pmNav(properties: boolean): readonly { href: string; label: string }[] {
+  return properties ? [PM_NAV[0], PM_PROPERTIES_NAV, ...PM_NAV.slice(1)] : PM_NAV;
+}
+
 /** Public-buyer dashboard sidebar (towns, cities, school boards…). Labels: towns.dashboard.nav. */
 export const PUBLIC_BUYER_NAV = [
   { href: "/buyer-dashboard", key: "home" },

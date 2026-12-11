@@ -14,7 +14,8 @@ import { discardUnlinkedAttachment } from "./private-attachments";
 
 type Actor = { userId: string; orgId: string };
 type ToolTable = "service_contracts" | "vendor_certificates" | "bid_comparisons";
-const activeMember = `EXISTS(SELECT 1 FROM organization_members m
+/** The user is an active PM or agent member of the company, which is not suspended. Bind the user id, then the company id. */
+export const activeMember = `EXISTS(SELECT 1 FROM organization_members m
   JOIN users_profile p ON p.id=m.user_id JOIN organizations o ON o.id=m.organization_id
   WHERE m.user_id=? AND m.organization_id=? AND p.status='active' AND o.status<>'suspended'
     AND p.primary_role IN ('property_manager','real_estate_agent'))`;

@@ -34,6 +34,7 @@ const NAV_KEY: Record<string, keyof Shell["nav"]> = {
   "/pm-dashboard/roster": "pmRoster",
   "/pm-dashboard/vendor-insurance": "pmCerts",
   "/pm-dashboard/contracts": "pmContracts",
+  "/pm-dashboard/properties": "pmProperties",
 };
 
 /** Phone tab-bar short names (src/lib/pwa/tabs.ts TAB_LABELS), by href. */
