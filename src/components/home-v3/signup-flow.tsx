@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { audienceForRole, rememberAudience } from "@/lib/audience/pm";
 import { signUpAction, type ActionState } from "@/lib/auth/actions";
 import { onboardingPath, parseRoleChoice } from "@/lib/auth/oauth";
@@ -120,6 +120,27 @@ export function SignUpFlow(p: SignupProps) {
   const nextPath = p.next ?? (pro && !p.intent ? checkoutPath("pro", p.proInterval) : null);
   const proMonthly = p.proInterval === "monthly";
 
+  // The server's answer shows at the top of the card, the button is at the bottom:
+  // on a phone a refused sign-up looked like a dead button. Bring the message into
+  // view, and for a mistyped address go back to the email field.
+  const errRef = useRef<HTMLDivElement>(null);
+  const [answered, setAnswered] = useState(state);
+  if (answered !== state) {
+    setAnswered(state);
+    if (state.field === "email") setStep(1);
+  }
+  useEffect(() => {
+    if (state.error) errRef.current?.scrollIntoView({ block: "center", behavior: "instant" });
+  }, [state]);
+  // React empties a form after its action runs. The email sits on a hidden step, so
+  // after any refusal the button did nothing at all (an empty required field nobody
+  // can see). Sending the fields ourselves keeps what was typed.
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    startTransition(() => action(data));
+  };
+
   // Which step of the wizard people reach (once each per visit): where the sign-up leaks is measured, not guessed.
   const seenSteps = useRef(new Set<number>());
   useEffect(() => {
@@ -217,13 +238,13 @@ export function SignUpFlow(p: SignupProps) {
   return (
     <>
       <SignupFrame aside={aside}>
-        <form action={action}>
+        <form action={action} onSubmit={submit}>
           <SignupTop eyebrow={t.eyebrow} have={<>{t.have} <a href={L(p.signInHref)}>{t.signIn}</a></>}>
             <Stepper labels={t.steps} step={step} onGo={(i) => setStep(Math.max(locked ? 1 : 0, i))} />
           </SignupTop>
 
           {p.offer && <div role="status" className="v3-su-offer" data-testid="community-offer">✓ {p.offer}</div>}
-          {state.error && <div role="alert" className="v3-su-err">{state.error}</div>}
+          {state.error && <div ref={errRef} role="alert" className="v3-su-err">{state.error}</div>}
 
           <input type="hidden" name="lang" value={lang} />
           <input type="hidden" name="role" value={formRole} />
@@ -420,9 +441,10 @@ export function SignUpFlow(p: SignupProps) {
               <div className="r">
                 {hint && <span className="hint">{hint}</span>}
                 {step < 2 ? (
-                  <button type="button" className="v3-su-go" aria-disabled={!canGo} onClick={next}>{contLabel}</button>
+                  // Separate keys: one reused button would turn into "submit" mid-click and send the form.
+                  <button key="next" type="button" className="v3-su-go" aria-disabled={!canGo} onClick={next}>{contLabel}</button>
                 ) : (
-                  <button type="submit" className="v3-su-go" disabled={pending || (p.nativeSignup && !turnstileToken)}>{pending ? t.creating : contLabel}</button>
+                  <button key="create" type="submit" className="v3-su-go" disabled={pending || (p.nativeSignup && !turnstileToken)}>{pending ? t.creating : contLabel}</button>
                 )}
               </div>
             </div>
