@@ -38,9 +38,11 @@ and verify its published checksum against the decompressed CSV before rendering.
 The generated map uses the client address recovered by the existing trusted PROXY
 protocol configuration. It replaces caller-supplied country headers, classifies
 Canada and the U.S., and leaves other addresses in the analytics Other bucket.
-Validate the candidate with the deployed Nginx image before reloading. Retain
-the current configuration for rollback. Refresh with the publisher's monthly
-data to keep the country ranges current.
+Validate the candidate in a separate container using the deployed Nginx image
+before reloading. The apex container has a 256 MiB limit to accommodate the
+old and new maps during a reload. Retain the current configuration for
+rollback. Refresh with the publisher's monthly data to keep the country
+ranges current.
 
 The separate `www-redirect.compose.yaml` service answers `www.pmrfp.com` with an HTTP 308 to `https://pmrfp.com`, preserving the path and query string. Both VPS TLS services use the DNS-validated certificate in `/opt/pmrfp/www-redirect/tls`, which expires on 23 February 2027. Renew it for both hostnames before expiry.
 
