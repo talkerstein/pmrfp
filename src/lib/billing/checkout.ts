@@ -2,6 +2,8 @@ import { getStripe, isStripeConfigured, SITE_URL } from "@/lib/stripe/server";
 import { EVENT, trackEvent } from "@/lib/analytics";
 import type { SessionContext } from "@/lib/access/access";
 import type { CheckoutAsk, CheckoutFailure } from "@/lib/billing/checkout-flow";
+import { FREE_MONTH_OFFER, freeMonthCoupon, freeMonthEligible, freeMonthOpen } from "@/lib/billing/free-month";
+import { hadSubscription } from "@/lib/billing/free-month-server";
 import { tradePriceId } from "@/lib/billing/prices";
 import { changeablePlan, createPlanChange, type MemberSubscription } from "@/lib/billing/plan-change";
 import { currentSubscription } from "@/lib/billing/current-subscription";
@@ -56,11 +58,26 @@ export async function createTradeCheckout(
     return change;
   }
 
+  // First month free: only when it was asked for, the offer is on, and this
+  // company has never had a plan. Anyone else gets the ordinary checkout.
+  // (A member who already pays never reaches here: their plan is changed above.)
+  const coupon =
+    ask.offer === FREE_MONTH_OFFER && plan === "pro" && interval === "monthly" &&
+    freeMonthEligible({
+      role: session.profile.primary_role,
+      hasOrganization: true,
+      paid: Boolean(session.paid),
+      hadSubscription: await hadSubscription(session.organization.id),
+    }, freeMonthOpen())
+      ? freeMonthCoupon()
+      : null;
+
   const metadata = {
     organization_id: session.organization.id,
     user_id: session.userId,
     plan,
     interval,
+    ...(coupon ? { offer: FREE_MONTH_OFFER } : {}),
   };
 
   let url: string | null = null;
@@ -71,7 +88,8 @@ export async function createTradeCheckout(
       customer_email: session.profile.email,
       success_url: `${SITE_URL}/dashboard?welcome=1`,
       cancel_url: `${SITE_URL}/pricing`,
-      allow_promotion_codes: true,
+      // Stripe takes a fixed discount OR a promo-code box, never both.
+      ...(coupon ? { discounts: [{ coupon }] } : { allow_promotion_codes: true }),
       metadata,
       subscription_data: { metadata },
     });
@@ -82,6 +100,6 @@ export async function createTradeCheckout(
   }
   if (!url) return fail("stripe_error");
 
-  await trackEvent(EVENT.CHECKOUT_STARTED, { plan, interval: metadata.interval, where }, { userId: session.userId, role: session.profile.primary_role });
+  await trackEvent(EVENT.CHECKOUT_STARTED, { plan, interval: metadata.interval, where, ...(coupon ? { offer: FREE_MONTH_OFFER } : {}) }, { userId: session.userId, role: session.profile.primary_role });
   return { ok: true, url };
 }
