@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type Stripe from "stripe";
 import { buildWeeklyReport, withDelta } from "@/lib/admin/weekly-report";
 import { fmtByCurrency, summarizeStripe } from "@/lib/admin/stripe-revenue";
+import { EMPTY_REPORT } from "@/lib/tracking/report";
 
 const now = new Date("2026-09-28T12:30:00Z");
 const daysAgo = (n: number) => new Date(now.getTime() - n * 86_400_000).toISOString();
@@ -35,6 +36,20 @@ describe("weekly admin report", () => {
     interestsPrev: 2,
     contactRequests: 1,
     stripe: null,
+  });
+
+  it("shows Canada and U.S. traffic separately and leaves unclassified visits out", () => {
+    const report = buildWeeklyReport({
+      now, users: [], subscriptions: [], pmRfps: [], tenders: { total: 0, us: 0 },
+      interests: 0, interestsPrev: 0, contactRequests: 0,
+      traffic: { ...EMPTY_REPORT, daily: [
+        { day: "2026-09-28", market: "CA", visitors: 3, page_views: 8 },
+        { day: "2026-09-28", market: "US", visitors: 2, page_views: 4 },
+        { day: "2026-09-28", market: "other", visitors: 10, page_views: 15 },
+      ] },
+    });
+    expect(report.traffic?.canada[0]).toBe("Visitors 3 · page views 8");
+    expect(report.traffic?.us[0]).toBe("Visitors 2 · page views 4");
   });
 
   it("counts this week's signups by type, against last week", () => {

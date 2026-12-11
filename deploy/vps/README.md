@@ -31,6 +31,17 @@ A code rollback requires pointing `current` to a previous release and recreating
 
 The canonical Nginx ingress serves `pmrfp.com` through the standalone release defined in `canonical-native-auth.compose.yaml`. The live container's `/app` mount identifies the active release. Sign-in, customer writes and public data use D1. Uploads and private files use R2. The ingress forwards `/api/stripe/webhook` to the private billing relay. Versioned static assets from older releases are served from read-only snapshots.
 
+For direct-to-VPS country analytics, render the installed Nginx configuration with
+`python3 deploy/vps/render-country-nginx.py dbip-country-lite-YYYY-MM.csv.gz nginx.conf`.
+Use the published [DB-IP Country Lite CSV](https://db-ip.com/db/download/ip-to-country-lite)
+and verify its published checksum against the decompressed CSV before rendering.
+The generated map uses the client address recovered by the existing trusted PROXY
+protocol configuration. It replaces caller-supplied country headers, classifies
+Canada and the U.S., and leaves other addresses in the analytics Other bucket.
+Validate the candidate with the deployed Nginx image before reloading. Retain
+the current configuration for rollback. Refresh with the publisher's monthly
+data to keep the country ranges current.
+
 The separate `www-redirect.compose.yaml` service answers `www.pmrfp.com` with an HTTP 308 to `https://pmrfp.com`, preserving the path and query string. Both VPS TLS services use the DNS-validated certificate in `/opt/pmrfp/www-redirect/tls`, which expires on 23 February 2027. Renew it for both hostnames before expiry.
 
 Hostinger DNS points the apex ALIAS to `pmrfp-vps.talkerstein.ca.` and `www` CNAME to `pmrfp.com.`. Both website records have a 300-second TTL. The Vercel project was retired. Roll back application code to a verified VPS release that uses the production D1 databases.
