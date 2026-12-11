@@ -11,6 +11,8 @@ import { DashHero } from "@/components/dashboard/dash-hero";
 import { buttonVariants } from "@/components/ui/button";
 import { gcFormPath } from "@/lib/gc/packages";
 import { getMyTrustedList } from "@/lib/trusted/data";
+import { propertiesAvailable } from "@/lib/properties/store";
+import { CommandCentreCard } from "@/components/properties/home-card";
 import { ReputationCard } from "@/components/karma/reputation-card";
 import { POSTER_NOTICE_TYPES, RecentUpdates } from "@/components/pm-jobs/recent-updates";
 import type { Metadata } from "next";
@@ -44,6 +46,7 @@ export default async function PmDashboardHome({
   const gc = session.organization?.organization_type === "builder";
   const realtor = session.profile.primary_role === "real_estate_agent";
   const trusted = demo ? null : await getMyTrustedList(session.userId);
+  const propertiesOn = !demo && (await propertiesAvailable());
 
   let activeRfps = 0;
   let pendingReview = 0;
@@ -137,6 +140,11 @@ export default async function PmDashboardHome({
         </div>
       )}
 
+
+      {/* Property managers' Command Centre, once its tables exist (realtors and GCs keep their own first win). */}
+      {!gc && !realtor && !demo && session.organization && propertiesOn && (
+        <CommandCentreCard userId={session.userId} orgId={session.organization.id} />
+      )}
 
       {!gc && (
         <section className="mt-6 rounded-lg border border-border bg-card p-6">

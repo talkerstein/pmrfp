@@ -46,6 +46,7 @@ const en = {
       pmRoster: "After-hours roster",
       pmCerts: "Vendor insurance",
       pmContracts: "Contract renewals",
+      pmProperties: "Properties",
     },
     /** Short names under the phone tab-bar icons (src/lib/pwa/tabs.ts). */
     tabs: {
@@ -489,6 +490,7 @@ const fr: typeof en = {
       pmRoster: "Liste d'urgence",
       pmCerts: "Assurances des fournisseurs",
       pmContracts: "Renouvellements de contrats",
+      pmProperties: "Immeubles",
     },
     tabs: {
       home: "Accueil",
@@ -939,6 +941,7 @@ const es: typeof en = {
       pmRoster: "Lista de emergencia",
       pmCerts: "Seguros de proveedores",
       pmContracts: "Renovaciones de contratos",
+      pmProperties: "Propiedades",
     },
     tabs: {
       home: "Inicio",

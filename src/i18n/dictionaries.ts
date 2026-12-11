@@ -76,6 +76,7 @@ import roster from "./messages/roster";
 import certs from "./messages/certs";
 import certsClient from "./messages/certsClient";
 import contracts from "./messages/contracts";
+import properties from "./messages/properties";
 import contractsClient from "./messages/contractsClient";
 import platform from "./messages/platform";
 import platformCore from "./messages/platformCore";
@@ -163,6 +164,7 @@ const NAMESPACES = {
   certsClient,
   contracts,
   contractsClient,
+  properties,
   platform,
   platformCore,
   platformDaily,
