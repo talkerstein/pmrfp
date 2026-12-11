@@ -240,7 +240,8 @@ const en = {
           features: ["Everything in Trade Pro", "Featured placement in your categories", "Featured in your service regions", "Featured badge on your profile", "Ranked ahead of standard listings in directory results"],
         },
       ],
-      trialOff: "The free 14-day trial isn't open yet. Join free now and upgrade any time.",
+      // Shown while trials are closed: no word about a trial nobody can start (roadmap, Dec 11, 2026).
+      trialOff: "Free to join, no card. Upgrade to Trade Pro any time.",
     },
     found: {
       eyebrow: "Get found",
@@ -1283,7 +1284,7 @@ const fr: typeof en = {
           features: ["Tout ce qu'offre Trade Pro", "Placement en vedette dans vos catégories", "En vedette dans vos régions de service", "Badge En vedette sur votre profil", "Classé devant les fiches standard dans le répertoire"],
         },
       ],
-      trialOff: "L'essai gratuit de 14 jours n'est pas encore ouvert. Inscrivez-vous gratuitement et passez à Trade Pro quand vous voulez.",
+      trialOff: "Inscription gratuite, sans carte. Passez à Trade Pro quand vous voulez.",
     },
     found: {
       eyebrow: "Être trouvé",
@@ -2317,7 +2318,7 @@ const es: typeof en = {
           features: ["Todo lo de Trade Pro", "Ubicación destacada en sus categorías", "Destacado en sus regiones de servicio", "Insignia de destacado en su perfil", "Antes que las fichas estándar en el directorio"],
         },
       ],
-      trialOff: "La prueba gratis de 14 días aún no está abierta. Únase gratis ahora y pase a Trade Pro cuando quiera.",
+      trialOff: "Registro gratis, sin tarjeta. Pase a Trade Pro cuando quiera.",
     },
     found: {
       eyebrow: "Ser encontrado",

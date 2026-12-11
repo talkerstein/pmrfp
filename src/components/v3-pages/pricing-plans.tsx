@@ -8,7 +8,7 @@ import { localizePath, type Locale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { Sk, useMoney } from "./price";
 import { useMe } from "@/lib/auth/me-client";
-import { MEMBER_BILLING_PATH, MEMBER_DASHBOARD_PATH } from "@/components/auth/member-links";
+import { MEMBER_BILLING_PATH, MEMBER_DASHBOARD_PATH } from "@/components/auth/member-paths";
 
 export interface PricingPlansCopy {
   interval: string;
