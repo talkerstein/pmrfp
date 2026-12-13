@@ -60,6 +60,38 @@ export const CLIENT_EVENTS = [
 ] as const;
 export type ClientEvent = (typeof CLIENT_EVENTS)[number];
 
+/**
+ * Condo board pilot events (docs/condo-boards/EVENTS.md). Kept out of
+ * SITE_EVENTS on purpose: the live site_events CHECK refuses them until Dev
+ * runs deploy/vps/condo-board-events.sql, and one refused row fails the whole
+ * tracking batch (page views included). They are written only while
+ * PMRFP_BOARD_EVENTS is on (lib/condo-board/config).
+ */
+export const BOARD_EVENTS = [
+  "board_start",
+  "check_complete",
+  "board_qualified",
+  "report_used",
+  "manager_handoff",
+  "quote_request_live",
+  "quote_received",
+  "two_quotes_received",
+  "renewal_saved",
+] as const;
+export type BoardEvent = (typeof BOARD_EVENTS)[number];
+
+/** The board events a browser may report. The rest need a server-side fact. */
+export const BOARD_CLIENT_EVENTS = ["board_start", "check_complete", "report_used"] as const;
+export type BoardClientEvent = (typeof BOARD_CLIENT_EVENTS)[number];
+
+export function isBoardEvent(v: unknown): v is BoardEvent {
+  return typeof v === "string" && (BOARD_EVENTS as readonly string[]).includes(v);
+}
+
+export function isBoardClientEvent(v: unknown): v is BoardClientEvent {
+  return typeof v === "string" && (BOARD_CLIENT_EVENTS as readonly string[]).includes(v);
+}
+
 export function isSiteEvent(v: unknown): v is SiteEvent {
   return typeof v === "string" && (SITE_EVENTS as readonly string[]).includes(v);
 }

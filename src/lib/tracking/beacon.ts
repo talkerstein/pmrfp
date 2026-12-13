@@ -12,7 +12,7 @@
  */
 
 import { referrerHost, sanitizePath } from "@/lib/attribution/cookie";
-import { isClientEvent, sanitizeProps, type ClientEvent, type Props } from "./events";
+import { isBoardClientEvent, isClientEvent, sanitizeProps, type BoardClientEvent, type ClientEvent, type Props } from "./events";
 import { isBotUserAgent, optedOut, trackablePath } from "./privacy";
 
 export const MAX_BEACON_BYTES = 4096;
@@ -21,7 +21,7 @@ export const MAX_BEACON_ITEMS = 20;
 export type BeaconItem =
   | { t: "pv"; path: string; ref: string }
   | { t: "lv"; slug: string; path: string }
-  | { t: "ev"; event: ClientEvent; path: string; props: Props };
+  | { t: "ev"; event: ClientEvent | BoardClientEvent; path: string; props: Props };
 
 interface HeaderBag {
   get(name: string): string | null;
@@ -64,7 +64,8 @@ const SLUG = /^[A-Za-z0-9-]{1,200}$/;
 
 export type ParsedBeacon = { ok: true; items: BeaconItem[] } | { ok: false; status: 400 | 413; reason: "size" | "json" | "shape" };
 
-export function parseBeacon(text: string): ParsedBeacon {
+/** `boardEvents`: also accept the condo board events (only once the live table takes them). */
+export function parseBeacon(text: string, opts: { boardEvents?: boolean } = {}): ParsedBeacon {
   if (Buffer.byteLength(text, "utf8") > MAX_BEACON_BYTES) return { ok: false, status: 413, reason: "size" };
   let body: unknown;
   try {
@@ -88,7 +89,7 @@ export function parseBeacon(text: string): ParsedBeacon {
       if (typeof o.s !== "string" || !SLUG.test(o.s)) continue;
       items.push({ t: "lv", slug: o.s, path: path && trackablePath(path) ? path : `/rfps/${o.s}` });
     } else if (o.t === "ev") {
-      if (!isClientEvent(o.e)) continue;
+      if (!isClientEvent(o.e) && !(opts.boardEvents && isBoardClientEvent(o.e))) continue;
       items.push({ t: "ev", event: o.e, path: path && trackablePath(path) ? path : "", props: sanitizeProps(o.x) });
     }
   }
