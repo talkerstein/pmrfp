@@ -43,13 +43,13 @@ function calendar(schedule) {
   return `${days}*-${numbers(month, 1, 12)}-${numbers(day, 1, 31)} ${numbers(hour, 0, 23)}:${numbers(minute, 0, 59)}:00 UTC`;
 }
 
-const run = `const secret = process.env.CRON_SECRET;
+const run = (timeoutMs) => `const secret = process.env.CRON_SECRET;
 if (!secret || process.env.PMRFP_ISOLATED_D1_STAGING === "enabled") {
   console.error("PMRFP cron unavailable in this deployment");
   process.exit(2);
 }
 const { get } = require("node:http");
-const signal = AbortSignal.timeout(600000);
+const signal = AbortSignal.timeout(${timeoutMs});
 (async () => {
   const response = await new Promise((resolve, reject) => {
     get("http://127.0.0.1:${port}" + process.argv[1], {
@@ -108,6 +108,9 @@ for (const job of crons) {
   if (units.has(name)) throw new Error("Duplicate systemd unit name: " + name);
   const isolated = bulkImport.test(job.path);
   const command = isolated ? "/usr/local/sbin/pmrfp-run-import-cron " + container : "/usr/bin/docker exec " + container + " node -e";
+  // Feed Health showed the weekly permits run finishing after 16 minutes.
+  const requestSeconds = job.path === "/api/cron/open-data/weekly" ? 1800 : 600;
+  const serviceSeconds = requestSeconds + (isolated ? 720 : 60);
   const delivery = job.path === "/api/cron/rfp-alerts" || job.path === "/api/cron/saved-rfp-alerts";
   units.set(name, {
     service: `[Unit]
@@ -116,8 +119,8 @@ After=docker.service${delivery ? "\nStartLimitIntervalSec=1h\nStartLimitBurst=3"
 
 [Service]
 Type=oneshot
-ExecStart=${command} ${JSON.stringify(run)} ${job.path}
-TimeoutStartSec=${isolated ? 1320 : 660}${delivery ? "\nRestart=on-failure\nRestartSec=5min" : ""}
+ExecStart=${command} ${JSON.stringify(run(requestSeconds * 1000))} ${job.path}
+TimeoutStartSec=${serviceSeconds}${delivery ? "\nRestart=on-failure\nRestartSec=5min" : ""}
 `,
     timer: `[Unit]
 Description=Schedule PMRFP job ${job.path}
