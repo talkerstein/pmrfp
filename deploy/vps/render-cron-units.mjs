@@ -2,6 +2,8 @@ import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+// Keep bulk ingestion out of the process serving customer requests.
+const bulkImport = /^\/api\/cron\/(?:public-tenders|closed-tenders|award-history\/[^/]+)$/;
 const routePattern = /^\/api\/cron\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/;
 // No defaults: the old defaults (pmrfp-vps-app-1, port 4320) are the retired
 // rehearsal app. The production app listens on 4323 (canonical-native-auth
@@ -46,15 +48,29 @@ if (!secret || process.env.PMRFP_ISOLATED_D1_STAGING === "enabled") {
   console.error("PMRFP cron unavailable in this deployment");
   process.exit(2);
 }
-fetch("http://127.0.0.1:${port}" + process.argv[1], {
-  headers: { authorization: "Bearer " + secret, host: "pmrfp.com",
-    "x-forwarded-host": "pmrfp.com", "x-forwarded-proto": "https", "x-forwarded-port": "443" },
-  redirect: "error",
-  signal: AbortSignal.timeout(600000),
-}).then(async response => {
-  const result = response.headers.get("content-type")?.includes("application/json")
-    ? await response.json().catch(() => null) : null;
-  if (!response.bodyUsed) await response.body?.cancel();
+const { get } = require("node:http");
+const signal = AbortSignal.timeout(600000);
+(async () => {
+  const response = await new Promise((resolve, reject) => {
+    get("http://127.0.0.1:${port}" + process.argv[1], {
+      headers: { authorization: "Bearer " + secret, host: "pmrfp.com",
+        "x-forwarded-host": "pmrfp.com", "x-forwarded-proto": "https", "x-forwarded-port": "443" },
+      signal,
+    }, resolve).once("error", reject);
+  });
+  const status = response.statusCode;
+  let result = null;
+  if (response.headers["content-type"]?.includes("application/json")) {
+    response.setEncoding("utf8");
+    let body = "";
+    for await (const chunk of response) {
+      if (body.length + chunk.length > 1048576) throw Error("PMRFP cron response too large");
+      body += chunk;
+    }
+    result = JSON.parse(body);
+  } else {
+    response.destroy();
+  }
   const summary = result && Object.fromEntries(
     ["sent", "failedDeliveries", "releasedReceipts", "rfpsNotified", "candidates", "inserted", "refreshed", "archived", "failed", "signups"]
       .filter(key => Number.isSafeInteger(result[key])).map(key => [key, result[key]]));
@@ -63,15 +79,20 @@ fetch("http://127.0.0.1:${port}" + process.argv[1], {
     summary.failedSources = result.failed.filter(key => typeof key === "string" && /^[a-z0-9-]{1,60}$/.test(key));
     summary.failedSourceCount = result.failed.length;
   }
+  if (summary && Array.isArray(result.sources)) {
+    summary.failedSources = result.sources.filter(item => item && item.error).map(item => item.source)
+      .filter(key => typeof key === "string" && /^[a-z0-9-]{1,60}$/.test(key));
+    summary.failedSourceCount = summary.failedSources.length;
+  }
   if (summary && ["recorded", "skipped", "unavailable"].includes(result.health)) summary.health = result.health;
-  console.log("PMRFP cron HTTP " + response.status + (summary ? " " + JSON.stringify(summary).slice(0, 400) : ""));
+  console.log("PMRFP cron HTTP " + status + (summary ? " " + JSON.stringify(summary).slice(0, 400) : ""));
   const missingBackend = result?.skipped === "no service client" || result?.skipped === "no supabase";
   if (missingBackend) console.error("PMRFP cron backend unavailable");
   const reportedFailure = (summary?.failedSourceCount ?? 0) > 0 || (summary?.failedDeliveries ?? 0) > 0 ||
     (summary?.failed ?? 0) > 0 || result?.health === "unavailable";
-  process.exitCode = response.ok && !missingBackend && !reportedFailure ? 0 : 1;
-}).catch(() => {
-  console.error("PMRFP cron request failed");
+  process.exitCode = status >= 200 && status < 300 && !missingBackend && !reportedFailure ? 0 : 1;
+})().catch(error => {
+  console.error("PMRFP cron request failed: " + (error.code || error.name));
   process.exitCode = 1;
 });`.replace(/\n/g, " ");
 
@@ -85,6 +106,8 @@ for (const job of crons) {
   if (requested.size && !requested.has(job.path)) continue;
   const name = "pmrfp-cron-" + job.path.slice("/api/cron/".length).replaceAll("/", "-");
   if (units.has(name)) throw new Error("Duplicate systemd unit name: " + name);
+  const isolated = bulkImport.test(job.path);
+  const command = isolated ? "/usr/local/sbin/pmrfp-run-import-cron " + container : "/usr/bin/docker exec " + container + " node -e";
   const delivery = job.path === "/api/cron/rfp-alerts" || job.path === "/api/cron/saved-rfp-alerts";
   units.set(name, {
     service: `[Unit]
@@ -93,8 +116,8 @@ After=docker.service${delivery ? "\nStartLimitIntervalSec=1h\nStartLimitBurst=3"
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/docker exec ${container} node -e ${JSON.stringify(run)} ${job.path}
-TimeoutStartSec=660${delivery ? "\nRestart=on-failure\nRestartSec=5min" : ""}
+ExecStart=${command} ${JSON.stringify(run)} ${job.path}
+TimeoutStartSec=${isolated ? 1320 : 660}${delivery ? "\nRestart=on-failure\nRestartSec=5min" : ""}
 `,
     timer: `[Unit]
 Description=Schedule PMRFP job ${job.path}
