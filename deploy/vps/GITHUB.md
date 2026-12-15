@@ -25,3 +25,17 @@ repository secrets. The workflow does not apply database migrations or change
 Cloudflare Workers, R2, Stripe, DNS, or systemd timer configuration. Prepare
 compatible D1 schema changes before deploying application code that depends on
 them. The older Supabase migration workflow can only be dispatched manually.
+
+## Bulk import jobs
+
+Install `deploy/vps/run-import-cron.sh` as
+`/usr/local/sbin/pmrfp-run-import-cron` with mode `0755`. Generate the
+systemd services with `deploy/vps/render-cron-units.mjs` and validate them
+with `systemd-analyze verify` before replacing installed units and running
+`systemctl daemon-reload`. Leave the installed timer schedules in place.
+
+The public and closed tender imports and award-history jobs take turns
+running in short-lived containers on the same release as the storefront.
+The import server binds only to loopback inside its container. Systemd
+journals record the peak container memory and failed source keys. The
+storefront and each import container have their own 2.5 GiB memory limit.

@@ -69,7 +69,7 @@ services:
         aliases: [pmrfp-native-auth-candidate]
     read_only: true
     init: true
-    mem_limit: 1664m
+    mem_limit: 2560m
     pids_limit: 160
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
