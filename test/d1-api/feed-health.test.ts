@@ -373,6 +373,13 @@ describe("VPS timer generator", () => {
         .toContain("ExecStart=/usr/bin/docker exec pmrfp-live-app-1 node -e");
       expect(readFileSync(join(out, "pmrfp-cron-public-tenders.timer"), "utf8")).toContain("OnCalendar=*-*-* 12:00:00 UTC");
       expect(readFileSync(join(out, "pmrfp-cron-award-history-weekly.timer"), "utf8")).toContain("OnCalendar=Mon *-*-* 10:05:00 UTC");
+      const permits = join(dir, "permits");
+      expect(spawnSync(process.execPath, [script, permits, "/api/cron/open-data/weekly"], {
+        env: { ...env, PMRFP_CRON_CONTAINER: "pmrfp-live-app-1", PMRFP_CRON_PORT: "4323" }, encoding: "utf8",
+      }).status).toBe(0);
+      const permitService = readFileSync(join(permits, "pmrfp-cron-open-data-weekly.service"), "utf8");
+      expect(permitService).toContain("AbortSignal.timeout(1800000)");
+      expect(permitService).toContain("TimeoutStartSec=1860");
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
