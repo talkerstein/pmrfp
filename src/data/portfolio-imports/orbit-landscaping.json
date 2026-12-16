@@ -1,9 +1,9 @@
 {
  "slug": "orbit-landscaping",
  "site": "https://orbitlandscaping.ca/",
- "importId": "orbit-landscaping-20261210-140215",
+ "importId": "orbit-landscaping-20261216-045455",
  "importedAt": "2026-12-10T14:02:15.213Z",
- "updatedAt": "2026-12-10T14:02:15.213Z",
+ "updatedAt": "2026-12-16T04:54:55.979Z",
  "crawledAt": "2026-12-10T13:50:14.930Z",
  "reviewedBy": "Claude (vision review), 2026-12-10",
  "permission": {
@@ -12,14 +12,6 @@
   "confirmedOn": "2026-12-10"
  },
  "flagged": [
-  {
-   "id": "a8231f40e438",
-   "concern": "Held back, not published. A house number is readable; needs a cropped copy or the owner's OK. House number 37 is readable on the garage in both halves of the snow photo. No street name is visible, but a person should decide whether to keep it."
-  },
-  {
-   "id": "6add4fca21d5",
-   "concern": "Held back, not published. A house number is readable; needs a cropped copy or the owner's OK. A handwritten number sign is visible on the storm door and a parked car is in the background (no plate readable). No street name visible. Paver work is not in the PMRFP listing's service description; the site shows it under 'Fencing, gates and exterior projects' with the caption 'Banded paver walkway'."
-  },
   {
    "id": "6288b5a477ba",
    "concern": "A vehicle with part of a company logo is at the right edge of the frame. The lettering is cut off and cannot be confirmed as Orbit's."
@@ -39,6 +31,14 @@
   {
    "id": "93a28f360259",
    "concern": "The page URL for this job says 'toronto' but the page itself gives the location as Thornhill, Vaughan. The page text was used. The same mismatch applies to the front corner bed and cedar hedge bed jobs (URLs say 'north-york', pages say Thornhill, Vaughan) and the rear lawn job (URL 'north-york', page 'The Promenade area, Vaughan')."
+  },
+  {
+   "id": "a8231f40e438",
+   "concern": "House numbers on the garages are blurred in the published copy."
+  },
+  {
+   "id": "6add4fca21d5",
+   "concern": "The number sign on the storm door is blurred in the published copy."
   }
  ],
  "profileSuggestions": {
@@ -66,7 +66,7 @@
  "counts": {
   "imagesDiscovered": 23,
   "imagesUnique": 23,
-  "imagesApproved": 17,
+  "imagesApproved": 19,
   "rejected": 4
  },
  "entries": [
@@ -579,6 +579,91 @@
     "https://orbitlandscaping.ca/work/fencing-and-gates-downsview"
    ],
    "importedAt": "2026-12-10T14:02:15.213Z"
+  },
+  {
+   "slug": "winter-driveway-clearing-thornhill",
+   "kind": "project",
+   "title": "Townhouse driveway cleared of packed snow",
+   "description": "A townhouse driveway covered in packed, rutted snow, shown before and after clearing. The driveway was cleared to the pavement across its full width, with the snow banked on the property beside it. The site lists the job as half a day on site with a crew of two, for a repeat customer.",
+   "trade": "Snow removal",
+   "tradeSlug": "snow-removal",
+   "service": "Snow clearing and ice management",
+   "sector": "residential",
+   "propertyType": "townhouse",
+   "city": "Vaughan",
+   "workPerformed": [
+    "Driveway cleared to the pavement",
+    "Snow banked on the property"
+   ],
+   "materials": [],
+   "tags": [
+    "snow removal",
+    "driveway clearing",
+    "ice management",
+    "thornhill",
+    "vaughan",
+    "townhouse"
+   ],
+   "cover": "a8231f40e438",
+   "images": [
+    {
+     "id": "a8231f40e438",
+     "alt": "Side-by-side photos of a townhouse driveway: packed, rutted snow on the left, and the same driveway cleared to the pavement on the right.",
+     "role": null,
+     "width": 1200,
+     "height": 965,
+     "src": "/portfolio/orbit-landscaping/a8231f40e438-1600.webp",
+     "thumb": "/portfolio/orbit-landscaping/a8231f40e438-640.webp",
+     "sourceUrl": "https://orbitlandscaping.ca/projects/project-03.webp",
+     "sourcePage": "https://orbitlandscaping.ca/"
+    }
+   ],
+   "sourcePages": [
+    "https://orbitlandscaping.ca/work/winter-driveway-access-york-region"
+   ],
+   "importedAt": "2026-12-16T04:54:55.979Z"
+  },
+  {
+   "slug": "banded-paver-walkway-downsview",
+   "kind": "showcase",
+   "title": "Banded paver walkway",
+   "description": "A rectangular walkway of light grey pavers laid in a mixed pattern, edged with a band of dark grey pavers, set between a concrete driveway and a front lawn of new sod. The site shows it among its fencing, gates and exterior projects in Downsview.",
+   "trade": "Landscaping",
+   "tradeSlug": "landscaping",
+   "service": "Fencing, gates and exterior projects",
+   "sector": "residential",
+   "propertyType": "house",
+   "city": "Toronto",
+   "workPerformed": [],
+   "materials": [
+    "Concrete pavers"
+   ],
+   "tags": [
+    "paver walkway",
+    "interlock",
+    "front yard",
+    "landscaping",
+    "downsview",
+    "toronto"
+   ],
+   "cover": "6add4fca21d5",
+   "images": [
+    {
+     "id": "6add4fca21d5",
+     "alt": "Finished paver walkway with a dark border in front of a house, next to a freshly sodded lawn.",
+     "role": null,
+     "width": 1400,
+     "height": 1232,
+     "src": "/portfolio/orbit-landscaping/6add4fca21d5-1600.webp",
+     "thumb": "/portfolio/orbit-landscaping/6add4fca21d5-640.webp",
+     "sourceUrl": "https://orbitlandscaping.ca/projects/walkway-front.webp",
+     "sourcePage": "https://orbitlandscaping.ca/work/fencing-and-gates-downsview"
+    }
+   ],
+   "sourcePages": [
+    "https://orbitlandscaping.ca/work/fencing-and-gates-downsview"
+   ],
+   "importedAt": "2026-12-16T04:54:55.979Z"
   }
  ]
 }
