@@ -55,6 +55,19 @@ export default async function OnboardingPage({
   const next = safeNextPath(rawNext);
   // What the sign-up page said (?role=). Only a pre-selection: never saved as-is.
   const choice = parseRoleChoice(roleParam, kind);
+  // A new account that came through a member's referral link: credit it once, after the response.
+  // Best-effort: a referral can never stop anyone finishing set-up.
+  if (!session.profile.onboarding_completed && !isDemoMode()) {
+    try {
+      const { creditNewAccount, pickReferral, referralCookieValue, signupReferralValue } = await import("@/lib/referrals/credit");
+      const cookieRef = await referralCookieValue();
+      const signupRef = cookieRef ? null : await signupReferralValue();
+      const ref = pickReferral(cookieRef, signupRef);
+      if (ref) after(() => creditNewAccount({ userId: session.userId, email: session.profile.email }, ref));
+    } catch {
+      // No referral credit this visit; the next onboarding visit tries again.
+    }
+  }
   // Tradespeople looking for work have no company to set up.
   if (role === "talent") redirect(localizePath("/talent/edit", lang));
 

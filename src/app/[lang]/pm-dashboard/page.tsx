@@ -14,6 +14,7 @@ import { getMyTrustedList } from "@/lib/trusted/data";
 import { propertiesAvailable } from "@/lib/properties/store";
 import { CommandCentreCard } from "@/components/properties/home-card";
 import { ReputationCard } from "@/components/karma/reputation-card";
+import { ReferralCard } from "@/components/referrals/referral-card";
 import { POSTER_NOTICE_TYPES, RecentUpdates } from "@/components/pm-jobs/recent-updates";
 import type { Metadata } from "next";
 import { getLang, getT, setLangFrom } from "@/i18n/server";
@@ -158,6 +159,8 @@ export default async function PmDashboardHome({
           </div>
         </section>
       )}
+
+      {!demo && <ReferralCard userId={session.userId} lang={getLang()} pageHref="/pm-dashboard/refer" />}
     </div>
   );
 }

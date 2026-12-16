@@ -20,6 +20,8 @@ const preferencesSchema = z.object({
   pref_company: z.string().max(120).nullable().optional(),
   pref_categories: slugs.optional(),
   pref_regions: slugs.optional(),
+  // The member referral link this sign-up came through (src/lib/referrals/rules: refCookieValue).
+  ref: z.string().regex(/^[2-9a-hjkmnp-z]{8}\.\d{10,14}(?:\.[lc])?$/).nullable().optional(),
 });
 
 export async function readCustomerSignupPreferences(db: D1Binding, id: string) {

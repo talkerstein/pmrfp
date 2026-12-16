@@ -14,6 +14,8 @@ import { AddProjectTile } from "@/components/projects/add-project-tile";
 import { monogram } from "@/components/home-v3/directory-list";
 import { LogoOrInitials } from "@/components/public/logo-or-initials";
 import { LevelBadge } from "@/components/karma/level-badge";
+import { ProfileCollaborations, loadProfileCollaborations } from "@/components/collaborators/profile-collaborations";
+import { BadgeVisitBeacon } from "@/components/badge/badge-visit-beacon";
 import { getRecommendedBy } from "@/lib/trusted/data";
 import { JsonLd, breadcrumbSchema, localBusinessSchema } from "@/lib/seo/jsonld";
 import { getVendor, retiredVendorRedirect } from "@/lib/data/directory";
@@ -111,7 +113,7 @@ export default async function VendorProfilePage({ params }: { params: Promise<{ 
   const L = (p: string) => localizePath(p, lang);
   const n = (x: number) => formatNumber(x, lang);
 
-  const [founding, projects, reviews, recommenders, categories, regions, propertyTypes] = await Promise.all([
+  const [founding, projects, reviews, recommenders, categories, regions, propertyTypes, collaborations] = await Promise.all([
     isOrgLifetime(v.id),
     listOrgProjects(v.id),
     listPublishedReviews({ organizationId: v.id }, 100),
@@ -119,6 +121,7 @@ export default async function VendorProfilePage({ params }: { params: Promise<{ 
     getCategories(),
     getRegions(),
     getPropertyTypes(),
+    loadProfileCollaborations(v.id),
   ]);
   const rating = reviewStats(reviews);
   const tw = getT("work");
@@ -168,6 +171,7 @@ export default async function VendorProfilePage({ params }: { params: Promise<{ 
 
   return (
     <>
+      <BadgeVisitBeacon slug={v.slug} />
       <JsonLd
         data={localBusinessSchema({
           name: v.name,
@@ -325,6 +329,9 @@ export default async function VendorProfilePage({ params }: { params: Promise<{ 
               </div>
             </section>
           )}
+
+          {/* Businesses confirmed on its projects, and projects of others it confirmed. Hidden when none. */}
+          <ProfileCollaborations data={collaborations} name={v.name} lang={lang} />
 
           {(credsOnFile || v.verified) && (
             <section>

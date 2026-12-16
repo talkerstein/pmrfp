@@ -163,6 +163,7 @@ export const config = {
     // session refresh: they're public, framed by other sites, and must stay cacheable.
     // So does the analytics beacon (/api/t): no Auth call per page view.
     // /out/<company> (click-out redirect) also skips it: one cached lookup, no Auth call, no page logic.
-    "/((?!_next/static|_next/image|embed/|out/|embed\.js|sw\.js|manifest\.webmanifest|favicon.ico|api/t$|.*\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    // So does the referral link (/r/<code>): count, set the referral cookie, redirect to sign-up.
+    "/((?!_next/static|_next/image|embed/|out/|r/|embed\.js|sw\.js|manifest\.webmanifest|favicon.ico|api/t$|.*\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };
