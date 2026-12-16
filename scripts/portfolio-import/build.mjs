@@ -95,13 +95,20 @@ for (const project of curation.projects) {
   for (const picked of project.images) {
     const source = byId.get(picked.id);
     // .rotate() applies the camera orientation; sharp then drops EXIF, GPS and ICC by default.
-    const base = sharp(path.join(workDir, "raw", source.file), { failOn: "error" }).rotate();
-    const meta = await sharp(path.join(workDir, "raw", source.file)).rotate().toBuffer({ resolveWithObject: true }).then((r) => r.info);
+    // A crop (from crop-screens.mjs) keeps only the photo shown on a device screen.
+    const rawFile = path.join(workDir, "raw", source.file);
+    const base = picked.crop
+      ? sharp(await sharp(rawFile, { failOn: "error" }).rotate().png().toBuffer()).extract(picked.crop)
+      : sharp(rawFile, { failOn: "error" }).rotate();
+    const meta = await base.clone().toBuffer({ resolveWithObject: true }).then((r) => r.info);
     const files = {};
     for (const width of WIDTHS) {
       const name = `${source.id}-${width}.webp`;
       wanted.add(name);
-      const out = await base.clone().resize({ width, withoutEnlargement: true }).webp({ quality: width > 1000 ? 80 : 74 }).toBuffer();
+      // Phone job photos (job records) carry sensor noise that costs bytes and shows nothing: compress them harder.
+      const jobPhoto = project.origin === "job-records";
+      const quality = width > 1000 ? (jobPhoto ? 64 : 80) : (jobPhoto ? 62 : 74);
+      const out = await base.clone().resize({ width, withoutEnlargement: true }).webp({ quality, ...(jobPhoto ? { smartSubsample: true, effort: 5 } : {}) }).toBuffer();
       bytes += out.length;
       if (!dry) await writeFile(path.join(outDir, name), out);
       files[width] = `/portfolio/${slug}/${name}`;
@@ -121,6 +128,8 @@ for (const project of curation.projects) {
     cover: project.cover, images, sourcePages: project.sourcePages ?? [],
     // The first import time is kept on re-runs: a re-import is not new activity.
     importedAt: before?.importedAt ?? now,
+    ...(project.origin === "job-records" ? { origin: "job-records" } : {}),
+    ...(/^\d{4}-\d{2}$/.test(project.completed ?? "") ? { completed: project.completed } : {}),
   });
 }
 const total = entries.reduce((n, entry) => n + entry.images.length, 0);

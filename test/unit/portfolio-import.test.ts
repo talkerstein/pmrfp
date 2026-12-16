@@ -172,6 +172,45 @@ describe("imported work store", () => {
   });
 });
 
+describe("job-record imports", () => {
+  it("reads quoted CSV cells with commas, doubled quotes and CRLF endings", () => {
+    const rows = lib.parseCsv('File,Photo Taken,Note\r\na.jpg,"2026-09-16, 3:27 p.m.","say ""hi"""\r\n\r\nb.jpg,x,y');
+    expect(rows).toEqual([["File", "Photo Taken", "Note"], ["a.jpg", "2026-09-16, 3:27 p.m.", 'say "hi"'], ["b.jpg", "x", "y"]]);
+  });
+  it("refuses text that names the source system, a job number or a technician", () => {
+    expect(lib.jobRecordLeaks("Sump pump replacement in Etobicoke (M8Z)", ["Alex"])).toEqual([]);
+    expect(lib.jobRecordLeaks("From ServiceTitan", [])).toEqual(["source system name"]);
+    expect(lib.jobRecordLeaks("see job 12345678", [])).toEqual(["job number"]);
+    expect(lib.jobRecordLeaks("Installed by Alex on site", ["Alex"])).toEqual(["name: Alex"]);
+    expect(lib.jobRecordLeaks("Alexandria faucet", ["Alex"])).toEqual([]);
+  });
+  it("finds the photo inside a phone's dark bezel, and leaves a plain photo alone", () => {
+    const w = 100, h = 160;
+    const phone = new Uint8Array(w * h).fill(20);
+    for (let y = 40; y < 120; y++) for (let x = 15; x < 85; x++) phone[y * w + x] = 180;
+    const box = lib.findScreenCrop(phone, w, h);
+    expect(box).not.toBeNull();
+    expect(box!.left).toBeGreaterThanOrEqual(15);
+    expect(box!.left + box!.width).toBeLessThanOrEqual(85);
+    expect(box!.top).toBeGreaterThanOrEqual(40);
+    expect(box!.top + box!.height).toBeLessThanOrEqual(120);
+    expect(lib.findScreenCrop(new Uint8Array(w * h).fill(180), w, h)).toBeNull();
+  });
+  it("treats an orange phone case as frame in a colour image", () => {
+    const w = 60, h = 100, rgb = new Uint8Array(w * h * 3);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const inside = x >= 10 && x < 50 && y >= 20 && y < 80;
+      rgb.set(inside ? [170, 170, 170] : [230, 110, 30], (y * w + x) * 3);
+    }
+    const box = lib.findScreenCrop(rgb, w, h, { channels: 3 });
+    expect(box && box.left >= 10 && box.left + box.width <= 50).toBe(true);
+  });
+  it("counts job-record entries alongside website entries on a profile", () => {
+    const mixed = portfolio("mixed-plumbing", [entry("site"), entry("sump", { origin: "job-records", completed: "2026-09", city: "Etobicoke (M8Z)" })]);
+    expect(workSummary([mixed]).get("mixed-plumbing")?.count).toBe(2);
+  });
+});
+
 describe("RFP prefill from a work example", () => {
   const t = { title: "{service}: something like this", summary: "Like {name}: \"{title}\" ({url})." };
   const o = { all: ALL, vendorName: async (slug: string) => (slug === "acme-plumbing" ? "Acme Plumbing" : null) };

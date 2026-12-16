@@ -202,3 +202,87 @@ export function curationProblems(curation, inventoryImageIds) {
   }
   return problems;
 }
+
+/**
+ * Finds a photo shown on a phone or tablet screen inside a picture of that
+ * device: from the centre, walk out in each direction until a run of nearly
+ * all-dark rows or columns (the bezel, or letterbox bars on the screen). Takes
+ * a raw buffer (1 channel greyscale or 3 channel RGB); with RGB a saturated
+ * orange phone case also counts as frame. Returns { left, top, width, height }
+ * in its pixels, or null when the four edges are not all found or the box is
+ * implausible.
+ */
+export function findScreenCrop(data, width, height, { channels = 1, dark = 45, share = 0.85, run = 2 } = {}) {
+  const frame = (x, y) => {
+    const i = (y * width + x) * channels;
+    if (channels === 1) return data[i] < dark;
+    const r = data[i], g = data[i + 1], b = data[i + 2];
+    if (0.299 * r + 0.587 * g + 0.114 * b < dark) return true;
+    return r > 110 && r - b > 70 && r - g > 35; // orange or red-orange case, lit or in shadow
+  };
+  const rowDark = (y, x0, x1) => { let d = 0; for (let x = x0; x < x1; x++) if (frame(x, y)) d++; return d / Math.max(1, x1 - x0); };
+  const colDark = (x, y0, y1) => { let d = 0; for (let y = y0; y < y1; y++) if (frame(x, y)) d++; return d / Math.max(1, y1 - y0); };
+  const walk = (from, to, step, test) => {
+    let streak = 0;
+    for (let i = from; step > 0 ? i < to : i > to; i += step) {
+      if (test(i)) { if (++streak >= run) return i - step * (run - 1); } else streak = 0;
+    }
+    return null;
+  };
+  const cx0 = Math.floor(width * 0.3), cx1 = Math.ceil(width * 0.7);
+  const midY = Math.floor(height / 2);
+  // An edge that runs off the picture (the camera cut the device off) counts as the picture's border.
+  const topEdge = walk(midY, -1, -1, (y) => rowDark(y, cx0, cx1) >= share);
+  const bottomEdge = walk(midY, height, 1, (y) => rowDark(y, cx0, cx1) >= share);
+  const top = topEdge === null ? 0 : topEdge + 1, bottom = bottomEdge === null ? height - 1 : bottomEdge - 1;
+  if (bottom - top < height * 0.2) return null;
+  const cy0 = top + Math.floor((bottom - top) * 0.3), cy1 = top + Math.ceil((bottom - top) * 0.7);
+  const midX = Math.floor(width / 2);
+  const leftEdge = walk(midX, -1, -1, (x) => colDark(x, cy0, cy1) >= share);
+  const rightEdge = walk(midX, width, 1, (x) => colDark(x, cy0, cy1) >= share);
+  const left = leftEdge === null ? 0 : leftEdge + 1, right = rightEdge === null ? width - 1 : rightEdge - 1;
+  const found = [topEdge, bottomEdge, leftEdge, rightEdge].filter((e) => e !== null).length;
+  const w = right - left + 1, h = bottom - top + 1;
+  const area = (w * h) / (width * height);
+  // A screen needs a frame on at least two sides, and the crop must take away something real.
+  if (found < 2 || w < width * 0.25 || h < height * 0.15 || area < 0.12 || area > 0.93) return null;
+  // Trim a sliver so no bezel, case edge or rounded corner shows.
+  const ix = Math.round(w * 0.03), iy = Math.round(h * 0.02);
+  return { left: left + ix, top: top + iy, width: w - 2 * ix, height: h - 2 * iy };
+}
+
+/** RFC 4180 CSV: quoted cells may hold commas, doubled quotes and line breaks. Blank lines are dropped. */
+export function parseCsv(text) {
+  const rows = [];
+  let row = [], cell = "", quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (ch === '"') quoted = false; else cell += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ",") { row.push(cell); cell = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell); cell = "";
+      if (row.some((c) => c !== "")) rows.push(row);
+      row = [];
+    } else cell += ch;
+  }
+  row.push(cell);
+  if (row.some((c) => c !== "")) rows.push(row);
+  return rows;
+}
+
+/**
+ * Words that must never reach a public page built from job records: the
+ * source system's name, a job number, or a job link. Technician names are
+ * passed in, since they differ per business.
+ */
+export function jobRecordLeaks(text, people = []) {
+  const found = [];
+  const s = String(text ?? "");
+  if (/servicetitan/i.test(s)) found.push("source system name");
+  if (/\bjob\s*(?:#|no\.?|number)?\s*\d{6,}\b|\b\d{8}\b/i.test(s)) found.push("job number");
+  for (const person of people) if (person && new RegExp(`\\b${person.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(s)) found.push(`name: ${person}`);
+  return found;
+}

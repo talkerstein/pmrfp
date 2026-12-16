@@ -81,6 +81,7 @@ export default async function WorkEntryPage({ params }: { params: Params }) {
     ...(entry.sector !== "unknown" ? [[t.facts.sector, t.sector[entry.sector]] as [string, string]] : []),
     ...(entry.propertyType ? [[t.facts.property, entry.propertyType] as [string, string]] : []),
     ...(entry.city ? [[t.facts.location, entry.city] as [string, string]] : []),
+    ...(entry.completed ? [[t.facts.completed, formatDate(`${entry.completed}-15T12:00:00Z`, lang, { month: "long", year: "numeric" })] as [string, string]] : []),
     [t.facts.photos, String(entry.images.length)],
   ];
 
@@ -100,6 +101,7 @@ export default async function WorkEntryPage({ params }: { params: Params }) {
         url: `${base}${path}`,
         about: { "@type": "Service", name: entry.service, provider: { "@type": "LocalBusiness", name: v.name, url: `${base}/directory/${slug}` } },
         ...(entry.city ? { contentLocation: { "@type": "Place", name: entry.city } } : {}),
+        ...(entry.completed ? { dateCreated: entry.completed } : {}),
         keywords: entry.tags.join(", "),
         image: entry.images.map((i) => ({
           "@type": "ImageObject",
@@ -160,7 +162,7 @@ export default async function WorkEntryPage({ params }: { params: Params }) {
             )}
             {entry.tags.length > 0 && <div className="pw-tags">{entry.tags.map((x) => <span key={x}>{x}</span>)}</div>}
 
-            <p className="pw-source">{fmt(t.source, { site, date: added, name: v.name })}</p>
+            <p className="pw-source">{fmt(entry.origin === "job-records" ? t.sourceJobs : t.source, { site, date: added, name: v.name })}</p>
           </div>
 
           <aside className="pw-aside">
