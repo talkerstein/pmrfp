@@ -5,9 +5,11 @@
  * `fr` is typed against `en`, so every key must exist in both.
  *
  * Placeholders are filled from lib/site.ts at render time so the English
- * copy stays identical: {fee} REFERRAL.tradeFee, {feeMonthly}
- * REFERRAL.tradeFeeMonthly, {currency}, {annual} PRICING.proAnnual,
+ * copy stays identical: {annual} PRICING.proAnnual,
  * {monthly} PRICING.proMonthly, {featuredMonthly} PRICING.featuredMonthly, {email} SITE.email.
+ *
+ * Referral rewards are off (Dec 15, 2026): the referral pages promise no
+ * money in any language (test/unit/referral-no-reward.test.ts checks it).
  */
 import { COPY } from "@/lib/site";
 import { openDataAboutSources } from "@/lib/open-data/credits";
@@ -491,55 +493,54 @@ const en = {
 
   refer: {
     meta: {
-      title: "Refer to PMRFP — Earn up to ${fee} (Trade) or Get Credit (Project)",
+      title: "Refer to PMRFP — Introduce a Trade or a Project",
       description:
-        "Two referral lanes. Refer a trade and earn up to ${fee} cash when they subscribe to Trade Pro. Refer a project and earn public credit on the RFP + a spot on the Top Connectors leaderboard.",
+        "Two referral lanes. Introduce a commercial trade you trust and PMRFP reaches out so they can get found and bid on work. Refer a project and earn public credit on the RFP + a spot on the Top Connectors leaderboard.",
     },
     eyebrow: "Referral program",
-    /** {cash} is the highlighted `titleCash`. */
-    title: "Two lanes. {cash} for trades. Public credit for projects.",
-    titleCash: "Up to ${fee} cash",
-    lead: "The cash lane (trade) pays after the trade you refer subscribes to Trade Pro and their payment clears. The credit lane (project) starts when the RFP goes live and pays in visibility — your name on every RFP you bring, plus a spot on the Top Connectors leaderboard.",
+    /** {highlight} is the highlighted `titleHighlight`. */
+    title: "Two lanes. {highlight} for trades you trust. Public credit for projects.",
+    titleHighlight: "A warm introduction",
+    lead: "The trade lane is for commercial trades you trust: tell us who they are and PMRFP reaches out on your behalf so they can get found and bid on work. The credit lane (project) starts when the RFP goes live — your name on every RFP you bring, plus a spot on the Top Connectors leaderboard.",
     trade: {
-      kicker: "Direct-revenue lane",
+      kicker: "Introduction lane",
       title: "Refer a Trade",
-      amount: "Up to ${fee} {currency}",
-      body: "Refer a trade or service company. ${fee} on an annual Trade Pro plan, paid ~30 days after their payment clears; ${feeMonthly} on a monthly plan, after their third monthly payment clears. By e-transfer.",
+      tagline: "Help them get found",
+      body: "Refer a commercial trade or service company you trust. PMRFP reaches out, helps them set up a directory profile, and shows them the commercial RFPs they can bid on.",
       cta: "Refer a trade",
     },
     project: {
       kicker: "Recognition lane",
       title: "Refer a Project",
       amount: "Public credit + leaderboard",
-      body: "Refer a property project (pre-listing repairs, maintenance, capital work). When the RFP goes live, your name appears on the listing as the connector and you climb the Top Connectors leaderboard. No cash, just real visibility.",
+      body: "Refer a property project (pre-listing repairs, maintenance, capital work). When the RFP goes live, your name appears on the listing as the connector and you climb the Top Connectors leaderboard. Real visibility, where it counts.",
       cta: "Refer a project",
     },
     whyLabel: "Why two lanes:",
     whyBody:
-      "Trade subscriptions are PMRFP’s direct revenue, so the trade lane pays cash. Project referrals create the inventory that retains paying trades — real value, but indirect — so we reward those in recognition (public credit + leaderboard) rather than cash. Both are no-cap and need no signup. The reference visible on the live RFP is the most valuable thing your name can sit next to in this network.",
+      "Trades you introduce get a direct line to the commercial work posted on PMRFP. Projects you refer create the work those trades bid on, so we credit you publicly on the RFP and on the Top Connectors leaderboard. Both are no-cap and need no signup. The reference visible on the live RFP is the most valuable thing your name can sit next to in this network.",
   },
 
   referTrade: {
     meta: {
-      title: "Refer a Trade — Earn up to ${fee} When They Join Trade Pro",
+      title: "Refer a Trade — Help a Trade You Trust Get Found on PMRFP",
       description:
-        "Know a commercial trade who'd benefit from being listed on PMRFP? Refer them and earn up to ${fee} {currency} after their Trade Pro payment clears.",
+        "Know a commercial trade who'd benefit from being listed on PMRFP? Refer them and we'll reach out on your behalf so they can get found and bid on work.",
     },
-    eyebrow: "Trade referral · direct-revenue lane",
+    eyebrow: "Trade referral · introduction lane",
     titleLine1: "Refer a trade.",
-    /** {earn} is the highlighted `titleEarn`. */
-    titleLine2: "{earn} when they join Trade Pro.",
-    titleEarn: "Earn up to ${fee}",
-    lead: "Know a commercial trade or service company that should be listed on PMRFP? Refer them. When they subscribe to Trade Pro and their payment clears, you earn a finder’s fee by e-transfer: ${fee} {currency} for an annual plan, ${feeMonthly} for a monthly plan.",
+    /** {highlight} is the highlighted `titleHighlight`. */
+    titleLine2: "{highlight} and bid on work.",
+    titleHighlight: "Help them get found",
+    lead: "Know a commercial trade or service company that should be listed on PMRFP? Refer them. PMRFP reaches out on your behalf, helps them set up a directory profile, and shows them the commercial RFPs they can bid on.",
     cta: "Refer a trade",
     projectLink: "Have a project instead? Refer it for public credit →",
-    offerKicker: "Finder’s fee",
-    offerAmount: "Up to ${fee} {currency}",
+    offerKicker: "What they get",
+    offerTitle: "A warm introduction",
     offerLines: [
-      "· ${fee} cash per referred annual Trade Pro sub",
-      "· ${feeMonthly} per referred monthly sub, after their 3rd payment clears",
-      "· annual: paid ~30 days after their payment clears",
-      "· by e-transfer, once settled (no dispute)",
+      "· PMRFP reaches out on your behalf",
+      "· help setting up their directory profile",
+      "· a look at the commercial RFPs they can bid on",
     ],
     steps: [
       {
@@ -551,8 +552,8 @@ const en = {
         desc: "PMRFP reaches out, helps them set up a profile in the directory, and walks them through Trade Pro.",
       },
       {
-        title: "Up to ${fee} when it sticks",
-        desc: "Annual Trade Pro: your ${fee} {currency} is paid by e-transfer about 30 days after their payment clears. Monthly Trade Pro: ${feeMonthly} after their third monthly payment clears. Either way it's paid once it's settled with no refund or dispute.",
+        title: "They get found",
+        desc: "Their profile shows in the directory property managers search, and Trade Pro opens the commercial RFPs they can bid on. Whether they subscribe is their call.",
       },
     ],
     whoEyebrow: "Who refers trades",
@@ -560,65 +561,65 @@ const en = {
     who: [
       {
         title: "Property managers",
-        body: "Refer the trades you actually use. Strengthens your bench and gives them a paper trail. If your employer restricts referral payments, decline the fee and we'll credit you by name instead.",
+        body: "Refer the trades you actually use. Strengthens your bench and gives them a paper trail.",
       },
       {
         title: "Other trades",
-        body: "Refer peers in adjacent trades (HVAC ↔ electrical, roofing ↔ waterproofing). Up to ${fee} per referred Pro sub adds up fast.",
+        body: "Refer peers in adjacent trades (HVAC ↔ electrical, roofing ↔ waterproofing). Good trades on the board make better partners on shared jobs.",
       },
       {
         title: "Suppliers + distributors",
-        body: "Your trade customers should be listed where commercial RFPs land. Refer them, earn the fee.",
+        body: "Your trade customers should be listed where commercial RFPs land. Refer them so they can find more work.",
       },
       {
         title: "Trade associations",
-        body: "Bulk introduce your members. Each annual Pro activation pays ${fee}. We can do co-marketing for membership lists.",
+        body: "Bulk introduce your members. We can do co-marketing for membership lists.",
       },
       {
         title: "Industry consultants",
-        body: "You know who's growing and who's hiring. Steer them to PMRFP for visibility, earn on every list.",
+        body: "You know who's growing and who's hiring. Steer them to PMRFP for visibility.",
       },
       {
         title: "Anyone who knows a good trade",
         body: "Family contractor? Neighbour's roofer? If they do commercial work in Canada, refer them.",
       },
     ],
-    whyEyebrow: "Why this lane pays cash and the project lane doesn’t",
-    whyTitle: "Honest math. Cash where revenue flows, recognition where it doesn’t.",
+    whyEyebrow: "Why refer a trade",
+    whyTitle: "Good trades are hard to find. Help the right ones get found.",
     /** Each point renders as <strong>{strong}</strong>{rest}; `rest` starts with its space. */
     why: [
       {
-        strong: "A new Trade Pro subscription is ${annual}/yr (or ${monthly}/mo)",
-        rest: " in direct revenue to PMRFP. The ${fee} fee only applies to annual plans, and the ~30-day hold means the payment has cleared before it goes out. Monthly plans earn ${feeMonthly}, released after the third monthly payment — so we never pay out more than we've collected.",
+        strong: "Property managers look here for vendors.",
+        rest: " A PMRFP profile puts the trade in the directory and on the trade + city pages property managers find on Google.",
       },
       {
-        strong: "Project referrals create inventory but not direct revenue,",
-        rest: " so we reward those with public credit on the RFP + a Top Connectors leaderboard spot — real visibility, not cash.",
+        strong: "Commercial RFPs in one place.",
+        rest: " Trade Pro (${annual}/yr or ${monthly}/mo) opens the RFP details, contacts and alerts they need to bid. Whether they subscribe is their call.",
       },
       {
         strong: "No cap on referrals.",
-        rest: " Refer 1, refer 50 — same per-referral fee. PM firms with 30+ vendors in their bench can generate real income just by introducing the ones who’d benefit most.",
+        rest: " Refer 1, refer 50. PM firms with 30+ vendors in their bench can strengthen it just by introducing the ones who’d benefit most.",
       },
       {
-        strong: "Paid clean.",
-        rest: " Once the referred trade’s qualifying payment clears, your e-transfer goes out. No quarterly-payout runaround.",
+        strong: "We do the outreach.",
+        rest: " You give us the name. PMRFP makes the contact, so you don't have to chase anyone.",
       },
     ],
     quote:
-      "The honest deal: we make money when trades subscribe. So we pay you to bring them the trades worth subscribing. Higher fee, faster payout, direct line.",
+      "The honest deal: you know which trades do good work. We give them a place to be found and a shot at commercial RFPs. You make the introduction; we do the rest.",
     formEyebrow: "Refer a trade",
-    formTitle: "Two minutes. Earn up to ${fee} when they join Trade Pro.",
+    formTitle: "Two minutes. We'll take it from there.",
     formLead:
       "Tell us about the trade. If you have their contact details and permission to share, add them. If not, leave blank and we’ll work with you to make the introduction.",
     terms:
-      "Finder's fees: ${fee} for an annual Trade Pro plan, paid ~30 days after the referred trade's payment clears; ${feeMonthly} for a monthly plan, paid after the third monthly payment clears — in both cases once settled, with no refund or dispute. Self-referrals and duplicates aren't eligible; the first documented introduction counts. PMRFP does not guarantee that any referred trade will subscribe or remain subscribed.",
+      "Referring a trade is an introduction only; PMRFP pays no referral fee. Self-referrals aren't accepted, and if a trade is referred twice we keep the first documented introduction. PMRFP does not guarantee that any referred trade will list, subscribe or win work.",
   },
 
   referProject: {
     meta: {
       title: "Refer a Project — Public Credit + Top Connectors Leaderboard",
       description:
-        'Know someone with a property project? Refer it to PMRFP. When the RFP goes live, you get public credit ("Introduced by [you]") and a spot on the Top Connectors leaderboard. For cash, refer a trade to Trade Pro (up to ${fee}).',
+        'Know someone with a property project? Refer it to PMRFP. When the RFP goes live, you get public credit ("Introduced by [you]") and a spot on the Top Connectors leaderboard.',
     },
     eyebrow: "Project referral · recognition lane",
     titleLine1: "Introduce a project.",
@@ -627,7 +628,7 @@ const en = {
     titleCredit: "Get credit",
     lead: "Know someone with a property project — pre-listing repairs, portfolio maintenance, capital work? Refer it to PMRFP. We’ll help structure the RFP and publish it live. Your name appears on the listing as the connector who brought it, and you climb the Top Connectors leaderboard. Real visibility in the network you care about.",
     cta: "Refer a project",
-    cashLink: "Want cash? Refer a trade →",
+    tradeLink: "Know a good trade? Refer a trade →",
     offerKicker: "What you get",
     offerTitle: "Public credit + leaderboard",
     offerLines: [
@@ -636,9 +637,9 @@ const en = {
       "· optional firm/affiliation shown alongside your name",
       "· monthly summary email of all your referred RFPs",
     ],
-    /** {link} is a link reading `cashNoteLink`. */
-    cashNote: "Want cash? The {link} per Trade Pro subscription.",
-    cashNoteLink: "Refer a Trade lane pays up to ${fee}",
+    /** {link} is a link reading `tradeNoteLink`. */
+    tradeNote: "Know a good trade instead? Use the {link}.",
+    tradeNoteLink: "Refer a Trade lane",
     steps: [
       {
         title: "Tell us about the project",
@@ -695,7 +696,7 @@ const en = {
     formLead:
       "Tell us about the project. If you have the property contact’s details and permission to share, add them. If not, leave them blank and we’ll work with you to make the introduction.",
     terms:
-      "Project referrals earn public credit on the RFP + a spot on the Top Connectors leaderboard — not cash. The cash-paying lane is /refer-a-trade (up to ${fee} per Trade Pro subscription). PMRFP does not guarantee work or vendor selection. Trades and property contacts make their own decisions.",
+      "Project referrals earn public credit on the RFP + a spot on the Top Connectors leaderboard — not cash. PMRFP does not guarantee work or vendor selection. Trades and property contacts make their own decisions.",
   },
 
   getFound: {
@@ -1378,53 +1379,52 @@ const fr: typeof en = {
 
   refer: {
     meta: {
-      title: "Recommander à PMRFP — jusqu'à {fee} $ (entrepreneur) ou une mention publique (projet)",
+      title: "Recommander à PMRFP — présentez un entrepreneur ou un projet",
       description:
-        "Deux volets de recommandation. Recommandez un entrepreneur et recevez jusqu'à {fee} $ en argent lorsqu'il s'abonne à Trade Pro. Recommandez un projet et obtenez une mention publique sur l'appel d'offres, en plus d'une place au palmarès des meilleurs apporteurs.",
+        "Deux volets de recommandation. Présentez un entrepreneur commercial de confiance et PMRFP communique avec lui pour qu'il soit trouvé et puisse soumissionner. Recommandez un projet et obtenez une mention publique sur l'appel d'offres, en plus d'une place au palmarès des meilleurs apporteurs.",
     },
     eyebrow: "Programme de recommandation",
-    title: "Deux volets. {cash} pour les entrepreneurs. Une mention publique pour les projets.",
-    titleCash: "Jusqu'à {fee} $ en argent",
-    lead: "Le volet argent (entrepreneur) paie une fois que l'entrepreneur recommandé s'abonne à Trade Pro et que son paiement est encaissé. Le volet reconnaissance (projet) commence quand l'appel d'offres est publié et paie en visibilité — votre nom sur chaque appel d'offres que vous apportez, plus une place au palmarès des meilleurs apporteurs.",
+    title: "Deux volets. {highlight} pour les entrepreneurs de confiance. Une mention publique pour les projets.",
+    titleHighlight: "Une présentation personnelle",
+    lead: "Le volet entrepreneur s'adresse aux entrepreneurs commerciaux en qui vous avez confiance : dites-nous qui ils sont et PMRFP communique avec eux en votre nom pour qu'ils soient trouvés et puissent soumissionner. Le volet reconnaissance (projet) commence quand l'appel d'offres est publié — votre nom sur chaque appel d'offres que vous apportez, plus une place au palmarès des meilleurs apporteurs.",
     trade: {
-      kicker: "Volet revenus directs",
+      kicker: "Volet présentation",
       title: "Recommander un entrepreneur",
-      amount: "Jusqu'à {fee} $ {currency}",
-      body: "Recommandez une entreprise de métier ou de services. {fee} $ pour un forfait Trade Pro annuel, versés environ 30 jours après l'encaissement de son paiement; {feeMonthly} $ pour un forfait mensuel, après l'encaissement de son troisième paiement mensuel. Par virement Interac.",
+      tagline: "Aidez-le à être trouvé",
+      body: "Recommandez une entreprise de métier ou de services commerciale en qui vous avez confiance. PMRFP communique avec elle, l'aide à créer son profil dans le répertoire et lui montre les appels d'offres commerciaux auxquels elle peut soumissionner.",
       cta: "Recommander un entrepreneur",
     },
     project: {
       kicker: "Volet reconnaissance",
       title: "Recommander un projet",
       amount: "Mention publique + palmarès",
-      body: "Recommandez un projet immobilier (réparations avant mise en vente, entretien, travaux d'immobilisation). Quand l'appel d'offres est publié, votre nom apparaît sur l'annonce comme apporteur et vous montez au palmarès des meilleurs apporteurs. Pas d'argent, mais une vraie visibilité.",
+      body: "Recommandez un projet immobilier (réparations avant mise en vente, entretien, travaux d'immobilisation). Quand l'appel d'offres est publié, votre nom apparaît sur l'annonce comme apporteur et vous montez au palmarès des meilleurs apporteurs. Une vraie visibilité, là où elle compte.",
       cta: "Recommander un projet",
     },
     whyLabel: "Pourquoi deux volets :",
     whyBody:
-      "les abonnements des entrepreneurs sont les revenus directs de PMRFP, alors le volet entrepreneur paie en argent. Les recommandations de projets créent l'inventaire qui fidélise les entrepreneurs payants — une vraie valeur, mais indirecte — alors nous les récompensons par de la reconnaissance (mention publique + palmarès) plutôt qu'en argent. Les deux volets sont sans plafond et ne demandent aucune inscription. La mention visible sur l'appel d'offres publié est ce que votre nom peut côtoyer de plus précieux dans ce réseau.",
+      "les entrepreneurs que vous présentez ont un accès direct aux travaux commerciaux publiés sur PMRFP. Les projets que vous recommandez créent les travaux sur lesquels ces entrepreneurs soumissionnent, alors nous vous mentionnons publiquement sur l'appel d'offres et au palmarès des meilleurs apporteurs. Les deux volets sont sans plafond et ne demandent aucune inscription. La mention visible sur l'appel d'offres publié est ce que votre nom peut côtoyer de plus précieux dans ce réseau.",
   },
 
   referTrade: {
     meta: {
-      title: "Recommander un entrepreneur — jusqu'à {fee} $ quand il s'abonne à Trade Pro",
+      title: "Recommander un entrepreneur — aidez un entrepreneur de confiance à être trouvé sur PMRFP",
       description:
-        "Vous connaissez un entrepreneur commercial qui gagnerait à être inscrit sur PMRFP? Recommandez-le et recevez jusqu'à {fee} $ {currency} une fois son paiement Trade Pro encaissé.",
+        "Vous connaissez un entrepreneur commercial qui gagnerait à être inscrit sur PMRFP? Recommandez-le et nous communiquerons avec lui en votre nom pour qu'il soit trouvé et puisse soumissionner.",
     },
-    eyebrow: "Recommandation d'entrepreneur · volet revenus directs",
+    eyebrow: "Recommandation d'entrepreneur · volet présentation",
     titleLine1: "Recommandez un entrepreneur.",
-    titleLine2: "{earn} quand il s'abonne à Trade Pro.",
-    titleEarn: "Recevez jusqu'à {fee} $",
-    lead: "Vous connaissez une entreprise de métier ou de services commerciale qui devrait être inscrite sur PMRFP? Recommandez-la. Quand elle s'abonne à Trade Pro et que son paiement est encaissé, vous recevez une prime d'apporteur par virement Interac : {fee} $ {currency} pour un forfait annuel, {feeMonthly} $ pour un forfait mensuel.",
+    titleLine2: "{highlight} et à soumissionner.",
+    titleHighlight: "Aidez-le à être trouvé",
+    lead: "Vous connaissez une entreprise de métier ou de services commerciale qui devrait être inscrite sur PMRFP? Recommandez-la. PMRFP communique avec elle en votre nom, l'aide à créer son profil dans le répertoire et lui montre les appels d'offres commerciaux auxquels elle peut soumissionner.",
     cta: "Recommander un entrepreneur",
     projectLink: "Vous avez plutôt un projet? Recommandez-le pour une mention publique →",
-    offerKicker: "Prime d'apporteur",
-    offerAmount: "Jusqu'à {fee} $ {currency}",
+    offerKicker: "Ce qu'il obtient",
+    offerTitle: "Une présentation personnelle",
     offerLines: [
-      "· {fee} $ en argent par abonnement Trade Pro annuel recommandé",
-      "· {feeMonthly} $ par abonnement mensuel recommandé, après l'encaissement du 3e paiement",
-      "· annuel : versée environ 30 jours après l'encaissement du paiement",
-      "· par virement Interac, une fois le paiement réglé (sans contestation)",
+      "· PMRFP communique avec lui en votre nom",
+      "· de l'aide pour créer son profil dans le répertoire",
+      "· un aperçu des appels d'offres commerciaux auxquels il peut soumissionner",
     ],
     steps: [
       {
@@ -1436,8 +1436,8 @@ const fr: typeof en = {
         desc: "PMRFP communique avec l'entreprise, l'aide à créer son profil dans le répertoire et lui présente Trade Pro.",
       },
       {
-        title: "Jusqu'à {fee} $ quand l'abonnement tient",
-        desc: "Trade Pro annuel : vos {fee} $ {currency} sont versés par virement Interac environ 30 jours après l'encaissement de son paiement. Trade Pro mensuel : {feeMonthly} $ après l'encaissement de son troisième paiement mensuel. Dans les deux cas, le versement se fait une fois le paiement réglé, sans remboursement ni contestation.",
+        title: "Il est trouvé",
+        desc: "Son profil apparaît dans le répertoire que consultent les gestionnaires immobiliers, et Trade Pro lui ouvre les appels d'offres commerciaux auxquels il peut soumissionner. S'abonner ou non, c'est sa décision.",
       },
     ],
     whoEyebrow: "Qui recommande des entrepreneurs",
@@ -1445,64 +1445,64 @@ const fr: typeof en = {
     who: [
       {
         title: "Gestionnaires immobiliers",
-        body: "Recommandez les entrepreneurs avec qui vous travaillez vraiment. Ça renforce votre liste de fournisseurs et leur donne un historique documenté. Si votre employeur restreint les paiements de recommandation, refusez la prime et nous vous mentionnerons plutôt par votre nom.",
+        body: "Recommandez les entrepreneurs avec qui vous travaillez vraiment. Ça renforce votre liste de fournisseurs et leur donne un historique documenté.",
       },
       {
         title: "Autres entrepreneurs",
-        body: "Recommandez des pairs dans des corps de métier connexes (CVC ↔ électricité, toiture ↔ imperméabilisation). Jusqu'à {fee} $ par abonnement Pro recommandé, ça s'additionne vite.",
+        body: "Recommandez des pairs dans des corps de métier connexes (CVC ↔ électricité, toiture ↔ imperméabilisation). De bons entrepreneurs sur le tableau font de meilleurs partenaires sur les chantiers partagés.",
       },
       {
         title: "Fournisseurs et distributeurs",
-        body: "Vos clients entrepreneurs devraient être inscrits là où arrivent les appels d'offres commerciaux. Recommandez-les et touchez la prime.",
+        body: "Vos clients entrepreneurs devraient être inscrits là où arrivent les appels d'offres commerciaux. Recommandez-les pour qu'ils trouvent plus de travaux.",
       },
       {
         title: "Associations de métiers",
-        body: "Présentez vos membres en bloc. Chaque activation Pro annuelle rapporte {fee} $. Nous pouvons faire du comarketing auprès de vos listes de membres.",
+        body: "Présentez vos membres en bloc. Nous pouvons faire du comarketing auprès de vos listes de membres.",
       },
       {
         title: "Consultants de l'industrie",
-        body: "Vous savez qui est en croissance et qui embauche. Dirigez-les vers PMRFP pour leur visibilité et touchez une prime à chaque inscription.",
+        body: "Vous savez qui est en croissance et qui embauche. Dirigez-les vers PMRFP pour leur visibilité.",
       },
       {
         title: "Quiconque connaît un bon entrepreneur",
         body: "L'entrepreneur de la famille? Le couvreur du voisin? S'il fait des travaux commerciaux au Canada, recommandez-le.",
       },
     ],
-    whyEyebrow: "Pourquoi ce volet paie en argent, et pas le volet projet",
-    whyTitle: "Des calculs honnêtes. De l'argent là où il y a des revenus, de la reconnaissance là où il n'y en a pas.",
+    whyEyebrow: "Pourquoi recommander un entrepreneur",
+    whyTitle: "Les bons entrepreneurs sont difficiles à trouver. Aidez les bons à être trouvés.",
     why: [
       {
-        strong: "Un nouvel abonnement Trade Pro rapporte {annual} $/an (ou {monthly} $/mois)",
-        rest: " en revenus directs à PMRFP. La prime de {fee} $ ne s'applique qu'aux forfaits annuels, et le délai d'environ 30 jours garantit que le paiement est encaissé avant le versement. Les forfaits mensuels rapportent {feeMonthly} $, versés après le troisième paiement mensuel — ainsi, nous ne versons jamais plus que ce que nous avons encaissé.",
+        strong: "Les gestionnaires immobiliers cherchent leurs fournisseurs ici.",
+        rest: " Un profil PMRFP place l'entrepreneur dans le répertoire et sur les pages par métier et par ville que les gestionnaires immobiliers trouvent sur Google.",
       },
       {
-        strong: "Les recommandations de projets créent de l'inventaire, mais pas de revenus directs;",
-        rest: " nous les récompensons donc par une mention publique sur l'appel d'offres et une place au palmarès des meilleurs apporteurs — une vraie visibilité, pas de l'argent.",
+        strong: "Les appels d'offres commerciaux, au même endroit.",
+        rest: " Trade Pro ({annual} $/an ou {monthly} $/mois) donne accès aux détails des appels d'offres, aux contacts et aux alertes nécessaires pour soumissionner. S'abonner ou non, c'est sa décision.",
       },
       {
         strong: "Aucun plafond de recommandations.",
-        rest: " Recommandez-en 1 ou 50 — même prime par recommandation. Les firmes de gestion immobilière qui comptent plus de 30 fournisseurs peuvent générer de vrais revenus simplement en présentant ceux qui en profiteraient le plus.",
+        rest: " Recommandez-en 1 ou 50. Les firmes de gestion immobilière qui comptent plus de 30 fournisseurs peuvent renforcer leur liste simplement en présentant ceux qui en profiteraient le plus.",
       },
       {
-        strong: "Un paiement sans détour.",
-        rest: " Dès que le paiement admissible de l'entrepreneur recommandé est encaissé, votre virement Interac part. Pas de versements trimestriels à attendre.",
+        strong: "Nous faisons les démarches.",
+        rest: " Vous nous donnez le nom. PMRFP prend contact, et vous n'avez personne à relancer.",
       },
     ],
     quote:
-      "L'entente honnête : nous gagnons de l'argent quand les entrepreneurs s'abonnent. Alors nous vous payons pour nous amener les entrepreneurs qui valent la peine d'être abonnés. Prime plus élevée, versement plus rapide, ligne directe.",
+      "L'entente honnête : vous savez quels entrepreneurs font du bon travail. Nous leur donnons un endroit où être trouvés et accès aux appels d'offres commerciaux. Vous faites la présentation; nous nous occupons du reste.",
     formEyebrow: "Recommander un entrepreneur",
-    formTitle: "Deux minutes. Recevez jusqu'à {fee} $ quand il s'abonne à Trade Pro.",
+    formTitle: "Deux minutes. Nous prenons le relais.",
     formLead:
       "Parlez-nous de l'entrepreneur. Si vous avez ses coordonnées et la permission de les transmettre, ajoutez-les. Sinon, laissez les champs vides et nous ferons la présentation avec vous.",
     terms:
-      "Primes d'apporteur : {fee} $ pour un forfait Trade Pro annuel, versés environ 30 jours après l'encaissement du paiement de l'entrepreneur recommandé; {feeMonthly} $ pour un forfait mensuel, versés après l'encaissement du troisième paiement mensuel — dans les deux cas une fois le paiement réglé, sans remboursement ni contestation. Les autorecommandations et les doublons ne sont pas admissibles; la première présentation documentée l'emporte. PMRFP ne garantit pas qu'un entrepreneur recommandé s'abonnera ou restera abonné.",
+      "Recommander un entrepreneur est une simple présentation; PMRFP ne verse aucuns frais de recommandation. Les autorecommandations ne sont pas acceptées et, si un entrepreneur est recommandé deux fois, nous retenons la première présentation documentée. PMRFP ne garantit pas qu'un entrepreneur recommandé s'inscrira, s'abonnera ou obtiendra des travaux.",
   },
 
   referProject: {
     meta: {
       title: "Recommander un projet — mention publique + palmarès des meilleurs apporteurs",
       description:
-        "Vous connaissez quelqu'un qui a un projet immobilier? Recommandez-le à PMRFP. Quand l'appel d'offres est publié, vous obtenez une mention publique (« Présenté par [vous] ») et une place au palmarès des meilleurs apporteurs. Pour de l'argent, recommandez un entrepreneur à Trade Pro (jusqu'à {fee} $).",
+        "Vous connaissez quelqu'un qui a un projet immobilier? Recommandez-le à PMRFP. Quand l'appel d'offres est publié, vous obtenez une mention publique (« Présenté par [vous] ») et une place au palmarès des meilleurs apporteurs.",
     },
     eyebrow: "Recommandation de projet · volet reconnaissance",
     titleLine1: "Présentez un projet.",
@@ -1510,7 +1510,7 @@ const fr: typeof en = {
     titleCredit: "Obtenez une mention",
     lead: "Vous connaissez quelqu'un qui a un projet immobilier — réparations avant mise en vente, entretien d'un portefeuille, travaux d'immobilisation? Recommandez-le à PMRFP. Nous vous aiderons à structurer l'appel d'offres et à le publier. Votre nom apparaît sur l'annonce comme l'apporteur du projet, et vous montez au palmarès des meilleurs apporteurs. Une vraie visibilité dans le réseau qui compte pour vous.",
     cta: "Recommander un projet",
-    cashLink: "Vous préférez de l'argent? Recommandez un entrepreneur →",
+    tradeLink: "Vous connaissez un bon entrepreneur? Recommandez-le →",
     offerKicker: "Ce que vous obtenez",
     offerTitle: "Mention publique + palmarès",
     offerLines: [
@@ -1519,8 +1519,8 @@ const fr: typeof en = {
       "· votre firme ou affiliation affichée à côté de votre nom (facultatif)",
       "· un courriel mensuel qui résume tous les appels d'offres que vous avez recommandés",
     ],
-    cashNote: "Vous préférez de l'argent? Le {link} par abonnement Trade Pro.",
-    cashNoteLink: "volet Recommander un entrepreneur paie jusqu'à {fee} $",
+    tradeNote: "Vous connaissez plutôt un bon entrepreneur? Utilisez le {link}.",
+    tradeNoteLink: "volet Recommander un entrepreneur",
     steps: [
       {
         title: "Parlez-nous du projet",
@@ -1594,7 +1594,7 @@ const fr: typeof en = {
     formLead:
       "Parlez-nous du projet. Si vous avez les coordonnées de la personne-ressource de l'immeuble et la permission de les transmettre, ajoutez-les. Sinon, laissez les champs vides et nous ferons la présentation avec vous.",
     terms:
-      "Les recommandations de projets donnent droit à une mention publique sur l'appel d'offres et à une place au palmarès des meilleurs apporteurs — pas à de l'argent. Le volet payé en argent est /refer-a-trade (jusqu'à {fee} $ par abonnement Trade Pro). PMRFP ne garantit ni l'obtention de travaux ni le choix d'un fournisseur. Les entrepreneurs et les personnes-ressources des immeubles prennent leurs propres décisions.",
+      "Les recommandations de projets donnent droit à une mention publique sur l'appel d'offres et à une place au palmarès des meilleurs apporteurs — pas à de l'argent. PMRFP ne garantit ni l'obtention de travaux ni le choix d'un fournisseur. Les entrepreneurs et les personnes-ressources des immeubles prennent leurs propres décisions.",
   },
 
   getFound: {
@@ -2277,53 +2277,52 @@ const es: typeof en = {
 
   refer: {
     meta: {
-      title: "Recomiende a PMRFP: gane hasta ${fee} (contratista) u obtenga reconocimiento (proyecto)",
+      title: "Recomiende a PMRFP: presente a un contratista o un proyecto",
       description:
-        "Dos vías de recomendación. Recomiende a un contratista y gane hasta ${fee} en efectivo cuando se suscriba a Trade Pro. Recomiende un proyecto y obtenga reconocimiento público en la solicitud de propuestas y un lugar en la clasificación Top Connectors.",
+        "Dos vías de recomendación. Presente a un contratista comercial de confianza y PMRFP se comunica con él para que lo encuentren y pueda presentar ofertas. Recomiende un proyecto y obtenga reconocimiento público en la solicitud de propuestas y un lugar en la clasificación Top Connectors.",
     },
     eyebrow: "Programa de recomendaciones",
-    title: "Dos vías. {cash} por contratistas. Reconocimiento público por proyectos.",
-    titleCash: "Hasta ${fee} en efectivo",
-    lead: "La vía en efectivo (contratista) paga después de que el contratista que usted recomendó se suscribe a Trade Pro y su pago se acredita. La vía de reconocimiento (proyecto) empieza cuando la solicitud de propuestas se publica y paga en visibilidad: su nombre en cada solicitud de propuestas que aporte, además de un lugar en la clasificación Top Connectors.",
+    title: "Dos vías. {highlight} para los contratistas de confianza. Reconocimiento público por proyectos.",
+    titleHighlight: "Una presentación personal",
+    lead: "La vía de contratistas es para los contratistas comerciales en quienes usted confía: díganos quiénes son y PMRFP se comunica con ellos en su nombre para que los encuentren y puedan presentar ofertas. La vía de reconocimiento (proyecto) empieza cuando la solicitud de propuestas se publica: su nombre en cada solicitud de propuestas que aporte, además de un lugar en la clasificación Top Connectors.",
     trade: {
-      kicker: "Vía de ingresos directos",
+      kicker: "Vía de presentación",
       title: "Recomendar a un contratista",
-      amount: "Hasta ${fee} {currency}",
-      body: "Recomiende a una empresa de oficios o de servicios. ${fee} por un plan anual de Trade Pro, pagados unos 30 días después de que se acredite su pago; ${feeMonthly} por un plan mensual, después de que se acredite su tercer pago mensual. Por transferencia electrónica Interac.",
+      tagline: "Ayude a que lo encuentren",
+      body: "Recomiende a una empresa comercial de oficios o de servicios en la que confíe. PMRFP se comunica con ella, la ayuda a crear su perfil en el directorio y le muestra las solicitudes de propuestas comerciales en las que puede ofertar.",
       cta: "Recomendar a un contratista",
     },
     project: {
       kicker: "Vía de reconocimiento",
       title: "Recomendar un proyecto",
       amount: "Reconocimiento público + clasificación",
-      body: "Recomiende un proyecto inmobiliario (reparaciones antes de la venta, mantenimiento, obras de capital). Cuando la solicitud de propuestas se publique, su nombre aparecerá en el anuncio como el conector y usted subirá en la clasificación Top Connectors. Sin efectivo, solo visibilidad real.",
+      body: "Recomiende un proyecto inmobiliario (reparaciones antes de la venta, mantenimiento, obras de capital). Cuando la solicitud de propuestas se publique, su nombre aparecerá en el anuncio como el conector y usted subirá en la clasificación Top Connectors. Visibilidad real, donde cuenta.",
       cta: "Recomendar un proyecto",
     },
     whyLabel: "Por qué dos vías:",
     whyBody:
-      "las suscripciones de los contratistas son los ingresos directos de PMRFP, así que la vía de contratistas paga en efectivo. Las recomendaciones de proyectos crean el inventario que retiene a los contratistas que pagan (un valor real, pero indirecto), así que las recompensamos con reconocimiento (mención pública + clasificación) en lugar de efectivo. Ninguna de las dos vías tiene límite ni requiere registro. La mención visible en la solicitud de propuestas publicada es lo más valioso que puede acompañar a su nombre en esta red.",
+      "los contratistas que usted presenta tienen acceso directo al trabajo comercial publicado en PMRFP. Los proyectos que recomienda crean el trabajo en el que esos contratistas ofertan, así que le damos reconocimiento público en la solicitud de propuestas y en la clasificación Top Connectors. Ninguna de las dos vías tiene límite ni requiere registro. La mención visible en la solicitud de propuestas publicada es lo más valioso que puede acompañar a su nombre en esta red.",
   },
 
   referTrade: {
     meta: {
-      title: "Recomiende a un contratista: gane hasta ${fee} cuando se una a Trade Pro",
+      title: "Recomiende a un contratista: ayude a que encuentren en PMRFP a un contratista de confianza",
       description:
-        "¿Conoce a un contratista comercial que se beneficiaría de aparecer en PMRFP? Recomiéndelo y gane hasta ${fee} {currency} después de que se acredite su pago de Trade Pro.",
+        "¿Conoce a un contratista comercial que se beneficiaría de aparecer en PMRFP? Recomiéndelo y nos comunicaremos con él en su nombre para que lo encuentren y pueda presentar ofertas.",
     },
-    eyebrow: "Recomendación de contratista · vía de ingresos directos",
+    eyebrow: "Recomendación de contratista · vía de presentación",
     titleLine1: "Recomiende a un contratista.",
-    titleLine2: "{earn} cuando se una a Trade Pro.",
-    titleEarn: "Gane hasta ${fee}",
-    lead: "¿Conoce a una empresa comercial de oficios o de servicios que debería aparecer en PMRFP? Recomiéndela. Cuando se suscriba a Trade Pro y su pago se acredite, usted gana una comisión por referido por transferencia electrónica Interac: ${fee} {currency} por un plan anual, ${feeMonthly} por un plan mensual.",
+    titleLine2: "{highlight} y a presentar ofertas.",
+    titleHighlight: "Ayude a que lo encuentren",
+    lead: "¿Conoce a una empresa comercial de oficios o de servicios que debería aparecer en PMRFP? Recomiéndela. PMRFP se comunica con ella en su nombre, la ayuda a crear su perfil en el directorio y le muestra las solicitudes de propuestas comerciales en las que puede ofertar.",
     cta: "Recomendar a un contratista",
     projectLink: "¿Tiene más bien un proyecto? Recomiéndelo y obtenga reconocimiento público →",
-    offerKicker: "Comisión por referido",
-    offerAmount: "Hasta ${fee} {currency}",
+    offerKicker: "Lo que obtiene",
+    offerTitle: "Una presentación personal",
     offerLines: [
-      "· ${fee} en efectivo por cada suscripción anual a Trade Pro recomendada",
-      "· ${feeMonthly} por cada suscripción mensual recomendada, después de que se acredite su 3.er pago",
-      "· anual: se paga unos 30 días después de que se acredite su pago",
-      "· por transferencia electrónica Interac, una vez liquidada (sin disputas)",
+      "· PMRFP se comunica con él en su nombre",
+      "· ayuda para crear su perfil en el directorio",
+      "· un vistazo a las solicitudes de propuestas comerciales en las que puede ofertar",
     ],
     steps: [
       {
@@ -2335,8 +2334,8 @@ const es: typeof en = {
         desc: "PMRFP se comunica con la empresa, la ayuda a crear su perfil en el directorio y le explica Trade Pro.",
       },
       {
-        title: "Hasta ${fee} cuando la suscripción se mantiene",
-        desc: "Trade Pro anual: sus ${fee} {currency} se pagan por transferencia electrónica Interac unos 30 días después de que se acredite su pago. Trade Pro mensual: ${feeMonthly} después de que se acredite su tercer pago mensual. En ambos casos se paga una vez liquidada, sin reembolso ni disputa.",
+        title: "Lo encuentran",
+        desc: "Su perfil aparece en el directorio que consultan los administradores de propiedades, y Trade Pro le abre las solicitudes de propuestas comerciales en las que puede ofertar. Suscribirse o no es decisión suya.",
       },
     ],
     whoEyebrow: "Quién recomienda contratistas",
@@ -2344,64 +2343,64 @@ const es: typeof en = {
     who: [
       {
         title: "Administradores de propiedades",
-        body: "Recomiende a los contratistas con los que realmente trabaja. Fortalece su lista de proveedores y les da un historial documentado. Si su empleador restringe los pagos por recomendación, rechace la comisión y, en su lugar, le daremos el crédito con su nombre.",
+        body: "Recomiende a los contratistas con los que realmente trabaja. Fortalece su lista de proveedores y les da un historial documentado.",
       },
       {
         title: "Otros contratistas",
-        body: "Recomiende a colegas de oficios afines (HVAC ↔ electricidad, techado ↔ impermeabilización). Hasta ${fee} por cada suscripción Pro recomendada se acumula rápido.",
+        body: "Recomiende a colegas de oficios afines (HVAC ↔ electricidad, techado ↔ impermeabilización). Buenos contratistas en el tablero son mejores socios en los trabajos compartidos.",
       },
       {
         title: "Proveedores y distribuidores",
-        body: "Sus clientes contratistas deberían aparecer donde llegan las solicitudes de propuestas comerciales. Recomiéndelos y gane la comisión.",
+        body: "Sus clientes contratistas deberían aparecer donde llegan las solicitudes de propuestas comerciales. Recomiéndelos para que encuentren más trabajo.",
       },
       {
         title: "Asociaciones de oficios",
-        body: "Presente a sus miembros en bloque. Cada activación anual de Pro paga ${fee}. Podemos hacer comarketing con sus listas de miembros.",
+        body: "Presente a sus miembros en bloque. Podemos hacer comarketing con sus listas de miembros.",
       },
       {
         title: "Consultores de la industria",
-        body: "Usted sabe quién está creciendo y quién está contratando. Diríjalos a PMRFP para que ganen visibilidad y gane con cada registro.",
+        body: "Usted sabe quién está creciendo y quién está contratando. Diríjalos a PMRFP para que ganen visibilidad.",
       },
       {
         title: "Cualquiera que conozca a un buen contratista",
         body: "¿El contratista de la familia? ¿El techador del vecino? Si hacen trabajo comercial en Canadá, recomiéndelos.",
       },
     ],
-    whyEyebrow: "Por qué esta vía paga en efectivo y la de proyectos no",
-    whyTitle: "Cuentas honestas. Efectivo donde hay ingresos, reconocimiento donde no los hay.",
+    whyEyebrow: "Por qué recomendar a un contratista",
+    whyTitle: "Los buenos contratistas son difíciles de encontrar. Ayude a que encuentren a los buenos.",
     why: [
       {
-        strong: "Una nueva suscripción a Trade Pro son ${annual} al año (o ${monthly} al mes)",
-        rest: " en ingresos directos para PMRFP. La comisión de ${fee} solo aplica a los planes anuales, y la espera de unos 30 días garantiza que el pago se haya acreditado antes de que salga. Los planes mensuales ganan ${feeMonthly}, que se liberan después del tercer pago mensual; así nunca pagamos más de lo que hemos cobrado.",
+        strong: "Los administradores de propiedades buscan proveedores aquí.",
+        rest: " Un perfil en PMRFP pone al contratista en el directorio y en las páginas por oficio y ciudad que los administradores de propiedades encuentran en Google.",
       },
       {
-        strong: "Las recomendaciones de proyectos crean inventario, pero no ingresos directos,",
-        rest: " así que las recompensamos con reconocimiento público en la solicitud de propuestas y un lugar en la clasificación Top Connectors: visibilidad real, no efectivo.",
+        strong: "Las solicitudes de propuestas comerciales, en un solo lugar.",
+        rest: " Trade Pro (${annual} al año o ${monthly} al mes) da acceso a los detalles de las solicitudes de propuestas, los contactos y las alertas que necesita para ofertar. Suscribirse o no es decisión suya.",
       },
       {
         strong: "Sin límite de recomendaciones.",
-        rest: " Recomiende a 1 o a 50: la misma comisión por recomendación. Las empresas de administración de propiedades con más de 30 proveedores en su lista pueden generar ingresos reales con solo presentar a los que más se beneficiarían.",
+        rest: " Recomiende a 1 o a 50. Las empresas de administración de propiedades con más de 30 proveedores en su lista pueden fortalecerla con solo presentar a los que más se beneficiarían.",
       },
       {
-        strong: "Pago limpio.",
-        rest: " En cuanto se acredita el pago que califica del contratista recomendado, sale su transferencia electrónica Interac. Sin vueltas con pagos trimestrales.",
+        strong: "Nosotros hacemos el contacto.",
+        rest: " Usted nos da el nombre. PMRFP se comunica con la empresa, así que usted no tiene que perseguir a nadie.",
       },
     ],
     quote:
-      "El trato honesto: ganamos dinero cuando los contratistas se suscriben. Por eso le pagamos por traernos a los contratistas que vale la pena suscribir. Comisión más alta, pago más rápido, línea directa.",
+      "El trato honesto: usted sabe qué contratistas hacen buen trabajo. Nosotros les damos un lugar donde los encuentren y acceso a solicitudes de propuestas comerciales. Usted hace la presentación; nosotros nos encargamos del resto.",
     formEyebrow: "Recomendar a un contratista",
-    formTitle: "Dos minutos. Gane hasta ${fee} cuando se una a Trade Pro.",
+    formTitle: "Dos minutos. Nosotros nos encargamos del resto.",
     formLead:
       "Cuéntenos sobre el contratista. Si tiene sus datos de contacto y permiso para compartirlos, agréguelos. Si no, deje los campos en blanco y trabajaremos con usted para hacer la presentación.",
     terms:
-      "Comisiones por referido: ${fee} por un plan anual de Trade Pro, pagados unos 30 días después de que se acredite el pago del contratista recomendado; ${feeMonthly} por un plan mensual, pagados después de que se acredite el tercer pago mensual; en ambos casos, una vez liquidado, sin reembolso ni disputa. Las autorrecomendaciones y los duplicados no son elegibles; cuenta la primera presentación documentada. PMRFP no garantiza que ningún contratista recomendado se suscriba o siga suscrito.",
+      "Recomendar a un contratista es solo una presentación; PMRFP no paga nada por las recomendaciones. No se aceptan autorrecomendaciones y, si un contratista se recomienda dos veces, conservamos la primera presentación documentada. PMRFP no garantiza que ningún contratista recomendado se registre, se suscriba o consiga trabajo.",
   },
 
   referProject: {
     meta: {
       title: "Recomiende un proyecto: reconocimiento público + clasificación Top Connectors",
       description:
-        "¿Conoce a alguien con un proyecto inmobiliario? Recomiéndelo a PMRFP. Cuando la solicitud de propuestas se publique, obtendrá reconocimiento público (“Presentado por [usted]”) y un lugar en la clasificación Top Connectors. Si prefiere efectivo, recomiende a un contratista a Trade Pro (hasta ${fee}).",
+        "¿Conoce a alguien con un proyecto inmobiliario? Recomiéndelo a PMRFP. Cuando la solicitud de propuestas se publique, obtendrá reconocimiento público (“Presentado por [usted]”) y un lugar en la clasificación Top Connectors.",
     },
     eyebrow: "Recomendación de proyecto · vía de reconocimiento",
     titleLine1: "Presente un proyecto.",
@@ -2409,7 +2408,7 @@ const es: typeof en = {
     titleCredit: "Obtenga reconocimiento",
     lead: "¿Conoce a alguien con un proyecto inmobiliario, como reparaciones antes de la venta, mantenimiento de un portafolio u obras de capital? Recomiéndelo a PMRFP. Le ayudaremos a estructurar la solicitud de propuestas y a publicarla. Su nombre aparece en el anuncio como el conector que la trajo, y usted sube en la clasificación Top Connectors. Visibilidad real en la red que le importa.",
     cta: "Recomendar un proyecto",
-    cashLink: "¿Prefiere efectivo? Recomiende a un contratista →",
+    tradeLink: "¿Conoce a un buen contratista? Recomiéndelo →",
     offerKicker: "Lo que obtiene",
     offerTitle: "Reconocimiento público + clasificación",
     offerLines: [
@@ -2418,8 +2417,8 @@ const es: typeof en = {
       "· su empresa o afiliación junto a su nombre (opcional)",
       "· un correo mensual con el resumen de todas las solicitudes de propuestas que recomendó",
     ],
-    cashNote: "¿Prefiere efectivo? La {link} por cada suscripción a Trade Pro.",
-    cashNoteLink: "vía Recomendar a un contratista paga hasta ${fee}",
+    tradeNote: "¿Conoce más bien a un buen contratista? Use la {link}.",
+    tradeNoteLink: "vía Recomendar a un contratista",
     steps: [
       {
         title: "Cuéntenos sobre el proyecto",
@@ -2493,7 +2492,7 @@ const es: typeof en = {
     formLead:
       "Cuéntenos sobre el proyecto. Si tiene los datos del contacto de la propiedad y permiso para compartirlos, agréguelos. Si no, déjelos en blanco y trabajaremos con usted para hacer la presentación.",
     terms:
-      "Las recomendaciones de proyectos otorgan reconocimiento público en la solicitud de propuestas y un lugar en la clasificación Top Connectors, no efectivo. La vía que paga en efectivo es /refer-a-trade (hasta ${fee} por suscripción a Trade Pro). PMRFP no garantiza trabajo ni la selección de proveedores. Los contratistas y los contactos de las propiedades toman sus propias decisiones.",
+      "Las recomendaciones de proyectos otorgan reconocimiento público en la solicitud de propuestas y un lugar en la clasificación Top Connectors, no efectivo. PMRFP no garantiza trabajo ni la selección de proveedores. Los contratistas y los contactos de las propiedades toman sus propias decisiones.",
   },
 
   getFound: {

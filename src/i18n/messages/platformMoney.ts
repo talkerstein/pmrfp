@@ -2,8 +2,10 @@
  * Platform redesign, money flows (canvas boards PostJob, Invite, Respond,
  * Compare, Checkout, Success, Billing, Refer, Teams, SupplierLeads,
  * SupplierQuote). Placeholders: {n} {done} {total} {annual} {monthly}
- * {featured} {founding} {currency} {fee} {feeMonthly} {payments} {title}
+ * {featured} {founding} {currency} {payments} {title}
  * {date} {trades} {place} {country} {free}.
+ *
+ * Referral rewards are off (Dec 15, 2026): the Refer board promises no money.
  */
 const en = {
   postJob: {
@@ -154,7 +156,7 @@ const en = {
     ],
     cta: "Go to my tenders",
     note: "Manage or cancel any time under Account. Know another trade?",
-    refer: "Refer them and earn up to {fee}.",
+    refer: "Refer them to PMRFP.",
   },
   billing: {
     metaTitle: "Billing",
@@ -193,21 +195,21 @@ const en = {
   },
   refer: {
     metaTitle: "Refer a trade",
-    eyebrow: "Trade referral - paid by e-transfer",
+    eyebrow: "Trade referral - no cap, no signup",
     h1a: "Refer a trade.",
-    h1b: "Earn up to {fee}.",
-    lead: "Know a commercial trade that should be on PMRFP? Tell us. When they join Trade Pro and their payment clears, you get paid. No cap, no signup needed.",
-    sticker: "Per annual Trade Pro",
+    h1b: "Help them get found.",
+    lead: "Know a commercial trade that should be on PMRFP? Tell us. PMRFP reaches out on your behalf so they can get found and bid on work. No cap, no signup needed.",
+    sticker: "We do the outreach",
     s1t: "Tell us about the trade",
     s1b: "Company, location, what they do, and a contact if you have one. Two minutes.",
     s2t: "We invite them to list",
     s2b: "PMRFP reaches out, helps them set up a profile and walks them through Trade Pro.",
-    s3t: "You get paid when it sticks",
-    s3b: "{fee} {currency} after an annual payment clears. {feeMonthly} after the third monthly payment.",
+    s3t: "They get found",
+    s3b: "Their profile shows in the directory property managers search, and Trade Pro opens the commercial RFPs they can bid on.",
     formTitle: "Who should be on PMRFP?",
     stagesTitle: "What happens to a referral",
-    stages: ["Invited", "Listed", "Subscribed", "Paid"],
-    stagesBody: "We email you when your referral subscribes and again when your fee is sent.",
+    stages: ["Invited", "Listed", "Subscribed"],
+    stagesBody: "We email you when your referral subscribes.",
     terms: "Full referral terms",
   },
   teams: {
@@ -429,7 +431,7 @@ const fr: typeof en = {
     ],
     cta: "Aller à mes appels d'offres",
     note: "Gérez ou annulez en tout temps sous Compte. Vous connaissez un autre entrepreneur?",
-    refer: "Recommandez-le et gagnez jusqu'à {fee}.",
+    refer: "Recommandez-le à PMRFP.",
   },
   billing: {
     metaTitle: "Facturation",
@@ -468,21 +470,21 @@ const fr: typeof en = {
   },
   refer: {
     metaTitle: "Recommander un entrepreneur",
-    eyebrow: "Recommandation d'entrepreneur - payée par virement électronique",
+    eyebrow: "Recommandation d'entrepreneur - sans plafond, sans inscription",
     h1a: "Recommandez un entrepreneur.",
-    h1b: "Gagnez jusqu'à {fee}.",
-    lead: "Vous connaissez un entrepreneur commercial qui devrait être sur PMRFP? Dites-le-nous. Quand il s'abonne à Trade Pro et que son paiement est encaissé, vous êtes payé. Aucun plafond, aucune inscription requise.",
-    sticker: "Par Trade Pro annuel",
+    h1b: "Aidez-le à être trouvé.",
+    lead: "Vous connaissez un entrepreneur commercial qui devrait être sur PMRFP? Dites-le-nous. PMRFP communique avec lui en votre nom pour qu'il soit trouvé et puisse soumissionner. Aucun plafond, aucune inscription requise.",
+    sticker: "Nous faisons les démarches",
     s1t: "Parlez-nous de l'entrepreneur",
     s1b: "Entreprise, lieu, ce qu'elle fait, et un contact si vous en avez un. Deux minutes.",
     s2t: "Nous l'invitons à s'inscrire",
     s2b: "PMRFP communique avec lui, l'aide à créer un profil et lui présente Trade Pro.",
-    s3t: "Vous êtes payé quand ça tient",
-    s3b: "{fee} {currency} après l'encaissement d'un paiement annuel. {feeMonthly} après le troisième paiement mensuel.",
+    s3t: "Il est trouvé",
+    s3b: "Son profil apparaît dans le répertoire que consultent les gestionnaires immobiliers, et Trade Pro lui ouvre les appels d'offres commerciaux auxquels il peut soumissionner.",
     formTitle: "Qui devrait être sur PMRFP?",
     stagesTitle: "Le parcours d'une recommandation",
-    stages: ["Invité", "Inscrit", "Abonné", "Payé"],
-    stagesBody: "Nous vous écrivons quand votre recommandation s'abonne, puis quand vos frais sont envoyés.",
+    stages: ["Invité", "Inscrit", "Abonné"],
+    stagesBody: "Nous vous écrivons quand votre recommandation s'abonne.",
     terms: "Conditions complètes de recommandation",
   },
   teams: {
@@ -704,7 +706,7 @@ const es: typeof en = {
     ],
     cta: "Ir a mis licitaciones",
     note: "Administre o cancele cuando quiera en Cuenta. ¿Conoce a otro contratista?",
-    refer: "Recomiéndelo y gane hasta {fee}.",
+    refer: "Recomiéndelo a PMRFP.",
   },
   billing: {
     metaTitle: "Facturación",
@@ -743,21 +745,21 @@ const es: typeof en = {
   },
   refer: {
     metaTitle: "Recomendar un contratista",
-    eyebrow: "Recomendación de contratista - pagada por transferencia electrónica",
+    eyebrow: "Recomendación de contratista - sin tope, sin registro",
     h1a: "Recomiende un contratista.",
-    h1b: "Gane hasta {fee}.",
-    lead: "¿Conoce un contratista comercial que debería estar en PMRFP? Díganos. Cuando se suscribe a Trade Pro y su pago se acredita, usted recibe su pago. Sin tope, sin necesidad de registrarse.",
-    sticker: "Por Trade Pro anual",
+    h1b: "Ayude a que lo encuentren.",
+    lead: "¿Conoce un contratista comercial que debería estar en PMRFP? Díganos. PMRFP lo contacta en su nombre para que lo encuentren y pueda presentar ofertas. Sin tope, sin necesidad de registrarse.",
+    sticker: "Nosotros hacemos el contacto",
     s1t: "Cuéntenos del contratista",
     s1b: "Empresa, lugar, qué hace, y un contacto si lo tiene. Dos minutos.",
     s2t: "Lo invitamos a registrarse",
     s2b: "PMRFP lo contacta, le ayuda a crear un perfil y le explica Trade Pro.",
-    s3t: "Usted cobra cuando se concreta",
-    s3b: "{fee} {currency} después de que se acredita un pago anual. {feeMonthly} después del tercer pago mensual.",
+    s3t: "Lo encuentran",
+    s3b: "Su perfil aparece en el directorio que consultan los administradores de propiedades, y Trade Pro le abre las solicitudes de propuestas comerciales en las que puede ofertar.",
     formTitle: "¿Quién debería estar en PMRFP?",
     stagesTitle: "Qué pasa con una recomendación",
-    stages: ["Invitado", "Registrado", "Suscrito", "Pagado"],
-    stagesBody: "Le escribimos cuando su recomendado se suscribe y otra vez cuando se envía su pago.",
+    stages: ["Invitado", "Registrado", "Suscrito"],
+    stagesBody: "Le escribimos cuando su recomendado se suscribe.",
     terms: "Términos completos de recomendación",
   },
   teams: {

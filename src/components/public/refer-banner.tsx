@@ -1,10 +1,9 @@
 import Link from "@/i18n/link";
-import { ArrowRight, Banknote } from "lucide-react";
+import { ArrowRight, Handshake } from "lucide-react";
 import { Container } from "@/components/container";
 import { REFERRAL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { getLang, getT } from "@/i18n/server";
-import { fmt } from "@/i18n/format";
 
 /**
  * Refer-a-project banner. Restrained, typographic, two visual variants:
@@ -13,9 +12,9 @@ import { fmt } from "@/i18n/format";
  *  - `prominent`: full indigo band with bigger callout. Use sparingly —
  *    once per page max, near top of an audience-aligned landing page.
  *
- * Both link to /refer-a-project. Both follow the muted aesthetic per the
+ * Both link to /refer. Both follow the muted aesthetic per the
  * earlier panel verdict — no animations, no bright color blocks, no
- * exclamation marks.
+ * exclamation marks. Referral rewards are off (Dec 15, 2026): no fee here.
  */
 export function ReferBanner({
   variant = "subtle",
@@ -31,14 +30,14 @@ export function ReferBanner({
         <Container className="flex flex-col items-start gap-5 py-10 sm:flex-row sm:items-center sm:justify-between sm:py-12">
           <div className="flex items-start gap-4">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-teal-300 text-indigo">
-              <Banknote className="size-5" />
+              <Handshake className="size-5" />
             </span>
             <div>
               <p className="font-mono text-[11px] uppercase tracking-widest text-teal-300">
                 {t.eyebrow}
               </p>
               <p className="mt-1 text-xl font-semibold text-white sm:text-2xl">
-                {fmt(t.headline, { fee: REFERRAL.tradeFee })}
+                {t.headline}
               </p>
               <p className="mt-1 text-sm text-indigo-100/75">
                 {t.sub}
@@ -67,13 +66,13 @@ export function ReferBanner({
     >
       <div className="flex items-start gap-3">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-teal-300 text-indigo">
-          <Banknote className="size-4" />
+          <Handshake className="size-4" />
         </span>
         <div>
           <p className="font-mono text-[11px] uppercase tracking-widest text-teal-ink">
-            {fmt(t.subtleEyebrow, { fee: REFERRAL.maxFee })}
+            {t.subtleEyebrow}
           </p>
-          <p className="mt-0.5 text-sm font-semibold text-foreground">{getLang() === "en" ? REFERRAL.oneLiner : fmt(t.oneLiner, { fee: REFERRAL.maxFee })}</p>
+          <p className="mt-0.5 text-sm font-semibold text-foreground">{getLang() === "en" ? REFERRAL.oneLiner : t.oneLiner}</p>
         </div>
       </div>
       <span className="inline-flex items-center gap-1.5 text-sm font-medium text-teal-ink">

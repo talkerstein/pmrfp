@@ -418,8 +418,7 @@ const en = {
     notOwner: "Only the posting PM can close this RFP.",
     notActive: "This RFP is no longer active.",
     closeFailed: "Could not close the RFP.",
-    awarded:
-      "RFP marked as awarded. If this project came through the referral program, the finder's fee is now eligible.",
+    awarded: "RFP marked as awarded.",
     expired: "RFP marked as expired. It's off the public board — re-post any time.",
     closed: "RFP closed without award.",
     gcProject: "Project name is required",
@@ -870,8 +869,7 @@ const fr: typeof en = {
     notOwner: "Seul le gestionnaire qui a publié cet appel d'offres peut le fermer.",
     notActive: "Cet appel d'offres n'est plus actif.",
     closeFailed: "Impossible de fermer l'appel d'offres.",
-    awarded:
-      "Appel d'offres marqué comme octroyé. Si ce projet provient du programme de recommandation, la prime de recommandation est maintenant admissible.",
+    awarded: "Appel d'offres marqué comme octroyé.",
     expired: "Appel d'offres marqué comme expiré. Il est retiré du tableau public — republiez-le en tout temps.",
     closed: "Appel d'offres fermé sans octroi.",
     gcProject: "Le nom du projet est requis",
@@ -1314,8 +1312,7 @@ const es: typeof en = {
     notOwner: "Solo el administrador que publicó esta RFP puede cerrarla.",
     notActive: "Esta RFP ya no está activa.",
     closeFailed: "No se pudo cerrar la RFP.",
-    awarded:
-      "RFP marcada como adjudicada. Si este proyecto llegó por el programa de recomendaciones, ya se puede cobrar la comisión por recomendación.",
+    awarded: "RFP marcada como adjudicada.",
     expired: "RFP marcada como vencida. Ya no aparece en el tablero público; vuelva a publicarla cuando quiera.",
     closed: "RFP cerrada sin adjudicar.",
     gcProject: "El nombre del proyecto es obligatorio",
