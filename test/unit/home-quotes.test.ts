@@ -24,17 +24,20 @@ const allIncluded = (): Record<string, ItemInput> => Object.fromEntries(bath.ite
 const quote = (id: string, price: string, over: Partial<HomeQuoteInput> = {}): HomeQuoteInput => ({ ...blankHomeQuote(id), price, taxBasis: "before_tax", items: allIncluded(), ...over });
 
 describe("homeowner quote check switch", () => {
-  it("is off in production until PMRFP_HOME_QUOTES is set", () => {
-    expect(homeQuotesEnabled(PROD)).toBe(false);
+  it("is on in production unless PMRFP_HOME_QUOTES is set to an off value", () => {
+    expect(homeQuotesEnabled(PROD)).toBe(true);
     expect(homeQuotesEnabled({ ...PROD, PMRFP_HOME_QUOTES: "1" })).toBe(true);
-    expect(homeQuotesEnabled({ NODE_ENV: "development" })).toBe(true);
+    expect(homeQuotesEnabled({ ...PROD, PMRFP_HOME_QUOTES: "" })).toBe(true);
+    for (const off of ["0", "false", "off", "no", "disabled", " OFF "]) expect(homeQuotesEnabled({ ...PROD, PMRFP_HOME_QUOTES: off })).toBe(false);
   });
 
   it("lets admins in while it is off, and stays English only", () => {
-    expect(showHomeQuotes({ isAdmin: false, lang: "en" }, PROD)).toBe(false);
-    expect(showHomeQuotes({ isAdmin: true, lang: "en" }, PROD)).toBe(true);
+    const OFF = { ...PROD, PMRFP_HOME_QUOTES: "off" };
+    expect(showHomeQuotes({ isAdmin: false, lang: "en" }, PROD)).toBe(true);
+    expect(showHomeQuotes({ isAdmin: false, lang: "en" }, OFF)).toBe(false);
+    expect(showHomeQuotes({ isAdmin: true, lang: "en" }, OFF)).toBe(true);
     expect(showHomeQuotes({ isAdmin: true, lang: "fr" }, PROD)).toBe(false);
-    expect(showHomeQuotes({ isAdmin: false, lang: "es" }, { ...PROD, PMRFP_HOME_QUOTES: "on" })).toBe(false);
+    expect(showHomeQuotes({ isAdmin: false, lang: "es" }, PROD)).toBe(false);
   });
 });
 
