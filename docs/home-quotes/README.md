@@ -31,10 +31,20 @@ To turn it off: set `PMRFP_HOME_QUOTES=off` in the server environment and restar
 
 The page is marked noindex, is not in the sitemap and is not linked from any menu.
 
+## Counting use
+
+Added Dec 16, 2026 (`src/lib/home-quotes/steps.ts`). Each step is counted as a page view under `/quote-check/<step>`, because the page-view table takes any path while the events table refuses names it doesn't know. No database change.
+
+Steps: `start-compare`, `start-check`, `start-brief`, `example`, `result-compare`, `result-check`, `copied-note`, `copied-brief`. Only the step's name is sent: never a price, a name or anything typed. The example's result and copies made from the example are not counted.
+
+Where to read it: `/admin/analytics`, section "Homeowner quote check", for 7, 30 or 90 days.
+
+Limits: these are taps per day, not distinct people (each step counts once per page load). Visitors who send Do-Not-Track or Global Privacy Control are not counted, as on the rest of the site. The steps add a few rows to the site's total page views.
+
 ## Not built, on purpose
 
-Uploads and reading PDFs, saved comparisons, accounts, reply links for contractors, inspection reports, realtor handoff, supplier pricing, matching to contractors, the ChatGPT connector, and event tracking (the live `site_events` table refuses new event names until its SQL is changed, and one refused row drops the whole batch).
+Uploads and reading PDFs, saved comparisons, accounts, reply links for contractors, inspection reports, realtor handoff, supplier pricing, matching to contractors, the ChatGPT connector, and named funnel events with distinct-person counts (the live `site_events` table refuses new event names until its SQL is changed, and one refused row drops the whole batch).
 
 ## What would justify the next step
 
-Ten real people finish a comparison with their own quotes and five of them send a question to a contractor. Until the page has tracking, that is counted by watching people use it.
+Ten real people finish a comparison with their own quotes and five of them send a question to a contractor. The admin counts show roughly how many got a result and copied a note; whether a contractor answered still has to be asked.
