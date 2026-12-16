@@ -410,12 +410,12 @@ export async function saveListingStepAction(_prev: ActionState, formData: FormDa
 }
 
 /**
- * Close an RFP — either as "awarded" (the PM picked a winner, finder's-fee
- * eligible if the project was referred via /refer-a-project) or as "closed"
+ * Close an RFP — either as "awarded" (the PM picked a winner) or as "closed"
  * (cancelled / no award). Public detail page shows the appropriate badge.
+ * Referral rewards are off (Dec 15, 2026), so an award pays no referral fee.
  *
- * Future v2: capture awarded-to org id, dollar amount, deadline-to-completion,
- * and trigger automated finder's-fee payout. v1 = status flip + closed_at.
+ * Future v2: capture awarded-to org id, dollar amount and
+ * deadline-to-completion. v1 = status flip + closed_at.
  */
 export async function closeRfpAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const lang = await actionLang(formData);

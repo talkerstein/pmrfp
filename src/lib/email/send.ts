@@ -98,20 +98,20 @@ const LOGO = "https://pmrfp.com/brand/email-logo.png";
 const CHROME = {
   en: {
     ps: `<strong style="color:#0C7A5A">P.S.</strong> Know a trade or a project?
-            <a href="${BASE}/refer" style="color:#282B59;font-weight:600;text-decoration:underline">Refer them and earn up to $75</a>
-            when they list on PMRFP.`,
+            <a href="${BASE}/refer" style="color:#282B59;font-weight:600;text-decoration:underline">Refer them to PMRFP</a>
+            and we'll reach out on your behalf.`,
     tagline: "Commercial property RFPs and public tenders in Canada and the U.S.",
   },
   fr: {
     ps: `<strong style="color:#0C7A5A">P.-S.</strong> Vous connaissez un entrepreneur ou un projet?
-            <a href="${BASE}/fr/refer" style="color:#282B59;font-weight:600;text-decoration:underline">Recommandez-le et gagnez jusqu'à 75 $</a>
-            lorsqu'il s'inscrit sur PMRFP.`,
+            <a href="${BASE}/fr/refer" style="color:#282B59;font-weight:600;text-decoration:underline">Recommandez-le à PMRFP</a>
+            et nous communiquerons avec lui en votre nom.`,
     tagline: "Appels d'offres immobiliers commerciaux et marchés publics au Canada et aux États-Unis.",
   },
   es: {
     ps: `<strong style="color:#0C7A5A">P. D.</strong> ¿Conoce a un contratista o un proyecto?
-            <a href="${BASE}/es/refer" style="color:#282B59;font-weight:600;text-decoration:underline">Recomiéndelo y gane hasta $75</a>
-            cuando se registre en PMRFP.`,
+            <a href="${BASE}/es/refer" style="color:#282B59;font-weight:600;text-decoration:underline">Recomiéndelo a PMRFP</a>
+            y nos comunicaremos en su nombre.`,
     tagline: "Solicitudes de propuestas y licitaciones públicas para propiedades comerciales en Canadá y Estados Unidos.",
   },
 } as const;
@@ -749,7 +749,8 @@ export async function sendPmRfpPublished(
 /**
  * Notify admin that someone submitted a project referral via /refer-a-project.
  * Admin manually contacts the owner (with referrer permission), drafts the RFP,
- * and tracks the referral for finder's-fee payout if awarded.
+ * and credits the referrer publicly once it is live. No cash (referral
+ * rewards are off since Dec 15, 2026).
  */
 export async function sendAdminReferral(params: {
   projectDescription: string;
@@ -807,20 +808,21 @@ export async function sendReferralConfirmation(to: string): Promise<void> {
          <li>We help structure the RFP and publish it live to qualified Canadian trades.</li>
          <li>When the RFP goes live, you get <strong>public credit on the listing</strong> ("Introduced by [you]") and your name moves up the <strong>Top Connectors leaderboard</strong> on ${SITE.name}.</li>
        </ol>
-       <p>You'll get a monthly summary of all your referred projects — no chasing required.</p>
+       <p>You'll get a monthly summary of all your referred projects, no chasing required.</p>
        <p style="margin-top:16px;padding:12px;background:#E4FBF2;border-radius:8px;color:#0A6249">
-         <strong>Want cash too?</strong> Refer a <strong>trade company</strong> instead and earn
-         <strong>$75 ${`CAD`}</strong> when they activate Trade Pro.
-         <a href="${BASE}/refer-a-trade" style="color:#282B59;font-weight:600">See the trade lane →</a>
+         <strong>Know a good trade company too?</strong> Refer them and we'll reach out on your behalf
+         so they can get found and bid on work.
+         <a href="${BASE}/refer-a-trade" style="color:#282B59;font-weight:600">Refer a trade</a>
        </p>
        <p>Questions? Reply to this email.</p>`,
-      "Project referrals earn recognition (public credit + leaderboard placement) — not cash. The cash-paying lane is /refer-a-trade. PMRFP does not guarantee work; trades and property contacts make their own decisions.",
+      "Project referrals earn recognition (public credit and leaderboard placement), not cash. PMRFP does not guarantee work; trades and property contacts make their own decisions.",
     ),
   );
 }
 
 /**
- * Notify admin that a trade-referral came in — the direct-revenue lane.
+ * Notify admin that a trade-referral came in. Introduction lane: no referral
+ * fee is owed (rewards are off since Dec 15, 2026).
  */
 export async function sendAdminTradeReferral(params: {
   tradeCompanyName: string;
@@ -845,7 +847,7 @@ export async function sendAdminTradeReferral(params: {
     adminInbox(),
     `New TRADE referral · ${params.tradeCompanyName} · ${params.tradeCity}, ${params.tradeProvince}`,
     layout(
-      "New trade referral (direct-revenue lane)",
+      "New trade referral",
       `<ul>
         <li><strong>Referrer:</strong> ${escHtml(params.referrerName)} (${escHtml(params.referrerEmail)}${params.referrerPhone ? ` · ${escHtml(params.referrerPhone)}` : ""})</li>
         ${params.referrerAffiliation ? `<li><strong>Affiliation:</strong> ${escHtml(params.referrerAffiliation)}</li>` : ""}
@@ -856,13 +858,14 @@ export async function sendAdminTradeReferral(params: {
         ${contactLine}
        </ul>
        ${params.whyThemNote ? `<p><strong>Why this trade:</strong><br/>${escHtml(params.whyThemNote).replace(/\n/g, "<br/>")}</p>` : ""}
-       <p><strong>Fee:</strong> $75 CAD payable to referrer when this trade activates Trade Pro.</p>`,
+       <p>No referral fee (rewards are off since Dec 15, 2026).</p>`,
     ),
   );
 }
 
 /**
- * Confirmation to a TRADE referrer. Fee triggers on Trade-Pro-activated.
+ * Confirmation to a TRADE referrer. Introduction only: no referral fee is
+ * promised (rewards are off since Dec 15, 2026).
  * Nothing from the form goes in, for the same reason as sendReferralConfirmation.
  */
 export async function sendTradeReferralConfirmation(to: string): Promise<void> {
@@ -877,11 +880,11 @@ export async function sendTradeReferralConfirmation(to: string): Promise<void> {
          <li>Our team reviews the referral (usually within 1 business day).</li>
          <li>We reach out to the trade contact (if you provided one) or to you (so you can introduce us).</li>
          <li>We help them set up their company profile in the directory.</li>
-         <li>About <strong>30 days</strong> after their <strong>Trade Pro</strong> payment clears (settled, with no refund or dispute), you earn a <strong>$75 CAD finder&apos;s fee</strong>, paid by e-transfer.</li>
+         <li>Their profile shows in the directory property managers search, and we show them the commercial RFPs they can bid on.</li>
        </ol>
-       <p>You'll get a monthly summary of all your referred trades — no chasing required.</p>
+       <p>You'll get a monthly summary of all your referred trades, no chasing required.</p>
        <p>Questions? Reply to this email.</p>`,
-      "Finder's fees are paid ~30 days after the referred trade's Trade Pro payment clears (settled, no refund or dispute). PMRFP does not guarantee subscription or revenue outcomes.",
+      "Referring a trade is an introduction only; no referral fee is paid. PMRFP does not guarantee that a referred trade will list, subscribe or win work.",
     ),
   );
 }

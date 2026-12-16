@@ -11,21 +11,17 @@ import {
 import { Container, Eyebrow } from "@/components/container";
 import { ReferProjectForm } from "@/components/forms/refer-project-form";
 import { TrustDisclaimer } from "@/components/public/trust-disclaimer";
-import { REFERRAL } from "@/lib/site";
 import { getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
 import { hasLocale } from "@/i18n/config";
 import { alternatesFor } from "@/i18n/metadata";
 import { fmt } from "@/i18n/format";
 
-/** Referral numbers for the {placeholders} in the copy (lib/site.ts). */
-const f = (s: string) => fmt(s, { fee: REFERRAL.tradeFee });
-
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
   const l = hasLocale(lang) ? lang : "en";
   const t = getDictionary(l).misc.referProject.meta;
-  return { title: t.title, description: f(t.description), alternates: alternatesFor(l, "/refer-a-project") };
+  return { title: t.title, description: t.description, alternates: alternatesFor(l, "/refer-a-project") };
 }
 
 const STEP_ICONS = [Mail, Eye, Award];
@@ -36,7 +32,7 @@ export default async function ReferProjectPage({ params }: { params: Promise<obj
   const t = m.referProject;
   const shared = m.referShared;
   const [line2Before, line2After] = t.titleLine2.split("{credit}");
-  const [cashBefore, cashAfter] = t.cashNote.split("{link}");
+  const [tradeBefore, tradeAfter] = t.tradeNote.split("{link}");
   return (
     <>
       {/* HERO */}
@@ -66,7 +62,7 @@ export default async function ReferProjectPage({ params }: { params: Promise<obj
                   href="/refer-a-trade"
                   className="inline-flex items-center px-3 py-2.5 text-sm font-medium text-indigo-100/80 transition-colors hover:text-white"
                 >
-                  {t.cashLink}
+                  {t.tradeLink}
                 </Link>
               </div>
             </div>
@@ -91,11 +87,11 @@ export default async function ReferProjectPage({ params }: { params: Promise<obj
                 <li>{shared.noCap}</li>
               </ul>
               <p className="mt-5 border-t border-white/15 pt-4 text-xs text-indigo-100/65">
-                {cashBefore}
+                {tradeBefore}
                 <Link href="/refer-a-trade" className="font-semibold text-teal-300 hover:text-teal-300/80">
-                  {f(t.cashNoteLink)}
+                  {t.tradeNoteLink}
                 </Link>
-                {cashAfter}
+                {tradeAfter}
               </p>
             </div>
           </div>
@@ -198,7 +194,7 @@ export default async function ReferProjectPage({ params }: { params: Promise<obj
             <ReferProjectForm />
           </div>
           <div className="mt-10">
-            <TrustDisclaimer text={f(t.terms)} />
+            <TrustDisclaimer text={t.terms} />
           </div>
         </Container>
       </section>

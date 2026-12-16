@@ -8,7 +8,7 @@ import { isPastContract } from "@/lib/data/fomo";
 import type { RfpListItem } from "@/lib/data/types";
 import { JsonLd, breadcrumbSchema, faqSchema } from "@/lib/seo/jsonld";
 import { PHOTOS } from "@/lib/photos";
-import { PRICING, REFERRAL } from "@/lib/site";
+import { PRICING } from "@/lib/site";
 import { SPOTLIGHT } from "@/lib/spotlight/config";
 import { getLang, getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -134,7 +134,7 @@ export default async function BecomeASupplierPage({ params }: { params: Promise<
               <div className="flex flex-col items-start gap-4 rounded-2xl p-8 sm:flex-row sm:items-center sm:justify-between" style={{ background: "#91F2CF" }}>
                 <div>
                   <h2 style={{ fontFamily: "var(--fp)", fontWeight: 700, fontSize: 24 }}>{p.refer.title}</h2>
-                  <p className="mt-1 max-w-2xl">{fmt(p.refer.body, { fee: REFERRAL.maxFee })}</p>
+                  <p className="mt-1 max-w-2xl">{p.refer.body}</p>
                 </div>
                 <a href={L("/refer-a-trade")} className="btn ink md">{p.refer.cta} →</a>
               </div>

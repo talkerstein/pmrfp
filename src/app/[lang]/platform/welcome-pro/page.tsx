@@ -2,11 +2,9 @@ import type { Metadata } from "next";
 import Link from "@/i18n/link";
 import { getSession } from "@/lib/access/access";
 import { listOrgProjects } from "@/lib/data/projects";
-import { REFERRAL } from "@/lib/site";
 import { getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
 import { hasLocale } from "@/i18n/config";
-import { fmt } from "@/i18n/format";
 
 /**
  * Canvas board "Payment success and first steps". Stripe still returns
@@ -53,7 +51,7 @@ export default async function PlatformWelcomeProPage({ params }: { params: Promi
       <div className="pf-row" style={{ justifyContent: "flex-end" }}>
         <Link href="/platform" className="pf-btn" style={{ minHeight: 52 }}>{t.cta}</Link>
       </div>
-      <span className="pf-mu" style={{ fontSize: 14 }}>{t.note} <Link href="/platform/refer" style={{ fontWeight: 700 }}>{fmt(t.refer, { fee: `$${REFERRAL.maxFee}` })}</Link></span>
+      <span className="pf-mu" style={{ fontSize: 14 }}>{t.note} <Link href="/platform/refer" style={{ fontWeight: 700 }}>{t.refer}</Link></span>
     </div>
   );
 }

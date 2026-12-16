@@ -46,33 +46,24 @@ export const PRICING = {
 
 /**
  * Referral program — anyone can introduce either:
- *   1. a TRADE (vendor) → CASH fee paid when they activate Trade Pro
- *      ($249/yr). Direct revenue justifies the cash payout.
+ *   1. a TRADE (vendor) → PMRFP reaches out on the referrer's behalf so the
+ *      trade can get found and bid on work. No cash.
  *   2. a PROJECT (RFP) → NO cash. Public credit on the RFP + top-connectors
- *      leaderboard. Avoids open accounts-payable liability while still
- *      incentivizing the relationship-building professionals (REAs, mortgage
- *      brokers, RE lawyers) who naturally know about projects. If their
- *      referred project later converts a trade to Pro, that trade-side fee
- *      becomes payable under the trade lane.
+ *      leaderboard.
  *
- * See /refer (hub), /refer-a-trade (cash lane), /refer-a-project (recognition).
+ * Referral rewards are OFF (owner decision, Dec 15, 2026). The trade lane
+ * used to promise a cash referral fee, paid by hand; that promise is gone
+ * from every page, form and email, and the fee numbers were removed from
+ * this object so nothing can print them again. No payout code ever existed.
+ *
+ * See /refer (hub), /refer-a-trade (trade lane), /refer-a-project (recognition).
  */
 export const REFERRAL = {
   currency: "CAD",
-  // Cash lane (trade) — direct revenue justifies aggressive CAC.
-  // ONE rule (audit F13/F14, 2026-09-17): $75 only on an ANNUAL Trade Pro or
-  // Featured subscription. A monthly sub ($29) paid a $75 bounty before the
-  // member had even paid $75 back, so monthly referrals earn a smaller fee
-  // released after the third monthly payment clears ($87 collected).
-  tradeFee: 75,
-  tradeFeeMonthly: 25,
-  monthlyPaymentsRequired: 3,
   // Recognition lane (project) — no cash. Public credit + leaderboard.
   projectIncentive: "Public credit on the RFP + top-connectors leaderboard",
-  // Headline number (for the cash lane only).
-  maxFee: 75,
-  // Short copy (used in banner + nav).
-  oneLiner: "Refer a trade to Trade Pro and earn up to $75. Refer a project and get public credit.",
+  // Short copy (used in banner + nav). No money: rewards are off.
+  oneLiner: "Refer a trade you trust and we'll reach out so they can get found. Refer a project and get public credit.",
   shortCta: "Refer to PMRFP",
 } as const;
 
@@ -249,7 +240,7 @@ export const FOOTER_COLS = [
       { label: "Vendor Badge", href: "/badge" },
       { label: "Website Widgets", href: "/widgets" },
       { label: "Services for Trades", href: "/services-for-trades" },
-      { label: `Refer a trade — earn $${REFERRAL.tradeFee}`, href: "/refer-a-trade" },
+      { label: "Refer a trade", href: "/refer-a-trade" },
     ],
   },
 ] as const;

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { lineCents } from "@/components/platform/money-widgets";
-import { REFERRAL } from "@/lib/site";
 import platformMoney from "@/i18n/messages/platformMoney";
 
 describe("platform money flows", () => {
@@ -13,13 +12,12 @@ describe("platform money flows", () => {
     expect(lineCents("3", "0.1") + lineCents("3", "0.2")).toBe(90);
   });
 
-  it("keeps referral copy on placeholders, so the fee always comes from the code", () => {
+  it("promises no referral fee on the Refer board (rewards are off since Dec 15, 2026)", () => {
     for (const lang of ["en", "fr", "es"] as const) {
-      const r = platformMoney[lang].refer;
-      expect(r.h1b).toContain("{fee}");
-      expect(r.s3b).toContain("{fee}");
-      expect(r.s3b).toContain("{feeMonthly}");
-      expect(JSON.stringify(r)).not.toContain(String(REFERRAL.tradeFee));
+      const copy = JSON.stringify([platformMoney[lang].refer, platformMoney[lang].success.refer]);
+      expect(copy).not.toContain("{fee}");
+      expect(copy).not.toContain("{feeMonthly}");
+      expect(copy).not.toMatch(/\$\s?\d|\d\s?\$/);
     }
   });
 

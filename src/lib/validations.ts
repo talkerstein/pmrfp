@@ -147,7 +147,7 @@ export const projectReferralSchema = z.object({
   ownerName: shortText().optional(),
   ownerEmail: z.union([emailField(), z.literal("")]).optional(),
   ownerPhone: phoneField().optional(),
-  // The referrer (required — we need to pay the finder's fee + send updates)
+  // The referrer (required — we credit them publicly + send updates)
   referrerName: shortText().min(1, "Your name is required"),
   referrerEmail: emailField(),
   referrerPhone: phoneField().optional(),

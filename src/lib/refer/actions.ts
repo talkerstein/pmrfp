@@ -4,14 +4,15 @@
  * Server actions for the referral program.
  *
  * TWO lanes:
- *  - PROJECT referral → fee triggers on RFP-PUBLISHED (listing moment, NOT
- *    work-awarded). $25 paid to referrer.
- *  - TRADE referral → fee triggers on TRADE-PRO-ACTIVATED (direct-revenue
- *    listing moment). $75 paid to referrer.
+ *  - PROJECT referral → public credit on the RFP once it is published, plus
+ *    the Top Connectors leaderboard. No cash.
+ *  - TRADE referral → PMRFP reaches out to the trade on the referrer's
+ *    behalf so they can get found and bid on work. No cash.
  *
- * Persistence: email-driven for v1. Admin manually triages + tracks fee
- * eligibility. Will add a `referrals` table + admin UI + auto-fee-tracking
- * once volume justifies it.
+ * Referral rewards are OFF (owner decision, Dec 15, 2026). No fee is
+ * promised or paid on either lane, and nothing here may say otherwise.
+ *
+ * Persistence: email-driven for v1. Admin manually triages each referral.
  */
 import { headers } from "next/headers";
 import { projectReferralSchema, tradeReferralSchema } from "@/lib/validations";
@@ -41,8 +42,8 @@ async function ip(): Promise<string> {
 }
 
 /**
- * PROJECT referral lane — anyone introduces a project. Fee paid on RFP
- * published live (listing) — not on award (downstream + non-revenue).
+ * PROJECT referral lane — anyone introduces a project. The referrer gets
+ * public credit when the RFP is published live. No cash.
  */
 export async function submitReferralAction(
   _prev: ReferralActionState,
@@ -121,8 +122,9 @@ export async function submitReferralAction(
 }
 
 /**
- * TRADE referral lane — the direct-revenue play. Fee paid on Trade Pro
- * activation, when PMRFP gets the $249/yr subscription.
+ * TRADE referral lane — an introduction. PMRFP reaches out to the trade on
+ * the referrer's behalf. No referral fee (rewards are off since Dec 15, 2026).
+ * The success text below must match miscClient referForm.server.tradeSuccess.
  */
 export async function submitTradeReferralAction(
   _prev: ReferralActionState,
@@ -204,6 +206,6 @@ export async function submitTradeReferralAction(
 
   return {
     success:
-      "Thanks for the referral. We'll review within one business day and reach out to you or the trade contact next. The $75 finder's fee is paid about 30 days after their Trade Pro payment clears (so we're protected from chargebacks), by e-transfer.",
+      "Thanks for the referral. We'll review within one business day and reach out to you or the trade contact next.",
   };
 }

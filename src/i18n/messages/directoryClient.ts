@@ -26,8 +26,8 @@ const en = {
     earlyTitle: "Be first in {region}",
     earlyBody: "Join the list and we'll email you as PMRFP activity grows in {region}.",
     referBefore: "Know a great commercial trade in {region}?",
-    referLink: "Refer them to Trade Pro and earn up to $75",
-    referAfter: "when they subscribe — it's how founding regions get built.",
+    referLink: "Refer them to PMRFP",
+    referAfter: "and we'll reach out on your behalf. It's how founding regions get built.",
   },
   waitlist: {
     emailLabel: "Email address",
@@ -70,8 +70,8 @@ const fr: typeof en = {
     earlyTitle: "{region} : soyez parmi les premiers",
     earlyBody: "Inscrivez-vous et nous vous écrirons à mesure que PMRFP prend de l'ampleur dans cette région.",
     referBefore: "Vous connaissez un excellent entrepreneur commercial dans cette région?",
-    referLink: "Recommandez-lui Trade Pro et gagnez jusqu'à 75 $",
-    referAfter: "lorsqu'il s'abonne : c'est ainsi que se bâtissent les régions fondatrices.",
+    referLink: "Recommandez-le à PMRFP",
+    referAfter: "et nous communiquerons avec lui en votre nom. C'est ainsi que se bâtissent les régions fondatrices.",
   },
   waitlist: {
     emailLabel: "Adresse courriel",
@@ -114,8 +114,8 @@ const es: typeof en = {
     earlyTitle: "Sea de los primeros en {region}",
     earlyBody: "Anótese en la lista y le escribiremos a medida que crezca la actividad de PMRFP en {region}.",
     referBefore: "¿Conoce a un excelente contratista comercial en {region}?",
-    referLink: "Recomiéndele Trade Pro y gane hasta $75",
-    referAfter: "cuando se suscriba: así se construyen las regiones fundadoras.",
+    referLink: "Recomiéndelo a PMRFP",
+    referAfter: "y nos comunicaremos con él en su nombre. Así se construyen las regiones fundadoras.",
   },
   waitlist: {
     emailLabel: "Correo electrónico",
