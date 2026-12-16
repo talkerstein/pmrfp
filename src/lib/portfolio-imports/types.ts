@@ -43,6 +43,14 @@ export interface ImportedEntry {
   sourcePages: string[];
   /** When PMRFP first imported it (real time of the import, never backdated). */
   importedAt: string;
+  /**
+   * Where the photos came from. Absent or "website": the company's own website.
+   * "job-records": photos from the company's job records (for example a
+   * ServiceTitan export), shared with PMRFP by the company's agency.
+   */
+  origin?: "website" | "job-records";
+  /** Month the job was completed (YYYY-MM), only when the job records state it. */
+  completed?: string;
 }
 
 export interface ImportedPortfolio {

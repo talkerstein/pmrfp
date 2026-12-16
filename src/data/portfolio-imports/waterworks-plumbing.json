@@ -1,13 +1,13 @@
 {
  "slug": "waterworks-plumbing",
  "site": "https://waterworkscanada.com/",
- "importId": "waterworks-plumbing-20261210-140431",
+ "importId": "waterworks-plumbing-20261216-042252",
  "importedAt": "2026-12-10T14:03:57.948Z",
- "updatedAt": "2026-12-10T14:04:31.046Z",
+ "updatedAt": "2026-12-16T04:22:52.144Z",
  "crawledAt": "2026-12-10T13:55:57.407Z",
- "reviewedBy": "Claude (vision review), 2026-12-10",
+ "reviewedBy": "Claude (vision review), 2026-12-10; job records: Claude (vision review), 2026-12-16",
  "permission": {
-  "basis": "Photos published on the company's own website. PMRFP's owner named this business for import on 2026-12-10 and states an existing relationship with it. Written confirmation from the business is not on file.",
+  "basis": "Photos published on the company's own website. PMRFP's owner named this business for import on 2026-12-10 and states an existing relationship with it. Written confirmation from the business is not on file. Job photos from the company's own job records were provided to PMRFP by the company's marketing agency; PMRFP's owner directed their use.",
   "confirmedBy": "PMRFP owner",
   "confirmedOn": "2026-12-10"
  },
@@ -59,6 +59,274 @@
   {
    "id": "59a3450d9f90",
    "concern": "Held back, not published. Its matching 'after' photo is held back, and a before-only entry does not show the work."
+  },
+  {
+   "id": "80ee0046ff0b",
+   "concern": "Exterior hose valve may be a separate task from the sump pump work; confirm it belongs to this job."
+  },
+  {
+   "id": "13c04ae15b3e",
+   "concern": "Small product sticker with barcode on the check valve; unreadable at full size but worth a glance."
+  },
+  {
+   "id": "8064f8a96d13",
+   "concern": "Same valve as #1 from a wider angle; drop if it reads as a duplicate."
+  },
+  {
+   "id": "a4b485147db0",
+   "concern": "Tank rim has visible stains; check it is acceptable for the customer."
+  },
+  {
+   "id": "148a8b682b5d",
+   "concern": "Basement window glass shows the interior behind it; looks harmless but check. Loose duct tape on the wall."
+  },
+  {
+   "id": "973b82de0e0d",
+   "concern": "Not certain the access panel covers the same opening as #4."
+  },
+  {
+   "id": "dca1ace2f9aa",
+   "concern": "Water treatment unit shows a brand logo and a QR code; QR is not a personal detail but check."
+  },
+  {
+   "id": "e87c9e93a755",
+   "concern": "Window sill ornaments and soap bottles are in view behind the faucet; check the customer is comfortable."
+  },
+  {
+   "id": "085ea60a2f20",
+   "concern": "Not clear the laundry tub faucet was part of this job's work."
+  },
+  {
+   "id": "644eb3904bab",
+   "concern": "Valve handle carries a small manufacturer mark; window behind is overexposed."
+  },
+  {
+   "id": "5ba4fc4fb321",
+   "concern": "All kept images are photos of the camera monitor, not screen captures; image quality is fair."
+  },
+  {
+   "id": "16bc097aeaff",
+   "concern": "Service is faucet repair but photos show a valve on a water line. Check the service label."
+  },
+  {
+   "id": "3b13820af3ba",
+   "concern": "Tires and a plastic bag sit beside the wall in the after shot."
+  },
+  {
+   "id": "20f1ba00db21",
+   "concern": "Photo of a screen with dark reflections at the top. No face visible."
+  },
+  {
+   "id": "1c555cab06e0",
+   "concern": "Towel on the floor under the sink."
+  },
+  {
+   "id": "c68643ad4b0b",
+   "concern": "A thumb is in the frame. No face."
+  },
+  {
+   "id": "fe84f7d123ef",
+   "concern": "Household product cans and bottles beside the pipe."
+  },
+  {
+   "id": "8aab2647c177",
+   "concern": "Cups and cans in the sink area."
+  },
+  {
+   "id": "c0e1a7638404",
+   "concern": "Cleaning bottles at the bottom of the frame."
+  },
+  {
+   "id": "a317d8ca2cad",
+   "concern": "Photo of a screen with light glare."
+  },
+  {
+   "id": "ba2bf1cdc36a",
+   "concern": "Part of a shoe visible at the bottom left. No face."
+  },
+  {
+   "id": "9d1c95978fb8",
+   "concern": "Cleaning spray bottle with a readable product brand beside the faucet."
+  },
+  {
+   "id": "af00e1c3d306",
+   "concern": "Photo of a screen with a light reflection at the bottom."
+  },
+  {
+   "id": "b829d8c0fc3c",
+   "concern": "Window edge visible, no house number seen."
+  },
+  {
+   "id": "96a5bafb29e7",
+   "concern": "Service is faucet repair but the photos show valves on copper lines, not a faucet."
+  },
+  {
+   "id": "4c8b602ffe83",
+   "concern": "Raw not opened, judged from the contact sheet only."
+  },
+  {
+   "id": "69facaa1a405",
+   "concern": "Phone-screen photo, bezel visible. Level brand is readable, not named."
+  },
+  {
+   "id": "4d968dcd4f89",
+   "concern": "Slightly soft focus."
+  },
+  {
+   "id": "ffd0241df94d",
+   "concern": "Pump model label visible but not readable."
+  },
+  {
+   "id": "c5120d6d3682",
+   "concern": "Phone-screen photo; gloves and a bag strap at the edges."
+  },
+  {
+   "id": "aa9ae7c1e949",
+   "concern": "Thumbs-up hand in frame, no face. Phone-screen photo."
+  },
+  {
+   "id": "556113650e0a",
+   "concern": "Books on the toilet tank at the left edge, out of focus."
+  },
+  {
+   "id": "a91251794ed8",
+   "concern": "A thumb in frame and a readable model label inside the tank, not named."
+  },
+  {
+   "id": "e0993648f98a",
+   "concern": "Phone-screen photo, slightly soft."
+  },
+  {
+   "id": "371762cbe060",
+   "concern": "Valve brand is readable, not named."
+  },
+  {
+   "id": "d75be89f556b",
+   "concern": "Raw not opened."
+  },
+  {
+   "id": "bc0daef27153",
+   "concern": "Manufacturer name readable on the part, not named."
+  },
+  {
+   "id": "2526460a16bc",
+   "concern": "Photographed from a phone screen; check the cover crop and sharpness."
+  },
+  {
+   "id": "2526460a16bc",
+   "concern": "A toilet maker's logo is visible on the bowl; confirm that is acceptable to show."
+  },
+  {
+   "id": "b845831b3d9b",
+   "concern": "Photographed from a phone screen; check the cover crop and sharpness."
+  },
+  {
+   "id": "b7c5d92d54ca",
+   "concern": "A worker's shoes show at the bottom edge; no face, but check you are happy with it."
+  },
+  {
+   "id": "7b585165cc10",
+   "concern": "Window behind the sink shows trees and a neighbouring roof, and small ornaments sit on the sill; confirm nothing identifies the home."
+  },
+  {
+   "id": "aef2a63826f3",
+   "concern": "Not clear from the photos which faucet is the new one; check the order and whether both images are the same sink."
+  },
+  {
+   "id": "40974f523504",
+   "concern": "Photographed from a phone screen; check sharpness."
+  },
+  {
+   "id": "244ccc4f5243",
+   "concern": "Photographed from a phone screen; check the cover crop and sharpness."
+  },
+  {
+   "id": "d006a8c9ba43",
+   "concern": "A blue shoe cover shows at one corner; check you are happy with it."
+  },
+  {
+   "id": "95557f1bbaeb",
+   "concern": "Photographed from a phone screen; this job is thin on clear work photos, decide if it is worth publishing."
+  },
+  {
+   "id": "05ae3f4ffa52",
+   "concern": "Chrome reflects part of a hand and arm; no face, but check it."
+  },
+  {
+   "id": "ccf15e551e69",
+   "concern": "A small reflection shows in the chrome trim; confirm no person is recognisable."
+  },
+  {
+   "id": "a04398b68a2b",
+   "concern": "Photographed from a phone screen; check the cover crop and sharpness."
+  },
+  {
+   "id": "ea46fa8933a1",
+   "concern": "A rag and a tool lie on the floor beside the toilet; check you are happy with it."
+  },
+  {
+   "id": "cb81ffb9fd6e",
+   "concern": "Photographed from a phone screen; check sharpness."
+  },
+  {
+   "id": "3d4389452509",
+   "concern": "The control panel label names the product brand and a 2015 manufacture date; confirm this unit is fine to show."
+  },
+  {
+   "id": "267b8b71a6b5",
+   "concern": "Photographed from a phone screen; check sharpness."
+  },
+  {
+   "id": "c418f51bdfe7",
+   "concern": "Every image has an orange lens flare blob from the phone; check if it is acceptable."
+  },
+  {
+   "id": "cecf70aa4641",
+   "concern": "Photographed from a phone screen and fairly dark; check quality."
+  },
+  {
+   "id": "f8174940db50",
+   "concern": "Photographed from a phone screen; check sharpness."
+  },
+  {
+   "id": "b35f3c7c8d9b",
+   "concern": "Shower handle shows a readable product brand; confirm that is fine."
+  },
+  {
+   "id": "433ecef8fc6b",
+   "concern": "A sheet of paper lies on the cabinet floor; it looks blank, but confirm nothing is readable."
+  },
+  {
+   "id": "f6b0ee7a3cee",
+   "concern": "Photographed from a phone screen; check the cover crop and sharpness."
+  },
+  {
+   "id": "cd6b14ab1578",
+   "concern": "Dish rack with knives and a mug with partial printed text is in view; check you are happy with it."
+  },
+  {
+   "id": "42a92dd64199",
+   "concern": "Photographed from a phone screen; check sharpness."
+  },
+  {
+   "id": "61d5ac917d7a",
+   "concern": "Mirror reflects the room and a doorway; no person visible, but check it."
+  },
+  {
+   "id": "da90e9f73bde",
+   "concern": "Valve handle shows a readable brand; confirm that is fine."
+  },
+  {
+   "id": "04dc3d0b3ded",
+   "concern": "Tank label names the brand; confirm that is fine. Photographed from a phone screen."
+  },
+  {
+   "id": "f2dff359a388",
+   "concern": "The cabinet floor is stained and grimy; check you are happy to show it."
+  },
+  {
+   "id": "2eaafe320653",
+   "concern": "Photographed from a phone screen; check the cover crop and sharpness."
   }
  ],
  "profileSuggestions": {
@@ -142,9 +410,9 @@
   }
  },
  "counts": {
-  "imagesDiscovered": 235,
-  "imagesUnique": 84,
-  "imagesApproved": 38,
+  "imagesDiscovered": 924,
+  "imagesUnique": 773,
+  "imagesApproved": 210,
   "rejected": 44
  },
  "entries": [
@@ -884,6 +1152,3800 @@
     "https://waterworkscanada.com/leak-detection-toronto/"
    ],
    "importedAt": "2026-12-10T14:03:57.948Z"
+  },
+  {
+   "slug": "sump-pump-service-in-toronto-m4e",
+   "kind": "project",
+   "title": "Sump pump service in Toronto (M4E)",
+   "description": "A sump pit in a basement corner with its lid in place and a black discharge pipe rising from it, fitted with a check valve and hose clamps. A second photo shows a brass outdoor hose valve with a red handle on copper pipe at the exterior wall. Completed in September 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Sump Pump",
+   "sector": "residential",
+   "propertyType": "house",
+   "city": "Toronto (M4E)",
+   "workPerformed": [],
+   "materials": [
+    "black discharge pipe",
+    "check valve",
+    "hose clamps",
+    "brass hose valve"
+   ],
+   "tags": [
+    "sump pump",
+    "sump pit",
+    "discharge pipe",
+    "check valve",
+    "toronto",
+    "basement",
+    "plumbing"
+   ],
+   "cover": "13c04ae15b3e",
+   "images": [
+    {
+     "id": "13c04ae15b3e",
+     "alt": "Sump pit lid in a basement corner with a black discharge pipe, check valve and stainless hose clamps rising from it.",
+     "role": null,
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/13c04ae15b3e-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/13c04ae15b3e-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "80ee0046ff0b",
+     "alt": "Brass outdoor hose valve with a red handle on copper pipe coming through a stucco exterior wall.",
+     "role": "detail",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/80ee0046ff0b-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/80ee0046ff0b-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-09"
+  },
+  {
+   "slug": "toilet-installation-in-etobicoke-m8z",
+   "kind": "project",
+   "title": "Toilet installation in Etobicoke (M8Z)",
+   "description": "A white two-piece toilet with an elongated seat set on a tiled bathroom floor. A braided supply line runs from a chrome shut-off valve at the wall to the tank. Completed in September 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Toilet Installation",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Etobicoke (M8Z)",
+   "workPerformed": [
+    "toilet installed"
+   ],
+   "materials": [
+    "two-piece toilet",
+    "braided supply line",
+    "chrome shut-off valve"
+   ],
+   "tags": [
+    "toilet installation",
+    "toilet",
+    "bathroom",
+    "etobicoke",
+    "plumbing"
+   ],
+   "cover": "4a3f165a0e50",
+   "images": [
+    {
+     "id": "4a3f165a0e50",
+     "alt": "White two-piece toilet with the seat lid raised on a grey tiled bathroom floor.",
+     "role": "after",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/4a3f165a0e50-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/4a3f165a0e50-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "2a7b8fd6e6fe",
+     "alt": "Chrome shut-off valve at the baseboard with a braided stainless supply line connected to the toilet.",
+     "role": "detail",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/2a7b8fd6e6fe-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/2a7b8fd6e6fe-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-09"
+  },
+  {
+   "slug": "tub-and-shower-valve-replacement-in-etobicoke-m8z",
+   "kind": "project",
+   "title": "Tub and shower valve replacement in Etobicoke (M8Z)",
+   "description": "The existing single-handle tub and shower trim on a white subway tile wall. The tile was opened to reach the valve, the old valve was taken out and a new valve body was set in place between the hot and cold lines. A new round cover plate was then fitted over the opening, with the tub protected under blue plastic. Completed in September 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Tub & Shower",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Etobicoke (M8Z)",
+   "workPerformed": [
+    "wall opened to access the shower valve",
+    "shower valve body replaced",
+    "cover plate fitted"
+   ],
+   "materials": [
+    "shower valve body",
+    "round cover plate"
+   ],
+   "tags": [
+    "tub and shower",
+    "shower valve",
+    "valve replacement",
+    "bathroom",
+    "etobicoke",
+    "plumbing"
+   ],
+   "cover": "03ef29413e63",
+   "images": [
+    {
+     "id": "41e6846aa031",
+     "alt": "Existing chrome single-handle tub and shower trim and spout on a white subway tile wall above a bathtub.",
+     "role": "before",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/41e6846aa031-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/41e6846aa031-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "91b4e9de0db9",
+     "alt": "Opening cut in the tile wall exposing the old shower valve and copper supply lines.",
+     "role": "progress",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/91b4e9de0db9-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/91b4e9de0db9-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "03ef29413e63",
+     "alt": "New shower valve body installed in the wall opening with red and blue marked supply connections.",
+     "role": "progress",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/03ef29413e63-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/03ef29413e63-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "42d2138d9033",
+     "alt": "Round chrome cover plate fitted over the valve opening, with the handle not yet installed and the tub covered in blue plastic.",
+     "role": "progress",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/42d2138d9033-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/42d2138d9033-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-09"
+  },
+  {
+   "slug": "leak-and-pipe-repair-in-york-m6s",
+   "kind": "project",
+   "title": "Leak and pipe repair in York (M6S)",
+   "description": "A brass outdoor hose valve with a blue handle and a chrome wall flange, mounted on a red brick wall above a stone foundation. A wider view shows its position along the exterior wall. Completed in October 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Leak & Pipe Repair",
+   "sector": "residential",
+   "propertyType": "house",
+   "city": "York (M6S)",
+   "workPerformed": [],
+   "materials": [
+    "brass hose valve",
+    "chrome wall flange"
+   ],
+   "tags": [
+    "leak repair",
+    "pipe repair",
+    "outdoor faucet",
+    "hose bib",
+    "york",
+    "plumbing"
+   ],
+   "cover": "19ba337f4f9f",
+   "images": [
+    {
+     "id": "19ba337f4f9f",
+     "alt": "Brass outdoor hose valve with a blue handle and chrome flange on a red brick wall.",
+     "role": null,
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/19ba337f4f9f-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/19ba337f4f9f-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "8064f8a96d13",
+     "alt": "Wider view of the outdoor hose valve on the brick wall above the stone foundation.",
+     "role": "detail",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/8064f8a96d13-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/8064f8a96d13-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-10"
+  },
+  {
+   "slug": "toilet-repair-in-toronto-m4r",
+   "kind": "project",
+   "title": "Toilet repair in Toronto (M4R)",
+   "description": "Inside the toilet tank with the lid off, showing the fill valve, refill tube, trip lever and red flapper. A second photo shows the one-piece toilet with its seat closed and the chrome supply valve at the wall. Completed in October 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Toilet Repair",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Toronto (M4R)",
+   "workPerformed": [],
+   "materials": [],
+   "tags": [
+    "toilet repair",
+    "toilet tank",
+    "flapper",
+    "fill valve",
+    "toronto",
+    "plumbing"
+   ],
+   "cover": "a4b485147db0",
+   "images": [
+    {
+     "id": "a4b485147db0",
+     "alt": "Open toilet tank showing the fill valve, white refill tube, trip lever and red flapper.",
+     "role": "detail",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/a4b485147db0-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/a4b485147db0-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "487ed1c0317a",
+     "alt": "One-piece white toilet with the seat closed on a dark tile floor, chrome supply valve at the wall.",
+     "role": null,
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/487ed1c0317a-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/487ed1c0317a-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-10"
+  },
+  {
+   "slug": "water-line-and-valve-work-in-etobicoke-m9r",
+   "kind": "project",
+   "title": "Water line and valve work in Etobicoke (M9R)",
+   "description": "An opening in a ceiling exposes copper water line with a blue-handled ball valve. Elsewhere, a copper line with a red-handled ball valve runs along a block wall, and a white access panel is set into a ceiling. Outside, a brass hose valve with a blue handle comes through the foundation wall. Completed in October 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Water Line & Valves",
+   "sector": "residential",
+   "propertyType": "house",
+   "city": "Etobicoke (M9R)",
+   "workPerformed": [],
+   "materials": [
+    "copper pipe",
+    "ball valves",
+    "ceiling access panel",
+    "brass hose valve"
+   ],
+   "tags": [
+    "water line",
+    "valves",
+    "shut-off valve",
+    "access panel",
+    "etobicoke",
+    "plumbing"
+   ],
+   "cover": "659dbe17b690",
+   "images": [
+    {
+     "id": "bcccc86bb755",
+     "alt": "Opening in a ceiling showing copper water line with a blue-handled ball valve.",
+     "role": "progress",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/bcccc86bb755-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/bcccc86bb755-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "659dbe17b690",
+     "alt": "Copper water line with a red-handled ball valve running along a painted block wall.",
+     "role": null,
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/659dbe17b690-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/659dbe17b690-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "973b82de0e0d",
+     "alt": "White access panel set into a ceiling above a doorway.",
+     "role": null,
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/973b82de0e0d-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/973b82de0e0d-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "148a8b682b5d",
+     "alt": "Brass outdoor hose valve with a blue handle on copper pipe at the foundation wall, with tape still around it.",
+     "role": null,
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/148a8b682b5d-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/148a8b682b5d-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-10"
+  },
+  {
+   "slug": "sink-and-drain-repair-in-york-m6c",
+   "kind": "project",
+   "title": "Sink and drain repair in York (M6C)",
+   "description": "An undermount stainless kitchen sink with its basket strainer lifted out of the drain. Under the counter, the sink drain connects through a brass tailpiece and white slip nut to black drain pipe, beside water treatment lines and valves. A wider view of the cabinet shows the drain line, a support post and a water treatment unit. Completed in October 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Sink & Drain Repair",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "York (M6C)",
+   "workPerformed": [],
+   "materials": [
+    "brass tailpiece",
+    "black drain pipe"
+   ],
+   "tags": [
+    "sink repair",
+    "drain repair",
+    "kitchen sink",
+    "under sink",
+    "york",
+    "plumbing"
+   ],
+   "cover": "84d6245bdd8c",
+   "images": [
+    {
+     "id": "807aff176e3c",
+     "alt": "Undermount stainless kitchen sink with the basket strainer removed and set at the edge of the sink.",
+     "role": null,
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/807aff176e3c-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/807aff176e3c-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "84d6245bdd8c",
+     "alt": "Underside of the kitchen sink showing the drain with a brass tailpiece and white slip nut joining black drain pipe.",
+     "role": "detail",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/84d6245bdd8c-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/84d6245bdd8c-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "dca1ace2f9aa",
+     "alt": "Under-sink cabinet with the drain line, a black support post, a water treatment unit and hand tools on the cabinet floor.",
+     "role": null,
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/dca1ace2f9aa-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/dca1ace2f9aa-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-10"
+  },
+  {
+   "slug": "kitchen-faucet-replacement-in-north-york-m3a",
+   "kind": "project",
+   "title": "Kitchen faucet replacement in North York (M3A)",
+   "description": "Under the kitchen sink, the old oval-handle shut-off valves and a corrugated metal hose are shown first. The old valves were then taken off, leaving bare copper supply pipes. The new setup has quarter-turn chrome valves with braided supply lines and a black pull-down hose, and a chrome pull-down faucet is mounted on the double stainless sink. Completed in October 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Faucet Repair & Installation",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "North York (M3A)",
+   "workPerformed": [
+    "old shut-off valves removed",
+    "new shut-off valves fitted",
+    "pull-down kitchen faucet installed"
+   ],
+   "materials": [
+    "chrome pull-down kitchen faucet",
+    "quarter-turn shut-off valves",
+    "braided supply lines",
+    "copper pipe"
+   ],
+   "tags": [
+    "faucet installation",
+    "kitchen faucet",
+    "shut-off valves",
+    "supply lines",
+    "north york",
+    "plumbing"
+   ],
+   "cover": "e87c9e93a755",
+   "images": [
+    {
+     "id": "14524019e57e",
+     "alt": "Under the kitchen sink before the work, with old oval-handle shut-off valves and a corrugated metal hose.",
+     "role": "before",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/14524019e57e-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/14524019e57e-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "e8a07a3c292f",
+     "alt": "Bare copper supply pipes under the sink with the old valves removed.",
+     "role": "progress",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/e8a07a3c292f-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/e8a07a3c292f-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "c8c47534b509",
+     "alt": "Quarter-turn chrome shut-off valves on copper lines with braided supply lines and a black pull-down hose connected.",
+     "role": "after",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/c8c47534b509-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/c8c47534b509-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "e87c9e93a755",
+     "alt": "Chrome pull-down kitchen faucet on a double stainless steel sink in front of a window.",
+     "role": "after",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/e87c9e93a755-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/e87c9e93a755-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-10"
+  },
+  {
+   "slug": "water-line-and-valve-work-in-scarborough-m1t",
+   "kind": "project",
+   "title": "Water line and valve work in Scarborough (M1T)",
+   "description": "Copper water line with a blue-handled ball valve runs along the top of a basement wall below the ceiling joists. Outside, a copper pipe with a brass hose valve and blue handle is mounted on the brick wall above a garden bed. A two-handle faucet is shown on a laundry tub. Completed in October 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Water Line & Valves",
+   "sector": "residential",
+   "propertyType": "house",
+   "city": "Scarborough (M1T)",
+   "workPerformed": [],
+   "materials": [
+    "copper pipe",
+    "ball valve",
+    "brass hose valve"
+   ],
+   "tags": [
+    "water line",
+    "valves",
+    "ball valve",
+    "outdoor faucet",
+    "scarborough",
+    "plumbing"
+   ],
+   "cover": "644eb3904bab",
+   "images": [
+    {
+     "id": "644eb3904bab",
+     "alt": "Copper water line with a blue-handled ball valve along the top of a basement wall below the joists.",
+     "role": null,
+     "width": 2040,
+     "height": 1530,
+     "src": "/portfolio/waterworks-plumbing/644eb3904bab-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/644eb3904bab-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "ee74d8368047",
+     "alt": "Copper pipe with a brass hose valve and blue handle on an exterior brick wall above a garden bed.",
+     "role": null,
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/ee74d8368047-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/ee74d8368047-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "085ea60a2f20",
+     "alt": "Two-handle chrome faucet on a laundry tub against floral wallpaper.",
+     "role": null,
+     "width": 2040,
+     "height": 1530,
+     "src": "/portfolio/waterworks-plumbing/085ea60a2f20-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/085ea60a2f20-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-10"
+  },
+  {
+   "slug": "sewer-line-camera-inspection-in-toronto-m6g",
+   "kind": "project",
+   "title": "Sewer line camera inspection in Toronto (M6G)",
+   "description": "Views from a pipe inspection camera monitor looking down the inside of a sewer line. Distance readings on screen run from 25.2 ft to 41.6 ft. At 41.6 ft thin strands are visible across the inside of the pipe. Completed in October 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Sewer & Main Line",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Toronto (M6G)",
+   "workPerformed": [
+    "camera inspection of the line"
+   ],
+   "materials": [],
+   "tags": [
+    "sewer line",
+    "main line",
+    "camera inspection",
+    "drain camera",
+    "toronto",
+    "plumbing"
+   ],
+   "cover": "a5ef9a767a09",
+   "images": [
+    {
+     "id": "5ba4fc4fb321",
+     "alt": "Inspection camera monitor showing the inside of a sewer pipe at 25.2 ft.",
+     "role": null,
+     "width": 1071,
+     "height": 1086,
+     "src": "/portfolio/waterworks-plumbing/5ba4fc4fb321-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/5ba4fc4fb321-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "c11249d4b425",
+     "alt": "Inspection camera view of the sewer pipe interior at 27.5 ft.",
+     "role": null,
+     "width": 933,
+     "height": 968,
+     "src": "/portfolio/waterworks-plumbing/c11249d4b425-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/c11249d4b425-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "a5ef9a767a09",
+     "alt": "Inspection camera view of a pipe joint and the line continuing ahead at 32.4 ft.",
+     "role": null,
+     "width": 1178,
+     "height": 1519,
+     "src": "/portfolio/waterworks-plumbing/a5ef9a767a09-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/a5ef9a767a09-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "ffcf9fa04f4a",
+     "alt": "Inspection camera view at 41.6 ft with thin strands across the inside of the pipe.",
+     "role": "detail",
+     "width": 914,
+     "height": 872,
+     "src": "/portfolio/waterworks-plumbing/ffcf9fa04f4a-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/ffcf9fa04f4a-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-10"
+  },
+  {
+   "slug": "toilet-installation-in-scarborough-m1h",
+   "kind": "project",
+   "title": "Toilet installation in Scarborough (M1H)",
+   "description": "A white two-piece toilet with an elongated seat on a beige tile floor beside the vanity. A chrome shut-off valve with a braided stainless supply line comes out of the wall behind it. Completed in October 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Toilet Installation",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Scarborough (M1H)",
+   "workPerformed": [
+    "toilet installed"
+   ],
+   "materials": [
+    "two-piece toilet",
+    "chrome shut-off valve",
+    "braided supply line"
+   ],
+   "tags": [
+    "toilet installation",
+    "toilet",
+    "bathroom",
+    "scarborough",
+    "plumbing"
+   ],
+   "cover": "d9dbb42f87db",
+   "images": [
+    {
+     "id": "d9dbb42f87db",
+     "alt": "White two-piece toilet with an elongated seat on a beige tile floor next to a wood vanity.",
+     "role": "after",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/d9dbb42f87db-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/d9dbb42f87db-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "acf602be6188",
+     "alt": "Chrome shut-off valve on copper pipe at the wall with a braided stainless supply line attached.",
+     "role": "detail",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/acf602be6188-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/acf602be6188-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-10"
+  },
+  {
+   "slug": "faucet-repair-and-installation-in-etobicoke-m8y",
+   "kind": "project",
+   "title": "Faucet repair and installation in Etobicoke (M8Y)",
+   "description": "A shut-off valve with a blue handle sits on a copper water line in an open basement ceiling. The copper line connects to blue PEX tubing between the joists. Completed in November 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Faucet Repair & Installation",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Etobicoke (M8Y)",
+   "workPerformed": [],
+   "materials": [
+    "copper pipe",
+    "PEX tubing",
+    "shut-off valve"
+   ],
+   "tags": [
+    "faucet repair and installation",
+    "etobicoke",
+    "plumbing",
+    "shut-off valve",
+    "water line"
+   ],
+   "cover": "16bc097aeaff",
+   "images": [
+    {
+     "id": "16bc097aeaff",
+     "alt": "Shut-off valve with a blue handle on a copper water line joined to blue PEX tubing in a basement ceiling.",
+     "role": "detail",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/16bc097aeaff-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/16bc097aeaff-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "ad87f3becb56",
+     "alt": "Wider view of the blue-handled valve and PEX tubing running between ceiling joists.",
+     "role": null,
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/ad87f3becb56-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/ad87f3becb56-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-11"
+  },
+  {
+   "slug": "hose-bib-replacement-in-north-york-m3a",
+   "kind": "project",
+   "title": "Hose bib replacement in North York (M3A)",
+   "description": "An old brass hose bib with a wheel handle was on the wall before the work. A new quarter-turn hose bib with a blue handle now sits at the same spot. Photos also show a red-handled ball valve on a copper line and the water meter area. Completed in November 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Water Line & Valves",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "North York (M3A)",
+   "workPerformed": [
+    "Replaced a hose bib",
+    "Ball valve on copper water line shown"
+   ],
+   "materials": [
+    "quarter-turn hose bib",
+    "ball valve",
+    "copper pipe"
+   ],
+   "tags": [
+    "water line and valves",
+    "north york",
+    "plumbing",
+    "hose bib",
+    "ball valve"
+   ],
+   "cover": "3b13820af3ba",
+   "images": [
+    {
+     "id": "6f7b8f66b411",
+     "alt": "Old brass hose bib with a round wheel handle and a garden hose attached, mounted through a concrete wall.",
+     "role": "before",
+     "width": 1366,
+     "height": 1809,
+     "src": "/portfolio/waterworks-plumbing/6f7b8f66b411-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/6f7b8f66b411-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "3b13820af3ba",
+     "alt": "New brass quarter-turn hose bib with a blue handle at the same spot on the concrete wall.",
+     "role": "after",
+     "width": 1209,
+     "height": 1809,
+     "src": "/portfolio/waterworks-plumbing/3b13820af3ba-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/3b13820af3ba-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "0b40078858a6",
+     "alt": "Red-handled ball valve on a copper water line in an open basement ceiling.",
+     "role": "detail",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/0b40078858a6-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/0b40078858a6-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "875073dd01ea",
+     "alt": "Water meter with a brass valve inside a wall opening.",
+     "role": "detail",
+     "width": 1258,
+     "height": 1706,
+     "src": "/portfolio/waterworks-plumbing/875073dd01ea-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/875073dd01ea-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-11"
+  },
+  {
+   "slug": "sump-pump-in-etobicoke-m8z",
+   "kind": "project",
+   "title": "Sump pump in Etobicoke (M8Z)",
+   "description": "The sump pit is shown open with the pump, float switch and black discharge pipe. A later photo shows the pit with a sealed lid, the discharge pipe and cords running to outlets. Completed in November 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Sump Pump",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Etobicoke (M8Z)",
+   "workPerformed": [],
+   "materials": [
+    "sump pump",
+    "discharge pipe",
+    "sump lid"
+   ],
+   "tags": [
+    "sump pump",
+    "etobicoke",
+    "plumbing",
+    "sump pit",
+    "basement"
+   ],
+   "cover": "20f1ba00db21",
+   "images": [
+    {
+     "id": "a0455b0ab40e",
+     "alt": "Open sump pit with a pump, float and discharge pipe.",
+     "role": "progress",
+     "width": 1377,
+     "height": 1763,
+     "src": "/portfolio/waterworks-plumbing/a0455b0ab40e-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/a0455b0ab40e-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "20f1ba00db21",
+     "alt": "Sump pit closed with a sealed lid, discharge pipe and power cords to wall outlets.",
+     "role": "progress",
+     "width": 1201,
+     "height": 1645,
+     "src": "/portfolio/waterworks-plumbing/20f1ba00db21-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/20f1ba00db21-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-11"
+  },
+  {
+   "slug": "toilet-repair-in-north-york-m2k",
+   "kind": "project",
+   "title": "Toilet repair in North York (M2K)",
+   "description": "The toilet tank is shown open with a fill valve, flush valve and white supply tube. A tape measure spans the tank interior. Completed in November 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Toilet Repair",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "North York (M2K)",
+   "workPerformed": [
+    "Measured the tank interior"
+   ],
+   "materials": [
+    "fill valve",
+    "flush valve"
+   ],
+   "tags": [
+    "toilet repair",
+    "north york",
+    "plumbing",
+    "toilet tank",
+    "fill valve"
+   ],
+   "cover": "647d2d64f84d",
+   "images": [
+    {
+     "id": "647d2d64f84d",
+     "alt": "Open toilet tank seen from above with the flush valve, fill valve and supply tube.",
+     "role": null,
+     "width": 1419,
+     "height": 1423,
+     "src": "/portfolio/waterworks-plumbing/647d2d64f84d-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/647d2d64f84d-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "2b407a80efb5",
+     "alt": "Tape measure stretched across the inside of the toilet tank.",
+     "role": "detail",
+     "width": 1113,
+     "height": 1017,
+     "src": "/portfolio/waterworks-plumbing/2b407a80efb5-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/2b407a80efb5-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "c68643ad4b0b",
+     "alt": "Close view of the flush valve and fill valve inside the tank.",
+     "role": "detail",
+     "width": 1209,
+     "height": 1385,
+     "src": "/portfolio/waterworks-plumbing/c68643ad4b0b-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/c68643ad4b0b-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-11"
+  },
+  {
+   "slug": "faucet-repair-and-installation-in-brampton-l6t",
+   "kind": "project",
+   "title": "Faucet repair and installation in Brampton (L6T)",
+   "description": "The old two-handle faucet was taped off with one handle removed. Under the sink, a corroded metal tailpiece fed a black ABS trap. A new chrome single-lever faucet is installed and the tailpiece is replaced with a plastic drain assembly. Completed in November 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Faucet Repair & Installation",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Brampton (L6T)",
+   "workPerformed": [
+    "Replaced a bathroom faucet",
+    "Replaced the sink drain tailpiece"
+   ],
+   "materials": [
+    "single-lever faucet",
+    "plastic drain tailpiece",
+    "ABS trap"
+   ],
+   "tags": [
+    "faucet repair and installation",
+    "brampton",
+    "plumbing",
+    "bathroom faucet",
+    "sink drain"
+   ],
+   "cover": "5e21bf5e65d0",
+   "images": [
+    {
+     "id": "5e21bf5e65d0",
+     "alt": "Old two-handle faucet with one handle removed and the sink taped off.",
+     "role": "before",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/5e21bf5e65d0-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/5e21bf5e65d0-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "fe84f7d123ef",
+     "alt": "Corroded metal drain tailpiece above a black ABS trap under the sink.",
+     "role": "before",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/fe84f7d123ef-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/fe84f7d123ef-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "f16e1409b33f",
+     "alt": "New plastic drain assembly connecting the sink to the black ABS trap.",
+     "role": "after",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/f16e1409b33f-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/f16e1409b33f-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-11"
+  },
+  {
+   "slug": "faucet-repair-and-installation-in-etobicoke-m9b",
+   "kind": "project",
+   "title": "Faucet repair and installation in Etobicoke (M9B)",
+   "description": "A chrome pull-down kitchen faucet with a deck plate sits on a black double sink. Under the sink, braided supply lines run from shut-off valves on copper pipe beside the ABS drain. Completed in November 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Faucet Repair & Installation",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Etobicoke (M9B)",
+   "workPerformed": [
+    "Installed a pull-down kitchen faucet"
+   ],
+   "materials": [
+    "pull-down kitchen faucet",
+    "braided supply lines",
+    "shut-off valves"
+   ],
+   "tags": [
+    "faucet repair and installation",
+    "etobicoke",
+    "plumbing",
+    "kitchen faucet"
+   ],
+   "cover": "8aab2647c177",
+   "images": [
+    {
+     "id": "8aab2647c177",
+     "alt": "Chrome pull-down kitchen faucet with a deck plate on a black double sink.",
+     "role": "after",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/8aab2647c177-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/8aab2647c177-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "3b4792748c06",
+     "alt": "Braided supply lines and the pull-down hose hanging under the sink between shut-off valves.",
+     "role": "detail",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/3b4792748c06-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/3b4792748c06-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "c0e1a7638404",
+     "alt": "Shut-off valves on copper pipe with braided supply lines above the black ABS drain.",
+     "role": "detail",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/c0e1a7638404-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/c0e1a7638404-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-11"
+  },
+  {
+   "slug": "drain-cleaning-in-aurora-l4g",
+   "kind": "project",
+   "title": "Drain cleaning in Aurora (L4G)",
+   "description": "A basement floor drain is shown with its strainer removed and a patched area of concrete beside it. Another photo shows a white drain stack with a cleanout plug at the floor. Completed in November 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Drain Cleaning",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Aurora (L4G)",
+   "workPerformed": [],
+   "materials": [],
+   "tags": [
+    "drain cleaning",
+    "aurora",
+    "plumbing",
+    "floor drain",
+    "cleanout"
+   ],
+   "cover": "3d053f6df87f",
+   "images": [
+    {
+     "id": "a317d8ca2cad",
+     "alt": "Basement floor with a drain strainer set aside and a patched concrete area near the drain.",
+     "role": null,
+     "width": 1140,
+     "height": 1955,
+     "src": "/portfolio/waterworks-plumbing/a317d8ca2cad-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/a317d8ca2cad-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "3d053f6df87f",
+     "alt": "White drain stack with a cleanout plug where it meets the basement floor.",
+     "role": "detail",
+     "width": 834,
+     "height": 1587,
+     "src": "/portfolio/waterworks-plumbing/3d053f6df87f-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/3d053f6df87f-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-11"
+  },
+  {
+   "slug": "sewer-and-main-line-in-toronto-m6r",
+   "kind": "project",
+   "title": "Sewer and main line in Toronto (M6R)",
+   "description": "Two openings were cut in a wall to reach a drain pipe. A drain machine cable runs through the opening into the pipe. Completed in November 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Sewer & Main Line",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Toronto (M6R)",
+   "workPerformed": [
+    "Ran a drain cable through a wall access opening"
+   ],
+   "materials": [],
+   "tags": [
+    "sewer and main line",
+    "toronto",
+    "plumbing",
+    "drain cable",
+    "drain cleaning"
+   ],
+   "cover": "fa2996253e02",
+   "images": [
+    {
+     "id": "fa2996253e02",
+     "alt": "Drain cable running from a machine through a wall opening into a black drain pipe.",
+     "role": "progress",
+     "width": 972,
+     "height": 1170,
+     "src": "/portfolio/waterworks-plumbing/fa2996253e02-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/fa2996253e02-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "c5ae5ecd4596",
+     "alt": "Coiled drain cable with debris on the cutter end.",
+     "role": "detail",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/c5ae5ecd4596-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/c5ae5ecd4596-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-11"
+  },
+  {
+   "slug": "tub-and-shower-in-toronto-m5r",
+   "kind": "project",
+   "title": "Tub and shower in Toronto (M5R)",
+   "description": "An access opening was cut in the tile beside a jetted tub. Copper and braided lines run behind the tub deck. The deck-mounted tub filler has two lever handles and a hand shower. Completed in November 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Tub & Shower",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Toronto (M5R)",
+   "workPerformed": [
+    "Opened tile access beside the tub"
+   ],
+   "materials": [
+    "copper pipe",
+    "braided hose"
+   ],
+   "tags": [
+    "tub and shower",
+    "toronto",
+    "plumbing",
+    "jetted tub",
+    "tub filler"
+   ],
+   "cover": "165e06796351",
+   "images": [
+    {
+     "id": "165e06796351",
+     "alt": "Jetted tub set in a tiled deck with a deck-mounted filler and hand shower.",
+     "role": null,
+     "width": 1377,
+     "height": 1262,
+     "src": "/portfolio/waterworks-plumbing/165e06796351-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/165e06796351-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "e6d081cf0e97",
+     "alt": "Access opening cut in the tile wall beside the tub showing pipes and hoses inside.",
+     "role": "progress",
+     "width": 1323,
+     "height": 822,
+     "src": "/portfolio/waterworks-plumbing/e6d081cf0e97-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/e6d081cf0e97-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "81a63447db13",
+     "alt": "Close view of the tub filler spout, lever handles and hand shower on the tub deck.",
+     "role": "detail",
+     "width": 1438,
+     "height": 1346,
+     "src": "/portfolio/waterworks-plumbing/81a63447db13-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/81a63447db13-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-11"
+  },
+  {
+   "slug": "leak-and-pipe-repair-in-mississauga-l5n",
+   "kind": "project",
+   "title": "Leak and pipe repair in Mississauga (L5N)",
+   "description": "A black ABS drain fitting is shown broken open in an insulated wall cavity. The drain line is joined with rubber couplings and steel clamps. Completed in November 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Leak & Pipe Repair",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Mississauga (L5N)",
+   "workPerformed": [
+    "Joined the drain line with rubber couplings"
+   ],
+   "materials": [
+    "ABS pipe",
+    "rubber couplings",
+    "hose clamps"
+   ],
+   "tags": [
+    "leak and pipe repair",
+    "mississauga",
+    "plumbing",
+    "abs drain",
+    "pipe repair"
+   ],
+   "cover": "c8ccd0315238",
+   "images": [
+    {
+     "id": "a1f82af46fcf",
+     "alt": "Broken black ABS drain fitting beside a cut pipe end in an insulated wall cavity.",
+     "role": "before",
+     "width": 1266,
+     "height": 1021,
+     "src": "/portfolio/waterworks-plumbing/a1f82af46fcf-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/a1f82af46fcf-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "3f7a5ba52d42",
+     "alt": "ABS elbow fitting on the drain line against the insulation.",
+     "role": "detail",
+     "width": 1251,
+     "height": 1538,
+     "src": "/portfolio/waterworks-plumbing/3f7a5ba52d42-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/3f7a5ba52d42-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "c8ccd0315238",
+     "alt": "Drain line joined with a rubber coupling and two steel hose clamps.",
+     "role": null,
+     "width": 1117,
+     "height": 1507,
+     "src": "/portfolio/waterworks-plumbing/c8ccd0315238-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/c8ccd0315238-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "eb31f7e1821c",
+     "alt": "Black ABS drain line and stack running through an open wall with pink insulation.",
+     "role": null,
+     "width": 1109,
+     "height": 1694,
+     "src": "/portfolio/waterworks-plumbing/eb31f7e1821c-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/eb31f7e1821c-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-11"
+  },
+  {
+   "slug": "faucet-repair-and-installation-in-etobicoke-m8v",
+   "kind": "project",
+   "title": "Faucet repair and installation in Etobicoke (M8V)",
+   "description": "The old single-lever kitchen faucet had a swivel aerator on the spout. A new chrome pull-out faucet is installed on the same double sink. Under the sink, brass drain piping and braided supply lines are shown. Completed in November 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Faucet Repair & Installation",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Etobicoke (M8V)",
+   "workPerformed": [
+    "Replaced a kitchen faucet"
+   ],
+   "materials": [
+    "pull-out kitchen faucet",
+    "braided supply lines"
+   ],
+   "tags": [
+    "faucet repair and installation",
+    "etobicoke",
+    "plumbing",
+    "kitchen faucet",
+    "kitchen sink"
+   ],
+   "cover": "e10bd92ddb29",
+   "images": [
+    {
+     "id": "9d1c95978fb8",
+     "alt": "Old single-lever kitchen faucet with a swivel aerator on a stainless double sink.",
+     "role": "before",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/9d1c95978fb8-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/9d1c95978fb8-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "e10bd92ddb29",
+     "alt": "New chrome pull-out kitchen faucet on the same stainless double sink.",
+     "role": "after",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/e10bd92ddb29-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/e10bd92ddb29-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "63eed1135f03",
+     "alt": "Brass drain piping and braided supply lines under the double sink.",
+     "role": "detail",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/63eed1135f03-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/63eed1135f03-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-11"
+  },
+  {
+   "slug": "sink-and-drain-repair-in-etobicoke-m8z",
+   "kind": "project",
+   "title": "Sink and drain repair in Etobicoke (M8Z)",
+   "description": "Under the sink, the old brass P-trap was dark and corroded. A new brass P-trap and tailpiece now connect the sink drain at the same spot. Completed in November 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Sink & Drain Repair",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Etobicoke (M8Z)",
+   "workPerformed": [
+    "Replaced the sink P-trap and tailpiece"
+   ],
+   "materials": [
+    "brass P-trap",
+    "brass tailpiece"
+   ],
+   "tags": [
+    "sink and drain repair",
+    "etobicoke",
+    "plumbing",
+    "p-trap",
+    "sink drain"
+   ],
+   "cover": "b42d93ce802b",
+   "images": [
+    {
+     "id": "af00e1c3d306",
+     "alt": "Dark corroded brass P-trap under a stainless sink with supply lines beside it.",
+     "role": "before",
+     "width": 1148,
+     "height": 1626,
+     "src": "/portfolio/waterworks-plumbing/af00e1c3d306-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/af00e1c3d306-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "b42d93ce802b",
+     "alt": "New brass P-trap and tailpiece under the same sink.",
+     "role": "after",
+     "width": 1190,
+     "height": 1744,
+     "src": "/portfolio/waterworks-plumbing/b42d93ce802b-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/b42d93ce802b-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-11"
+  },
+  {
+   "slug": "toilet-installation-in-toronto-m5n",
+   "kind": "project",
+   "title": "Toilet installation in Toronto (M5N)",
+   "description": "The toilet tank is shown open with the fill valve, flush valve and flapper. A braided supply line runs from a shut-off valve to the toilet, with a second line to the seat. Completed in November 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Toilet Installation",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Toronto (M5N)",
+   "workPerformed": [],
+   "materials": [
+    "fill valve",
+    "braided supply line",
+    "shut-off valve"
+   ],
+   "tags": [
+    "toilet installation",
+    "toronto",
+    "plumbing",
+    "toilet tank",
+    "supply line"
+   ],
+   "cover": "2f3bcd17920f",
+   "images": [
+    {
+     "id": "2f3bcd17920f",
+     "alt": "Open toilet tank showing the fill valve, flush valve and flapper.",
+     "role": null,
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/2f3bcd17920f-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/2f3bcd17920f-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "a11e926e3f08",
+     "alt": "Braided supply lines running from a floor shut-off valve to the side of the toilet.",
+     "role": "detail",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/a11e926e3f08-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/a11e926e3f08-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-11"
+  },
+  {
+   "slug": "tub-and-shower-in-north-york-m3a",
+   "kind": "project",
+   "title": "Tub and shower in North York (M3A)",
+   "description": "The tub and shower wall had a slide bar and wall outlet with no hand shower attached. A hand shower and hose now connect to the wall outlet and sit on the slide bar. Completed in November 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Tub & Shower",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "North York (M3A)",
+   "workPerformed": [
+    "Connected a hand shower and hose"
+   ],
+   "materials": [
+    "hand shower",
+    "shower hose",
+    "slide bar"
+   ],
+   "tags": [
+    "tub and shower",
+    "north york",
+    "plumbing",
+    "hand shower",
+    "shower valve"
+   ],
+   "cover": "4c29d79e0125",
+   "images": [
+    {
+     "id": "9dec5b0c5d4d",
+     "alt": "Tiled tub and shower wall with a slide bar, valve trim and spout and no hand shower attached.",
+     "role": "before",
+     "width": 972,
+     "height": 1955,
+     "src": "/portfolio/waterworks-plumbing/9dec5b0c5d4d-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/9dec5b0c5d4d-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "1dbf07cab24c",
+     "alt": "Close view of the wall outlet elbow with the shower hose connected.",
+     "role": "detail",
+     "width": 1017,
+     "height": 1079,
+     "src": "/portfolio/waterworks-plumbing/1dbf07cab24c-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/1dbf07cab24c-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "4c29d79e0125",
+     "alt": "Hand shower on the slide bar with its hose running to the wall outlet.",
+     "role": "after",
+     "width": 968,
+     "height": 1855,
+     "src": "/portfolio/waterworks-plumbing/4c29d79e0125-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/4c29d79e0125-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-11"
+  },
+  {
+   "slug": "sewer-and-main-line-in-north-york-m3b",
+   "kind": "project",
+   "title": "Sewer and main line in North York (M3B)",
+   "description": "An outdoor white cleanout pipe stands by a brick wall with its cap cracked open. A sewer camera shows the inside of the drain line with distance readings on the monitor. Completed in November 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Sewer & Main Line",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "North York (M3B)",
+   "workPerformed": [
+    "Camera inspection of the drain line"
+   ],
+   "materials": [],
+   "tags": [
+    "sewer and main line",
+    "north york",
+    "plumbing",
+    "camera inspection",
+    "cleanout"
+   ],
+   "cover": "b829d8c0fc3c",
+   "images": [
+    {
+     "id": "b829d8c0fc3c",
+     "alt": "White cleanout pipe with a cracked cap standing in leaves beside a brick wall.",
+     "role": null,
+     "width": 1258,
+     "height": 1652,
+     "src": "/portfolio/waterworks-plumbing/b829d8c0fc3c-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/b829d8c0fc3c-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "fc3870b7a1ad",
+     "alt": "Camera monitor showing the inside of the drain line.",
+     "role": "detail",
+     "width": 1063,
+     "height": 1155,
+     "src": "/portfolio/waterworks-plumbing/fc3870b7a1ad-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/fc3870b7a1ad-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "d636f25307b0",
+     "alt": "Camera monitor view inside the pipe with a distance reading on screen.",
+     "role": "detail",
+     "width": 1170,
+     "height": 998,
+     "src": "/portfolio/waterworks-plumbing/d636f25307b0-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/d636f25307b0-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "4c143fac58cd",
+     "alt": "Camera view of a pipe opening with buildup along the wall.",
+     "role": "detail",
+     "width": 1255,
+     "height": 1637,
+     "src": "/portfolio/waterworks-plumbing/4c143fac58cd-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/4c143fac58cd-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-11"
+  },
+  {
+   "slug": "faucet-repair-and-installation-in-york-m6c",
+   "kind": "project",
+   "title": "Faucet repair and installation in York (M6C)",
+   "description": "A pedestal sink is shown with the handles removed and the two handle holes open. Under the sink, braided supply lines connect to the faucet from shut-off valves. A two-handle faucet with cross handles is installed on the same sink. Completed in November 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Faucet Repair & Installation",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "York (M6C)",
+   "workPerformed": [
+    "Installed a two-handle bathroom faucet"
+   ],
+   "materials": [
+    "two-handle faucet",
+    "braided supply lines",
+    "shut-off valve"
+   ],
+   "tags": [
+    "faucet repair and installation",
+    "york",
+    "plumbing",
+    "bathroom faucet",
+    "pedestal sink"
+   ],
+   "cover": "2756bbbf0b5d",
+   "images": [
+    {
+     "id": "2756bbbf0b5d",
+     "alt": "Pedestal sink with the spout in place and both handle holes open.",
+     "role": "before",
+     "width": 1350,
+     "height": 1515,
+     "src": "/portfolio/waterworks-plumbing/2756bbbf0b5d-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/2756bbbf0b5d-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "5d03bf5f4ba6",
+     "alt": "Braided supply lines running from shut-off valves to the underside of the sink.",
+     "role": "progress",
+     "width": 1144,
+     "height": 1541,
+     "src": "/portfolio/waterworks-plumbing/5d03bf5f4ba6-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/5d03bf5f4ba6-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-11"
+  },
+  {
+   "slug": "faucet-repair-and-installation-in-oakville-l6h",
+   "kind": "project",
+   "title": "Faucet repair and installation in Oakville (L6H)",
+   "description": "A chrome freestanding tub filler with a hand shower stands beside a freestanding tub. A close view shows the filler riser and its base flange at the floor opening. Completed in November 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Faucet Repair & Installation",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Oakville (L6H)",
+   "workPerformed": [],
+   "materials": [
+    "freestanding tub filler"
+   ],
+   "tags": [
+    "faucet repair and installation",
+    "oakville",
+    "plumbing",
+    "tub filler",
+    "freestanding tub"
+   ],
+   "cover": "651b58671741",
+   "images": [
+    {
+     "id": "651b58671741",
+     "alt": "Chrome freestanding tub filler with a hand shower beside a freestanding tub.",
+     "role": null,
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/651b58671741-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/651b58671741-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "f3183951e99a",
+     "alt": "Tub filler riser and base flange at the floor opening.",
+     "role": "detail",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/f3183951e99a-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/f3183951e99a-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-11"
+  },
+  {
+   "slug": "faucet-repair-and-installation-in-etobicoke-m8v-2026-11",
+   "kind": "project",
+   "title": "Faucet repair and installation in Etobicoke (M8V)",
+   "description": "Copper water lines in a basement, each fitted with a quarter-turn shutoff valve. The lines run beside a white plastic vent pipe, one against a painted brick wall and one under the floor joists. Completed in November 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Faucet Repair & Installation",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Etobicoke (M8V)",
+   "workPerformed": [
+    "Shutoff valves on copper water lines"
+   ],
+   "materials": [
+    "Copper pipe",
+    "Quarter-turn shutoff valves"
+   ],
+   "tags": [
+    "faucet",
+    "valves",
+    "copper",
+    "etobicoke",
+    "plumbing"
+   ],
+   "cover": "96a5bafb29e7",
+   "images": [
+    {
+     "id": "96a5bafb29e7",
+     "alt": "Copper water line with a red-handled shutoff valve beside a white plastic vent pipe against a painted brick wall.",
+     "role": null,
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/96a5bafb29e7-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/96a5bafb29e7-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "64cad28d70fe",
+     "alt": "Copper water line with a blue-handled shutoff valve under wooden floor joists, next to a white vent pipe.",
+     "role": null,
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/64cad28d70fe-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/64cad28d70fe-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-11"
+  },
+  {
+   "slug": "toilet-installation-in-north-york-m3c",
+   "kind": "project",
+   "title": "Toilet installation in North York (M3C)",
+   "description": "The old toilet tank had heavy staining inside. The photos show the toilet with the tank lid off, then a toilet in place with the lid on in a small bathroom. Completed in November 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Toilet Installation",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "North York (M3C)",
+   "workPerformed": [
+    "Toilet installation"
+   ],
+   "materials": [
+    "Toilet"
+   ],
+   "tags": [
+    "toilet",
+    "installation",
+    "bathroom",
+    "north york",
+    "plumbing"
+   ],
+   "cover": "da48732f7481",
+   "images": [
+    {
+     "id": "14a1cf416935",
+     "alt": "Inside of an old toilet tank with staining on the walls.",
+     "role": "before",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/14a1cf416935-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/14a1cf416935-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "4c8b602ffe83",
+     "alt": "Toilet with the tank lid removed in a small bathroom.",
+     "role": "before",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/4c8b602ffe83-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/4c8b602ffe83-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "da48732f7481",
+     "alt": "Toilet in place with the tank lid on, beside a vanity and a towel bar.",
+     "role": "after",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/da48732f7481-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/da48732f7481-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-11"
+  },
+  {
+   "slug": "toilet-installation-in-markham-l3r",
+   "kind": "project",
+   "title": "Toilet installation in Markham (L3R)",
+   "description": "The toilet was off the floor, showing the open flange, an old ring and a stain on the tile. A black seal ring was then fitted on the flange next to the shutoff valve. A level was set on the bowl rim. Completed in November 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Toilet Installation",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Markham (L3R)",
+   "workPerformed": [
+    "Toilet removal",
+    "Seal ring fitted on the flange",
+    "Bowl checked with a level"
+   ],
+   "materials": [
+    "Toilet seal ring",
+    "Torpedo level"
+   ],
+   "tags": [
+    "toilet",
+    "installation",
+    "flange",
+    "markham",
+    "plumbing"
+   ],
+   "cover": "e128e65d5ae4",
+   "images": [
+    {
+     "id": "5bf74c4cc3a3",
+     "alt": "Open toilet flange with an old ring and a stain ring on the floor tile.",
+     "role": "before",
+     "width": 1255,
+     "height": 1756,
+     "src": "/portfolio/waterworks-plumbing/5bf74c4cc3a3-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/5bf74c4cc3a3-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "e128e65d5ae4",
+     "alt": "Toilet flange with a black seal ring fitted, a shutoff valve beside it.",
+     "role": "progress",
+     "width": 1331,
+     "height": 1928,
+     "src": "/portfolio/waterworks-plumbing/e128e65d5ae4-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/e128e65d5ae4-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "69facaa1a405",
+     "alt": "Blue torpedo level resting on the toilet bowl rim in front of the tank.",
+     "role": "detail",
+     "width": 1373,
+     "height": 1607,
+     "src": "/portfolio/waterworks-plumbing/69facaa1a405-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/69facaa1a405-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-11"
+  },
+  {
+   "slug": "sump-pump-in-toronto-m6j",
+   "kind": "project",
+   "title": "Sump pump in Toronto (M6J)",
+   "description": "A sump pit set into a boxed opening in a basement floor. The pump sits in the pit with a float switch and a black discharge pipe with a check valve. Water lines with valves run above the pit. Completed in November 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Sump Pump",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Toronto (M6J)",
+   "workPerformed": [
+    "Sump pump work"
+   ],
+   "materials": [
+    "Sump pump",
+    "Float switch",
+    "Check valve",
+    "Discharge pipe"
+   ],
+   "tags": [
+    "sump pump",
+    "basement",
+    "toronto",
+    "plumbing"
+   ],
+   "cover": "ffd0241df94d",
+   "images": [
+    {
+     "id": "592fb396efbc",
+     "alt": "Open sump pit in a boxed basement floor opening with the discharge pipe, cords and valves on the copper line above.",
+     "role": null,
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/592fb396efbc-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/592fb396efbc-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "ffd0241df94d",
+     "alt": "Sump pump in the pit with a float switch, black discharge pipe and check valve.",
+     "role": "detail",
+     "width": 1167,
+     "height": 1423,
+     "src": "/portfolio/waterworks-plumbing/ffd0241df94d-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/ffd0241df94d-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "4d968dcd4f89",
+     "alt": "Sump pump sitting in water at the bottom of the pit.",
+     "role": "detail",
+     "width": 1075,
+     "height": 987,
+     "src": "/portfolio/waterworks-plumbing/4d968dcd4f89-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/4d968dcd4f89-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-11"
+  },
+  {
+   "slug": "sewer-and-main-line-in-north-york-m2m",
+   "kind": "project",
+   "title": "Sewer and main line in North York (M2M)",
+   "description": "Work in a commercial washroom with wall urinals and a floor drain. The photos show a corroded drain pipe joint and a pile of dark debris pulled from the line onto the tile floor. Completed in November 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Sewer & Main Line",
+   "sector": "commercial",
+   "propertyType": "commercial building",
+   "city": "North York (M2M)",
+   "workPerformed": [
+    "Drain line clearing",
+    "Debris removed from the line"
+   ],
+   "materials": [],
+   "tags": [
+    "sewer",
+    "drain",
+    "commercial",
+    "north york",
+    "plumbing"
+   ],
+   "cover": "1d94b19e8485",
+   "images": [
+    {
+     "id": "803b943583b6",
+     "alt": "Corroded drain pipe joint with a fitting and elbow against a wall.",
+     "role": null,
+     "width": 998,
+     "height": 1492,
+     "src": "/portfolio/waterworks-plumbing/803b943583b6-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/803b943583b6-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "c5120d6d3682",
+     "alt": "Pile of dark debris pulled from the drain line on a tile floor.",
+     "role": "progress",
+     "width": 1438,
+     "height": 1431,
+     "src": "/portfolio/waterworks-plumbing/c5120d6d3682-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/c5120d6d3682-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "1d94b19e8485",
+     "alt": "Round floor drain grate set in floor tile.",
+     "role": "detail",
+     "width": 1224,
+     "height": 1633,
+     "src": "/portfolio/waterworks-plumbing/1d94b19e8485-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/1d94b19e8485-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "72733f11d327",
+     "alt": "Wall-mounted urinal with a chrome flush valve.",
+     "role": "detail",
+     "width": 1274,
+     "height": 1549,
+     "src": "/portfolio/waterworks-plumbing/72733f11d327-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/72733f11d327-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-11"
+  },
+  {
+   "slug": "faucet-repair-and-installation-in-york-m6c-2026-11",
+   "kind": "project",
+   "title": "Faucet repair and installation in York (M6C)",
+   "description": "The old bathroom faucet was lifted off a pedestal sink, showing corroded supply shanks and buildup around the holes. Braided supply lines and shutoff valves sit under the sink. A new two-handle chrome faucet was then in place on the same sink. Completed in November 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Faucet Repair & Installation",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "York (M6C)",
+   "workPerformed": [
+    "Old faucet removed",
+    "New faucet installed"
+   ],
+   "materials": [
+    "Two-handle chrome faucet",
+    "Braided supply lines",
+    "Shutoff valves"
+   ],
+   "tags": [
+    "faucet",
+    "installation",
+    "bathroom",
+    "sink",
+    "york",
+    "plumbing"
+   ],
+   "cover": "aa9ae7c1e949",
+   "images": [
+    {
+     "id": "3350bf96a422",
+     "alt": "Old faucet lifted from a pedestal sink showing corroded supply shanks and buildup around the holes.",
+     "role": "before",
+     "width": 1209,
+     "height": 1515,
+     "src": "/portfolio/waterworks-plumbing/3350bf96a422-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/3350bf96a422-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "141b49efc985",
+     "alt": "Braided supply lines and shutoff valves on the wall under the sink.",
+     "role": "detail",
+     "width": 1117,
+     "height": 1541,
+     "src": "/portfolio/waterworks-plumbing/141b49efc985-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/141b49efc985-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "aa9ae7c1e949",
+     "alt": "New two-handle chrome faucet on the same pedestal sink.",
+     "role": "after",
+     "width": 1239,
+     "height": 1545,
+     "src": "/portfolio/waterworks-plumbing/aa9ae7c1e949-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/aa9ae7c1e949-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "556113650e0a",
+     "alt": "Pedestal sink with the new faucet in a bathroom with black and white tile floor.",
+     "role": "after",
+     "width": 1186,
+     "height": 1553,
+     "src": "/portfolio/waterworks-plumbing/556113650e0a-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/556113650e0a-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-11"
+  },
+  {
+   "slug": "toilet-repair-in-etobicoke-m9c",
+   "kind": "project",
+   "title": "Toilet repair in Etobicoke (M9C)",
+   "description": "The supply line runs from a wall shutoff valve to the tank of the toilet. Inside the tank, the flush valve, flapper and fill valve with its refill tube are visible. Completed in November 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Toilet Repair",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Etobicoke (M9C)",
+   "workPerformed": [
+    "Toilet tank repair"
+   ],
+   "materials": [
+    "Braided supply line",
+    "Flapper",
+    "Fill valve"
+   ],
+   "tags": [
+    "toilet",
+    "repair",
+    "tank",
+    "etobicoke",
+    "plumbing"
+   ],
+   "cover": "e0993648f98a",
+   "images": [
+    {
+     "id": "22e65763c38c",
+     "alt": "Braided supply line running from a wall shutoff valve up to the toilet tank.",
+     "role": "detail",
+     "width": 1415,
+     "height": 1744,
+     "src": "/portfolio/waterworks-plumbing/22e65763c38c-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/22e65763c38c-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "a91251794ed8",
+     "alt": "Inside the toilet tank with the flapper, flush valve and fill valve with a white refill tube.",
+     "role": "detail",
+     "width": 1339,
+     "height": 1633,
+     "src": "/portfolio/waterworks-plumbing/a91251794ed8-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/a91251794ed8-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "e0993648f98a",
+     "alt": "Toilet tank from above with the flush valve, green flapper and fill valve.",
+     "role": "detail",
+     "width": 1304,
+     "height": 1408,
+     "src": "/portfolio/waterworks-plumbing/e0993648f98a-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/e0993648f98a-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-11"
+  },
+  {
+   "slug": "leak-and-pipe-repair-in-north-york-m5n",
+   "kind": "project",
+   "title": "Leak and pipe repair in North York (M5N)",
+   "description": "An older valve on an insulated water line sat in the basement ceiling space. A new half-inch brass ball valve with a red lever is in place on the copper line. An outdoor hose bib with a red handle is on the exterior wall. Completed in November 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Leak & Pipe Repair",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "North York (M5N)",
+   "workPerformed": [
+    "New ball valve on a copper water line"
+   ],
+   "materials": [
+    "1/2 inch brass ball valve",
+    "Copper pipe"
+   ],
+   "tags": [
+    "leak",
+    "pipe repair",
+    "valve",
+    "copper",
+    "north york",
+    "plumbing"
+   ],
+   "cover": "0275c4225837",
+   "images": [
+    {
+     "id": "371762cbe060",
+     "alt": "Older brass valve on an insulated water line between floor joists.",
+     "role": null,
+     "width": 1159,
+     "height": 1507,
+     "src": "/portfolio/waterworks-plumbing/371762cbe060-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/371762cbe060-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "d75be89f556b",
+     "alt": "Insulated pipe with a red-handled valve in the joist space.",
+     "role": "detail",
+     "width": 1247,
+     "height": 1955,
+     "src": "/portfolio/waterworks-plumbing/d75be89f556b-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/d75be89f556b-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "0275c4225837",
+     "alt": "New half-inch brass ball valve with a red lever on a copper water line.",
+     "role": "detail",
+     "width": 1098,
+     "height": 1132,
+     "src": "/portfolio/waterworks-plumbing/0275c4225837-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/0275c4225837-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "96aba44d11d1",
+     "alt": "Outdoor hose bib with a red handle on a foundation wall.",
+     "role": "detail",
+     "width": 1086,
+     "height": 1614,
+     "src": "/portfolio/waterworks-plumbing/96aba44d11d1-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/96aba44d11d1-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-11"
+  },
+  {
+   "slug": "sink-and-drain-repair-in-north-york-m4n",
+   "kind": "project",
+   "title": "Sink and drain repair in North York (M4N)",
+   "description": "Under a kitchen sink, a black plastic drain runs from the disposal into a trap and out to the wall. A dishwasher hose connects to a branch on the drain. The sink drain has a basket strainer. Completed in November 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Sink & Drain Repair",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "North York (M4N)",
+   "workPerformed": [
+    "Sink drain and trap work"
+   ],
+   "materials": [
+    "Black ABS drain pipe",
+    "P-trap"
+   ],
+   "tags": [
+    "sink",
+    "drain",
+    "kitchen",
+    "north york",
+    "plumbing"
+   ],
+   "cover": "6ecad9c521b9",
+   "images": [
+    {
+     "id": "6ecad9c521b9",
+     "alt": "Black plastic sink drain and trap under a kitchen sink with a dishwasher hose connection.",
+     "role": "detail",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/6ecad9c521b9-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/6ecad9c521b9-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "dc942ede9487",
+     "alt": "Stainless steel sink drain with a basket strainer.",
+     "role": "detail",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/dc942ede9487-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/dc942ede9487-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-11"
+  },
+  {
+   "slug": "drain-cleaning-in-east-york-m4j",
+   "kind": "project",
+   "title": "Drain cleaning in East York (M4J)",
+   "description": "A black plastic drain line runs at an angle along a wood-panelled basement wall with a capped cleanout fitting. Above, a black trap drops from the ceiling. Under a sink, the drain connects to a black plastic line. Completed in November 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Drain Cleaning",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "East York (M4J)",
+   "workPerformed": [
+    "Drain cleaning",
+    "Cleanout access on the drain line"
+   ],
+   "materials": [
+    "Black ABS drain pipe",
+    "Cleanout fitting",
+    "P-trap"
+   ],
+   "tags": [
+    "drain cleaning",
+    "drain",
+    "east york",
+    "plumbing"
+   ],
+   "cover": "5d3a192f3f56",
+   "images": [
+    {
+     "id": "5d3a192f3f56",
+     "alt": "Black plastic drain line on a wood-panelled wall with a capped cleanout fitting.",
+     "role": "detail",
+     "width": 1037,
+     "height": 1358,
+     "src": "/portfolio/waterworks-plumbing/5d3a192f3f56-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/5d3a192f3f56-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "0a1132281a49",
+     "alt": "Black plastic trap dropping from the basement ceiling joists.",
+     "role": "detail",
+     "width": 1063,
+     "height": 1373,
+     "src": "/portfolio/waterworks-plumbing/0a1132281a49-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/0a1132281a49-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "cb0dccf129a6",
+     "alt": "Under-sink drain connecting to a black plastic drain line.",
+     "role": "detail",
+     "width": 941,
+     "height": 1274,
+     "src": "/portfolio/waterworks-plumbing/cb0dccf129a6-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/cb0dccf129a6-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-11"
+  },
+  {
+   "slug": "toilet-installation-in-north-york-m4n",
+   "kind": "project",
+   "title": "Toilet installation in North York (M4N)",
+   "description": "A chrome shutoff valve with a braided supply line feeds the toilet. Inside the base, the supply connects to the inlet valve. Another view shows mineral buildup on a valve body inside the toilet. Completed in November 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Toilet Installation",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "North York (M4N)",
+   "workPerformed": [
+    "Toilet supply connection"
+   ],
+   "materials": [
+    "Chrome shutoff valve",
+    "Braided supply line"
+   ],
+   "tags": [
+    "toilet",
+    "installation",
+    "north york",
+    "plumbing"
+   ],
+   "cover": "2116ceccba35",
+   "images": [
+    {
+     "id": "bc0daef27153",
+     "alt": "Inside the toilet base, showing mineral buildup on a valve body and hose clamp.",
+     "role": "detail",
+     "width": 1381,
+     "height": 1652,
+     "src": "/portfolio/waterworks-plumbing/bc0daef27153-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/bc0daef27153-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "8d4fa6fdfbd5",
+     "alt": "Braided supply line connecting to the inlet valve inside the toilet base.",
+     "role": "detail",
+     "width": 1170,
+     "height": 1622,
+     "src": "/portfolio/waterworks-plumbing/8d4fa6fdfbd5-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/8d4fa6fdfbd5-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "2116ceccba35",
+     "alt": "Chrome shutoff valve with a braided supply line running to the toilet.",
+     "role": "detail",
+     "width": 1312,
+     "height": 995,
+     "src": "/portfolio/waterworks-plumbing/2116ceccba35-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/2116ceccba35-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-11"
+  },
+  {
+   "slug": "tub-and-shower-in-toronto-m6h",
+   "kind": "project",
+   "title": "Tub and shower in Toronto (M6H)",
+   "description": "The tile around the shower valve was opened to reach the valve body. The inside of the valve body shows buildup. The trim plate was refitted over the valve stem. Behind the wall, the copper supply lines each have a valve with a blue handle. Completed in November 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Tub & Shower",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Toronto (M6H)",
+   "workPerformed": [
+    "Access opening at the shower valve",
+    "Valve work",
+    "Valves on the supply lines"
+   ],
+   "materials": [
+    "Shower valve trim plate",
+    "Quarter-turn valves",
+    "Copper pipe"
+   ],
+   "tags": [
+    "shower",
+    "valve",
+    "tub",
+    "toronto",
+    "plumbing"
+   ],
+   "cover": "7ff011df5d0d",
+   "images": [
+    {
+     "id": "c91e73fa58c2",
+     "alt": "Opening cut in the tile around the shower valve with the valve stem visible.",
+     "role": null,
+     "width": 1377,
+     "height": 1859,
+     "src": "/portfolio/waterworks-plumbing/c91e73fa58c2-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/c91e73fa58c2-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "9954e5799aac",
+     "alt": "Close view inside the shower valve body showing buildup.",
+     "role": "detail",
+     "width": 1071,
+     "height": 1519,
+     "src": "/portfolio/waterworks-plumbing/9954e5799aac-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/9954e5799aac-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "c3c4b1de9371",
+     "alt": "Shower valve trim plate on the tile wall with the stem exposed and no handle.",
+     "role": "progress",
+     "width": 1350,
+     "height": 1752,
+     "src": "/portfolio/waterworks-plumbing/c3c4b1de9371-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/c3c4b1de9371-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "7ff011df5d0d",
+     "alt": "Two copper supply lines behind the wall, each with a blue-handled valve, beside a black drain pipe.",
+     "role": "detail",
+     "width": 1251,
+     "height": 1067,
+     "src": "/portfolio/waterworks-plumbing/7ff011df5d0d-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/7ff011df5d0d-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-11"
+  },
+  {
+   "slug": "toilet-tank-valve-work-in-etobicoke-m8v",
+   "kind": "project",
+   "title": "Toilet tank valve work in Etobicoke (M8V)",
+   "description": "Inside the toilet tank, an old yellowed fill valve and corroded parts were in place before the work. A new black fill and flush assembly is fitted in the same tank afterwards. A braided supply line runs to a quarter-turn shutoff on the copper line. Completed in November 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Water Line & Valves",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Etobicoke (M8V)",
+   "workPerformed": [
+    "Replaced toilet tank fill and flush parts",
+    "Connected a braided supply line to a quarter-turn shutoff"
+   ],
+   "materials": [
+    "Braided stainless supply line",
+    "Quarter-turn shutoff valve"
+   ],
+   "tags": [
+    "water line and valves",
+    "toilet",
+    "etobicoke",
+    "plumbing",
+    "shutoff valve"
+   ],
+   "cover": "b76cb010b185",
+   "images": [
+    {
+     "id": "b76cb010b185",
+     "alt": "Old yellowed fill valve and stained parts inside a toilet tank.",
+     "role": "before",
+     "width": 1132,
+     "height": 1090,
+     "src": "/portfolio/waterworks-plumbing/b76cb010b185-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/b76cb010b185-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "a56b8fa217e1",
+     "alt": "Braided supply line connected to a quarter-turn shutoff on a copper stub.",
+     "role": "detail",
+     "width": 1190,
+     "height": 899,
+     "src": "/portfolio/waterworks-plumbing/a56b8fa217e1-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/a56b8fa217e1-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-11"
+  },
+  {
+   "slug": "drain-cleaning-in-etobicoke-m9v",
+   "kind": "project",
+   "title": "Drain cleaning in Etobicoke (M9V)",
+   "description": "A drain cable machine was run into an opening in the basement floor. The concrete was broken open to expose the older drain pipe. New green and white PVC drain piping was laid in the trench, and a round floor drain was set in a fresh concrete patch. Completed in December 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Drain Cleaning",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Etobicoke (M9V)",
+   "workPerformed": [
+    "Ran a drain cable machine in the floor drain",
+    "Opened the concrete floor",
+    "Installed new PVC drain piping",
+    "Set a new floor drain in fresh concrete"
+   ],
+   "materials": [
+    "PVC drain pipe",
+    "Floor drain",
+    "Concrete"
+   ],
+   "tags": [
+    "drain cleaning",
+    "floor drain",
+    "etobicoke",
+    "plumbing",
+    "basement"
+   ],
+   "cover": "b845831b3d9b",
+   "images": [
+    {
+     "id": "cf272ea84c3d",
+     "alt": "Drain cable machine fed into an opening in a basement floor.",
+     "role": "progress",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/cf272ea84c3d-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/cf272ea84c3d-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "78c36fccbe0f",
+     "alt": "Concrete floor broken open around an older drain pipe, with a hammer drill beside it.",
+     "role": "progress",
+     "width": 952,
+     "height": 1664,
+     "src": "/portfolio/waterworks-plumbing/78c36fccbe0f-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/78c36fccbe0f-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "b7c5d92d54ca",
+     "alt": "New green and white PVC drain piping laid in a trench in the floor.",
+     "role": "progress",
+     "width": 857,
+     "height": 1545,
+     "src": "/portfolio/waterworks-plumbing/b7c5d92d54ca-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/b7c5d92d54ca-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "b845831b3d9b",
+     "alt": "Round floor drain set in a fresh concrete patch beside a laundry machine.",
+     "role": null,
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/b845831b3d9b-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/b845831b3d9b-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-12"
+  },
+  {
+   "slug": "faucet-repair-and-installation-in-north-york-m3a",
+   "kind": "project",
+   "title": "Faucet repair and installation in North York (M3A)",
+   "description": "The faucet was taken off the kitchen sink, leaving mineral deposits around the mounting holes. The mounting hardware and supply lines under the sink deck are shown. A chrome single-handle faucet with a pull-out spray sits on the double sink. Completed in December 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Faucet Repair & Installation",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "North York (M3A)",
+   "workPerformed": [
+    "Removed the kitchen faucet",
+    "Worked on the faucet mounting and supply connections"
+   ],
+   "materials": [],
+   "tags": [
+    "faucet repair",
+    "kitchen faucet",
+    "north york",
+    "plumbing",
+    "sink"
+   ],
+   "cover": "aef2a63826f3",
+   "images": [
+    {
+     "id": "40974f523504",
+     "alt": "Kitchen sink deck with faucet holes ringed by mineral deposits after the faucet was removed.",
+     "role": null,
+     "width": 1301,
+     "height": 1564,
+     "src": "/portfolio/waterworks-plumbing/40974f523504-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/40974f523504-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "55f5ff976903",
+     "alt": "Faucet mounting plate and supply lines under the kitchen sink deck.",
+     "role": null,
+     "width": 1098,
+     "height": 1913,
+     "src": "/portfolio/waterworks-plumbing/55f5ff976903-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/55f5ff976903-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "aef2a63826f3",
+     "alt": "Chrome single-handle faucet with a pull-out spray hose on a double kitchen sink.",
+     "role": null,
+     "width": 1167,
+     "height": 1870,
+     "src": "/portfolio/waterworks-plumbing/aef2a63826f3-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/aef2a63826f3-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "7b585165cc10",
+     "alt": "Chrome pull-down kitchen faucet on a double sink, with a gloved hand giving a thumbs-up.",
+     "role": null,
+     "width": 1025,
+     "height": 1813,
+     "src": "/portfolio/waterworks-plumbing/7b585165cc10-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/7b585165cc10-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-12"
+  },
+  {
+   "slug": "backwater-valve-installation-in-north-york-m6l",
+   "kind": "project",
+   "title": "Backwater valve installation in North York (M6L)",
+   "description": "The basement started with an old perforated floor drain cover. A backwater valve body with a clear lid and yellow flap was set in a pit lined with yellow plastic. A black cap was then fitted on the valve. The finished floor shows an access box cover set in new concrete. Completed in December 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Backwater / Backflow Valve",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "North York (M6L)",
+   "workPerformed": [
+    "Excavated the basement floor",
+    "Set a backwater valve in the pit",
+    "Poured new concrete around an access box"
+   ],
+   "materials": [
+    "Backwater valve",
+    "Access box and cover",
+    "Concrete"
+   ],
+   "tags": [
+    "backwater valve",
+    "backflow",
+    "north york",
+    "plumbing",
+    "basement"
+   ],
+   "cover": "244ccc4f5243",
+   "images": [
+    {
+     "id": "2473f316de40",
+     "alt": "Old perforated floor drain cover in a basement floor.",
+     "role": "before",
+     "width": 1419,
+     "height": 1063,
+     "src": "/portfolio/waterworks-plumbing/2473f316de40-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/2473f316de40-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "1ea66a71b49d",
+     "alt": "Backwater valve body with a clear lid and yellow flap in a pit lined with yellow plastic.",
+     "role": "progress",
+     "width": 1346,
+     "height": 1748,
+     "src": "/portfolio/waterworks-plumbing/1ea66a71b49d-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/1ea66a71b49d-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "244ccc4f5243",
+     "alt": "Same backwater valve with a black cap fitted.",
+     "role": "progress",
+     "width": 1258,
+     "height": 1557,
+     "src": "/portfolio/waterworks-plumbing/244ccc4f5243-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/244ccc4f5243-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "d006a8c9ba43",
+     "alt": "Access box cover set in new concrete in the basement floor.",
+     "role": "after",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/d006a8c9ba43-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/d006a8c9ba43-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-12"
+  },
+  {
+   "slug": "drain-cleaning-in-york-m6e",
+   "kind": "project",
+   "title": "Drain cleaning in York (M6E)",
+   "description": "An outdoor PVC cleanout stands among branches beside the house. A camera view shows the inside of the drain pipe. A close view shows an open drain fitting with buildup around its threads. Completed in December 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Drain Cleaning",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "York (M6E)",
+   "workPerformed": [
+    "Inspected the drain with a camera"
+   ],
+   "materials": [],
+   "tags": [
+    "drain cleaning",
+    "drain camera",
+    "york",
+    "plumbing",
+    "cleanout"
+   ],
+   "cover": "95557f1bbaeb",
+   "images": [
+    {
+     "id": "95557f1bbaeb",
+     "alt": "Capped white PVC cleanout pipe outdoors among branches and leaves.",
+     "role": null,
+     "width": 1304,
+     "height": 1694,
+     "src": "/portfolio/waterworks-plumbing/95557f1bbaeb-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/95557f1bbaeb-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "d6b553d5c9e1",
+     "alt": "Close view of an open drain fitting with buildup around the threaded opening.",
+     "role": null,
+     "width": 1209,
+     "height": 1920,
+     "src": "/portfolio/waterworks-plumbing/d6b553d5c9e1-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/d6b553d5c9e1-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-12"
+  },
+  {
+   "slug": "tub-and-shower-valve-work-in-mississauga-l5h",
+   "kind": "project",
+   "title": "Tub and shower valve work in Mississauga (L5H)",
+   "description": "The shower valve trim was taken off, exposing the valve body and cartridge stem behind the chrome escutcheon. A new lever handle and diamond-shaped trim plate are fitted on the grey tile wall. Completed in December 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Tub & Shower",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Mississauga (L5H)",
+   "workPerformed": [
+    "Removed the shower valve trim",
+    "Fitted a lever handle and trim plate"
+   ],
+   "materials": [
+    "Shower lever handle and trim plate"
+   ],
+   "tags": [
+    "tub and shower",
+    "shower valve",
+    "mississauga",
+    "plumbing",
+    "bathroom"
+   ],
+   "cover": "ccf15e551e69",
+   "images": [
+    {
+     "id": "05ae3f4ffa52",
+     "alt": "Shower valve stem and cartridge behind the chrome escutcheon with the handle removed.",
+     "role": "progress",
+     "width": 1297,
+     "height": 1955,
+     "src": "/portfolio/waterworks-plumbing/05ae3f4ffa52-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/05ae3f4ffa52-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "365bdedae777",
+     "alt": "Valve retaining nut seen through the open shower trim.",
+     "role": "detail",
+     "width": 1182,
+     "height": 1618,
+     "src": "/portfolio/waterworks-plumbing/365bdedae777-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/365bdedae777-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "ccf15e551e69",
+     "alt": "Chrome lever handle and diamond-shaped trim plate on a grey tile shower wall.",
+     "role": "after",
+     "width": 1010,
+     "height": 1664,
+     "src": "/portfolio/waterworks-plumbing/ccf15e551e69-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/ccf15e551e69-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-12"
+  },
+  {
+   "slug": "toilet-repair-in-toronto-m6g",
+   "kind": "project",
+   "title": "Toilet repair in Toronto (M6G)",
+   "description": "A black flush valve and a white fill valve with a blue fitting sit in the corner toilet tank, shown from several angles. A braided supply line with its instruction tag runs from the shutoff to the tank. Completed in December 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Toilet Repair",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Toronto (M6G)",
+   "workPerformed": [],
+   "materials": [
+    "Fill valve",
+    "Flush valve",
+    "Braided supply line"
+   ],
+   "tags": [
+    "toilet repair",
+    "fill valve",
+    "toronto",
+    "plumbing",
+    "bathroom"
+   ],
+   "cover": "a04398b68a2b",
+   "images": [
+    {
+     "id": "3a22d8780858",
+     "alt": "Flapper and fill valve inside the toilet tank, seen from another angle.",
+     "role": null,
+     "width": 1178,
+     "height": 1656,
+     "src": "/portfolio/waterworks-plumbing/3a22d8780858-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/3a22d8780858-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "a04398b68a2b",
+     "alt": "Close view of the black flush valve and white fill valve with a blue fitting in the tank.",
+     "role": null,
+     "width": 1098,
+     "height": 1541,
+     "src": "/portfolio/waterworks-plumbing/a04398b68a2b-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/a04398b68a2b-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "ea46fa8933a1",
+     "alt": "Top view of the open toilet tank with the new parts fitted.",
+     "role": null,
+     "width": 1235,
+     "height": 1668,
+     "src": "/portfolio/waterworks-plumbing/ea46fa8933a1-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/ea46fa8933a1-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "920277a12af8",
+     "alt": "Braided supply line with an instruction tag running from the shutoff to the toilet tank.",
+     "role": "detail",
+     "width": 1163,
+     "height": 1607,
+     "src": "/portfolio/waterworks-plumbing/920277a12af8-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/920277a12af8-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-12"
+  },
+  {
+   "slug": "drain-cleaning-in-etobicoke-m8v",
+   "kind": "project",
+   "title": "Drain cleaning in Etobicoke (M8V)",
+   "description": "The work started under a kitchen sink with grey PVC drain piping. A cleanout on the drain line was opened over a bucket and heavy buildup was visible inside. The pipe and fitting interiors are shown before and after clearing. Completed in December 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Drain Cleaning",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Etobicoke (M8V)",
+   "workPerformed": [
+    "Opened the drain cleanout under the sink",
+    "Cleared buildup from the drain line"
+   ],
+   "materials": [],
+   "tags": [
+    "drain cleaning",
+    "kitchen sink",
+    "etobicoke",
+    "plumbing",
+    "cleanout"
+   ],
+   "cover": "3507df855556",
+   "images": [
+    {
+     "id": "f0719c09ae7d",
+     "alt": "Grey PVC drain trap and supply lines under a kitchen sink.",
+     "role": null,
+     "width": 1148,
+     "height": 1538,
+     "src": "/portfolio/waterworks-plumbing/f0719c09ae7d-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/f0719c09ae7d-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "3507df855556",
+     "alt": "Opened cleanout on the sink drain line with heavy buildup inside, over a blue bucket.",
+     "role": "progress",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/3507df855556-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/3507df855556-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "cb81ffb9fd6e",
+     "alt": "Inside of a drain fitting coated with brown buildup.",
+     "role": "progress",
+     "width": 1151,
+     "height": 1102,
+     "src": "/portfolio/waterworks-plumbing/cb81ffb9fd6e-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/cb81ffb9fd6e-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "399f1e4beb81",
+     "alt": "Cleared fitting interior above the bucket after cleaning.",
+     "role": null,
+     "width": 1105,
+     "height": 1496,
+     "src": "/portfolio/waterworks-plumbing/399f1e4beb81-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/399f1e4beb81-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-12"
+  },
+  {
+   "slug": "drain-cleaning-in-toronto-m6r",
+   "kind": "project",
+   "title": "Drain cleaning in Toronto (M6R)",
+   "description": "The square shower drain cover had buildup around its centre opening. A large clump of debris was pulled out onto the hex tile floor. The drain cover is shown back in place on the shower floor. Completed in December 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Drain Cleaning",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Toronto (M6R)",
+   "workPerformed": [
+    "Removed debris from the shower drain"
+   ],
+   "materials": [],
+   "tags": [
+    "drain cleaning",
+    "shower drain",
+    "toronto",
+    "plumbing",
+    "bathroom"
+   ],
+   "cover": "c418f51bdfe7",
+   "images": [
+    {
+     "id": "76e7561d9319",
+     "alt": "Square shower drain cover with buildup around the centre opening.",
+     "role": null,
+     "width": 1281,
+     "height": 1706,
+     "src": "/portfolio/waterworks-plumbing/76e7561d9319-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/76e7561d9319-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "c418f51bdfe7",
+     "alt": "Clump of debris pulled from the shower drain on a hex tile floor.",
+     "role": "progress",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/c418f51bdfe7-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/c418f51bdfe7-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "14b4a10f1a90",
+     "alt": "Square drain cover in place on a grey hex tile shower floor.",
+     "role": null,
+     "width": 1216,
+     "height": 1373,
+     "src": "/portfolio/waterworks-plumbing/14b4a10f1a90-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/14b4a10f1a90-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-12"
+  },
+  {
+   "slug": "drain-cleaning-in-east-york-m4c",
+   "kind": "project",
+   "title": "Drain cleaning in East York (M4C)",
+   "description": "A basement floor drain opening was cleared with hoses running into it and a pile of removed material beside it. Views down the pipe show heavy buildup on the walls. Completed in December 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Drain Cleaning",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "East York (M4C)",
+   "workPerformed": [
+    "Cleared the basement floor drain"
+   ],
+   "materials": [],
+   "tags": [
+    "drain cleaning",
+    "floor drain",
+    "east york",
+    "plumbing",
+    "basement"
+   ],
+   "cover": "cecf70aa4641",
+   "images": [
+    {
+     "id": "cecf70aa4641",
+     "alt": "Basement floor drain opening with hoses fed into it and removed material piled beside it.",
+     "role": "progress",
+     "width": 1048,
+     "height": 1366,
+     "src": "/portfolio/waterworks-plumbing/cecf70aa4641-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/cecf70aa4641-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "f82652e70e0b",
+     "alt": "View down a drain pipe with buildup on its walls.",
+     "role": null,
+     "width": 1136,
+     "height": 1522,
+     "src": "/portfolio/waterworks-plumbing/f82652e70e0b-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/f82652e70e0b-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "c1feef98d93e",
+     "alt": "Close view inside a drain pipe with heavy fibrous buildup.",
+     "role": null,
+     "width": 1278,
+     "height": 1438,
+     "src": "/portfolio/waterworks-plumbing/c1feef98d93e-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/c1feef98d93e-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-12"
+  },
+  {
+   "slug": "sink-and-drain-repair-in-york-m6c-2026-12",
+   "kind": "project",
+   "title": "Sink and drain repair in York (M6C)",
+   "description": "Under the double kitchen sink, a multi-stage water filter system and a white storage tank are connected beside black ABS drain piping. A separate view shows the black drain trap and supply valve. On the counter, a small drinking water faucet sits beside the main kitchen faucet. Completed in December 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Sink & Drain Repair",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "York (M6C)",
+   "workPerformed": [],
+   "materials": [
+    "Under-sink water filter system",
+    "Storage tank",
+    "ABS drain piping"
+   ],
+   "tags": [
+    "sink and drain",
+    "water filter",
+    "york",
+    "plumbing",
+    "kitchen"
+   ],
+   "cover": "f8174940db50",
+   "images": [
+    {
+     "id": "f8174940db50",
+     "alt": "Under-sink water filter cartridges and white storage tank beside black ABS drain piping.",
+     "role": null,
+     "width": 1159,
+     "height": 1587,
+     "src": "/portfolio/waterworks-plumbing/f8174940db50-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/f8174940db50-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "c25268fb59e7",
+     "alt": "Black ABS drain trap and supply valve under a stainless kitchen sink.",
+     "role": "detail",
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/c25268fb59e7-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/c25268fb59e7-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "4e341435b5a7",
+     "alt": "Chrome drinking water faucet on the counter beside the main kitchen faucet.",
+     "role": null,
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/4e341435b5a7-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/4e341435b5a7-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-12"
+  },
+  {
+   "slug": "plumbing-inspection-in-etobicoke-m8x",
+   "kind": "project",
+   "title": "Plumbing inspection in Etobicoke (M8X)",
+   "description": "Photos from the inspection show a laundry drain standpipe, a two-handle thermostatic shower valve, the drain and supply lines under a bathroom vanity, and the parts inside a toilet tank. Completed in December 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Plumbing Inspection",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Etobicoke (M8X)",
+   "workPerformed": [
+    "Inspected plumbing fixtures"
+   ],
+   "materials": [],
+   "tags": [
+    "plumbing inspection",
+    "etobicoke",
+    "plumbing",
+    "shower valve",
+    "toilet"
+   ],
+   "cover": "b35f3c7c8d9b",
+   "images": [
+    {
+     "id": "b35f3c7c8d9b",
+     "alt": "Two-handle thermostatic shower valve on a white tile wall with a hand shower hose.",
+     "role": null,
+     "width": 1530,
+     "height": 2040,
+     "src": "/portfolio/waterworks-plumbing/b35f3c7c8d9b-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/b35f3c7c8d9b-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "433ecef8fc6b",
+     "alt": "Drain tailpiece, black trap and supply lines under a bathroom vanity.",
+     "role": null,
+     "width": 1094,
+     "height": 1388,
+     "src": "/portfolio/waterworks-plumbing/433ecef8fc6b-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/433ecef8fc6b-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "7a67dbb654b8",
+     "alt": "Fill valve and flapper inside a toilet tank.",
+     "role": null,
+     "width": 1297,
+     "height": 1832,
+     "src": "/portfolio/waterworks-plumbing/7a67dbb654b8-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/7a67dbb654b8-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-12"
+  },
+  {
+   "slug": "leak-and-pipe-repair-in-oakville-l6l",
+   "kind": "project",
+   "title": "Leak and pipe repair in Oakville (L6L)",
+   "description": "The wall above the bathroom vanity was opened, showing a black ABS drain pipe and a red water line. New ABS drain piping joins the older line with a rubber coupling inside the cavity. Under the sink, a new black ABS trap connects to the drain in the wall. Completed in December 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Leak & Pipe Repair",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Oakville (L6L)",
+   "workPerformed": [
+    "Opened the wall above the vanity",
+    "Replaced a section of ABS drain pipe",
+    "Installed a new ABS trap under the sink"
+   ],
+   "materials": [
+    "ABS drain pipe",
+    "Rubber coupling",
+    "ABS trap"
+   ],
+   "tags": [
+    "leak repair",
+    "pipe repair",
+    "oakville",
+    "plumbing",
+    "bathroom"
+   ],
+   "cover": "f6b0ee7a3cee",
+   "images": [
+    {
+     "id": "f6b0ee7a3cee",
+     "alt": "Wall opened above a bathroom vanity, showing a black ABS drain pipe and a red water line.",
+     "role": "progress",
+     "width": 1388,
+     "height": 1802,
+     "src": "/portfolio/waterworks-plumbing/f6b0ee7a3cee-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/f6b0ee7a3cee-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "66d0b5f50ae6",
+     "alt": "New black ABS drain pipe joined with a rubber coupling inside the wall cavity.",
+     "role": "progress",
+     "width": 1438,
+     "height": 1656,
+     "src": "/portfolio/waterworks-plumbing/66d0b5f50ae6-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/66d0b5f50ae6-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-12"
+  },
+  {
+   "slug": "faucet-replacement-in-north-york-m9l",
+   "kind": "project",
+   "title": "Faucet replacement in North York (M9L)",
+   "description": "The old single-handle kitchen faucet had a worn aerator. With it removed, the faucet holes showed heavy buildup on the sink deck. The drain and supply lines under the sink are shown. A chrome faucet with a side sprayer is fitted on the same double sink. Completed in December 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Faucet Repair & Installation",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "North York (M9L)",
+   "workPerformed": [
+    "Removed the old kitchen faucet",
+    "Installed a new kitchen faucet with side sprayer"
+   ],
+   "materials": [
+    "Kitchen faucet with side sprayer"
+   ],
+   "tags": [
+    "faucet installation",
+    "kitchen faucet",
+    "north york",
+    "plumbing",
+    "sink"
+   ],
+   "cover": "cd6b14ab1578",
+   "images": [
+    {
+     "id": "42a92dd64199",
+     "alt": "Old single-handle kitchen faucet with a worn aerator on a double sink.",
+     "role": "before",
+     "width": 1331,
+     "height": 1859,
+     "src": "/portfolio/waterworks-plumbing/42a92dd64199-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/42a92dd64199-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "32f4540481f4",
+     "alt": "Faucet holes with heavy buildup on the sink deck after the old faucet was removed.",
+     "role": "progress",
+     "width": 1308,
+     "height": 1040,
+     "src": "/portfolio/waterworks-plumbing/32f4540481f4-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/32f4540481f4-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "e722bedccbec",
+     "alt": "Black drain piping and trap under the kitchen sink.",
+     "role": "detail",
+     "width": 1136,
+     "height": 1530,
+     "src": "/portfolio/waterworks-plumbing/e722bedccbec-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/e722bedccbec-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "cd6b14ab1578",
+     "alt": "New chrome kitchen faucet with side sprayer on the same double sink, with a thumbs-up.",
+     "role": "after",
+     "width": 727,
+     "height": 995,
+     "src": "/portfolio/waterworks-plumbing/cd6b14ab1578-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/cd6b14ab1578-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-12"
+  },
+  {
+   "slug": "tub-and-shower-work-in-toronto-m5b",
+   "kind": "project",
+   "title": "Tub and shower work in Toronto (M5B)",
+   "description": "Copper supply pipes with yellow-handled ball valves sit inside an opened wall. Under the bathroom sink, braided supply lines connect to the copper stubs. A three-piece chrome widespread faucet is in place on the vanity. Completed in December 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Tub & Shower",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Toronto (M5B)",
+   "workPerformed": [],
+   "materials": [
+    "Ball valves",
+    "Braided supply lines"
+   ],
+   "tags": [
+    "tub and shower",
+    "valves",
+    "toronto",
+    "plumbing",
+    "bathroom"
+   ],
+   "cover": "da90e9f73bde",
+   "images": [
+    {
+     "id": "da90e9f73bde",
+     "alt": "Copper supply pipes with yellow-handled ball valves inside an opened wall.",
+     "role": null,
+     "width": 1056,
+     "height": 1438,
+     "src": "/portfolio/waterworks-plumbing/da90e9f73bde-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/da90e9f73bde-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "34aa0b32d0b6",
+     "alt": "Braided supply lines connected to copper stubs under a bathroom sink.",
+     "role": "detail",
+     "width": 933,
+     "height": 1423,
+     "src": "/portfolio/waterworks-plumbing/34aa0b32d0b6-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/34aa0b32d0b6-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "61d5ac917d7a",
+     "alt": "Three-piece chrome widespread faucet on a bathroom vanity.",
+     "role": null,
+     "width": 1278,
+     "height": 1132,
+     "src": "/portfolio/waterworks-plumbing/61d5ac917d7a-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/61d5ac917d7a-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-12"
+  },
+  {
+   "slug": "leak-and-pipe-repair-in-toronto-m5r",
+   "kind": "project",
+   "title": "Leak and pipe repair in Toronto (M5R)",
+   "description": "In a basement with brick walls, copper water lines are strapped to the wall. One copper line with a red-handled ball valve runs down to a white potable water expansion tank on a stand. Another copper line connects to a red tank. Completed in December 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Leak & Pipe Repair",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Toronto (M5R)",
+   "workPerformed": [],
+   "materials": [
+    "Potable water expansion tank",
+    "Copper pipe",
+    "Ball valve"
+   ],
+   "tags": [
+    "expansion tank",
+    "leak and pipe repair",
+    "toronto",
+    "plumbing",
+    "basement"
+   ],
+   "cover": "04dc3d0b3ded",
+   "images": [
+    {
+     "id": "162cfd2a5d2f",
+     "alt": "Copper line connected to a red tank, strapped to a brick wall.",
+     "role": "detail",
+     "width": 1040,
+     "height": 1140,
+     "src": "/portfolio/waterworks-plumbing/162cfd2a5d2f-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/162cfd2a5d2f-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "46b0b274d551",
+     "alt": "Copper line with a red-handled ball valve running down to a white tank, strapped to a brick wall.",
+     "role": null,
+     "width": 983,
+     "height": 1480,
+     "src": "/portfolio/waterworks-plumbing/46b0b274d551-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/46b0b274d551-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "04dc3d0b3ded",
+     "alt": "White potable water expansion tank on a stand in the basement corner.",
+     "role": null,
+     "width": 1056,
+     "height": 1568,
+     "src": "/portfolio/waterworks-plumbing/04dc3d0b3ded-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/04dc3d0b3ded-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-12"
+  },
+  {
+   "slug": "shutoff-valve-installation-in-north-york-m2m",
+   "kind": "project",
+   "title": "Shutoff valve installation in North York (M2M)",
+   "description": "Under a sink, new chrome quarter-turn shutoff valves are fitted on the copper water lines. One valve is joined to a copper tee near the floor. Completed in December 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Water Line & Valves",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "North York (M2M)",
+   "workPerformed": [
+    "Installed quarter-turn shutoff valves on copper lines"
+   ],
+   "materials": [
+    "Quarter-turn shutoff valves"
+   ],
+   "tags": [
+    "water line and valves",
+    "shutoff valve",
+    "north york",
+    "plumbing"
+   ],
+   "cover": "10112f8ba5b7",
+   "images": [
+    {
+     "id": "f2dff359a388",
+     "alt": "New chrome quarter-turn valve joined to a copper tee near the floor.",
+     "role": "detail",
+     "width": 1105,
+     "height": 1955,
+     "src": "/portfolio/waterworks-plumbing/f2dff359a388-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/f2dff359a388-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "10112f8ba5b7",
+     "alt": "Two new chrome quarter-turn shutoff valves on copper lines under a sink.",
+     "role": null,
+     "width": 1125,
+     "height": 1411,
+     "src": "/portfolio/waterworks-plumbing/10112f8ba5b7-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/10112f8ba5b7-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-12"
+  },
+  {
+   "slug": "drain-cleaning-in-toronto-m4e",
+   "kind": "project",
+   "title": "Drain cleaning in Toronto (M4E)",
+   "description": "The drain opening under the shower grate was packed with hair and buildup. The linear drain grate was lifted and the debris was pulled out onto the tile. The grate is shown back in place on the shower floor. Completed in December 2026.",
+   "trade": "Plumbing",
+   "tradeSlug": "plumbing",
+   "service": "Drain Cleaning",
+   "sector": "residential",
+   "propertyType": null,
+   "city": "Toronto (M4E)",
+   "workPerformed": [
+    "Removed debris from the linear shower drain"
+   ],
+   "materials": [],
+   "tags": [
+    "drain cleaning",
+    "shower drain",
+    "toronto",
+    "plumbing",
+    "bathroom"
+   ],
+   "cover": "2eaafe320653",
+   "images": [
+    {
+     "id": "c4f87841b70e",
+     "alt": "Shower drain opening packed with hair and buildup.",
+     "role": null,
+     "width": 1274,
+     "height": 968,
+     "src": "/portfolio/waterworks-plumbing/c4f87841b70e-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/c4f87841b70e-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "2eaafe320653",
+     "alt": "Debris pulled from the shower drain beside the lifted linear grate and a screwdriver.",
+     "role": "progress",
+     "width": 1285,
+     "height": 1725,
+     "src": "/portfolio/waterworks-plumbing/2eaafe320653-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/2eaafe320653-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    },
+    {
+     "id": "71930b3ff812",
+     "alt": "Linear drain grate back in place on a light tile shower floor.",
+     "role": null,
+     "width": 1159,
+     "height": 933,
+     "src": "/portfolio/waterworks-plumbing/71930b3ff812-1600.webp",
+     "thumb": "/portfolio/waterworks-plumbing/71930b3ff812-640.webp",
+     "sourceUrl": "job-records",
+     "sourcePage": null
+    }
+   ],
+   "sourcePages": [],
+   "importedAt": "2026-12-16T04:21:24.052Z",
+   "origin": "job-records",
+   "completed": "2026-12"
   }
  ]
 }

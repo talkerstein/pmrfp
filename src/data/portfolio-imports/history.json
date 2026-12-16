@@ -78,5 +78,25 @@
   "entries": 9,
   "images": 38,
   "by": "Claude (reviewed curation)"
+ },
+ {
+  "importId": "waterworks-plumbing-20261216-042124",
+  "slug": "waterworks-plumbing",
+  "site": "https://waterworkscanada.com/",
+  "action": "reimport",
+  "at": "2026-12-16T04:21:24.052Z",
+  "entries": 67,
+  "images": 210,
+  "by": "Claude for PMRFP owner"
+ },
+ {
+  "importId": "waterworks-plumbing-20261216-042252",
+  "slug": "waterworks-plumbing",
+  "site": "https://waterworkscanada.com/",
+  "action": "reimport",
+  "at": "2026-12-16T04:22:52.144Z",
+  "entries": 67,
+  "images": 210,
+  "by": "Claude for PMRFP owner"
  }
 ]
