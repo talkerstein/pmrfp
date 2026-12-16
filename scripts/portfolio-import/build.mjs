@@ -97,8 +97,19 @@ for (const project of curation.projects) {
     // .rotate() applies the camera orientation; sharp then drops EXIF, GPS and ICC by default.
     // A crop (from crop-screens.mjs) keeps only the photo shown on a device screen.
     const rawFile = path.join(workDir, "raw", source.file);
-    const base = picked.crop
-      ? sharp(await sharp(rawFile, { failOn: "error" }).rotate().png().toBuffer()).extract(picked.crop)
+    // picked.blur: regions (in the upright original's pixels) to blur past reading, e.g. a house number.
+    let upright = null;
+    if (picked.blur?.length) {
+      upright = await sharp(rawFile, { failOn: "error" }).rotate().png().toBuffer();
+      const patches = [];
+      for (const region of picked.blur) {
+        patches.push({ input: await sharp(upright).extract(region).blur(Math.max(8, Math.round(Math.min(region.width, region.height) / 3))).toBuffer(), left: region.left, top: region.top });
+      }
+      upright = await sharp(upright).composite(patches).png().toBuffer();
+    }
+    if (picked.crop && !upright) upright = await sharp(rawFile, { failOn: "error" }).rotate().png().toBuffer();
+    const base = upright
+      ? (picked.crop ? sharp(upright).extract(picked.crop) : sharp(upright))
       : sharp(rawFile, { failOn: "error" }).rotate();
     const meta = await base.clone().toBuffer({ resolveWithObject: true }).then((r) => r.info);
     const files = {};
