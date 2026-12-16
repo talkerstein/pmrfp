@@ -5,6 +5,16 @@ import { listVendors } from "@/lib/data/directory";
 import { IMPORTED_PORTFOLIOS, IMPORT_HISTORY } from "@/data/portfolio-imports";
 import { coverOf, workPath } from "@/lib/portfolio-imports/store";
 import { setLangFrom } from "@/i18n/server";
+import { listingSeed } from "@/data/listing-seeds";
+import { adminPublishListingSeedAction } from "@/lib/admin/listing-seed-actions";
+
+const LISTING_NOTE: Record<string, string> = {
+  created: "Listing published. The profile and its work pages are public now.",
+  already: "That listing already existed, so nothing was overwritten. Missing trades, areas or property types were added.",
+  not_admin: "Only an active admin can publish a listing.",
+  invalid: "That listing file is not valid.",
+  error: "The listing could not be published. Nothing was changed.",
+};
 
 export const metadata: Metadata = { title: "Portfolio Imports · Admin · PMRFP" };
 export const dynamic = "force-dynamic";
@@ -19,9 +29,14 @@ const day = (iso: string) => iso.slice(0, 10);
  * the repository (crawl, curate, validate, build), so a change is a reviewed
  * pull request and a rollback is one command. English only (admin screen).
  */
-export default async function AdminPortfolioImportsPage({ params }: { params: Promise<object> }) {
+export default async function AdminPortfolioImportsPage({ params, searchParams }: {
+  params: Promise<object>;
+  searchParams?: Promise<{ listing?: string; slug?: string }>;
+}) {
   await setLangFrom(params);
   await requireRole(["admin", "super_admin"]);
+  const query = (await searchParams) ?? {};
+  const listingNote = LISTING_NOTE[query.listing ?? ""];
   let live = new Set<string>();
   try {
     live = new Set((await listVendors()).map((v) => v.slug));
@@ -35,6 +50,11 @@ export default async function AdminPortfolioImportsPage({ params }: { params: Pr
         title="Portfolio imports"
         description="Work photos brought in from each company's own website. Pages say they were imported, and show only while the company's listing is live. To add or refresh a company: crawl, curate, validate and build with scripts/portfolio-import (see CURATION.md there). To remove one: node scripts/portfolio-import/build.mjs --rollback <slug>."
       />
+      {listingNote && (
+        <p role="status" className="mb-4 rounded-md bg-secondary/60 px-3 py-2 text-sm">
+          {query.slug ? <strong>{query.slug}: </strong> : null}{listingNote}
+        </p>
+      )}
       {IMPORTED_PORTFOLIOS.length === 0 && <p className="rounded-md bg-secondary/60 px-3 py-2 text-sm">Nothing has been imported yet.</p>}
       <div className="space-y-6">
         {IMPORTED_PORTFOLIOS.map((p) => {
@@ -50,6 +70,13 @@ export default async function AdminPortfolioImportsPage({ params }: { params: Pr
                   {live.has(p.slug) ? "Listing live: work is public" : "Not listed: work is hidden"}
                 </span>
               </div>
+              {!live.has(p.slug) && listingSeed(p.slug) && (
+                <form action={adminPublishListingSeedAction} className="mt-2 flex flex-wrap items-center gap-3 rounded-md bg-amber-50/60 px-3 py-2 text-sm">
+                  <input type="hidden" name="slug" value={p.slug} />
+                  <span>A reviewed listing for {listingSeed(p.slug)?.name} is ready (src/data/listing-seeds).</span>
+                  <button type="submit" className="rounded-md bg-primary px-3 py-1.5 font-semibold text-primary-foreground">Publish listing</button>
+                </form>
+              )}
               <p className="mt-1 text-sm text-muted-foreground">
                 Source: {p.site} · crawled {day(p.crawledAt)} · imported {day(p.importedAt)} · updated {day(p.updatedAt)} · reviewed by {p.reviewedBy}
               </p>
