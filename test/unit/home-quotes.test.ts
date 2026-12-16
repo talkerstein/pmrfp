@@ -15,6 +15,38 @@ import {
   type ItemInput,
 } from "@/lib/home-quotes/quote-math";
 import { homeStatement } from "@/lib/home-quotes/report-text";
+import { QUOTE_STEPS, shapeUsage, stepPath } from "@/lib/home-quotes/steps";
+import { parseBeacon } from "@/lib/tracking/beacon";
+import { trackablePath } from "@/lib/tracking/privacy";
+
+describe("usage counting", () => {
+  it("sends each step as a page view the beacon accepts today, with no new event name", () => {
+    for (const s of QUOTE_STEPS) {
+      const path = stepPath(s.key);
+      expect(path).toMatch(/^\/quote-check\/[a-z-]+$/);
+      expect(trackablePath(path)).toBe(true);
+      const r = parseBeacon(JSON.stringify({ v: 1, items: [{ t: "pv", p: path }] }));
+      expect(r.ok && r.items).toEqual([{ t: "pv", path, ref: "" }]);
+    }
+  });
+
+  it("shapes stored rows into the funnel, zeros included, and ignores other paths", () => {
+    const rows = shapeUsage([
+      { path: "/quote-check", views: 12 },
+      { path: "/quote-check", views: 3 },
+      { path: "/quote-check/result-compare", views: 4 },
+      { path: "/quote-check/copied-note", views: 2 },
+      { path: "/quote-check/unknown-step", views: 99 },
+      { path: "/pricing", views: 50 },
+    ]);
+    expect(rows).toHaveLength(QUOTE_STEPS.length + 1);
+    expect(rows[0]).toEqual({ key: "page", label: "Opened the page", views: 15 });
+    expect(rows.find((r) => r.key === "result-compare")?.views).toBe(4);
+    expect(rows.find((r) => r.key === "copied-note")?.views).toBe(2);
+    expect(rows.find((r) => r.key === "start-brief")?.views).toBe(0);
+    expect(rows.reduce((n, r) => n + r.views, 0)).toBe(21);
+  });
+});
 
 const PROD = { NODE_ENV: "production" };
 const bath = JOBS.bathroom;

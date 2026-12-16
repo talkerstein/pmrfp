@@ -9,6 +9,8 @@ import { TableCell, TableRow } from "@/components/ui/table";
 import { loadSiteReport } from "@/lib/tracking/report-server";
 import { EMPTY_REPORT, marketView, pct, type FunnelStep, type MarketView, type RawReport } from "@/lib/tracking/report";
 import { clarityId, gaMeasurementId } from "@/lib/tracking/ga";
+import { loadQuoteCheckUsage } from "@/lib/home-quotes/usage-server";
+import type { UsageRow } from "@/lib/home-quotes/steps";
 import { setLangFrom } from "@/i18n/server";
 
 export const metadata: Metadata = { title: "Site analytics · Admin · PMRFP" };
@@ -59,6 +61,9 @@ export default async function AnalyticsPage({ params, searchParams }: { params: 
       console.warn("[admin/analytics]", e instanceof Error ? e.message : e);
     }
   }
+  // Homeowner quote check (docs/home-quotes): its own small read, so a failure never takes the main report down.
+  let quoteCheck: UsageRow[] | null = null;
+  if (!demo) quoteCheck = await loadQuoteCheckUsage(days).catch(() => null);
   const ca = marketView(report, "CA");
   const us = marketView(report, "US");
   const other = marketView(report, "other");
@@ -103,6 +108,26 @@ export default async function AnalyticsPage({ params, searchParams }: { params: 
           {other.visitors} visitors · {other.pageViews} page views · {other.signups} sign-ups. Visits from other countries, and anything the host couldn&apos;t place.
         </p>
       </section>
+
+      {quoteCheck && (
+        <section className="mt-10" data-section="quote-check">
+          <h2 className="mb-1 text-lg font-semibold">Homeowner quote check (/quote-check)</h2>
+          <p className="mb-2 text-sm text-muted-foreground">
+            Taps in the last {days} days, all countries together. These are counts of taps, not people: each step counts once per page load, so one person reloading counts twice. The example doesn&apos;t count as a
+            result.
+          </p>
+          <div className="max-w-xl">
+            <AdminTable columns={["Step", "Taps"]}>
+              {quoteCheck.map((r) => (
+                <TableRow key={r.key}>
+                  <TableCell>{r.label}</TableCell>
+                  <TableCell className={r.views ? "" : "text-muted-foreground"}>{r.views}</TableCell>
+                </TableRow>
+              ))}
+            </AdminTable>
+          </div>
+        </section>
+      )}
 
       <section className="mt-10 rounded-md border border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
         <h2 className="mb-1 font-semibold text-foreground">How this is measured</h2>

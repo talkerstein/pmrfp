@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useRef, useState } from "react";
+import { useCallback, useId, useMemo, useRef, useState } from "react";
 import {
   EXAMPLE_QUOTES,
   ITEM_STATES,
@@ -22,8 +22,11 @@ import {
 } from "@/lib/home-quotes/quote-math";
 import { STATE_WORD, homeStatement } from "@/lib/home-quotes/report-text";
 import { BASIS, money } from "@/lib/condo-board/report-text";
+import { stepPath, type QuoteStep } from "@/lib/home-quotes/steps";
+import { trackPageView } from "@/lib/tracking/client";
 
 type Mode = "quotes" | "brief";
+type OnStep = (step: QuoteStep) => void;
 
 const input =
   "mt-1 block w-full rounded-lg border border-[#D5D7E6] bg-white px-3 py-2 text-[15px] font-normal text-[#1B1D3A] focus:border-[#282B59] focus:outline-none focus:ring-2 focus:ring-[#91F2CF]";
@@ -90,7 +93,7 @@ async function copyText(text: string): Promise<boolean> {
 }
 
 /** A read-only note with its own Copy button and a spoken result. */
-function CopyBlock({ label, text, rows = 8 }: { label: string; text: string; rows?: number }) {
+function CopyBlock({ label, text, rows = 8, onCopied }: { label: string; text: string; rows?: number; onCopied?: () => void }) {
   const [state, setState] = useState<"" | "yes" | "no">("");
   return (
     <div>
@@ -99,7 +102,15 @@ function CopyBlock({ label, text, rows = 8 }: { label: string; text: string; row
         <textarea className={`${input} font-mono text-[13px]`} rows={rows} readOnly value={text} />
       </label>
       <div className="mt-2 flex flex-wrap items-center gap-3">
-        <button type="button" className={secondary} onClick={async () => setState((await copyText(text)) ? "yes" : "no")}>
+        <button
+          type="button"
+          className={secondary}
+          onClick={async () => {
+            const ok = await copyText(text);
+            setState(ok ? "yes" : "no");
+            if (ok) onCopied?.();
+          }}
+        >
           Copy
         </button>
         {state === "yes" && <p role="status" className="text-sm text-[#1B1D3A]">Copied. Send it from your own email or phone. Nothing was sent from PMRFP.</p>}
@@ -174,7 +185,7 @@ function QuoteFields({ job, q, errors, badAmountKeys, onChange }: { job: Job; q:
 
 // ── One to six quotes ────────────────────────────────────────────────
 
-function QuotesPath({ job, quotes, setQuotes, example }: { job: Job; quotes: HomeQuoteInput[]; setQuotes: (fn: (qs: HomeQuoteInput[]) => HomeQuoteInput[]) => void; example: boolean }) {
+function QuotesPath({ job, quotes, setQuotes, example, onStep }: { job: Job; quotes: HomeQuoteInput[]; setQuotes: (fn: (qs: HomeQuoteInput[]) => HomeQuoteInput[]) => void; example: boolean; onStep: OnStep }) {
   const nextId = useRef(10);
   const [shown, setShown] = useState(example);
   const c = useMemo(() => compareHomeQuotes(job, quotes), [job, quotes]);
@@ -209,7 +220,16 @@ function QuotesPath({ job, quotes, setQuotes, example }: { job: Job; quotes: Hom
             Add a quote ({quotes.length} of {MAX_QUOTES})
           </button>
         )}
-        <button type="button" className={primary} disabled={!ready} onClick={() => setShown(true)}>
+        <button
+          type="button"
+          className={primary}
+          disabled={!ready}
+          onClick={() => {
+            setShown(true);
+            // The example's result is shown on load and is not somebody's own quotes.
+            if (!example) onStep(single ? "result-check" : "result-compare");
+          }}
+        >
           {single ? "Show what's missing" : "Compare"}
         </button>
         {!ready && <Note>{single ? "Enter the price to see the result." : "Enter a valid price for at least two quotes."}</Note>}
@@ -272,7 +292,7 @@ function QuotesPath({ job, quotes, setQuotes, example }: { job: Job; quotes: Hom
             <h3 className={h3}>{single ? "Questions to send before you decide" : "One note for each contractor"}</h3>
             {!single && <Note>Each note is built only from that contractor&apos;s own quote. It never mentions another contractor, their price or the gap.</Note>}
             {usable.map((r) => (
-              <CopyBlock key={r.id} label={single ? "Your note" : `To ${names[r.id]}`} text={contractorMessage(job, r)} rows={9} />
+              <CopyBlock key={r.id} label={single ? "Your note" : `To ${names[r.id]}`} text={contractorMessage(job, r)} rows={9} onCopied={example ? undefined : () => onStep("copied-note")} />
             ))}
           </div>
 
@@ -292,7 +312,7 @@ const NEED_OPTIONS: { v: Need; t: string }[] = [
 ];
 const TIMING = ["as soon as possible", "within 1 to 3 months", "within 3 to 6 months", "flexible"];
 
-function BriefPath({ job, directoryHref }: { job: Job; directoryHref: string }) {
+function BriefPath({ job, directoryHref, onStep }: { job: Job; directoryHref: string; onStep: OnStep }) {
   const [needs, setNeeds] = useState<Partial<Record<string, Need>>>({});
   const [area, setArea] = useState("");
   const [timing, setTiming] = useState(TIMING[1]);
@@ -328,7 +348,7 @@ function BriefPath({ job, directoryHref }: { job: Job; directoryHref: string }) 
         Anything else they should know <span className={hint}>(rooms, sizes, what stays; optional)</span>
         <textarea className={`${input} min-h-20`} maxLength={600} value={notes} onChange={(e) => setNotes(e.target.value)} />
       </label>
-      <CopyBlock label="Your request, ready to send to any contractor" text={text} rows={14} />
+      <CopyBlock label="Your request, ready to send to any contractor" text={text} rows={14} onCopied={() => onStep("copied-brief")} />
       <Note>
         Send the same request to every contractor so the quotes come back comparable. Need someone to send it to? Browse the{" "}
         <a className="font-semibold text-[#282B59] underline" href={directoryHref}>
@@ -356,6 +376,13 @@ export function HomeQuoteTools({ directoryHref }: { directoryHref: string }) {
   const [run, setRun] = useState(0);
   const toolsRef = useRef<HTMLDivElement>(null);
   const job = JOBS[jobKey];
+  // Usage counting (lib/home-quotes/steps): each step once per page load, and only the step's name.
+  const sent = useRef(new Set<QuoteStep>());
+  const onStep = useCallback<OnStep>((step) => {
+    if (sent.current.has(step)) return;
+    sent.current.add(step);
+    trackPageView(stepPath(step));
+  }, []);
 
   function start(m: Mode, seed?: { quotes: HomeQuoteInput[]; example?: boolean; job?: JobKey }) {
     if (seed) {
@@ -388,19 +415,19 @@ export function HomeQuoteTools({ directoryHref }: { directoryHref: string }) {
       </h1>
       <p className="mt-3 max-w-2xl text-lg text-[#4B4F6B]">See what&apos;s included, spot the missing costs and get the exact questions to send each contractor.</p>
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <button type="button" className={`${primary} px-6 py-3 text-base`} onClick={() => start("quotes", { quotes: [blankHomeQuote("q1"), blankHomeQuote("q2")] })}>
+        <button type="button" className={`${primary} px-6 py-3 text-base`} onClick={() => (onStep("start-compare"), start("quotes", { quotes: [blankHomeQuote("q1"), blankHomeQuote("q2")] }))}>
           Compare my quotes
         </button>
-        <button type="button" className={`${secondary} px-6 py-2.5 text-base`} onClick={() => start("quotes", { quotes: [blankHomeQuote("q1")] })}>
+        <button type="button" className={`${secondary} px-6 py-2.5 text-base`} onClick={() => (onStep("start-check"), start("quotes", { quotes: [blankHomeQuote("q1")] }))}>
           Check one quote
         </button>
-        <button type="button" className="text-base font-semibold text-[#282B59] underline underline-offset-4" onClick={() => start("brief")}>
+        <button type="button" className="text-base font-semibold text-[#282B59] underline underline-offset-4" onClick={() => (onStep("start-brief"), start("brief"))}>
           Help me describe my project
         </button>
       </div>
       <p className="mt-3 max-w-2xl text-xs text-[#4B4F6B]">
-        Free, no account, no address. What you type stays in this browser tab and is gone when you close or reload it. Bathroom and interior painting jobs for now.{" "}
-        <button type="button" className="font-semibold text-[#282B59] underline" onClick={() => start("quotes", { quotes: EXAMPLE_QUOTES.map((q) => ({ ...q })), example: true, job: "bathroom" })}>
+        Free, no account, no address. What you type stays in this browser tab and is gone when you close or reload it; we only count which buttons get used. Bathroom and interior painting jobs for now.{" "}
+        <button type="button" className="font-semibold text-[#282B59] underline" onClick={() => (onStep("example"), start("quotes", { quotes: EXAMPLE_QUOTES.map((q) => ({ ...q })), example: true, job: "bathroom" }))}>
           See an example with made-up numbers
         </button>
         .
@@ -416,8 +443,8 @@ export function HomeQuoteTools({ directoryHref }: { directoryHref: string }) {
                 Included.
               </p>
             )}
-            {mode === "quotes" && <QuotesPath key={run} job={job} quotes={quotes} setQuotes={setQuotes} example={example} />}
-            {mode === "brief" && <BriefPath key={jobKey} job={job} directoryHref={directoryHref} />}
+            {mode === "quotes" && <QuotesPath key={run} job={job} quotes={quotes} setQuotes={setQuotes} example={example} onStep={onStep} />}
+            {mode === "brief" && <BriefPath key={jobKey} job={job} directoryHref={directoryHref} onStep={onStep} />}
           </div>
         )}
       </div>
