@@ -25,9 +25,9 @@ The example on the page is made up and says so: $12,400 against $16,800 ($4,400 
 
 ## Switch
 
-`PMRFP_HOME_QUOTES` (`src/lib/home-quotes/config.ts`). Off on pmrfp.com: visitors get a 404. Admins can open the page while it is off. On in local development.
+`PMRFP_HOME_QUOTES` (`src/lib/home-quotes/config.ts`). On by default since Dec 15, 2026 (the owner's call, made in code so no server change was needed).
 
-To turn it on: set `PMRFP_HOME_QUOTES=1` in the server environment and restart. To turn it off: remove it and restart. There is no database change and nothing to roll back.
+To turn it off: set `PMRFP_HOME_QUOTES=off` in the server environment and restart, or change the default in `config.ts` and merge. Visitors then get a 404; admins can still open the page. There is no database change and nothing to roll back.
 
 The page is marked noindex, is not in the sitemap and is not linked from any menu.
 

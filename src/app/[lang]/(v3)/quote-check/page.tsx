@@ -9,8 +9,9 @@ import { getLang, setLangFrom } from "@/i18n/server";
 /**
  * Homeowner quote check (docs/home-quotes/README.md): compare bathroom or
  * interior painting quotes, or write a request to send out. A test page:
- * behind PMRFP_HOME_QUOTES (404 for visitors while it is off; admins can
- * open it), English only, out of search, and not linked from any menu.
+ * on unless PMRFP_HOME_QUOTES is set to "off" (then a 404 for visitors;
+ * admins can open it), English only, out of search, and not linked from
+ * any menu.
  */
 export const dynamic = "force-dynamic";
 
