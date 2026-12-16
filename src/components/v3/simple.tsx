@@ -131,7 +131,7 @@ export async function SimplePage({
                   </div>
                   <div className="row">
                     <span className="ic" aria-hidden><svg width="16" height="18" viewBox="0 0 14 16" fill="none" stroke="#91F2CF" strokeWidth="2"><path d="M7 15s5-4.6 5-8.5A5 5 0 0 0 2 6.5C2 10.4 7 15 7 15z" /><circle cx="7" cy="6.5" r="1.6" /></svg></span>
-                    <span><span className="k">{t.mail}</span><span className="ln">{t.careOf}</span><span className="ln">{h.footer.address}</span></span>
+                    <span><span className="k">{t.mail}</span><span className="ln">{h.footer.address}</span></span>
                   </div>
                 </div>
               </div>

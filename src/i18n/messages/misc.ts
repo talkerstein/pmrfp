@@ -281,7 +281,7 @@ const en = {
       lines: [
         "Privacy Officer, Talkerstein Consulting Group",
         "{privacyEmail}",
-        "c/o Talkerstein Consulting Group, 5050 Dufferin St., Toronto, ON M3H 5T5",
+        "5050 Dufferin St., Toronto, ON M3H 5T5",
       ],
     },
     sections: [
@@ -1162,7 +1162,7 @@ const fr: typeof en = {
       lines: [
         "Responsable de la protection des renseignements personnels, Talkerstein Consulting Group",
         "{privacyEmail}",
-        "a/s Talkerstein Consulting Group, 5050, rue Dufferin, Toronto (Ontario) M3H 5T5",
+        "5050, rue Dufferin, Toronto (Ontario) M3H 5T5",
       ],
     },
     sections: [
@@ -2060,7 +2060,7 @@ const es: typeof en = {
       lines: [
         "Responsable de Privacidad, Talkerstein Consulting Group",
         "{privacyEmail}",
-        "a/c Talkerstein Consulting Group, 5050 Dufferin St., Toronto, ON M3H 5T5, Canadá",
+        "5050 Dufferin St., Toronto, ON M3H 5T5, Canadá",
       ],
     },
     sections: [
