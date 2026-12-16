@@ -6,12 +6,10 @@ The first release for GTA condo directors, starting with common-area cleaning. I
 
 | Switch | Where | Off means | On means |
 |---|---|---|---|
-| `PMRFP_CONDO_PILOT` | server env | Only admins see the block (signed in as admin). The walkthrough form's API answers 404 to everyone else. | Every visitor to /for/condo-boards (English) sees it. |
+| `PMRFP_CONDO_PILOT` | server env, **on by default** | Set to `off` (or 0, false, no, disabled): only admins see the block (signed in as admin), and the walkthrough form's API answers 404 to everyone else. | Unset or anything else: every visitor to /for/condo-boards (English) sees it. |
 | `PMRFP_BOARD_EVENTS` | server env | The server drops `board_start`, `check_complete`, `report_used`. | They are recorded in `site_events`. Set it only after Dev has run `deploy/vps/condo-board-events.sql`: the live table refuses unknown names and would lose the whole batch. |
 
-Both are off on pmrfp.com. Local development shows the block (the pilot switch is on outside production); board events stay off there too.
-
-**Keep `PMRFP_CONDO_PILOT` off until the pilot owner has done the end-to-end walkthrough below on the live site as an admin and said yes.**
+The pilot is on for every visitor: the pilot owner said "pilot on" on Dec 15, 2026, and it was switched on in code (Dec 16) so no server change was needed. Board events stay off on pmrfp.com and in local development.
 
 ## What a director can do (no account)
 
@@ -31,9 +29,9 @@ Role selection grants nothing. For each walkthrough request:
 3. Run the walkthrough with anonymized line items ("Vendor A"). No upload.
 4. Count it toward the gate: 3 walkthroughs, 2 directors who used their own figures. If 10 qualified conversations bring no willing board, stop and revisit. If no second quote turns up, lean on the one-quote path. Confirm 3 GTA cleaning vendors can receive and answer a request before promising one.
 
-## End-to-end walkthrough for the pilot owner (before switching on)
+## End-to-end walkthrough (a check of the live block)
 
-On pmrfp.com, signed in as admin, open /for/condo-boards:
+On pmrfp.com, open /for/condo-boards:
 
 1. The block shows above the dark hero; the old page is unchanged below it.
 2. Check my quote: 2,400 per month, before HST, one-time 500, supplies Excluded. Expect $28,800 a year, $500 apart, supplies in the gaps, a tax-free question list. Print: one letter page.
@@ -41,11 +39,9 @@ On pmrfp.com, signed in as admin, open /for/condo-boards:
 4. No quote yet → Open it in the RFP writer: the writer opens on Cleaning / Janitorial with the scope, then Condominium, the city and Ontario on step 2.
 5. Book a walkthrough with your own test address: the info@ email arrives marked CONDO BOARD PILOT. Delete the test row afterwards or tell Dev which one it is.
 
-Then: `PMRFP_CONDO_PILOT=1` on the server and a restart (Dev).
-
 ## Rollback
 
-- Hide the block: unset `PMRFP_CONDO_PILOT` (admins still see it). No data to clean up; the block stores nothing.
+- Hide the block: `PMRFP_CONDO_PILOT=off` on the server and a restart (Dev), or change the default in `src/lib/condo-board/config.ts`. Admins still see it. No data to clean up; the block stores nothing.
 - Stop board events: unset `PMRFP_BOARD_EVENTS`. Rows already written stay in `site_events` and are harmless. The SQL's own rollback note covers the table.
 - Remove the code: revert the PR. No migration ran for the block; the RFP writer only reads a sessionStorage key that would no longer be written.
 

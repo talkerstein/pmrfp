@@ -10,15 +10,20 @@ import { BOARD_EVENTS, CLIENT_EVENTS, SITE_EVENTS } from "@/lib/tracking/events"
 const PROD = { NODE_ENV: "production" };
 
 describe("condo pilot switches", () => {
-  it("is off in production until PMRFP_CONDO_PILOT is set", () => {
-    expect(condoPilotEnabled(PROD)).toBe(false);
+  it("is on in production unless PMRFP_CONDO_PILOT is set to an off value", () => {
+    expect(condoPilotEnabled(PROD)).toBe(true);
     expect(condoPilotEnabled({ ...PROD, PMRFP_CONDO_PILOT: "on" })).toBe(true);
+    expect(condoPilotEnabled({ ...PROD, PMRFP_CONDO_PILOT: "" })).toBe(true);
+    for (const off of ["0", "false", "off", "no", "disabled", " OFF "]) {
+      expect(condoPilotEnabled({ ...PROD, PMRFP_CONDO_PILOT: off })).toBe(false);
+    }
     expect(condoPilotEnabled({ NODE_ENV: "development" })).toBe(true);
   });
 
-  it("shows admins the block while it is off, and never on French or Spanish pages", () => {
-    expect(showCondoPilot({ isAdmin: false, lang: "en" }, PROD)).toBe(false);
-    expect(showCondoPilot({ isAdmin: true, lang: "en" }, PROD)).toBe(true);
+  it("shows visitors the English block, admins always, and never French or Spanish pages", () => {
+    expect(showCondoPilot({ isAdmin: false, lang: "en" }, PROD)).toBe(true);
+    expect(showCondoPilot({ isAdmin: false, lang: "en" }, { ...PROD, PMRFP_CONDO_PILOT: "off" })).toBe(false);
+    expect(showCondoPilot({ isAdmin: true, lang: "en" }, { ...PROD, PMRFP_CONDO_PILOT: "off" })).toBe(true);
     expect(showCondoPilot({ isAdmin: true, lang: "fr" }, PROD)).toBe(false);
     expect(showCondoPilot({ isAdmin: false, lang: "es" }, { ...PROD, PMRFP_CONDO_PILOT: "1" })).toBe(false);
   });
