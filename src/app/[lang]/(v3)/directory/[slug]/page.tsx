@@ -301,7 +301,9 @@ export default async function VendorProfilePage({ params }: { params: Promise<{ 
                   by: null,
                 }))}
               />
-              <p className="pw-note">{fmt(tw.sub, { name: v.name })} {fmt(tw.sourceShort, { date: formatDate(work.importedAt, lang) })}</p>
+              <p className="pw-note">{work.entries.some((e) => e.origin === "job-records")
+                ? `${fmt(tw.subMixed, { name: v.name })} ${fmt(tw.sourceShortMixed, { date: formatDate(work.importedAt, lang) })}`
+                : `${fmt(tw.sub, { name: v.name })} ${fmt(tw.sourceShort, { date: formatDate(work.importedAt, lang) })}`}</p>
             </section>
           )}
 
