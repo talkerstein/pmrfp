@@ -178,6 +178,8 @@ export const ADMIN_NAV = [
   { href: "/admin/ads", label: "Supplier Ads" },
   { href: "/admin/winner-claims", label: "Winner Claims" },
   { href: "/admin/badge-installs", label: "Badge Installs" },
+  { href: "/admin/referrals", label: "Referrals" },
+  { href: "/admin/campaigns/holiday-2026", label: "Holiday Campaign" },
   { href: "/admin/analytics", label: "Site Analytics" },
   { href: "/admin/signups", label: "Sign-up Sources" },
   { href: "/admin/duplicates", label: "Duplicates" },

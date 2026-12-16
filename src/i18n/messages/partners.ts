@@ -256,30 +256,39 @@ const en = {
       cta: "Get the card",
     },
     whereTitle: "Where to paste it",
+    /** `id` keys the install tabs on /dashboard/badge (lib/badge/kit BADGE_PLATFORMS); "email" has no tab. */
     where: [
       {
+        id: "wordpress",
         title: "WordPress",
-        desc: "Appearance → Widgets (or the Site Editor) → add a Custom HTML block to your footer → paste the website code.",
+        desc: "Appearance → Widgets (or the Site Editor) → add a Custom HTML block to your footer → paste the website code → save.",
       },
-      { title: "Wix", desc: "Add → Embed Code → Embed HTML → paste the website code, then drag it into your footer." },
-      { title: "Squarespace", desc: "Edit your footer → add a Code block → paste the website code." },
       {
+        id: "shopify",
+        title: "Shopify",
+        desc: "Online Store → Themes → Customize → in the footer, Add section → Custom Liquid → paste the website code → Save.",
+      },
+      { id: "wix", title: "Wix", desc: "Add → Embed Code → Embed HTML → paste the website code, then drag it into your footer and publish." },
+      { id: "squarespace", title: "Squarespace", desc: "Edit your footer → add a Code block → paste the website code → save." },
+      {
+        id: "custom",
+        title: "Any other site (custom HTML)",
+        desc: "Paste the website code into your footer template or contact page, where you want the badge to show, then publish. Whoever runs your site can do it in a minute.",
+      },
+      {
+        id: "email",
         title: "Email & quotes",
         desc: "Paste the email-signature line into Gmail or Outlook signature settings, and at the bottom of your quote template.",
       },
     ],
     whereNote: "Someone else runs your website? Send them this page — the code works on any site.",
     tiersTitle: "Badge tiers",
-    tiersNote: "Your badge gets stronger as you complete your profile.",
+    tiersNote: "The badge always shows your current status. It says Verified only after the PMRFP team has reviewed your company's details.",
     tiers: [
       { title: "Listed Vendor", desc: "You have an approved profile in the PMRFP directory." },
       {
         title: "Verified Vendor",
-        desc: "Company details reviewed by the PMRFP team. Buyers should still confirm licensing and insurance directly.",
-      },
-      {
-        title: "+ Insured",
-        desc: "Insurance details listed on your profile (self-reported). Not shown on the badge image — buyers confirm coverage with you.",
+        desc: "Shown only once the PMRFP team has reviewed your company's details. Buyers should still confirm licensing and insurance directly.",
       },
     ],
     update: "Update my profile",
@@ -288,6 +297,34 @@ const en = {
     view: "View profile",
     disclaimer:
       "The badge reflects your current {site} status and does not guarantee work or constitute an endorsement of any specific project outcome.",
+    /** The name in the sample code (signed out, no ?company=): the alt text is always a company name. */
+    sampleName: "Your Company",
+    /** /dashboard/badge (components/badge/badge-kit) and the dashboard badge card's link to it. */
+    kit: {
+      metaTitle: "Your PMRFP badge",
+      title: "Get your PMRFP badge",
+      intro: "Copy the code and paste it into your website footer or contact page. Visitors can click it to see your PMRFP profile. One link, your company name, nothing hidden.",
+      notReady: {
+        title: "Finish your listing first",
+        body: "Your badge links to your public PMRFP profile, so it's ready as soon as your listing is approved and public.",
+        cta: "Finish your listing",
+      },
+      themeLabel: "Background",
+      light: "Light",
+      dark: "Dark",
+      preview: "Preview",
+      getBadge: "Get my badge",
+      copiedCode: "Badge code copied. Paste it into your website.",
+      copyFailed: "Could not copy. Select the code below and copy it.",
+      codeLabel: "HTML for your website",
+      codeLabelDark: "HTML for a dark background",
+      textLinkLabel: "Text link (no image)",
+      platformsLabel: "How to add it",
+      emailWebPerson: "Email the code to whoever runs your website",
+      viewProfile: "See the page it links to",
+      honest: "The badge says you're listed on PMRFP. It says Verified only after the PMRFP team has reviewed your details. It links to your profile; it doesn't promise rankings or more work.",
+      cardLink: "Get my badge",
+    },
   },
 
   // ---------- /trusted/[handle] ----------
@@ -732,28 +769,36 @@ const fr: typeof en = {
     whereTitle: "Où le coller",
     where: [
       {
+        id: "wordpress",
         title: "WordPress",
-        desc: "Apparence → Widgets (ou l'éditeur de site) → ajoutez un bloc HTML personnalisé à votre pied de page → collez le code du site Web.",
+        desc: "Apparence → Widgets (ou l'éditeur de site) → ajoutez un bloc HTML personnalisé à votre pied de page → collez le code du site Web → enregistrez.",
       },
-      { title: "Wix", desc: "Ajouter → Intégrer du code → Intégrer du HTML → collez le code du site Web, puis faites-le glisser dans votre pied de page." },
-      { title: "Squarespace", desc: "Modifiez votre pied de page → ajoutez un bloc Code → collez le code du site Web." },
       {
+        id: "shopify",
+        title: "Shopify",
+        desc: "Boutique en ligne → Thèmes → Personnaliser → dans le pied de page, Ajouter une section → Liquid personnalisé → collez le code du site Web → Enregistrer.",
+      },
+      { id: "wix", title: "Wix", desc: "Ajouter → Intégrer du code → Intégrer du HTML → collez le code du site Web, puis faites-le glisser dans votre pied de page et publiez." },
+      { id: "squarespace", title: "Squarespace", desc: "Modifiez votre pied de page → ajoutez un bloc Code → collez le code du site Web → enregistrez." },
+      {
+        id: "custom",
+        title: "Tout autre site (HTML)",
+        desc: "Collez le code du site Web dans le gabarit du pied de page ou dans la page Contact, là où le badge doit s'afficher, puis publiez. La personne qui gère votre site peut le faire en une minute.",
+      },
+      {
+        id: "email",
         title: "Courriels et soumissions",
         desc: "Collez la ligne de signature dans les paramètres de signature de Gmail ou d'Outlook, et au bas de votre modèle de soumission.",
       },
     ],
     whereNote: "Quelqu'un d'autre gère votre site? Envoyez-lui cette page — le code fonctionne sur n'importe quel site.",
     tiersTitle: "Niveaux de badge",
-    tiersNote: "Votre badge gagne en force à mesure que vous complétez votre profil.",
+    tiersNote: "Le badge affiche toujours votre statut actuel. Il indique Verified seulement après que l'équipe PMRFP a examiné les renseignements de votre entreprise.",
     tiers: [
       { title: "Listed Vendor (fournisseur inscrit)", desc: "Vous avez un profil approuvé dans le répertoire PMRFP." },
       {
         title: "Verified Vendor (fournisseur vérifié)",
-        desc: "Coordonnées de l'entreprise vérifiées par l'équipe PMRFP. Les donneurs d'ouvrage doivent tout de même confirmer les licences et les assurances directement.",
-      },
-      {
-        title: "+ Insured (assuré)",
-        desc: "Renseignements d'assurance indiqués sur votre profil (déclarés par vous). Non affichés sur l'image du badge — les donneurs d'ouvrage confirment la couverture avec vous.",
+        desc: "Affiché seulement après que l'équipe PMRFP a examiné les renseignements de votre entreprise. Les donneurs d'ouvrage doivent tout de même confirmer les licences et les assurances directement.",
       },
     ],
     update: "Mettre à jour mon profil",
@@ -762,6 +807,32 @@ const fr: typeof en = {
     view: "Voir le profil",
     disclaimer:
       "Le badge reflète votre statut actuel sur {site} et ne garantit aucun travail ni ne constitue une recommandation quant au résultat d'un projet en particulier.",
+    sampleName: "Votre entreprise",
+    kit: {
+      metaTitle: "Votre badge PMRFP",
+      title: "Obtenez votre badge PMRFP",
+      intro: "Copiez le code et collez-le dans le pied de page ou la page Contact de votre site. Les visiteurs pourront cliquer pour voir votre profil PMRFP. Un seul lien, le nom de votre entreprise, rien de caché.",
+      notReady: {
+        title: "Terminez d'abord votre fiche",
+        body: "Votre badge renvoie vers votre profil PMRFP public : il sera prêt dès que votre fiche sera approuvée et publique.",
+        cta: "Terminer ma fiche",
+      },
+      themeLabel: "Arrière-plan",
+      light: "Clair",
+      dark: "Foncé",
+      preview: "Aperçu",
+      getBadge: "Obtenir mon badge",
+      copiedCode: "Code du badge copié. Collez-le dans votre site Web.",
+      copyFailed: "Copie impossible. Sélectionnez le code ci-dessous et copiez-le.",
+      codeLabel: "HTML pour votre site Web",
+      codeLabelDark: "HTML pour un fond foncé",
+      textLinkLabel: "Lien texte (sans image)",
+      platformsLabel: "Comment l'ajouter",
+      emailWebPerson: "Envoyer le code à la personne qui gère votre site",
+      viewProfile: "Voir la page vers laquelle il renvoie",
+      honest: "Le badge indique que vous êtes inscrit sur PMRFP. Il indique Verified seulement après que l'équipe PMRFP a examiné vos renseignements. Il renvoie vers votre profil; il ne promet ni classement ni travail.",
+      cardLink: "Obtenir mon badge",
+    },
   },
 
   trusted: {
@@ -1201,28 +1272,36 @@ const es: typeof en = {
     whereTitle: "Dónde pegarlo",
     where: [
       {
+        id: "wordpress",
         title: "WordPress",
-        desc: "Apariencia → Widgets (o el Editor del sitio) → agregue un bloque HTML personalizado a su pie de página → pegue el código para sitio web.",
+        desc: "Apariencia → Widgets (o el Editor del sitio) → agregue un bloque HTML personalizado a su pie de página → pegue el código para sitio web → guarde.",
       },
-      { title: "Wix", desc: "Agregar → Insertar código → Insertar HTML → pegue el código para sitio web y luego arrástrelo a su pie de página." },
-      { title: "Squarespace", desc: "Edite su pie de página → agregue un bloque de Código → pegue el código para sitio web." },
       {
+        id: "shopify",
+        title: "Shopify",
+        desc: "Tienda online → Temas → Personalizar → en el pie de página, Agregar sección → Liquid personalizado → pegue el código para sitio web → Guardar.",
+      },
+      { id: "wix", title: "Wix", desc: "Agregar → Insertar código → Insertar HTML → pegue el código para sitio web, arrástrelo a su pie de página y publique." },
+      { id: "squarespace", title: "Squarespace", desc: "Edite su pie de página → agregue un bloque de Código → pegue el código para sitio web → guarde." },
+      {
+        id: "custom",
+        title: "Cualquier otro sitio (HTML)",
+        desc: "Pegue el código para sitio web en la plantilla del pie de página o en la página de contacto, donde quiera mostrar la insignia, y publique. Quien administre su sitio puede hacerlo en un minuto.",
+      },
+      {
+        id: "email",
         title: "Correo y cotizaciones",
         desc: "Pegue la línea de firma de correo en la configuración de firma de Gmail u Outlook, y al final de su plantilla de cotización.",
       },
     ],
     whereNote: "¿Otra persona administra su sitio web? Envíele esta página: el código funciona en cualquier sitio.",
     tiersTitle: "Niveles de la insignia",
-    tiersNote: "Su insignia gana fuerza a medida que completa su perfil.",
+    tiersNote: "La insignia siempre muestra su estado actual. Dice Verified solo después de que el equipo de PMRFP haya revisado los datos de su empresa.",
     tiers: [
       { title: "Listed Vendor (proveedor registrado)", desc: "Tiene un perfil aprobado en el directorio de PMRFP." },
       {
         title: "Verified Vendor (proveedor verificado)",
-        desc: "Datos de la empresa revisados por el equipo de PMRFP. Aun así, los compradores deben confirmar las licencias y los seguros directamente.",
-      },
-      {
-        title: "+ Insured (asegurado)",
-        desc: "Datos del seguro indicados en su perfil (declarados por usted). No se muestran en la imagen de la insignia: los compradores confirman la cobertura con usted.",
+        desc: "Se muestra solo después de que el equipo de PMRFP haya revisado los datos de su empresa. Aun así, los compradores deben confirmar las licencias y los seguros directamente.",
       },
     ],
     update: "Actualizar mi perfil",
@@ -1231,6 +1310,32 @@ const es: typeof en = {
     view: "Ver el perfil",
     disclaimer:
       "La insignia refleja su estado actual en {site} y no garantiza trabajo ni constituye un respaldo del resultado de ningún proyecto en particular.",
+    sampleName: "Su empresa",
+    kit: {
+      metaTitle: "Su insignia de PMRFP",
+      title: "Obtenga su insignia de PMRFP",
+      intro: "Copie el código y péguelo en el pie de página o la página de contacto de su sitio. Los visitantes podrán hacer clic para ver su perfil de PMRFP. Un solo enlace, el nombre de su empresa, nada oculto.",
+      notReady: {
+        title: "Primero termine su ficha",
+        body: "Su insignia enlaza a su perfil público de PMRFP, así que estará lista en cuanto su ficha esté aprobada y sea pública.",
+        cta: "Terminar mi ficha",
+      },
+      themeLabel: "Fondo",
+      light: "Claro",
+      dark: "Oscuro",
+      preview: "Vista previa",
+      getBadge: "Obtener mi insignia",
+      copiedCode: "Código de la insignia copiado. Péguelo en su sitio web.",
+      copyFailed: "No se pudo copiar. Seleccione el código de abajo y cópielo.",
+      codeLabel: "HTML para su sitio web",
+      codeLabelDark: "HTML para un fondo oscuro",
+      textLinkLabel: "Enlace de texto (sin imagen)",
+      platformsLabel: "Cómo agregarla",
+      emailWebPerson: "Enviar el código a quien administra su sitio web",
+      viewProfile: "Ver la página a la que enlaza",
+      honest: "La insignia dice que usted está registrado en PMRFP. Dice Verified solo después de que el equipo de PMRFP haya revisado sus datos. Enlaza a su perfil; no promete posiciones en buscadores ni más trabajo.",
+      cardLink: "Obtener mi insignia",
+    },
   },
 
   trusted: {

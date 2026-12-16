@@ -1,0 +1,7 @@
+/* "Worked with" on a company profile (components/collaborators/profile-collaborations). */
+.v3-collab { margin-top: 18px; display: grid; gap: 22px; }
+.v3-collab .k { font-family: var(--fm); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--sub); margin: 0 0 8px; }
+.v3-collab ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.v3-collab li { border: 2px solid var(--rule); border-radius: 16px; padding: 14px 18px; font-size: 15px; line-height: 1.5; color: var(--ink); }
+.pmrfp-v3 .v3-collab a { color: var(--navy); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.pmrfp-v3 .v3-collab a.t { font-family: var(--fp); text-decoration: none; }

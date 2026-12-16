@@ -77,6 +77,7 @@ import certs from "./messages/certs";
 import certsClient from "./messages/certsClient";
 import contracts from "./messages/contracts";
 import properties from "./messages/properties";
+import refer from "./messages/refer";
 import contractsClient from "./messages/contractsClient";
 import platform from "./messages/platform";
 import platformCore from "./messages/platformCore";
@@ -91,6 +92,7 @@ import platformAuto from "./messages/platformAuto";
 import platformAds from "./messages/platformAds";
 import platformGate from "./messages/platformGate";
 import supplierAds from "./messages/supplierAds";
+import collab from "./messages/collab";
 
 const NAMESPACES = {
   common,
@@ -165,6 +167,7 @@ const NAMESPACES = {
   contracts,
   contractsClient,
   properties,
+  refer,
   platform,
   platformCore,
   platformDaily,
@@ -177,6 +180,7 @@ const NAMESPACES = {
   platformAuto,
   platformAds,
   platformGate,
+  collab,
 };
 
 type Namespaces = typeof NAMESPACES;

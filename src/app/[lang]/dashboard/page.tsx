@@ -48,6 +48,7 @@ import { dashboardInsights } from "@/lib/insights/dashboard";
 import { JoinRequestsCard } from "@/components/dashboard/join-requests-card";
 import { BadgeInstallCard } from "@/components/dashboard/badge-install-card";
 import { WebsiteLinkCard } from "@/components/dashboard/website-link-card";
+import { ReferralCard } from "@/components/referrals/referral-card";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -263,6 +264,8 @@ export default async function TradeDashboardHome({
       {org?.profile_status === "approved" && org.slug && (
         <WebsiteLinkCard org={org} lang={lang} paid={Boolean(session.paid)} />
       )}
+
+      {!demo && <ReferralCard userId={session.userId} lang={lang} pageHref="/dashboard/refer" />}
 
       {!session.hasTradeAccess && (
         <div className="mt-6 rounded-lg border border-teal-300 bg-teal-50/60 p-6">

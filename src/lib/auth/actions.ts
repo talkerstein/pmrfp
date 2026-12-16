@@ -245,6 +245,7 @@ export async function signUpAction(_prev: ActionState, formData: FormData): Prom
           pref_company: String(formData.get("pref_company") ?? "").trim().slice(0, 120),
           pref_categories: parsePrefSlugs(formData.getAll("pref_categories")),
           pref_regions: parsePrefSlugs(formData.getAll("pref_regions")),
+          ref: await (await import("@/lib/referrals/credit")).referralCookieValue(),
         } });
         if (token) {
           await sendNativeAccountLink("signup", email, token, lang, next);
