@@ -108,5 +108,25 @@
   "entries": 11,
   "images": 19,
   "by": "Claude for PMRFP owner"
+ },
+ {
+  "importId": "goldstar-appliance-repair-20261216-055316",
+  "slug": "goldstar-appliance-repair",
+  "site": "https://www.goldstarappliancerepair.ca/",
+  "action": "reimport",
+  "at": "2026-12-16T05:53:16.650Z",
+  "entries": 11,
+  "images": 20,
+  "by": "Claude for PMRFP owner"
+ },
+ {
+  "importId": "goldstar-appliance-repair-20261216-055334",
+  "slug": "goldstar-appliance-repair",
+  "site": "https://www.goldstarappliancerepair.ca/",
+  "action": "reimport",
+  "at": "2026-12-16T05:53:34.395Z",
+  "entries": 10,
+  "images": 18,
+  "by": "Claude for PMRFP owner"
  }
 ]

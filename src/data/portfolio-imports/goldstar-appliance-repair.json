@@ -1,9 +1,9 @@
 {
  "slug": "goldstar-appliance-repair",
  "site": "https://www.goldstarappliancerepair.ca/",
- "importId": "goldstar-appliance-repair-20261210-140230",
+ "importId": "goldstar-appliance-repair-20261216-055334",
  "importedAt": "2026-12-10T14:02:30.945Z",
- "updatedAt": "2026-12-10T14:02:30.945Z",
+ "updatedAt": "2026-12-16T05:53:34.395Z",
  "crawledAt": "2026-12-10T13:53:18.131Z",
  "reviewedBy": "Claude (vision review), 2026-12-10",
  "permission": {
@@ -130,8 +130,8 @@
  },
  "counts": {
   "imagesDiscovered": 108,
-  "imagesUnique": 72,
-  "imagesApproved": 2,
+  "imagesUnique": 90,
+  "imagesApproved": 18,
   "rejected": 68
  },
  "entries": [
@@ -221,6 +221,396 @@
     "https://www.goldstarappliancerepair.ca/blog/before-after"
    ],
    "importedAt": "2026-12-10T14:02:30.945Z"
+  },
+  {
+   "slug": "whirlpool-dryer-cleaning",
+   "kind": "project",
+   "title": "Whirlpool dryer cleaned inside, before and after",
+   "description": "The inside of a Whirlpool dryer with lint built up around the drum and heater, and the same area after a full system cleaning. The company's site shows both photos among its technicians' recent jobs.",
+   "trade": "Appliance repair",
+   "tradeSlug": "appliance-repair",
+   "service": "Dryer repair",
+   "sector": "residential",
+   "propertyType": null,
+   "city": null,
+   "workPerformed": [],
+   "materials": [],
+   "tags": [
+    "dryer cleaning",
+    "whirlpool",
+    "lint",
+    "dryer repair"
+   ],
+   "cover": "12444d287577",
+   "images": [
+    {
+     "id": "df0b15522f0f",
+     "alt": "Whirlpool dryer interior with lint build-up before cleaning",
+     "role": "before",
+     "width": 750,
+     "height": 1000,
+     "src": "/portfolio/goldstar-appliance-repair/df0b15522f0f-1600.webp",
+     "thumb": "/portfolio/goldstar-appliance-repair/df0b15522f0f-640.webp",
+     "sourceUrl": "https://www.goldstarappliancerepair.ca/photos/repairs/dryer-3.jpg",
+     "sourcePage": "https://www.goldstarappliancerepair.ca/"
+    },
+    {
+     "id": "12444d287577",
+     "alt": "Whirlpool dryer interior after a full system cleaning",
+     "role": "after",
+     "width": 750,
+     "height": 1000,
+     "src": "/portfolio/goldstar-appliance-repair/12444d287577-1600.webp",
+     "thumb": "/portfolio/goldstar-appliance-repair/12444d287577-640.webp",
+     "sourceUrl": "https://www.goldstarappliancerepair.ca/photos/repairs/dryer-1.jpg",
+     "sourcePage": "https://www.goldstarappliancerepair.ca/"
+    }
+   ],
+   "sourcePages": [
+    "https://www.goldstarappliancerepair.ca/"
+   ],
+   "importedAt": "2026-12-16T05:53:16.650Z"
+  },
+  {
+   "slug": "whirlpool-dryer-heater-element",
+   "kind": "project",
+   "title": "Whirlpool dryer heater element replacement",
+   "description": "The old and new heater elements from a Whirlpool dryer side by side. The site lists the photo among its technicians' recent jobs.",
+   "trade": "Appliance repair",
+   "tradeSlug": "appliance-repair",
+   "service": "Dryer repair",
+   "sector": "residential",
+   "propertyType": null,
+   "city": null,
+   "workPerformed": [],
+   "materials": [],
+   "tags": [
+    "dryer heater element",
+    "whirlpool",
+    "dryer not heating",
+    "dryer repair"
+   ],
+   "cover": "2287612e93e3",
+   "images": [
+    {
+     "id": "2287612e93e3",
+     "alt": "Old and new Whirlpool dryer heater elements",
+     "role": null,
+     "width": 750,
+     "height": 1000,
+     "src": "/portfolio/goldstar-appliance-repair/2287612e93e3-1600.webp",
+     "thumb": "/portfolio/goldstar-appliance-repair/2287612e93e3-640.webp",
+     "sourceUrl": "https://www.goldstarappliancerepair.ca/photos/repairs/dryer-2.jpg",
+     "sourcePage": "https://www.goldstarappliancerepair.ca/"
+    }
+   ],
+   "sourcePages": [
+    "https://www.goldstarappliancerepair.ca/"
+   ],
+   "importedAt": "2026-12-16T05:53:16.650Z"
+  },
+  {
+   "slug": "maytag-washer-door-gasket",
+   "kind": "project",
+   "title": "Maytag front-load washer door gasket replacement",
+   "description": "A Maytag front-load washer opened up to reach the door gasket, a close-up of the exposed rim around the drum, and the old and new gaskets side by side. The site labels the job as a door gasket replacement.",
+   "trade": "Appliance repair",
+   "tradeSlug": "appliance-repair",
+   "service": "Washer repair",
+   "sector": "residential",
+   "propertyType": null,
+   "city": null,
+   "workPerformed": [],
+   "materials": [],
+   "tags": [
+    "washer door gasket",
+    "maytag",
+    "front-load washer",
+    "washer repair"
+   ],
+   "cover": "2ad610318180",
+   "images": [
+    {
+     "id": "2ad610318180",
+     "alt": "Maytag front-load washer opened to reach the door gasket",
+     "role": "progress",
+     "width": 750,
+     "height": 1000,
+     "src": "/portfolio/goldstar-appliance-repair/2ad610318180-1600.webp",
+     "thumb": "/portfolio/goldstar-appliance-repair/2ad610318180-640.webp",
+     "sourceUrl": "https://www.goldstarappliancerepair.ca/photos/repairs/washer-1.jpg",
+     "sourcePage": "https://www.goldstarappliancerepair.ca/"
+    },
+    {
+     "id": "2dda635b361b",
+     "alt": "Close-up of the exposed rim around a Maytag washer drum",
+     "role": "detail",
+     "width": 750,
+     "height": 1000,
+     "src": "/portfolio/goldstar-appliance-repair/2dda635b361b-1600.webp",
+     "thumb": "/portfolio/goldstar-appliance-repair/2dda635b361b-640.webp",
+     "sourceUrl": "https://www.goldstarappliancerepair.ca/photos/repairs/washer-3.jpg",
+     "sourcePage": "https://www.goldstarappliancerepair.ca/"
+    },
+    {
+     "id": "c49b6226ef2f",
+     "alt": "Old and new Maytag washer door gaskets",
+     "role": "detail",
+     "width": 750,
+     "height": 1000,
+     "src": "/portfolio/goldstar-appliance-repair/c49b6226ef2f-1600.webp",
+     "thumb": "/portfolio/goldstar-appliance-repair/c49b6226ef2f-640.webp",
+     "sourceUrl": "https://www.goldstarappliancerepair.ca/photos/repairs/washer-2.jpg",
+     "sourcePage": "https://www.goldstarappliancerepair.ca/"
+    }
+   ],
+   "sourcePages": [
+    "https://www.goldstarappliancerepair.ca/"
+   ],
+   "importedAt": "2026-12-16T05:53:16.650Z"
+  },
+  {
+   "slug": "kitchenaid-fridge-control-board",
+   "kind": "project",
+   "title": "KitchenAid refrigerator control board replacement",
+   "description": "A KitchenAid refrigerator control board in its housing before replacement, and the old and new boards side by side. The site labels the job as a control board replacement.",
+   "trade": "Appliance repair",
+   "tradeSlug": "appliance-repair",
+   "service": "Fridge repair",
+   "sector": "residential",
+   "propertyType": null,
+   "city": null,
+   "workPerformed": [],
+   "materials": [],
+   "tags": [
+    "fridge control board",
+    "kitchenaid",
+    "refrigerator repair"
+   ],
+   "cover": "2d15b9825cfb",
+   "images": [
+    {
+     "id": "2d15b9825cfb",
+     "alt": "KitchenAid refrigerator control board in its housing before replacement",
+     "role": "before",
+     "width": 1000,
+     "height": 750,
+     "src": "/portfolio/goldstar-appliance-repair/2d15b9825cfb-1600.webp",
+     "thumb": "/portfolio/goldstar-appliance-repair/2d15b9825cfb-640.webp",
+     "sourceUrl": "https://www.goldstarappliancerepair.ca/photos/repairs/fridge-3.jpg",
+     "sourcePage": "https://www.goldstarappliancerepair.ca/"
+    },
+    {
+     "id": "f7dcb7bdcb2a",
+     "alt": "Old and new KitchenAid refrigerator control boards",
+     "role": "detail",
+     "width": 750,
+     "height": 1000,
+     "src": "/portfolio/goldstar-appliance-repair/f7dcb7bdcb2a-1600.webp",
+     "thumb": "/portfolio/goldstar-appliance-repair/f7dcb7bdcb2a-640.webp",
+     "sourceUrl": "https://www.goldstarappliancerepair.ca/photos/repairs/fridge-4.jpg",
+     "sourcePage": "https://www.goldstarappliancerepair.ca/"
+    }
+   ],
+   "sourcePages": [
+    "https://www.goldstarappliancerepair.ca/"
+   ],
+   "importedAt": "2026-12-16T05:53:16.650Z"
+  },
+  {
+   "slug": "lg-fridge-door-mullion-flap",
+   "kind": "project",
+   "title": "LG French-door refrigerator mullion flap replacement",
+   "description": "An LG French-door refrigerator open during a door mullion flap replacement, shown from two angles. The site labels the job as a door mullion flap replacement.",
+   "trade": "Appliance repair",
+   "tradeSlug": "appliance-repair",
+   "service": "Fridge repair",
+   "sector": "residential",
+   "propertyType": null,
+   "city": null,
+   "workPerformed": [],
+   "materials": [],
+   "tags": [
+    "door mullion flap",
+    "lg",
+    "french door refrigerator",
+    "fridge repair"
+   ],
+   "cover": "af4f1bce36fd",
+   "images": [
+    {
+     "id": "af4f1bce36fd",
+     "alt": "LG French-door refrigerator open for a door mullion flap replacement",
+     "role": "progress",
+     "width": 750,
+     "height": 1000,
+     "src": "/portfolio/goldstar-appliance-repair/af4f1bce36fd-1600.webp",
+     "thumb": "/portfolio/goldstar-appliance-repair/af4f1bce36fd-640.webp",
+     "sourceUrl": "https://www.goldstarappliancerepair.ca/photos/repairs/fridge-1.jpg",
+     "sourcePage": "https://www.goldstarappliancerepair.ca/"
+    },
+    {
+     "id": "b91d48f068b9",
+     "alt": "LG French-door refrigerator during a door mullion flap replacement",
+     "role": "progress",
+     "width": 750,
+     "height": 1000,
+     "src": "/portfolio/goldstar-appliance-repair/b91d48f068b9-1600.webp",
+     "thumb": "/portfolio/goldstar-appliance-repair/b91d48f068b9-640.webp",
+     "sourceUrl": "https://www.goldstarappliancerepair.ca/photos/repairs/fridge-2.jpg",
+     "sourcePage": "https://www.goldstarappliancerepair.ca/"
+    }
+   ],
+   "sourcePages": [
+    "https://www.goldstarappliancerepair.ca/"
+   ],
+   "importedAt": "2026-12-16T05:53:16.650Z"
+  },
+  {
+   "slug": "ge-gas-range-control-board",
+   "kind": "project",
+   "title": "GE gas range control panel and board repair",
+   "description": "A GE gas range with its control panel being repaired, the control wiring exposed behind the panel, and the new control board and touch panel. The site shows the photos among its technicians' recent jobs.",
+   "trade": "Appliance repair",
+   "tradeSlug": "appliance-repair",
+   "service": "Stove and oven repair",
+   "sector": "residential",
+   "propertyType": null,
+   "city": null,
+   "workPerformed": [],
+   "materials": [],
+   "tags": [
+    "range control board",
+    "ge",
+    "gas range",
+    "oven repair"
+   ],
+   "cover": "4cae4c8b9993",
+   "images": [
+    {
+     "id": "4cae4c8b9993",
+     "alt": "GE gas range control panel being repaired",
+     "role": "progress",
+     "width": 1000,
+     "height": 750,
+     "src": "/portfolio/goldstar-appliance-repair/4cae4c8b9993-1600.webp",
+     "thumb": "/portfolio/goldstar-appliance-repair/4cae4c8b9993-640.webp",
+     "sourceUrl": "https://www.goldstarappliancerepair.ca/photos/repairs/range-1.jpg",
+     "sourcePage": "https://www.goldstarappliancerepair.ca/"
+    },
+    {
+     "id": "aa97c03c933e",
+     "alt": "GE range control wiring exposed behind the panel",
+     "role": "detail",
+     "width": 1000,
+     "height": 750,
+     "src": "/portfolio/goldstar-appliance-repair/aa97c03c933e-1600.webp",
+     "thumb": "/portfolio/goldstar-appliance-repair/aa97c03c933e-640.webp",
+     "sourceUrl": "https://www.goldstarappliancerepair.ca/photos/repairs/range-3.jpg",
+     "sourcePage": "https://www.goldstarappliancerepair.ca/"
+    },
+    {
+     "id": "9f9600b50504",
+     "alt": "New GE range control board and touch panel",
+     "role": "detail",
+     "width": 750,
+     "height": 1000,
+     "src": "/portfolio/goldstar-appliance-repair/9f9600b50504-1600.webp",
+     "thumb": "/portfolio/goldstar-appliance-repair/9f9600b50504-640.webp",
+     "sourceUrl": "https://www.goldstarappliancerepair.ca/photos/repairs/range-2.jpg",
+     "sourcePage": "https://www.goldstarappliancerepair.ca/"
+    }
+   ],
+   "sourcePages": [
+    "https://www.goldstarappliancerepair.ca/"
+   ],
+   "importedAt": "2026-12-16T05:53:16.650Z"
+  },
+  {
+   "slug": "kenmore-dishwasher-pump-sump",
+   "kind": "project",
+   "title": "Kenmore dishwasher circulation pump and sump replacement",
+   "description": "The old and new sump assemblies from a Kenmore dishwasher, and the new circulation pump ready to install. The site shows the photos among its technicians' recent jobs.",
+   "trade": "Appliance repair",
+   "tradeSlug": "appliance-repair",
+   "service": "Dishwasher repair",
+   "sector": "residential",
+   "propertyType": null,
+   "city": null,
+   "workPerformed": [],
+   "materials": [],
+   "tags": [
+    "dishwasher pump",
+    "kenmore",
+    "sump assembly",
+    "dishwasher repair"
+   ],
+   "cover": "a933a4de3aed",
+   "images": [
+    {
+     "id": "a933a4de3aed",
+     "alt": "Kenmore dishwasher sump assemblies, old and new",
+     "role": "detail",
+     "width": 750,
+     "height": 1000,
+     "src": "/portfolio/goldstar-appliance-repair/a933a4de3aed-1600.webp",
+     "thumb": "/portfolio/goldstar-appliance-repair/a933a4de3aed-640.webp",
+     "sourceUrl": "https://www.goldstarappliancerepair.ca/photos/repairs/dishwasher-1.jpg",
+     "sourcePage": "https://www.goldstarappliancerepair.ca/"
+    },
+    {
+     "id": "f455d2636e53",
+     "alt": "New Kenmore dishwasher circulation pump ready to install",
+     "role": "detail",
+     "width": 750,
+     "height": 1000,
+     "src": "/portfolio/goldstar-appliance-repair/f455d2636e53-1600.webp",
+     "thumb": "/portfolio/goldstar-appliance-repair/f455d2636e53-640.webp",
+     "sourceUrl": "https://www.goldstarappliancerepair.ca/photos/repairs/dishwasher-2.jpg",
+     "sourcePage": "https://www.goldstarappliancerepair.ca/"
+    }
+   ],
+   "sourcePages": [
+    "https://www.goldstarappliancerepair.ca/"
+   ],
+   "importedAt": "2026-12-16T05:53:16.650Z"
+  },
+  {
+   "slug": "electric-range-bake-element",
+   "kind": "project",
+   "title": "Electric range oven bake element working after a repair",
+   "description": "An electric range with the oven bake element glowing after a repair. The site lists it among its technicians' recent jobs.",
+   "trade": "Appliance repair",
+   "tradeSlug": "appliance-repair",
+   "service": "Stove and oven repair",
+   "sector": "residential",
+   "propertyType": null,
+   "city": null,
+   "workPerformed": [],
+   "materials": [],
+   "tags": [
+    "bake element",
+    "electric range",
+    "oven repair"
+   ],
+   "cover": "cfca969d4076",
+   "images": [
+    {
+     "id": "cfca969d4076",
+     "alt": "Electric range with the oven bake element glowing after a repair",
+     "role": "after",
+     "width": 765,
+     "height": 1020,
+     "src": "/portfolio/goldstar-appliance-repair/cfca969d4076-1600.webp",
+     "thumb": "/portfolio/goldstar-appliance-repair/cfca969d4076-640.webp",
+     "sourceUrl": "https://www.goldstarappliancerepair.ca/photos/photos/gs-06.jpg",
+     "sourcePage": "https://www.goldstarappliancerepair.ca/"
+    }
+   ],
+   "sourcePages": [
+    "https://www.goldstarappliancerepair.ca/"
+   ],
+   "importedAt": "2026-12-16T05:53:16.650Z"
   }
  ]
 }
