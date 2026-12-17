@@ -1,0 +1,50 @@
+# PMRFP agent registry (December 6, 2026)
+# Who fills each role from the Dec 6 brief today. "Needs approval" items always need the founder's
+# explicit yes for that item; no agent may edit its own entry to add authority.
+
+defaults:
+  may_do_alone: [read, run_local_tests, open_draft_pr, draft_documents, draft_messages]
+  needs_approval: [merge_or_deploy, send_or_post, spend, change_prices_or_plans, delete_customer_data,
+                   schema_change, legal_or_privacy_change, grant_access, publish_ai_claims]
+  untrusted_inputs: [feed_data, scraped_pages, emails, user_posts, documents]
+
+roles:
+  - role: CEO
+    filled_by: founder, advised by pmrfp-mba
+    status: active
+  - role: CTO
+    filled_by: lead Claude Code session; pmrfp-cto for reviews; Dev's team for server and schema
+    status: active
+  - role: Chief revenue officer
+    filled_by: founder; pmrfp-outreach drafts outreach batches
+    status: active, drafts only
+  - role: CMO
+    filled_by: pmrfp-social (drafts), SEO work in Claude sessions
+    status: active, drafts only
+  - role: Conversion specialist
+    filled_by: builder sessions on conversion pull requests
+    status: active
+  - role: Product
+    filled_by: founder; pmrfp-property-mgr and pmrfp-construction review user-facing work
+    status: active
+  - role: Data
+    filled_by: /admin/command-center and admin reports; analysis in Claude sessions
+    status: active once the live funnel events ship
+  - role: Automation and AI
+    filled_by: server timers (Dev's team), draft-only local routines
+    status: imports on; customer emails off until approved
+  - role: Design
+    filled_by: Claude sessions using the site's existing components
+    status: as needed
+  - role: QA and red team
+    filled_by: each pull request's tests, a reviewing session, the enemy agent and the redteam skill
+    status: active
+  - role: Customer success
+    filled_by: founder (replies), GoHighLevel CRM
+    status: manual
+  - role: Market research
+    filled_by: researcher agent, competitor checks (claims re-checked Dec 6)
+    status: as needed
+  - role: Autonomous scheduled agent system
+    filled_by: nobody yet
+    status: parked until the Dec 22 test (branch claude/pmrfp-multi-agent-os-1d6d85)
