@@ -2,6 +2,8 @@ import { usesD1CustomerAuth, isVpsLiveCustomerAuth } from "@/lib/d1/staging-conf
 import { readD1Directory } from "@/lib/d1/directory-server";
 import { publicAssetId } from "@/lib/d1/public-asset-preview";
 import { listCompanyPortfolio } from "@/lib/d1/vps-company-media";
+import { publishListingSeedAsSystem } from "@/lib/d1/vps-listing-seeds";
+import { listingSeed } from "@/data/listing-seeds";
 import { UUID } from "@/lib/d1/contracts";
 import { createReadClient } from "@/lib/supabase/read";
 import { getPortfolioPhotos } from "@/lib/data/portfolio-photos";
@@ -282,7 +284,16 @@ export async function getVendorCard(slug: string): Promise<VendorCard | null> {
 
 export async function getVendor(slug: string): Promise<VendorDetail | null> {
   if (usesD1CustomerAuth()) {
-    const r=(await readD1Directory({slug}))[0] as unknown as OrgRow | undefined;
+    let r=(await readD1Directory({slug}))[0] as unknown as OrgRow | undefined;
+    // A listing kept in the repo (src/data/listing-seeds) with no row yet is
+    // published on its first visit: insert-only, never overwrites a listing.
+    if(!r && isVpsLiveCustomerAuth()){
+      const seed = listingSeed(slug);
+      if(seed){
+        try { const res = await publishListingSeedAsSystem(seed); if(res.state==="created"||res.state==="already") r=(await readD1Directory({slug}))[0] as unknown as OrgRow | undefined; }
+        catch(e){ console.error("listing seed publish failed", slug, e); }
+      }
+    }
     if(!r) return null;
     const native = isVpsLiveCustomerAuth();
     const portfolioPhotos = native ? (await listCompanyPortfolio(r.id, null)).map(({ url }) => url) : [];
