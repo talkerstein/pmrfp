@@ -132,7 +132,11 @@ function tierRank(v: { platinum?: boolean; featured: boolean; verified: boolean 
 }
 
 
-function cloudflareLogo(source: string | null) {
+// Logos shipped with the site (public/logos/<name>.png), set by listing seeds
+// and the Dec 8 member-logo update. Same-origin static files: kept as-is.
+const REPO_LOGO = /^\/logos\/[a-z0-9-]+\.(?:png|jpe?g|webp|svg)$/;
+export function cloudflareLogo(source: string | null) {
+  if (source && REPO_LOGO.test(source)) return source;
   if (source?.startsWith("/api/company-media/") && UUID.test(source.slice("/api/company-media/".length))) return source;
   const id = source ? publicAssetId(source) : null;
   return id ? `/api/migration/public-asset/${id}` : null;
