@@ -30,6 +30,8 @@ export const IMPORT_JOBS: Record<string, Cadence> = {
   "major-projects/corridor": "weekly",
   // Building work on Canadian council agendas (eScribe portals); skipped until Dev applies the tables.
   "council-agendas": "daily",
+  // Ontario completion notices (Form 9); off until CSP_OCN_ENABLED=1, so it shows as skipped, never stale.
+  "csp-notices": "daily",
 };
 
 const HOUR = 3_600_000;

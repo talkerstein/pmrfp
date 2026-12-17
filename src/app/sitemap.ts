@@ -42,6 +42,7 @@ import { indexedTranslationsOf } from "@/i18n/translated";
 import { sitemapDate } from "@/lib/seo/sitemap-date";
 import { PERMITS_PATH, isPermitCityIndexable, loadPermitCityStats, permitCityPath, permitsIndexPath } from "@/lib/open-data/permit-pages";
 import { isAgendaPageIndexable, loadAgendaPage } from "@/lib/agendas/store";
+import { isCspPageIndexable, loadCspPage } from "@/lib/csp/store";
 import { listWork, workPath } from "@/lib/portfolio-imports/store";
 
 // The standalone release is built without access to the live D1 dataset.
@@ -155,6 +156,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const agendas = await loadAgendaPage().catch(() => null);
   if (agendas && isAgendaPageIndexable(agendas.count))
     entries.push({ url: `${base}/council-agendas`, lastModified: sitemapDate(agendas.newest), changeFrequency: "daily", priority: 0.6 });
+  // Ontario completion notices: only once the page is indexable (isCspPageIndexable, 10+ notices).
+  const csp = await loadCspPage().catch(() => null);
+  if (csp && isCspPageIndexable(csp.count))
+    entries.push({ url: `${base}/substantial-performance`, lastModified: sitemapDate(csp.newest), changeFrequency: "daily", priority: 0.6 });
   // The US view of the index (/building-permits?country=us, canonical to itself) once a US city has a page.
   if (permitCities.some((c) => c.country === "US"))
     entries.push({ url: `${base}${permitsIndexPath("US")}`, changeFrequency: "weekly", priority: 0.6 });
