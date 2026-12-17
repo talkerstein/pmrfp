@@ -5,7 +5,7 @@ Ordered by value. "Owner" is who has to act before code can follow.
 ## Needs a decision from Rishon
 
 1. **Native welcome email and CRM sync.** The live onboarding path skips the welcome email and the GHL sync that the old Supabase path ran (`AUDIT.md`, root cause 4). Both reach registrants or an outside system, so neither was switched on here. Decide: turn both back on, one, or neither.
-2. **Pending digest.** People who confirm their email but never finish onboarding produce no admin email on the live path. Proposal: one daily admin digest ("4 people started, did not finish"), with links to `/admin/users?stage=pending`. No email to the registrants themselves without a separate yes.
+2. **Pending digest.** Built Dec 6, 2026: `/api/cron/signup-digest` (`lib/registration/digest.ts`). One morning email, Sunday to Friday, to the lead email's inbox, listing sign-ups that never confirmed their email, accounts that never finished set-up (with links to each record), and checkouts opened and not paid; nothing on a quiet day, nothing to the people listed. Waits on `ship`, then Dev's timer (`DIGEST-SWITCH-ON.md`).
 3. **P0-D pricing and entitlements.** Not audited in this branch. The spec also mentions a $25 CAD price; live pricing must not change without approval.
 
 ## Needs Dev (D1 schema, changed by hand on the server)
