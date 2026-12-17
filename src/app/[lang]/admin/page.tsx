@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "@/i18n/link";
 import { requireRole, isDemoMode } from "@/lib/access/access";
+import { MONEY_ROWS_SQL, arrOf, monthlyPriceIdsFromEnv, summarizeSubscriptions, type SubscriptionRow } from "@/lib/admin/command-center/money";
 import { vpsAppDatabase } from "@/lib/d1/http-binding";
 import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
 import { createClient } from "@/lib/supabase/server";
@@ -8,6 +10,9 @@ import { PRICING } from "@/lib/site";
 import { setLangFrom } from "@/i18n/server";
 
 export const metadata: Metadata = { title: "Admin Overview · PMRFP" };
+
+/** 30 days ago as an ISO timestamp (read once per request, outside render). */
+const thirtyDaysAgo = () => new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
 
 export default async function AdminOverviewPage({ params }: { params: Promise<object> }) {
   await setLangFrom(params);
@@ -24,9 +29,9 @@ export default async function AdminOverviewPage({ params }: { params: Promise<ob
     interests: 0,
     newSignups: 0,
   };
-  // ARR is computed per-row from each subscription's actual annualized amount,
-  // not assumed-flat × count — monthly subs ($29×12=$348/yr) and annual ($249/yr)
-  // contribute different ARR. Comped subs contribute $0.
+  // ARR comes from the same money helper as the command center (lib/admin/command-center/money):
+  // monthly plans count 12 x their price, yearly plans their price; comped, CA$0 and Founding
+  // lifetime (one-time) plans add nothing; demo companies and our own test addresses are left out.
   let arrCad = 0;
 
   if (isDemoMode()) {
@@ -43,12 +48,9 @@ export default async function AdminOverviewPage({ params }: { params: Promise<ob
     };
     arrCad = 75 * PRICING.proAnnual + 12 * PRICING.proMonthly * 12;
   } else {
-    const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+    const since = thirtyDaysAgo();
 
-    const monthlyPriceId = process.env.STRIPE_PRICE_TRADE_PRO_MONTHLY ?? null;
-
-    type Subscription = { status: string; amount: number | string | null; stripe_price_id: string | null };
-    let rows: Subscription[];
+    let rows: SubscriptionRow[];
     if (isVpsLiveCustomerAuth()) {
       const db = vpsAppDatabase();
       const [totals, subscriptions] = await db.batch([
@@ -59,11 +61,11 @@ export default async function AdminOverviewPage({ params }: { params: Promise<ob
           (SELECT count(*) FROM rfp_posts WHERE status='published') AS publishedRfps,
           (SELECT count(*) FROM rfp_interests) AS interests,
           (SELECT count(*) FROM users_profile WHERE julianday(created_at)>=julianday(?)) AS newSignups`).bind(since),
-        db.prepare("SELECT status,amount,stripe_price_id FROM subscriptions WHERE status IN ('active','comped')"),
+        db.prepare(MONEY_ROWS_SQL),
       ]);
       if (!totals?.success || !subscriptions?.success || !totals.results[0]) throw new Error("Admin overview is unavailable");
       stats = { ...stats, ...(totals.results[0] as Partial<typeof stats>) };
-      rows = subscriptions.results as Subscription[];
+      rows = subscriptions.results as unknown as SubscriptionRow[];
     } else {
       const supabase = await createClient();
       const [users, activeSubRows, pendingProfiles, pendingRfps, publishedRfps, interests, newSignups] = await Promise.all([
@@ -84,22 +86,12 @@ export default async function AdminOverviewPage({ params }: { params: Promise<ob
         interests: interests.count ?? 0,
         newSignups: newSignups.count ?? 0,
       };
-      rows = (activeSubRows.data ?? []) as Subscription[];
+      rows = (activeSubRows.data ?? []) as SubscriptionRow[];
     }
 
-    let monthlyCount = 0;
-    let annualCount = 0;
-    for (const r of rows) {
-      if (r.status === "comped") continue; // comped → $0 ARR
-      const isMonthly = !!monthlyPriceId && r.stripe_price_id === monthlyPriceId;
-      const monthlyAmount = isMonthly ? Number(r.amount ?? PRICING.proMonthly) : 0;
-      const annualAmount = !isMonthly ? Number(r.amount ?? PRICING.proAnnual) : 0;
-      arrCad += monthlyAmount * 12 + annualAmount;
-      if (isMonthly) monthlyCount += 1;
-      else annualCount += 1;
-    }
-
-    stats = { ...stats, activeSubs: rows.length, monthlySubs: monthlyCount, annualSubs: annualCount };
+    const money = summarizeSubscriptions(rows, monthlyPriceIdsFromEnv());
+    arrCad = arrOf(money).CAD ?? 0;
+    stats = { ...stats, activeSubs: money.withAccess, monthlySubs: money.monthly, annualSubs: money.yearly };
   }
 
   const arr = `$${Math.round(arrCad).toLocaleString("en-CA")} CAD`;
@@ -113,6 +105,14 @@ export default async function AdminOverviewPage({ params }: { params: Promise<ob
       <PageHeader
         title="Admin Overview"
         description="Platform health at a glance — moderation queues, subscribers, and revenue."
+        action={
+          <Link
+            href="/admin/command-center"
+            className="rounded-md border border-teal-600 px-3 py-1.5 text-sm font-medium text-teal-700 hover:bg-teal-50 dark:text-teal-400 dark:hover:bg-teal-500/10"
+          >
+            Open the command center
+          </Link>
+        }
       />
       {isDemoMode() && <DemoBanner />}
 
