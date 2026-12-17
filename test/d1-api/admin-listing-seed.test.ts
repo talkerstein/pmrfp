@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
 import type { D1Binding, D1Statement } from "@/lib/d1/contracts";
-import { publishListingSeed, validListingSeed, type ListingSeed } from "@/lib/d1/vps-listing-seeds";
+import { publishListingSeed, publishListingSeedAsSystem, validListingSeed, type ListingSeed } from "@/lib/d1/vps-listing-seeds";
 import { LISTING_SEEDS } from "@/data/listing-seeds";
 
 /**
@@ -103,6 +103,24 @@ it("refuses anyone who is not an active admin, and writes nothing", async () => 
     expect((await publishListingSeed(seed, trade, binding(sqlite))).state).toBe("not_admin");
     expect(n(sqlite, "organizations")).toBe(0);
     expect(n(sqlite, "audit_logs")).toBe(0);
+  } finally {
+    sqlite.close();
+  }
+});
+
+it("publishes on first visit with no admin (repo seed is the approval), never overwriting", async () => {
+  const sqlite = app();
+  try {
+    const db = binding(sqlite);
+    expect((await publishListingSeedAsSystem(seed, db)).state).toBe("created");
+    expect(sqlite.prepare("SELECT profile_status,status FROM organizations WHERE slug=?").get(seed.slug))
+      .toMatchObject({ profile_status: "approved", status: "active" });
+    expect(sqlite.prepare("SELECT actor_user_id,action FROM audit_logs").get())
+      .toMatchObject({ actor_user_id: null, action: "organization.published_from_seed" });
+    sqlite.prepare("UPDATE organizations SET name='Owner Edited Name' WHERE slug=?").run(seed.slug);
+    expect((await publishListingSeedAsSystem(seed, db)).state).toBe("already");
+    expect(sqlite.prepare("SELECT name FROM organizations WHERE slug=?").get(seed.slug)?.name).toBe("Owner Edited Name");
+    expect(n(sqlite, "organizations")).toBe(1);
   } finally {
     sqlite.close();
   }

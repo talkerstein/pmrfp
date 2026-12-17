@@ -61,17 +61,29 @@ export async function existingListingSlugs(slugs: string[], db: D1Binding = vpsA
   return new Set((rows.results ?? []).map((r) => r.slug));
 }
 
-export async function publishListingSeed(seed: ListingSeed, actorUserId: string, db: D1Binding = vpsAppDatabase()): Promise<ListingSeedResult> {
-  if (!validListingSeed(seed) || !UUID.test(actorUserId)) return { state: "invalid" };
-  const admin = await db.prepare(`SELECT 1 AS ok FROM users_profile p WHERE p.id=? AND p.status='active'
-      AND ${customerAppAuthority} AND ${activeRequestAdmin}`).bind(actorUserId, actorUserId).first<{ ok: number }>();
-  if (!admin) return { state: "not_admin" };
+/**
+ * Publish a seed with no signed-in admin: the seed file itself, reviewed and
+ * merged into the repository, is the approval. Called when a visitor opens a
+ * seeded profile that has no row yet. Same insert-only rules: an existing
+ * listing is never touched. Audit row has no actor.
+ */
+export async function publishListingSeedAsSystem(seed: ListingSeed, db: D1Binding = vpsAppDatabase()): Promise<ListingSeedResult> {
+  return publishListingSeed(seed, null, db);
+}
+
+export async function publishListingSeed(seed: ListingSeed, actorUserId: string | null, db: D1Binding = vpsAppDatabase()): Promise<ListingSeedResult> {
+  if (!validListingSeed(seed) || (actorUserId !== null && !UUID.test(actorUserId))) return { state: "invalid" };
+  if (actorUserId !== null) {
+    const admin = await db.prepare(`SELECT 1 AS ok FROM users_profile p WHERE p.id=? AND p.status='active'
+        AND ${customerAppAuthority} AND ${activeRequestAdmin}`).bind(actorUserId, actorUserId).first<{ ok: number }>();
+    if (!admin) return { state: "not_admin" };
+  }
   const before = await existingListingSlugs([seed.slug], db);
 
   const clean = (v: string | null | undefined, max: number) => v?.trim().slice(0, max) || null;
   const marks = (list: string[]) => list.map(() => "?").join(",");
   const writes = [
-    db.prepare(guard(`EXISTS (SELECT 1 FROM users_profile p WHERE p.id=? AND p.status='active' AND ${customerAppAuthority} AND ${activeRequestAdmin})`, "listing_seed_not_admin"))
+    actorUserId === null ? db.prepare("SELECT 1") : db.prepare(guard(`EXISTS (SELECT 1 FROM users_profile p WHERE p.id=? AND p.status='active' AND ${customerAppAuthority} AND ${activeRequestAdmin})`, "listing_seed_not_admin"))
       .bind(actorUserId, actorUserId),
     db.prepare(`INSERT INTO organizations(id,name,slug,organization_type,website,phone,email,logo_url,city,province,country,
         short_description,full_description,emergency_service,verified,featured,is_demo,profile_status,public_contact_visibility,status)
