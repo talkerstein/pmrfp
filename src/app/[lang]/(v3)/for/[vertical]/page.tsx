@@ -83,6 +83,9 @@ export default async function VerticalPage({ params }: { params: Promise<{ verti
   // Condo board pilot (docs/condo-boards): an extra block above the existing
   // page, behind PMRFP_CONDO_PILOT (admins always see it). The page's own H1,
   // title, description, FAQ and JSON-LD stay exactly as they are.
+  // data-clarity-mask: Microsoft Clarity (loaded after cookie consent) records
+  // none of the block's text, so a board's quote amounts and the walkthrough
+  // form never reach a third party (docs/condo-boards/PILOT.md, privacy).
   let condoPilot = false;
   if (v.slug === "condo-boards") {
     const session = await getSession().catch(() => null);
@@ -92,7 +95,7 @@ export default async function VerticalPage({ params }: { params: Promise<{ verti
   return (
     <>
       {condoPilot && (
-        <section aria-label="Condo board quote check" className="bg-[#FAFAFD]">
+        <section aria-label="Condo board quote check" className="bg-[#FAFAFD]" data-clarity-mask="True">
           <div className="mx-auto max-w-[1200px] px-4 pb-14 pt-6 sm:px-8">
             <div className="mb-10">
               <PilotPanel />

@@ -20,6 +20,8 @@ The pilot is on for every visitor: the pilot owner said "pilot on" on Dec 15, 20
 
 Nothing typed in 2 to 4 leaves the browser. Reloading or closing the tab loses it, and the page says so.
 
+Analytics: the first-party beacon (/api/t) gets the path and, for comparisons, how many quotes, never a price, name or building. Microsoft Clarity loads only after cookie consent, and records none of the block's text or the print-only report: both carry `data-clarity-mask="True"` (the report is rendered at the end of `<body>`, outside the block, so it needs its own).
+
 ## The manual part (ops)
 
 Role selection grants nothing. For each walkthrough request:

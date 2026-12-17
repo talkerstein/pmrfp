@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { boardEventsEnabled, condoPilotEnabled, showCondoPilot } from "@/lib/condo-board/config";
 import { fitsPilot, pilotMessage, pilotRequestSchema } from "@/lib/condo-board/pilot";
@@ -168,5 +170,21 @@ describe("what the board reads", () => {
     expect(text).toMatch(/Recurring cost: \$28,800 a year, before HST/);
     expect(text).toMatch(/One-time charges, kept apart: \$500/);
     expect(text).not.toMatch(/Acme/);
+  });
+});
+
+describe("third-party analytics never record board quotes", () => {
+  const read = (...p: string[]) => readFileSync(join(process.cwd(), "src", ...p), "utf8");
+
+  it("masks the whole pilot block from Clarity", () => {
+    const page = read("app", "[lang]", "(v3)", "for", "[vertical]", "page.tsx");
+    const section = page.match(/<section aria-label="Condo board quote check"[^>]*>/)?.[0] ?? "";
+    expect(section).toContain('data-clarity-mask="True"');
+  });
+
+  it("masks the print-only report, which renders outside the block", () => {
+    const report = read("components", "condo-board", "board-report.tsx");
+    const root = report.match(/<div className="board-print-root"[^>]*>/)?.[0] ?? "";
+    expect(root).toContain('data-clarity-mask="True"');
   });
 });
