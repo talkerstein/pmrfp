@@ -145,6 +145,8 @@ function Report({ data }: { data: ReportData }) {
 /**
  * Rendered at the end of <body> and only visible when printing: the print
  * rule hides everything else on the page, so "Print" gives just this report.
+ * It sits outside the masked pilot block, so it carries its own
+ * data-clarity-mask: Clarity records hidden text too, and this holds prices.
  */
 export function PrintableReport({ data }: { data: ReportData | null }) {
   const [mounted, setMounted] = useState(false);
@@ -153,7 +155,7 @@ export function PrintableReport({ data }: { data: ReportData | null }) {
   useEffect(() => setMounted(true), []);
   if (!mounted || !data) return null;
   return createPortal(
-    <div className="board-print-root">
+    <div className="board-print-root" data-clarity-mask="True">
       <style>{`
         .board-print-root { display: none; }
         @media print {
