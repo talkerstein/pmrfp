@@ -2,6 +2,27 @@
 
 Built Dec 20, 2026 as a prototype at `/home-v2` (404 in production unless `PMRFP_HOME_V2=on`, out of the index). Source brief: the PMRFP-Cinematic-Handoff package (kept outside the repo; the reference reel is private reference only and is not in this repo).
 
+## Sixth pass: hero redesign (Dec 20, 2026, 4:45 PM, from Rishon's pasted brief). This overrides anything below about the hero.
+
+**Asset check.** The old pictures could not carry it: one condo by day, or a dusk city with no construction site and no supply yard. One new still was generated (Higgsfield, 2 options, about 1.5 credits): a golden-hour district with a mid-rise, an office block, a retail plaza, houses, an active site with a crane, a supply yard, warehouses and the skyline. File: public/images/home-v2/hero.webp (1920 wide, 328 KB).
+
+**What the first screen is now**
+- Left: small label, "An entire industry. Connected.", the two-line value statement, "Explore opportunities" (jumps to the board) and "Create your free profile" (sign-up; hidden when signed in).
+- Right: the district, kept clear. The dark wash covers only the left 46% and a strip behind the tiles.
+- Bottom: "What are you looking for?" with six tiles: Find work (/rfps), Find contractors (/directory), Post a project (post flow or PM sign-up), Find suppliers (/suppliers), Get discovered (trade sign-up), Explore projects (/major-projects).
+- No counters in the hero.
+
+**Opening, about five seconds, plays once on load (time based, not scroll)**
+0 s picture settles; 0.7 s properties light up; 2.1 s "Property managers post: RFPs and tenders"; 2.8 s "Contractors bid: Trades and builders"; 3.5 s "Suppliers deliver: Building materials"; 4.1 s the three are joined by lines. After that only small marks travelling along the lines and a slow ring on each pin keep moving. Cards are general and link to /rfps, /directory, /suppliers (never one tender or business).
+
+**Into the story.** Scrolling pushes in on the mid-rise and dissolves into the room with the ceiling stain; everything after that is unchanged.
+
+**Checked.** Scroll check zero failures on desktop and phone (run after the opening finishes); 75 links good; reduced motion shows a still hero with no scene; first frame has headline, value line and both buttons before anything animates.
+
+**Known gaps.** With reduced motion or no scroll-timeline support the pins and cards are not drawn (picture, copy and tiles only). On tablets (900 to 1199 wide) the supplier pin sits partly behind the tiles. Phones hide the second sentence of the value statement.
+
+**If we want it to move like film (not done, needs a yes):** one 5 s clip from this exact still, slow push-in with traffic, the crane turning and the streetcar passing, 1080p, looped forward and back; about 35 credits at 720p (49 left). Until then the motion is drawn, not filmed.
+
 ## Fifth pass (Dec 20, 2026, 2:45 PM, on Rishon's "Generate footage"). This overrides anything below that disagrees.
 
 Four clips and four stills generated on Higgsfield (about 143 credits, about 49 left) and cut into the story, so the scale now widens instead of staying on one building:
