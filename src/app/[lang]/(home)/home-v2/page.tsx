@@ -1,19 +1,16 @@
 import type { Metadata } from "next";
-import type { CSSProperties } from "react";
 import { notFound } from "next/navigation";
 import { ServerMarketProvider } from "@/components/geo/server-market";
 import { PlatformShell } from "@/components/platform/platform-shell";
-import { CineStory, type CineBeat, type CineHotspot } from "@/components/home-v2/cine-story";
+import { CineStory, type CineBeat, type CineCard, type CineHotspot } from "@/components/home-v2/cine-story";
 import { HomeBoard, type BoardItem, type BoardTrade } from "@/components/home-v2/home-board";
 import "@/components/home-v2/home-v2.css";
 import { isDemoMode } from "@/lib/access/access";
 import { compactDollars, daysUntil } from "@/lib/data/fomo";
-import { listVendors } from "@/lib/data/directory";
 import { listRfps } from "@/lib/data/rfps";
 import { awardsOnRecord, isPmListing } from "@/lib/data/site-counters";
 import { listAllRfpsCached } from "@/lib/data/trade-city";
 import type { RfpListItem } from "@/lib/data/types";
-import { listWinners, type Winner } from "@/lib/data/winners";
 import { getUsdPerCad } from "@/lib/fx";
 import { loadPermitCityStats } from "@/lib/open-data/permit-pages";
 import { frenchLast, openTenders, platformContext } from "@/lib/platform/feed";
@@ -60,14 +57,6 @@ const STAT_HREF: Record<VisitorStatKey, string> = {
   permits: "/building-permits",
 };
 
-async function topWinners(country: "CA" | "US"): Promise<Winner[]> {
-  try {
-    return (await listWinners(country)).sort((a, b) => b.totalValue - a.totalValue).slice(0, 3);
-  } catch {
-    return [];
-  }
-}
-
 /**
  * Local demo mode only: the built-in sample rows closed in mid-2026, so the
  * preview rolls their dates forward to show a working board. They stay marked
@@ -78,8 +67,6 @@ async function sampleOpen(country: "CA" | "US"): Promise<RfpListItem[]> {
   const day = 86_400_000;
   return rows.map((r, i) => ({ ...r, status: "open" as const, deadline: new Date(Date.now() + (1 + i * 3) * day).toISOString().slice(0, 10) }));
 }
-
-interface WinnerView { name: string; value: number; awards: number; issuer: string | null; href: string | null; sample: boolean }
 
 function placeOf(r: RfpListItem, lang: Locale): string {
   return regionName(r.city ? `${r.city}${r.province ? `, ${r.province}` : ""}` : (r.regionName ?? r.province ?? ""), lang);
@@ -100,13 +87,11 @@ export default async function HomeV2Page({ params }: { params: Promise<object> }
   const countryName = country === "US" ? "the U.S." : "Canada";
 
   const sample = isDemoMode();
-  const [rawOpen, awardsValue, permits, winners, fx, vendors] = await Promise.all([
+  const [rawOpen, awardsValue, permits, fx] = await Promise.all([
     sample ? sampleOpen(country) : openTenders(country),
     listAllRfpsCached().then((rows) => awardsOnRecord(rows, country).value).catch(() => 0),
     loadPermitCityStats().then((cities) => cities.filter((c) => c.country === country).reduce((a, c) => a + c.count, 0)).catch(() => 0),
-    topWinners(country),
     getUsdPerCad(),
-    listVendors({ country }).catch(() => []),
   ]);
   const open = frenchLast(rawOpen, lang);
   const stats = visitorStats({ open, awardsValue, permits });
@@ -114,15 +99,6 @@ export default async function HomeV2Page({ params }: { params: Promise<object> }
   const num = (n: number) => formatNumber(n, lang);
   // Sample rows stand for jobs property managers posted (that is what the demo set is).
   const postedByPm = (r: RfpListItem) => isPmListing(r) || (sample && r.isDemo);
-
-  // Story records: a job a property manager posted and the top winner.
-  const pmJob = open.find(postedByPm) ?? null;
-  const top = winners[0];
-  const winner: WinnerView | null = top
-    ? { name: top.name, value: top.totalValue, awards: top.awards.length, issuer: top.issuers[0] ?? null, href: L(`/contract-winners/${top.slug}`), sample: false }
-    : sample
-      ? { name: "Northline Roofing Ltd.", value: 1_284_500, awards: 3, issuer: "City of Toronto", href: null, sample: true }
-      : null;
 
   // The board: every open tender in this country (soonest closing first), slimmed to what a card shows.
   const regionSlug = (r: RfpListItem): string | null =>
@@ -184,90 +160,57 @@ export default async function HomeV2Page({ params }: { params: Promise<object> }
     };
   });
 
-  // Real tenders for the story: a property manager's job first, then other trades.
-  const storyTenders: RfpListItem[] = [];
-  for (const r of [pmJob, ...open]) {
-    if (!r || storyTenders.some((t) => t.slug === r.slug)) continue;
-    if (storyTenders.some((t) => t.categories[0] && t.categories[0] === r.categories[0])) continue;
-    storyTenders.push(r);
-    if (storyTenders.length === 3) break;
-  }
-  const featured = storyTenders[0] ?? null;
-  // Real businesses from the directory, the ones in the featured tender's trade first.
-  const featuredTrade = featured?.categories[0];
-  const matched = featuredTrade ? vendors.filter((v) => v.categories.includes(featuredTrade)) : [];
-  const storyVendors = [...matched, ...vendors.filter((v) => !matched.includes(v))].slice(0, 3);
-
-  const tenderCard = (r: RfpListItem, k = 0) => {
-    const { day, month } = closesParts(r.deadline, lang);
-    const days = daysUntil(r.deadline);
-    return (
-      <a key={r.slug} href={L(`/rfps/${r.slug}`)} className="cine-card hv2-mini" style={{ "--k": k } as CSSProperties}>
-        <span className="hv2-mini-tile"><b>{day}</b><i>{month}</i></span>
-        <span className="hv2-mini-main">
-          <strong>{r.title}</strong>
-          <span>{[r.categories[0] ? tradeName(r.categories[0], lang) : null, placeOf(r, lang)].filter(Boolean).join(" - ")}</span>
-          <span className="hv2-mini-foot">
-            {days !== null && days >= 0 && <em>{days === 0 ? "Closes today" : days === 1 ? "Closes tomorrow" : `${days} days left`}</em>}
-            {r.isDemo && <span className="hv2-sample-tag">Sample</span>}
-          </span>
-        </span>
-      </a>
-    );
-  };
+  // The story stays general on purpose (owner's call, Dec 20): categories and kinds of
+  // members that lead to general pages, never one tender, one business or one award.
+  const openNote = (n: number) => (n > 0 ? `${num(n)} open now${demo ? " (sample)" : ""}` : "See what is open");
+  const systemCards: CineCard[] = hotspots
+    .filter((h) => h.href)
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 3)
+    .map((h) => ({ key: h.key, kicker: "RFPs and tenders", label: h.label, meta: openNote(h.count), href: h.href as string }));
+  const awards = stats.find((s) => s.key === "awards")?.n ?? 0;
 
   const beats: CineBeat[] = [
     {
       key: "need",
       step: "Need",
-      line: "Every property has a need.",
+      line: "Behind every property is an opportunity.",
       sub: "Roof, boiler, glazing, brick, lighting, grounds. Every system in a building comes up for work.",
-      cta: { label: "Post a project", href: postHref },
-      cta2: { label: "See open tenders", href: "#board" },
+      cta: { label: "Find opportunities", href: "#board" },
+      cta2: { label: "Post a project", href: postHref },
       still: "/images/home-v2/property.webp",
     },
     {
       key: "rfp",
       step: "RFP",
-      line: "Every need becomes an RFP.",
-      sub: "Scope, building, closing date. Posted free, in front of the trades who do that work.",
+      line: "Turn requirements into opportunities.",
+      sub: "Post the scope, the building and the closing date. It goes in front of the trades who do that work.",
       cta: { label: "Post an RFP free", href: postHref },
       cta2: { label: "Use an RFP template", href: L("/rfp-templates") },
       still: "/images/home-v2/property.webp",
-      over: storyTenders.length > 0 ? <div className="cine-deck">{storyTenders.map((r, k) => tenderCard(r, k))}</div> : undefined,
+      cards: systemCards,
     },
     {
       key: "bids",
       step: "Bids",
-      line: "The right trades and suppliers answer.",
-      sub: "Contractors see work in their trade and area. Suppliers get found by both sides.",
-      cta: { label: "Find work to bid", href: joinTrade },
-      cta2: { label: "Browse the directory", href: L("/directory") },
+      line: "Connect with the people who make it happen.",
+      sub: "Contractors find work in their trade and area. Suppliers get found by both sides.",
+      cta: { label: "Browse the directory", href: L("/directory") },
+      cta2: { label: "Find work to bid", href: joinTrade },
       still: "/images/home-v2/crew.webp",
-      over:
-        storyVendors.length > 0 ? (
-          <div className="cine-graph">
-            {featured && tenderCard(featured)}
-            <ul>
-              {storyVendors.map((v, k) => (
-                <li key={v.slug} style={{ "--k": k } as CSSProperties}>
-                  <a href={L(`/directory/${v.slug}`)}>
-                    <b>{v.name}</b>
-                    <span>
-                      {[v.categories[0] ? tradeName(v.categories[0], lang) : null, [v.city, v.province].filter(Boolean).join(", ")].filter(Boolean).join(" - ")}
-                      {sample && <em className="hv2-sample-tag">Sample</em>}
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : undefined,
+      graph: {
+        head: "Your project",
+        rows: [
+          { key: "trades", kicker: "Directory", label: "Contractors and trades", href: L("/directory") },
+          { key: "suppliers", kicker: "Suppliers", label: "Suppliers and distributors", href: L("/suppliers") },
+          { key: "gcs", kicker: "Builders", label: "Builders and general contractors", href: L("/for/general-contractors") },
+        ],
+      },
     },
     {
       key: "work",
       step: "Work",
-      line: "Compare. Award. Get it done.",
+      line: "From first bid to finished project.",
       sub: "Line the bids up side by side, pick one, and the work starts.",
       cta: { label: "Compare bids free", href: L("/bid-comparison") },
       cta2: { label: "Find a contractor", href: L("/directory") },
@@ -277,57 +220,42 @@ export default async function HomeV2Page({ params }: { params: Promise<object> }
       key: "award",
       step: "Reputation",
       line: "Finished work builds a name.",
-      sub: "Every award becomes a page: who won, what it was worth, who bought it.",
+      sub: "Public contract awards become pages: who won, what it was worth, who bought it.",
       cta: { label: "See who wins contracts", href: L("/contract-winners") },
       cta2: { label: "List your business", href: L("/become-a-supplier") },
       still: "/images/home-v2/dusk.webp",
-      over: winner
-        ? (() => {
-            const body = (
-              <>
-                <span className="hv2-kicker">Contract winner page{winner.sample ? " (sample)" : ""}</span>
-                <strong className="cine-win-name">{winner.name}</strong>
-                <span className="cine-win-n">{compactDollars(winner.value, lang)}</span>
-                <span className="cine-win-meta">
-                  {winner.awards} {winner.awards === 1 ? "award" : "awards"}
-                  {winner.issuer ? ` from ${winner.issuer}` : ""}
-                </span>
-              </>
-            );
-            return winner.href ? <a href={winner.href} className="cine-win">{body}</a> : <div className="cine-win">{body}</div>;
-          })()
-        : undefined,
+      stat:
+        awards > 0
+          ? { kicker: `Contract awards on record${demo ? " (sample)" : ""}`, value: compactDollars(awards, lang), meta: `Public awards in ${countryName}, by winner`, href: L("/contract-winners") }
+          : undefined,
     },
   ];
 
-  // The ecosystem: three sides, ten audiences, each door a page or sign-up path that exists today.
+  // The sign-up section: what each kind of member gets, and a door that exists today.
   const sides = [
     {
-      title: "They need work done",
-      note: "They post projects and RFPs, and check the quotes they get.",
+      title: "You need work done",
       doors: [
-        { who: "Property managers", does: "Post an RFP", href: postHref },
-        { who: "Condo boards", does: "Check a quote", href: L("/for/condo-boards") },
-        { who: "Builders and general contractors", does: "Find subcontractors", href: L("/for/general-contractors") },
-        { who: "Real estate professionals", does: "Join and find trades", href: session ? L("/directory") : signUp("real_estate_agent", "/directory") },
-        { who: "Homeowners", does: "Check a contractor quote", href: L("/quote-check") },
+        { who: "Property managers", gets: "Find contractors and publish procurement opportunities.", does: "Post an RFP", href: postHref },
+        { who: "Condo boards", gets: "Find businesses for your next building project.", does: "Check a quote", href: L("/for/condo-boards") },
+        { who: "Builders and general contractors", gets: "Find subcontractors and suppliers for the job.", does: "Find subcontractors", href: L("/for/general-contractors") },
+        { who: "Real estate professionals", gets: "Build your industry network.", does: "Join free", href: session ? L("/directory") : signUp("real_estate_agent", "/directory") },
+        { who: "Homeowners", gets: "Find professionals for your next project.", does: "Check a quote", href: L("/quote-check") },
       ],
     },
     {
-      title: "They do the work",
-      note: "They bid on tenders, answer jobs and get hired from their profile.",
+      title: "You do the work",
       doors: [
-        { who: "Contractors", does: "Find tenders to bid", href: "#board" },
-        { who: "Tradespeople", does: "Get listed and get alerts", href: joinTrade },
-        { who: "Job seekers", does: "Explore jobs", href: L("/jobs") },
+        { who: "Contractors", gets: "Find your next contract.", does: "See open tenders", href: "#board" },
+        { who: "Tradespeople", gets: "Get listed and get tender alerts in your trade.", does: "Join free", href: joinTrade },
+        { who: "Job seekers", gets: "Find work with the companies doing the building.", does: "Explore jobs", href: L("/jobs") },
       ],
     },
     {
-      title: "They supply it",
-      note: "They get found by the people buying and the people building.",
+      title: "You supply it",
       doors: [
-        { who: "Suppliers", does: "List your business", href: L("/become-a-supplier") },
-        { who: "Distributors", does: "See the supplier directory", href: L("/suppliers") },
+        { who: "Suppliers", gets: "Get discovered by contractors and property professionals.", does: "List your business", href: L("/become-a-supplier") },
+        { who: "Distributors", gets: "Be on the list buyers and builders search.", does: "See suppliers", href: L("/suppliers") },
       ],
     },
   ];
@@ -347,6 +275,7 @@ export default async function HomeV2Page({ params }: { params: Promise<object> }
             beats={beats}
             hotspots={hotspots}
             word="CONNECTED"
+            endLine="One industry. Endless opportunities."
             audiences={audiences}
             skipHref="#board"
             hero={
@@ -380,20 +309,23 @@ export default async function HomeV2Page({ params }: { params: Promise<object> }
 
           <section className="hv2-eco" aria-labelledby="hv2-eco-h">
             <div className="hv2-eco-head">
-              <h2 id="hv2-eco-h">What brings you to PMRFP?</h2>
+              <div>
+                <h2 id="hv2-eco-h">What brings you to PMRFP?</h2>
+                <p className="hv2-eco-sub">Free to join. Browse first, sign up when you want to bid, post or get listed.</p>
+              </div>
               {!session && <a href={L(SIGN_UP)} className="pf-btn mint hv2-cta">Join free</a>}
             </div>
             <div className="hv2-eco-grid">
               {sides.map((s) => (
                 <div key={s.title} className="hv2-side">
                   <h3>{s.title}</h3>
-                  <p>{s.note}</p>
                   <ul>
                     {s.doors.map((d) => (
                       <li key={d.who}>
                         <a href={d.href}>
-                          <span>{d.who}</span>
-                          <b>{d.does}</b>
+                          <span className="hv2-door-who">{d.who}</span>
+                          <b>{d.gets}</b>
+                          <span className="hv2-door-go">{d.does}</span>
                         </a>
                       </li>
                     ))}
@@ -414,7 +346,7 @@ export default async function HomeV2Page({ params }: { params: Promise<object> }
           />
 
           <section className="hv2-final" aria-labelledby="hv2-final-h">
-            <h2 id="hv2-final-h">Your next opportunity starts here.</h2>
+            <h2 id="hv2-final-h">Your next project. Your next client. Your next opportunity.</h2>
             <div className="hv2-hero-ctas">
               {session ? (
                 <a href={L("/rfps")} className="pf-btn mint hv2-cta">Open the full board</a>

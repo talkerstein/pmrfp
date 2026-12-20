@@ -112,30 +112,40 @@
 .cine-copy p { margin: 20px 0 0; max-width: 25em; font-size: clamp(17px, 1.5vw, 21px); line-height: 1.5; color: var(--hv2-soft); }
 .cine-over { justify-self: end; width: min(100%, 440px); }
 
+.pf .hv2 a.cine-card, .pf .hv2 a.cine-row {
+  display: flex; flex-direction: column; gap: 4px; text-decoration: none;
+}
 .pf .hv2 a.cine-card {
-  padding: 18px; border-radius: 18px; background: #fff; color: var(--pf-card);
+  padding: 18px 22px; border-radius: 18px; background: #fff; color: var(--pf-card);
   box-shadow: 0 30px 80px rgb(5 6 20 / 0.55);
 }
+.cine-card strong { font-family: var(--pf-fp); font-size: 24px; line-height: 1.15; letter-spacing: -0.02em; color: var(--pf-indigo); }
+.cine-card-meta { font-weight: 700; font-size: 14px; color: var(--pf-sub); }
+.pf .hv2 a.cine-card:hover strong { text-decoration: underline; }
 .cine-deck { display: flex; flex-direction: column; gap: 12px; }
 .cine-deck .cine-card:nth-child(2) { margin-left: 8%; }
 .cine-deck .cine-card:nth-child(3) { margin-left: 16%; }
 
+.cine-graph-head {
+  margin: 0; width: max-content; padding: 10px 20px; border-radius: 999px;
+  background: var(--pf-mint); color: var(--pf-card); font-family: var(--pf-fp); font-weight: 700; font-size: 17px;
+}
 .cine-graph ul { list-style: none; margin: 0; padding: 0 0 0 34px; display: flex; flex-direction: column; }
 .cine-graph li { position: relative; padding-top: 12px; }
-/* the connector: a line from the tender down to each business */
+/* the connector: a line from the project down to each kind of member */
 .cine-graph li::before {
   content: ""; position: absolute; left: -18px; top: -6px; bottom: 50%; width: 18px;
   border-left: 2px solid var(--pf-mint); border-bottom: 2px solid var(--pf-mint); border-bottom-left-radius: 10px;
 }
-.pf .hv2 .cine-graph li a {
-  display: flex; flex-direction: column; gap: 3px; padding: 14px 18px; border-radius: 14px;
+.pf .hv2 a.cine-row {
+  padding: 14px 18px; border-radius: 14px;
   background: rgb(13 14 34 / 0.78); border: 1px solid rgb(145 242 207 / 0.5);
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  color: #fff; text-decoration: none; transition: border-color 0.2s, background 0.2s;
+  color: #fff; transition: border-color 0.2s, background 0.2s;
 }
-.cine-graph li b { font-family: var(--pf-fp); font-size: 18px; line-height: 1.2; }
-.cine-graph li span { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--hv2-soft); font-size: 14px; }
-.pf .hv2 .cine-graph li a:hover { background: rgb(30 33 71 / 0.92); border-color: var(--pf-mint); }
+.cine-row .hv2-kicker { color: var(--pf-mint); }
+.cine-row strong { font-family: var(--pf-fp); font-size: 19px; line-height: 1.2; }
+.pf .hv2 a.cine-row:hover { background: rgb(30 33 71 / 0.92); border-color: var(--pf-mint); }
 
 .pf .hv2 .cine-win {
   display: flex; flex-direction: column; gap: 8px; padding: 30px; border-radius: 20px;
@@ -144,7 +154,6 @@
   color: #fff; text-decoration: none;
 }
 .cine-win .hv2-kicker { color: var(--pf-mint); }
-.cine-win-name { font-family: var(--pf-fp); font-size: 24px; line-height: 1.15; text-wrap: balance; }
 .cine-win-n { font-family: var(--pf-fp); font-weight: 700; font-size: clamp(52px, 6vw, 88px); line-height: 0.95; letter-spacing: -0.04em; color: var(--pf-mint); }
 .cine-win-meta { color: var(--hv2-soft); font-size: 17px; }
 
@@ -166,21 +175,22 @@
   font-size: clamp(30px, 3.6vw, 52px); line-height: 1.02; letter-spacing: -0.035em;
 }
 .hv2-eco-grid { margin-top: 40px; display: grid; grid-template-columns: 5fr 3fr 2fr; gap: 20px; align-items: start; }
+.hv2-eco-sub { margin: 12px 0 0; max-width: 34em; color: var(--pf-lav); font-size: 18px; line-height: 1.45; }
 .hv2-side { display: flex; flex-direction: column; padding: 28px 28px 12px; border-radius: 20px; background: var(--pf-card); border: 1px solid var(--pf-rule-navy); }
-.hv2-side h3 { margin: 0; font-family: var(--pf-fp); font-weight: 700; font-size: 22px; letter-spacing: -0.02em; color: var(--pf-mint); }
-.hv2-side p { margin: 8px 0 16px; color: var(--pf-lav); font-size: 16px; line-height: 1.45; }
+.hv2-side h3 { margin: 0 0 14px; font-family: var(--pf-fp); font-weight: 700; font-size: 22px; letter-spacing: -0.02em; color: var(--pf-mint); }
 .hv2-side ul { list-style: none; margin: 0; padding: 0; }
 .hv2-side li { border-top: 1px solid var(--pf-rule-navy); }
-.pf .hv2-side a { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; padding: 16px 0; color: #fff; text-decoration: none; }
-.hv2-side a span { color: var(--pf-lav); font-size: 15px; }
-.hv2-side a b { font-family: var(--pf-fp); font-size: 18px; letter-spacing: -0.01em; transition: color 0.2s; }
-.pf .hv2-side a:hover b { color: var(--pf-mint); }
+.pf .hv2-side a { display: flex; flex-direction: column; gap: 3px; padding: 16px 0; color: #fff; text-decoration: none; }
+.hv2-door-who { color: var(--pf-lav); font-family: var(--hv2-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
+.hv2-side a b { font-family: var(--pf-fp); font-weight: 600; font-size: 18px; line-height: 1.3; letter-spacing: -0.01em; }
+.hv2-door-go { margin-top: 4px; color: var(--pf-mint); font-weight: 700; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: transparent; transition: text-decoration-color 0.2s; }
+.pf .hv2-side a:hover .hv2-door-go { text-decoration-color: currentColor; }
 
 /* ------------------------------------------------------------ last sign-up */
 .hv2-final { padding: 120px var(--hv2-edge) 136px; }
 .hv2-final h2 {
-  margin: 0; max-width: 10em; font-family: var(--pf-fp); font-weight: 700; color: #fff;
-  font-size: clamp(40px, 6.2vw, 96px); line-height: 0.98; letter-spacing: -0.04em; text-wrap: balance;
+  margin: 0; max-width: 13em; font-family: var(--pf-fp); font-weight: 700; color: #fff;
+  font-size: clamp(34px, 5vw, 76px); line-height: 0.98; letter-spacing: -0.04em; text-wrap: balance;
 }
 
 /* ------------------------------------------------------------ the board (the app) */
@@ -260,10 +270,11 @@
   .hv2-stats b { font-size: 26px; }
   .hv2-stats span { font-size: 14px; }
   .cine-over { justify-self: start; order: -1; }
-  .cine-deck .cine-card:nth-child(3) { display: none; }
+  .pf .hv2 .cine-deck a.cine-card:nth-child(3) { display: none; }
   .pf .hv2 a.cine-card { padding: 14px; }
   .pf .hv2 .cine-win { padding: 20px; }
   .cine-graph li:nth-child(3) { display: none; }
+  .cine-card strong { font-size: 20px; }
 
   .hv2-eco { padding: 56px var(--hv2-gutter) 64px; }
   .hv2-eco-grid { grid-template-columns: minmax(0, 1fr); margin-top: 28px; }
@@ -308,7 +319,7 @@
       --z1: clamp(0, (var(--p) - 0.3) / 1.7, 1);
       --z2: clamp(0, (var(--p) - 2.1) / 0.5, 1);
       transform: scale(calc(1 + 0.3 * var(--z1) + 1.4 * var(--z2)));
-      animation: cine-first linear both; animation-timeline: --cine; animation-range: contain var(--r0) contain var(--r1);
+      animation: cine-plate linear both; animation-timeline: --cine; animation-range: contain var(--r0) contain var(--r1);
     }
     /* roof: we arrive on the roof, settle, then push on toward the unit */
     .plate-crew {
@@ -341,16 +352,13 @@
       opacity: calc(0.9 - 0.45 * clamp(0, (var(--p) - 1.3) / 0.5, 1));
     }
 
-    /* building systems light up, one after another */
-    .hots {
-      list-style: none; margin: 0; padding: 0; position: absolute; inset: 0;
-      animation: cine-scene linear both; animation-timeline: --cine; animation-range: contain var(--r0) contain var(--r1);
-    }
+    /* layer 2: building systems light up one after another, each on its own window, gone before the cards land */
+    .hots { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; }
     .hots li {
       position: absolute; translate: -13px -13px;
-      --e: clamp(0, (var(--p) - 0.82 - var(--k) * 0.07) * 7, 1);
-      opacity: var(--e); scale: calc(0.6 + 0.4 * var(--e)); transform-origin: 13px 13px;
+      animation: cine-scene linear both; animation-timeline: --cine; animation-range: contain var(--r0) contain var(--r1);
     }
+    .hots a { animation: cine-live linear both; animation-timeline: --cine; animation-range: contain var(--r0) contain var(--r1); }
     .pf .hv2 .hots a, .hots .hot { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; }
     .hots i {
       width: 26px; height: 26px; flex: none; border-radius: 50%; border: 2px solid var(--pf-mint);
@@ -382,31 +390,42 @@
     }
     .beat.first { animation-name: cine-first; }
     .beat.last { animation-name: cine-last; }
-    .beat a, .beat button { pointer-events: auto; }
+    /* Links take clicks only while their headline is close to fully drawn. */
+    .beat a { animation: cine-live linear both; animation-timeline: --cine; animation-range: contain var(--r0) contain var(--r1); }
+    .beat.first a { animation-name: cine-live-first; }
+    .beat.last a { animation-name: cine-live-last; }
     .beat .cine-media { display: none; }
     .beat-hero { min-height: 0; }
     .beat-hero .hv2-hero-copy { translate: 0 calc(var(--p) * -18vh); }
     .cine-copy { translate: 0 calc(var(--l) * -10vh); }
     .cine-over {
       translate: 0 calc(var(--l) * -26vh);
-      transform: perspective(1400px) rotateY(calc(-7deg - var(--l) * 12deg)); transform-origin: 100% 50%;
+    }
+    @media (min-width: 1200px) {
+      /* a little depth on wide screens only, where there is room for it */
+      .cine-over { margin-right: 2vw; transform: perspective(1400px) rotateY(calc(-6deg - var(--l) * 10deg)); transform-origin: 100% 50%; }
     }
 
-    /* needs become RFP cards: each flies out of the building into the deck */
-    .cine-deck .cine-card {
-      --e: clamp(0, (var(--p) - 1.38 - var(--k) * 0.1) / 0.36, 1);
-      opacity: var(--e);
-      transform: translate3d(calc((1 - var(--e)) * -32vw), calc((1 - var(--e)) * (var(--k) - 1) * 16vh), 0) scale(calc(0.2 + 0.8 * var(--e))) rotate(calc((1 - var(--e)) * -9deg));
+    /* layer 3: a card or row is hidden until its own window opens, then flies in */
+    .fly, .beat a.fly {
+      --e: clamp(0, (var(--p) - var(--s)) / 0.34, 1);
+      opacity: clamp(0, var(--e) * 3, 1);
+      animation: cine-fly linear both; animation-timeline: --cine; animation-range: contain var(--r0) contain var(--r1);
     }
-    /* businesses connect to the tender, one line at a time */
-    .cine-graph li { --e: clamp(0, (var(--p) - 2.6 - var(--k) * 0.09) / 0.22, 1); opacity: var(--e); translate: calc((1 - var(--e)) * 10vw) 0; }
+    .beat .fly a { animation: none; pointer-events: inherit; }
+    /* the lit systems become cards: each flies out of the building into the deck */
+    .cine-deck .fly {
+      transform: translate3d(calc((1 - var(--e)) * -14vw), calc((1 - var(--e)) * (var(--k) - 1) * 12vh), 0) scale(calc(0.2 + 0.8 * var(--e))) rotate(calc((1 - var(--e)) * -9deg));
+    }
+    /* members connect to the project, one line at a time */
+    .cine-graph li.fly { translate: calc((1 - var(--e)) * 10vw) 0; }
     .cine-graph li::before { transform-origin: 0 0; scale: 1 var(--e); }
 
     /* ---- the word: the dusk plate shows through giant type that pans across ---- */
     .word-cover {
       display: grid; align-items: center; position: absolute; inset: 0; overflow: clip; pointer-events: none;
       background: #000; mix-blend-mode: multiply;
-      opacity: min(clamp(0, (var(--p) - 5.45) / 0.35, 1), calc(1 - clamp(0, (var(--p) - 6.72) / 0.22, 1)));
+      opacity: min(clamp(0, (var(--p) - 5.52) / 0.3, 1), calc(1 - clamp(0, (var(--p) - 6.72) / 0.22, 1)));
     }
     .word {
       margin: 0; width: max-content; color: #fff;
@@ -434,7 +453,8 @@
     }
     .word-end {
       position: absolute; left: var(--hv2-edge); right: var(--hv2-edge); bottom: 9%; margin: 0;
-      --e: clamp(0, (var(--p) - 6.68) / 0.26, 1); opacity: var(--e); translate: 0 calc((1 - var(--e)) * 5vh);
+      translate: 0 calc((1 - clamp(0, (var(--p) - 6.66) / 0.26, 1)) * 5vh);
+      animation: cine-last linear both; animation-timeline: --cine; animation-range: contain var(--r0) contain var(--r1);
     }
     .word-end h2 { font-size: clamp(34px, 5vw, 80px); letter-spacing: -0.04em; }
 
@@ -455,10 +475,9 @@
       background: rgb(13 14 34 / 0.6); border: 1px solid rgb(255 255 255 / 0.35);
       backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
       color: #fff; font-weight: 700; font-size: 14px; text-decoration: none;
-      opacity: min(clamp(0, (var(--p) - 0.4) * 4, 1), calc(1 - clamp(0, (var(--p) - 6.5) * 5, 1)));
+      animation: cine-chip linear both; animation-timeline: --cine; animation-range: contain var(--r0) contain var(--r1);
     }
     .pf .hv2 a.cine-skip:hover { background: #fff; color: var(--pf-card); }
-    .pf .hv2 a.cine-skip:focus-visible { opacity: 1; }
 
     /* The ecosystem doors and the last line rise in as they enter. */
     .hv2-eco-grid, .hv2-final h2 { animation: hv2-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
@@ -470,11 +489,11 @@
     .beat { padding-bottom: 132px; }
     .beat-hero { padding-bottom: 68px; }
     .pf .hv2 .beat .cine-ctas a.hv2-cta2 { display: none; }
-    .cine-over { transform: none; }
-    .hots li { translate: -50% -10px; transform-origin: 50% 10px; }
+    .cine-over { transform: none; translate: 0 calc(var(--l) * -10vh); }
+    .hots li { translate: -50% -10px; }
     .pf .hv2 .hots a, .hots .hot { flex-direction: column; gap: 6px; }
     .word-end { left: var(--hv2-gutter); right: var(--hv2-gutter); bottom: 96px; }
-    .cine-deck .cine-card { transform: translate3d(calc((1 - var(--e)) * 40vw), calc((1 - var(--e)) * -18vh), 0) scale(calc(0.2 + 0.8 * var(--e))); }
+    .cine-deck .fly { transform: translate3d(calc((1 - var(--e)) * 40vw), calc((1 - var(--e)) * -18vh), 0) scale(calc(0.2 + 0.8 * var(--e))); }
     .hots b { font-size: 13px; }
     .hots em { font-size: 11px; }
     .hots i { width: 20px; height: 20px; }
@@ -490,21 +509,57 @@
 @keyframes hv2-rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
 @keyframes hv2-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
+/* One headline at a time: windows never overlap, and each fades fully out inside its own window. */
 @keyframes cine-scene {
   0% { opacity: 0; visibility: hidden; }
   1% { visibility: visible; }
-  14% { opacity: 1; }
-  86% { opacity: 1; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
   99% { visibility: visible; }
   100% { opacity: 0; visibility: hidden; }
 }
 @keyframes cine-first {
+  0%, 55% { opacity: 1; visibility: visible; }
+  99% { visibility: visible; }
+  100% { opacity: 0; visibility: hidden; }
+}
+@keyframes cine-plate {
   0%, 86% { opacity: 1; visibility: visible; }
   99% { visibility: visible; }
   100% { opacity: 0; visibility: hidden; }
 }
+@keyframes cine-chip {
+  0% { opacity: 0; visibility: hidden; pointer-events: none; }
+  0.5% { visibility: visible; }
+  2% { opacity: 1; pointer-events: none; }
+  2.1%, 97.9% { opacity: 1; pointer-events: auto; }
+  98% { opacity: 1; pointer-events: none; }
+  99.5% { visibility: visible; }
+  100% { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+@keyframes cine-fly {
+  0% { visibility: hidden; pointer-events: none; }
+  1% { visibility: visible; }
+  45% { pointer-events: none; }
+  45.1%, 88% { pointer-events: auto; }
+  88.1% { pointer-events: none; }
+  100% { visibility: visible; pointer-events: none; }
+}
+@keyframes cine-live {
+  0%, 11.5% { pointer-events: none; }
+  11.6%, 88.4% { pointer-events: auto; }
+  88.5%, 100% { pointer-events: none; }
+}
+@keyframes cine-live-first {
+  0%, 62% { pointer-events: auto; }
+  62.1%, 100% { pointer-events: none; }
+}
+@keyframes cine-live-last {
+  0%, 11.5% { pointer-events: none; }
+  11.6%, 100% { pointer-events: auto; }
+}
 @keyframes cine-last {
   0% { opacity: 0; visibility: hidden; }
   1% { visibility: visible; }
-  14%, 100% { opacity: 1; visibility: visible; }
+  12%, 100% { opacity: 1; visibility: visible; }
 }

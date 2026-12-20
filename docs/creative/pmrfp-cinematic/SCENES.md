@@ -2,6 +2,27 @@
 
 Built Dec 20, 2026 as a prototype at `/home-v2` (404 in production unless `PMRFP_HOME_V2=on`, out of the index). Source brief: the PMRFP-Cinematic-Handoff package (kept outside the repo; the reference reel is private reference only and is not in this repo).
 
+## Third pass (Dec 20, 2026, 1:13 PM brief): one thing on screen at a time, and general, not specific. This overrides anything below that disagrees.
+
+**Owner's call:** the story no longer shows one tender, one business or one award. Cards are categories and kinds of members, and they lead to general pages (a trade on the board, the directory, suppliers, contract winners).
+
+**Why headlines overlapped before:** each beat's window overlapped the next by a tenth of a step, so two headlines and two sets of buttons crossfaded. There is no GSAP here; it is one CSS scroll timeline.
+
+**The fix, in layers on one clock (`--p`, 0 to 7):**
+1. Camera plates.
+2. Wireframe and lit systems, each system on its own window, gone before the cards land.
+3. Cards, each hidden until its own window opens, then it flies in.
+4. Headline and buttons: hero 0 to 0.5, beat n from n - 0.5 to n + 0.5, the word 5.5 to 7. Windows never overlap; each fades fully out inside its own window.
+5. Site header (search, sign in, Join free), outside the stage, always there.
+
+Anything off screen is `visibility: hidden` (no clicks, no focus, not read out). Links take clicks only once they are close to fully drawn. No script runs, so nothing initialises twice or needs cleanup, and any scroll position always gives the same frame.
+
+**Copy:** Behind every property is an opportunity. / Turn requirements into opportunities. / Connect with the people who make it happen. / From first bid to finished project. / Finished work builds a name. / One industry. Endless opportunities. / Your next project. Your next client. Your next opportunity.
+
+**Sign-up section:** each door now says what that member gets (contractors: find your next contract; suppliers: get discovered; and so on).
+
+**Automated check** (Playwright, desktop 1440 and phone 375): 141 positions forward, the same 141 backward, 60 random jumps, a refresh mid-story and a resize. Zero overlapping headlines, zero ghosted or invisible clickable controls, zero cards or buttons off screen, zero sideways scroll, zero page errors, backward and jumps identical to forward.
+
 ## Refinement pass (Dec 20, 2026, second brief). Read this first; it replaces "Page order" and "How it moves" below.
 
 The first version read as full-screen slides. This pass makes it one camera move over one building.
