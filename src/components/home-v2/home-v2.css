@@ -83,26 +83,51 @@
     linear-gradient(0deg, rgb(13 14 34 / 0.8) 0%, rgb(13 14 34 / 0) 40%);
 }
 
-/* hero beat */
-.beat-hero { min-height: calc(100dvh - var(--pf-bar-h) - 36px); grid-template-columns: minmax(0, 1fr); align-content: center; padding-bottom: 0; }
-.hv2-hero-copy { align-self: center; padding: 24px 0; }
+/* hero beat: copy on the left, the district on the right, six ways in along the bottom */
+.beat-hero {
+  min-height: calc(100dvh - var(--pf-bar-h) - 36px);
+  grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; align-content: stretch; gap: 0;
+  padding-top: 20px; padding-bottom: 18px;
+}
+.beat-hero .cine-media img { object-position: 60% 50%; }
+.beat-hero .cine-media::after {
+  background:
+    linear-gradient(90deg, rgb(13 14 34 / 0.9) 0%, rgb(13 14 34 / 0.74) 26%, rgb(13 14 34 / 0) 54%),
+    linear-gradient(0deg, rgb(13 14 34 / 0.94) 0, rgb(13 14 34 / 0.86) 96px, rgb(13 14 34 / 0) 210px);
+}
+.hv2-hero-copy { align-self: center; padding: 8px 0 20px; }
+.hv2-eyebrow {
+  margin: 0 0 18px; color: var(--pf-mint);
+  font-family: var(--hv2-mono); font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase;
+}
 .beat-hero h1 {
   margin: 0; font-family: var(--pf-fp); font-weight: 700; color: #fff;
-  font-size: clamp(46px, 7vw, 108px); line-height: 0.96; letter-spacing: -0.045em;
+  font-size: clamp(42px, min(6.2vw, 10.6vh), 96px); line-height: 0.98; letter-spacing: -0.045em;
+  text-shadow: 0 2px 30px rgb(13 14 34 / 0.45);
 }
 .beat-hero h1 span { display: block; color: var(--pf-mint); }
-.hv2-sub { margin: 28px 0 0; max-width: 31em; font-size: clamp(17px, 1.45vw, 21px); line-height: 1.5; color: var(--hv2-soft); }
-.hv2-stats {
-  align-self: end; padding: 0 0 32px;
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px 24px;
+.hv2-sub { margin: 22px 0 0; max-width: 29em; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.5; color: var(--hv2-soft); }
+.hv2-sub strong { display: block; color: #fff; font-weight: 700; font-size: 1.08em; }
+.hv2-sub span { display: block; margin-top: 6px; }
+.beat-hero .hv2-hero-ctas { margin-top: 24px; }
+.hv2-intents { align-self: end; }
+.hv2-intents p {
+  margin: 0 0 10px; color: var(--hv2-soft);
+  font-family: var(--hv2-mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
 }
-.pf .hv2-stats a {
-  display: flex; flex-direction: column; gap: 4px; padding-top: 16px;
-  border-top: 1px solid rgb(255 255 255 / 0.28); color: #fff; text-decoration: none;
+.hv2-intents ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.pf .hv2 a.hv2-intent {
+  display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 16px; border-radius: 14px;
+  background: rgb(22 24 52 / 0.94); border: 1px solid rgb(255 255 255 / 0.16);
+  color: #fff; font-weight: 700; font-size: 15px; line-height: 1.2; text-decoration: none;
+  transition: border-color 0.2s, background 0.2s, transform 0.2s var(--hv2-ease);
 }
-.hv2-stats b { font-family: var(--pf-fp); font-size: 34px; line-height: 1; letter-spacing: -0.03em; transition: color 0.2s; }
-.hv2-stats span { color: var(--hv2-soft); font-size: 15px; }
-.pf .hv2-stats a:hover b { color: var(--pf-mint); }
+.hv2-intent svg { flex: none; color: var(--pf-mint); }
+.pf .hv2 a.hv2-intent:hover { border-color: var(--pf-mint); background: var(--pf-indigo); transform: translateY(-2px); }
+.pf .hv2 a.hv2-intent:active { transform: translateY(0) scale(0.98); }
+.plate-hero, .hero-shade { display: none; }
+@media (min-width: 900px) and (max-width: 1199px) { .hv2-intents ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pf .hv2 a.hv2-intent { min-height: 48px; } }
+@media (max-height: 700px) and (min-width: 900px) { .hv2-sub span { display: none; } }
 
 /* story beats */
 .cine-copy h2 {
@@ -308,15 +333,19 @@
   .hv2 { --hv2-gutter: 20px; }
   .beat { grid-template-columns: minmax(0, 1fr); align-content: end; gap: 20px; padding: 56px var(--hv2-gutter) 64px; min-height: 0; }
   .cine-media::after { background: linear-gradient(0deg, rgb(13 14 34 / 0.95) 0%, rgb(13 14 34 / 0.72) 55%, rgb(13 14 34 / 0.3) 100%); }
-  .beat-hero { min-height: calc(100dvh - var(--pf-bar-h) - 60px); align-content: end; padding-bottom: 0; }
-  .hv2-hero-copy { padding: 0 0 20px; }
-  .hv2-sub { margin-top: 16px; }
+  .beat-hero { min-height: calc(100dvh - var(--pf-bar-h) - 60px); grid-template-rows: minmax(0, 1fr) auto; align-content: stretch; padding: 0 var(--hv2-gutter) 12px; }
+  .beat-hero .cine-media::after { background: linear-gradient(0deg, rgb(13 14 34 / 1) 0%, rgb(13 14 34 / 0.96) 58%, rgb(13 14 34 / 0) 72%); }
+  .hv2-hero-copy { align-self: end; padding: 0 0 14px; }
+  .hv2-eyebrow, .hv2-sub span, .hv2-intents p { display: none; }
+  .beat-hero h1 { font-size: clamp(34px, 10.4vw, 42px); }
+  .hv2-sub { margin-top: 12px; font-size: 16px; }
+  .beat-hero .hv2-hero-ctas { margin-top: 16px; gap: 8px; }
+  .beat-hero .hv2-hero-ctas a { flex: 1 1 100%; min-height: 46px; }
+  .hv2-intents ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .pf .hv2 a.hv2-intent { flex-direction: column; justify-content: center; gap: 4px; min-height: 54px; padding: 5px 4px; border-radius: 12px; font-size: 12.5px; text-align: center; }
   .hv2-hero-ctas, .cine-ctas { margin-top: 20px; gap: 10px; }
   .hv2 .hv2-cta, .pf .hv2 a.hv2-cta2 { flex: 1 1 auto; justify-content: center; min-height: 50px; padding: 0 18px; font-size: 16px; }
   .pf .hv2 a.hv2-cta3 { min-height: 44px; }
-  .hv2-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; padding-bottom: 24px; }
-  .hv2-stats b { font-size: 26px; }
-  .hv2-stats span { font-size: 14px; }
   .cine-over { justify-self: start; order: -1; }
   .pf .hv2 .cine-deck a.cine-card:nth-child(3) { display: none; }
   .pf .hv2 a.cine-card { padding: 14px; }
@@ -378,12 +407,77 @@
       --a: clamp(0, (var(--p) - 0.2) / 0.32, 1);
       --g: clamp(0, (var(--p) - 1) * 1000, 1);
       --z2: clamp(0, (var(--p) - 2.1) / 0.5, 1);
-      opacity: max(calc(1 - clamp(0, (var(--p) - 0.38) / 0.14, 1)), min(clamp(0, (var(--p) - 1.4) / 0.14, 1), calc(1 - clamp(0, (var(--p) - 2.5) / 0.15, 1))));
+      opacity: min(clamp(0, (var(--p) - 1.4) / 0.14, 1), calc(1 - clamp(0, (var(--p) - 2.5) / 0.15, 1)));
       transform: scale(calc(
         (1 - var(--g)) * (1 + 0.9 * var(--a))
         + var(--g) * (1 + 0.45 * (1 - clamp(0, (var(--p) - 1.4) / 0.45, 1)) + 0.2 * clamp(0, (var(--p) - 1.85) / 0.6, 1) + 1.4 * var(--z2))
       ));
     }
+    /* the hero: the whole district. Scrolling pushes in on the mid-rise until we are inside one of its units. */
+    .plate-hero {
+      display: block; pointer-events: none;
+      --hs: 1; --a: clamp(0, var(--p) / 0.46, 1);
+      transform-origin: 56% 45%;
+      scale: calc(var(--hs) * (1 + 1.5 * var(--a) * var(--a)));
+      opacity: calc(1 - clamp(0, (var(--p) - 0.34) / 0.12, 1));
+    }
+    .plate-hero > img { animation: hs-settle 5s var(--hv2-ease) both; }
+    /* text sits on the left and the six ways in along the bottom; the rest of the picture stays clear */
+    .hero-shade {
+      display: block; position: absolute; inset: 0; pointer-events: none;
+      background:
+        linear-gradient(90deg, rgb(13 14 34 / 0.9) 0%, rgb(13 14 34 / 0.76) 22%, rgb(13 14 34 / 0) 46%),
+        linear-gradient(0deg, rgb(13 14 34 / 0.94) 0, rgb(13 14 34 / 0.86) 96px, rgb(13 14 34 / 0) 210px);
+      opacity: calc(1 - clamp(0, (var(--p) - 0.3) / 0.16, 1));
+    }
+
+    /* the network on the district: properties light up, an RFP, a contractor and a supplier appear, then connect */
+    .hs {
+      position: absolute; inset: 0; font-size: clamp(11px, calc(var(--pw) * 0.0098), 17px);
+      animation: cine-first linear both; animation-timeline: --cine; animation-range: contain var(--r0) contain var(--r1);
+    }
+    .hs-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .hs-lines path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+    .hs-lines .st { stroke: #fff; stroke-width: 1.5; stroke-dasharray: 1; animation: hs-draw 0.5s ease-out both; animation-delay: calc(2.3s + var(--k) * 0.7s); }
+    .hs-lines .c { stroke: rgb(13 14 34 / 0.55); stroke-width: 6; }
+    .hs-lines .l { stroke: var(--pf-mint); stroke-width: 2.5; }
+    .hs-lines .c, .hs-lines .l { stroke-dasharray: 1; animation: hs-draw 0.9s var(--hv2-ease) both; animation-delay: calc(4.1s + var(--k) * 0.28s); }
+    /* after the opening: small marks travel along each link, the only thing that keeps moving */
+    .hs-lines .f { stroke: #fff; stroke-width: 4; stroke-dasharray: 0.012 0.238; animation: hs-flow 7s linear infinite, hs-fade 0.8s ease-out both; animation-delay: calc(5.2s + var(--k) * 0.4s); }
+    .hs-pin {
+      position: absolute; width: 0.9em; height: 0.9em; margin: -0.45em 0 0 -0.45em; border-radius: 50%;
+      background: var(--pf-mint); border: 0.14em solid #fff; box-shadow: 0 0 0 0.3em rgb(13 14 34 / 0.35);
+      animation: hs-pop 0.6s var(--hv2-ease) both; animation-delay: calc(0.7s + var(--n) * 0.24s);
+    }
+    .hs-pin.main { width: 1.3em; height: 1.3em; margin: -0.65em 0 0 -0.65em; }
+    .hs-pin::after {
+      content: ""; position: absolute; inset: -0.14em; border-radius: 50%; border: 0.12em solid var(--pf-mint);
+      animation: hs-ring 3.6s ease-out infinite; animation-delay: calc(1.3s + var(--n) * 0.24s); opacity: 0;
+    }
+    .pf .hv2 a.hs-card {
+      position: absolute; display: flex; flex-direction: column; gap: 0.25em; width: 15.5em; padding: 0.85em 1.05em; border-radius: 1em;
+      background: rgb(13 14 34 / 0.92); border: 1px solid rgb(145 242 207 / 0.5); box-shadow: 0 1.2em 2.6em rgb(13 14 34 / 0.38);
+      color: #fff; text-decoration: none;
+      animation: hs-in 0.8s var(--hv2-ease) both, cine-live-first linear both;
+      animation-delay: calc(2.1s + var(--n) * 0.7s), 0s; animation-timeline: auto, --cine; animation-range: normal, contain var(--r0) contain var(--r1);
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .hs-card .hv2-kicker { font-family: var(--hv2-mono); font-size: 0.72em; letter-spacing: 0.1em; text-transform: uppercase; color: var(--pf-mint); }
+    .hs-card strong { font-family: var(--pf-fp); font-weight: 600; font-size: 1.18em; line-height: 1.2; }
+    .pf .hv2 a.hs-card:hover { border-color: var(--pf-mint); background: var(--pf-indigo); }
+    .hs-rfp { left: 57.5%; top: 23.5%; }
+    .hs-trade { right: 1.2%; top: 42.5%; }
+    .hs-supplier { left: 46%; top: 63%; }
+    @media (min-width: 900px) and (max-width: 1199px) {
+      /* less room: label-only chips that sit right beside their pins */
+      .pf .hv2 a.hs-card { width: auto; padding: 0.6em 0.9em; }
+      .hs-card .hv2-kicker, .hs-lines .st { display: none; }
+      .hs-card strong { white-space: nowrap; }
+      .hs-rfp { left: 57.6%; top: 36%; }
+      .hs-trade { right: 2%; top: 54%; }
+      .hs-supplier { left: auto; right: 32%; top: 67.5%; }
+    }
+
     /* inside one unit: the camera keeps backing away from the stain, then out through the glass */
     .plate-need {
       --fx: 0.4; transform-origin: 40% 30%;
@@ -462,7 +556,7 @@
       background:
         linear-gradient(90deg, rgb(13 14 34 / 0.92) 0%, rgb(13 14 34 / 0.62) 40%, rgb(13 14 34 / 0.08) 78%),
         linear-gradient(0deg, rgb(13 14 34 / 0.78) 0%, rgb(13 14 34 / 0) 34%);
-      opacity: calc(1 - clamp(0, (var(--p) - 5.35) / 0.4, 1));
+      opacity: min(clamp(0, (var(--p) - 0.3) / 0.16, 1), calc(1 - clamp(0, (var(--p) - 5.35) / 0.4, 1)));
     }
 
     /* ---- the beats: copy and cards on separate depth planes ---- */
@@ -479,6 +573,9 @@
     .beat.last a { animation-name: cine-live-last; }
     .beat .cine-media { display: none; }
     .beat-hero { min-height: 0; }
+    /* the local sample banner sits above the stage, so the first screen is that much shorter */
+    .hv2:has(.hv2-sample) .beat-hero { bottom: var(--hv2-sample-h, 36px); }
+    .beat-hero .hv2-intents { translate: 0 calc(var(--p) * 30vh); }
     .beat-hero .hv2-hero-copy { translate: 0 calc(var(--p) * -18vh); }
     .cine-copy { translate: 0 calc(var(--l) * -10vh); }
     .cine-over {
@@ -570,7 +667,21 @@
 @media (prefers-reduced-motion: no-preference) and (max-width: 899px) {
   @supports (animation-timeline: view()) {
     .beat { padding-bottom: 132px; }
-    .beat-hero { padding-bottom: 68px; }
+    .beat-hero { padding-bottom: 80px; }
+    .hv2 { --hv2-sample-h: 56px; }
+    .hs-lines .st { display: none; }
+    .plate-hero { --fx: 0.68; --hs: 0.52; transform-origin: 68% 26%; translate: 0 -29.7%; }
+    .hero-shade { background: linear-gradient(0deg, var(--hv2-ink) 0, var(--hv2-ink) 478px, rgb(13 14 34 / 0) 560px); }
+    .hv2:has(.hv2-sample) .hv2-sub { display: none; }
+    @media (max-height: 720px) { .hv2-sub { display: none; } .hero-shade { background: linear-gradient(0deg, var(--hv2-ink) 0, var(--hv2-ink) 418px, rgb(13 14 34 / 0) 500px); } }
+    .hs { font-size: 21px; }
+    .hs-pin:not(.main) { display: none; }
+    .pf .hv2 a.hs-card { width: auto; padding: 0.55em 0.8em; border-radius: 0.8em; }
+    .hs-card .hv2-kicker { display: none; }
+    .hs-card strong { font-size: 1em; white-space: nowrap; }
+    .hs-rfp { left: 48%; top: 36.5%; }
+    .hs-trade { left: auto; right: 15%; top: 60.5%; }
+    .hs-supplier { left: auto; right: 32.5%; top: 74%; }
     .pf .hv2 .beat .cine-ctas a.hv2-cta2 { display: none; }
     .cine-over { transform: none; translate: 0 calc(var(--l) * -10vh); }
     .hots li { translate: -50% -10px; }
@@ -587,6 +698,13 @@
   }
 }
 
+@keyframes hs-settle { from { scale: 1.07; } to { scale: 1; } }
+@keyframes hs-pop { 0% { opacity: 0; visibility: hidden; scale: 0.2; } 1% { visibility: visible; } 100% { opacity: 1; scale: 1; } }
+@keyframes hs-ring { 0% { opacity: 0.7; scale: 1; } 70%, 100% { opacity: 0; scale: 3; } }
+@keyframes hs-in { 0% { opacity: 0; visibility: hidden; translate: 0 14px; } 1% { visibility: visible; } 100% { opacity: 1; translate: 0 0; } }
+@keyframes hs-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes hs-flow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -1; } }
+@keyframes hs-fade { from { opacity: 0; } to { opacity: 0.9; } }
 @keyframes cine-p { from { --p: 0; } to { --p: 7; } }
 @keyframes hv2-dissolve { from { opacity: 0; } to { opacity: 1; } }
 @keyframes hv2-rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }

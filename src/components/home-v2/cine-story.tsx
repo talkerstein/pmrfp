@@ -73,6 +73,14 @@ const WIRE = [
   "M742 186 L742 178 L965 100 L1125 100 L1125 172", // mechanical penthouse
 ];
 
+/* The hero scene, in the cityscape's 1600 x 900 space: three members of the network and the properties around them. */
+const HS_PINS: [number, number][] = [[1240, 395], [1510, 505]];
+const HS_MAIN: Record<string, [number, number]> = { rfp: [900, 400], trade: [1380, 575], supplier: [1110, 690] };
+const HS_LINKS = ['M900 400 Q1160 400 1380 575', 'M1380 575 Q1290 705 1110 690', 'M1110 690 Q930 610 900 400'];
+/** A short line from each main pin to its card. */
+const HS_STEMS = ['M900 400 L932 290', 'M1380 575 L1402 460', 'M1110 690 L990 620'];
+const at = ([x, y]: [number, number]) => ({ left: `${(x / 16).toFixed(2)}%`, top: `${(y / 9).toFixed(2)}%` });
+
 function Card({ c, className, style }: { c: CineCard; className: string; style: CSSProperties }) {
   return (
     <a href={c.href} className={className} style={style}>
@@ -105,6 +113,7 @@ export function CineStory({
   endLine,
   audiences,
   skipHref,
+  scene,
 }: {
   hero: ReactNode;
   beats: CineBeat[];
@@ -113,6 +122,8 @@ export function CineStory({
   endLine: string;
   audiences: string[];
   skipHref: string;
+  /** Three general cards for the hero cityscape, keyed rfp, trade, supplier. */
+  scene: CineCard[];
 }) {
   return (
     <section className="cine" aria-label="How PMRFP works">
@@ -121,12 +132,12 @@ export function CineStory({
         <i key={id} id={id} className="cine-mark" aria-hidden style={{ "--m0": from, "--m1": to } as CSSProperties} />
       ))}
       <div className="cine-stage">
-        {/* Layer 1, the camera: four plates of one building, moved and cut by --p. */}
+        {/* Layer 1, the camera: plates moved and cut by --p. The hero cityscape is last so it sits on top. */}
         <div className="rig">
-          {/* the building, by day: the hero, and again once we are back outside */}
+          {/* the building, by day, once we are back outside */}
           <div className="plate plate-day">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/home-v2/property.webp" alt="" fetchPriority="high" decoding="async" />
+            <img src="/images/home-v2/property.webp" alt="" loading="lazy" decoding="async" />
             {/* Layer 2: the wireframe and the lit systems, fixed to the building. */}
             <svg className="wire" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden>
               {WIRE.map((d, i) => (
@@ -183,14 +194,43 @@ export function CineStory({
           <div className="plate plate-city" aria-hidden>
             <CineVideo src="/video/home-v2/city.mp4" poster="/images/home-v2/city.webp" watch="cm-city" />
           </div>
+          {/* the hero: a whole district, with the network drawn onto it during the first five seconds */}
+          <div className="plate plate-hero">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/home-v2/hero.webp" alt="" fetchPriority="high" decoding="async" />
+            <div className="hs" style={win(0, 0.34)}>
+              <svg className="hs-lines" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden>
+                {HS_LINKS.map((d, i) => (
+                  <g key={i} style={{ "--k": i } as CSSProperties}>
+                    <path className="c" d={d} pathLength={1} />
+                    <path className="l" d={d} pathLength={1} />
+                    <path className="f" d={d} pathLength={1} />
+                  </g>
+                ))}
+                {HS_STEMS.map((d, i) => (
+                  <path key={d} className="st" d={d} pathLength={1} style={{ "--k": i } as CSSProperties} />
+                ))}
+              </svg>
+              {HS_PINS.map((xy, i) => (
+                <i key={i} className="hs-pin" aria-hidden style={{ ...at(xy), "--n": i } as CSSProperties} />
+              ))}
+              {scene.map((c, i) => (
+                <i key={c.key} className="hs-pin main" aria-hidden style={{ ...at(HS_MAIN[c.key] ?? [0, 0]), "--n": 2 + i } as CSSProperties} />
+              ))}
+              {scene.map((c, i) => (
+                <Card key={c.key} c={c} className={`hs-card hs-${c.key}`} style={{ "--n": i } as CSSProperties} />
+              ))}
+            </div>
+          </div>
         </div>
+        <div className="hero-shade" aria-hidden />
         <div className="cine-shade" aria-hidden />
 
         {/* Layer 4: one headline with its buttons at a time. */}
         <header className="beat beat-hero first" style={{ "--i": 0, ...win(0, 0.5) } as CSSProperties}>
           <div className="cine-media" aria-hidden>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/home-v2/property.webp" alt="" fetchPriority="high" decoding="async" />
+            <img src="/images/home-v2/hero.webp" alt="" fetchPriority="high" decoding="async" />
           </div>
           {hero}
         </header>

@@ -1,3 +1,4 @@
+import { BadgeCheck, Building2, ClipboardList, HardHat, MapPinned, Package } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ServerMarketProvider } from "@/components/geo/server-market";
@@ -19,7 +20,7 @@ import { getUsdPerCad } from "@/lib/fx";
 import { loadPermitCityStats } from "@/lib/open-data/permit-pages";
 import { frenchLast, openTenders, platformContext } from "@/lib/platform/feed";
 import { SIGN_UP } from "@/lib/platform/nav";
-import { visitorStats, type VisitorStatKey } from "@/lib/platform/visitor-stats";
+import { visitorStats } from "@/lib/platform/visitor-stats";
 import { setLangFrom } from "@/i18n/server";
 import { localizePath, type Locale } from "@/i18n/config";
 import { formatDate, formatNumber } from "@/i18n/format";
@@ -47,19 +48,6 @@ function enabled(): boolean {
 export async function generateMetadata(): Promise<Metadata> {
   return { title: "Home v2 (prototype)", robots: { index: false, follow: false } };
 }
-
-const STAT_LABEL: Record<VisitorStatKey, string> = {
-  open: "open tenders right now",
-  closing: "close within 7 days",
-  awards: "in contract awards on record",
-  permits: "building permits naming the contractor",
-};
-const STAT_HREF: Record<VisitorStatKey, string> = {
-  open: "#board",
-  closing: "#closing-soon",
-  awards: "/contract-winners",
-  permits: "/building-permits",
-};
 
 /**
  * Local demo mode only: the built-in sample rows closed in mid-2026, so the
@@ -242,6 +230,15 @@ export default async function HomeV2Page({ params }: { params: Promise<object> }
   // site does today; every button is a sign-up link that carries the role and the place to land
   // (the existing sign-up reads both), or that place itself when already signed in.
   const enter = (role: string, next: string) => (session ? L(next) : signUp(role, next));
+  // What a visitor came for, each to a page that already exists or the sign-up that leads to it.
+  const intents = [
+    { key: "work", label: "Find work", href: L("/rfps"), Icon: HardHat },
+    { key: "contractors", label: "Find contractors", href: L("/directory"), Icon: Building2 },
+    { key: "post", label: "Post a project", href: postHref, Icon: ClipboardList },
+    { key: "suppliers", label: "Find suppliers", href: L("/suppliers"), Icon: Package },
+    { key: "listed", label: "Get discovered", href: enter("trade", "/welcome"), Icon: BadgeCheck },
+    { key: "projects", label: "Explore projects", href: L("/major-projects"), Icon: MapPinned },
+  ];
   const openCount = open.length > 0 ? `${num(open.length)} open tenders${demo ? " (sample)" : ""}` : "Open tenders";
   const roles: RoleEntry[] = [
     {
@@ -377,31 +374,40 @@ export default async function HomeV2Page({ params }: { params: Promise<object> }
             endLine="One industry. Endless opportunities."
             audiences={audiences}
             skipHref="#board"
+            scene={[
+              { key: "rfp", kicker: "Property managers post", label: "RFPs and tenders", href: L("/rfps") },
+              { key: "trade", kicker: "Contractors bid", label: "Trades and builders", href: L("/directory") },
+              { key: "supplier", kicker: "Suppliers deliver", label: "Building materials", href: L("/suppliers") },
+            ]}
             hero={
               <>
                 <div className="hv2-hero-copy">
+                  <p className="hv2-eyebrow">The property and construction network</p>
                   <h1 id="hv2-h1">
-                    An entire industry. <span>Connected.</span>
+                    An entire <br />industry. <span>Connected.</span>
                   </h1>
                   <p className="hv2-sub">
-                    Open tenders, jobs posted by property managers and the companies that win them, across property and construction in {countryName}. Free to join.
+                    <strong>Find work. Find contractors. Find suppliers. Build relationships.</strong>
+                    <span>The marketplace connecting the people, businesses and opportunities behind every property.</span>
                   </p>
                   <div className="hv2-hero-ctas">
-                    <a href="#board" className="pf-btn mint hv2-cta">Find opportunities</a>
-                    <a href={L("/directory")} className="hv2-cta2">Browse the directory</a>
-                    <a href={postHref} className="hv2-cta3">Post a project</a>
+                    <a href="#board" className="pf-btn mint hv2-cta">Explore opportunities</a>
+                    {!session && <a href={L(SIGN_UP)} className="hv2-cta2">Create your free profile</a>}
                   </div>
                 </div>
-                {stats.length > 1 && (
-                  <nav className="hv2-stats" aria-label="The board in numbers">
-                    {stats.map(({ key, n }) => (
-                      <a key={key} href={STAT_HREF[key].startsWith("#") ? STAT_HREF[key] : L(STAT_HREF[key])}>
-                        <b>{key === "awards" ? compactDollars(n, lang) : num(n)}</b>
-                        <span>{STAT_LABEL[key]}</span>
-                      </a>
+                <nav className="hv2-intents" aria-labelledby="hv2-intents-h">
+                  <p id="hv2-intents-h">What are you looking for?</p>
+                  <ul>
+                    {intents.map(({ key, label, href, Icon }) => (
+                      <li key={key}>
+                        <a href={href} className="hv2-intent">
+                          <Icon aria-hidden size={20} strokeWidth={1.75} />
+                          <span>{label}</span>
+                        </a>
+                      </li>
                     ))}
-                  </nav>
-                )}
+                  </ul>
+                </nav>
               </>
             }
           />
