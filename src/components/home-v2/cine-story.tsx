@@ -31,6 +31,8 @@ export interface CineBeat {
   cta2?: { label: string; href: string };
   /** Picture used when the scenes are stacked (no scroll timelines, or reduced motion). */
   still: string;
+  /** How far into the beat the first card starts (in steps of --p). */
+  cardDelay?: number;
   /** Cards that fly out of the building into a deck. */
   cards?: CineCard[];
   /** A head pill with rows that connect to it, one line at a time. */
@@ -48,6 +50,15 @@ export interface CineBeat {
 const TOTAL = 7;
 const pct = (p: number) => `${Math.max(0, Math.min(100, (p / TOTAL) * 100)).toFixed(2)}%`;
 const win = (from: number, to: number) => ({ "--r0": pct(from), "--r1": pct(to) }) as CSSProperties;
+
+/** Where each clip lives on the clock: [marker id, from, to]. */
+const MARKS: [string, number, number][] = [
+  ["cm-need", 0.3, 1.6],
+  ["cm-yard", 2.8, 3.7],
+  ["cm-tech", 3.3, 4.2],
+  ["cm-types", 3.85, 4.75],
+  ["cm-city", 4.9, 7],
+];
 
 /** Architectural lines traced over the building in the day plate (1600 x 900). */
 const WIRE = [
@@ -105,10 +116,15 @@ export function CineStory({
 }) {
   return (
     <section className="cine" aria-label="How PMRFP works">
+      {/* Markers laid out where each clip's part of the scroll sits, so a clip loads and plays only near its moment. */}
+      {MARKS.map(([id, from, to]) => (
+        <i key={id} id={id} className="cine-mark" aria-hidden style={{ "--m0": from, "--m1": to } as CSSProperties} />
+      ))}
       <div className="cine-stage">
         {/* Layer 1, the camera: four plates of one building, moved and cut by --p. */}
         <div className="rig">
-          <div className="plate plate-day" style={win(0, 2.65)}>
+          {/* the building, by day: the hero, and again once we are back outside */}
+          <div className="plate plate-day">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/images/home-v2/property.webp" alt="" fetchPriority="high" decoding="async" />
             {/* Layer 2: the wireframe and the lit systems, fixed to the building. */}
@@ -131,7 +147,7 @@ export function CineStory({
                 return (
                   <li
                     key={h.key}
-                    style={{ ...win(0.72 + i * 0.06, 1.5), left: `${(h.x / 16).toFixed(2)}%`, top: `${(h.y / 9).toFixed(2)}%` } as CSSProperties}
+                    style={{ ...win(1.56 + i * 0.04, 1.98), left: `${(h.x / 16).toFixed(2)}%`, top: `${(h.y / 9).toFixed(2)}%` } as CSSProperties}
                   >
                     {h.href ? <a href={h.href}>{inner}</a> : <span className="hot">{inner}</span>}
                   </li>
@@ -139,16 +155,33 @@ export function CineStory({
               })}
             </ul>
           </div>
+          {/* one requirement: inside a unit */}
+          <div className="plate plate-need" aria-hidden>
+            <CineVideo src="/video/home-v2/interior.mp4" poster="/images/home-v2/interior.webp" watch="cm-need" />
+          </div>
+          {/* the trades */}
           <div className="plate plate-crew" aria-hidden>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/images/home-v2/crew.webp" alt="" loading="lazy" decoding="async" />
           </div>
+          {/* suppliers and materials */}
+          <div className="plate plate-yard" aria-hidden>
+            <CineVideo src="/video/home-v2/yard.mp4" poster="/images/home-v2/yard.webp" watch="cm-yard" />
+          </div>
           <div className="plate plate-tech" aria-hidden>
-            <CineVideo src="/video/home-v2/tech.mp4" poster="/images/home-v2/tech.webp" />
+            <CineVideo src="/video/home-v2/tech.mp4" poster="/images/home-v2/tech.webp" watch="cm-tech" />
+          </div>
+          {/* homes, storefronts, offices, warehouses */}
+          <div className="plate plate-types" aria-hidden>
+            <CineVideo src="/video/home-v2/types.mp4" poster="/images/home-v2/types.webp" watch="cm-types" />
           </div>
           <div className="plate plate-dusk" aria-hidden>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/images/home-v2/dusk.webp" alt="" loading="lazy" decoding="async" />
+          </div>
+          {/* the city: the same building, one lit block among a district */}
+          <div className="plate plate-city" aria-hidden>
+            <CineVideo src="/video/home-v2/city.mp4" poster="/images/home-v2/city.webp" watch="cm-city" />
           </div>
         </div>
         <div className="cine-shade" aria-hidden />
@@ -183,7 +216,7 @@ export function CineStory({
               {b.cards && b.cards.length > 0 && (
                 <div className="cine-over cine-deck">
                   {b.cards.map((c, k) => {
-                    const s = from + 0.06 + k * 0.09;
+                    const s = from + (b.cardDelay ?? 0.06) + k * 0.07;
                     return <Card key={c.key} c={c} className="cine-card fly" style={{ "--k": k, "--s": s, ...win(s, to) } as CSSProperties} />;
                   })}
                 </div>

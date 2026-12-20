@@ -2,6 +2,26 @@
 
 Built Dec 20, 2026 as a prototype at `/home-v2` (404 in production unless `PMRFP_HOME_V2=on`, out of the index). Source brief: the PMRFP-Cinematic-Handoff package (kept outside the repo; the reference reel is private reference only and is not in this repo).
 
+## Fifth pass (Dec 20, 2026, 2:45 PM, on Rishon's "Generate footage"). This overrides anything below that disagrees.
+
+Four clips and four stills generated on Higgsfield (about 143 credits, about 49 left) and cut into the story, so the scale now widens instead of staying on one building:
+
+| p | Shot | Headline |
+|---|---|---|
+| 0 | The building by day (still), then a push toward one window | An entire industry. Connected. |
+| 0.5 to 1.5 | Inside one unit: a water stain on the ceiling, camera backing away (clip) | Behind every property is an opportunity. |
+| 1.5 to 2.5 | Back outside: wireframe, lit systems, then three trade cards | Turn requirements into opportunities. |
+| 2.5 to 3.5 | Roof crew (still), then the supply yard with a truck loading (clip) | Connect with the people who make it happen. |
+| 3.5 to 4.5 | Technician (clip), then homes, a plaza, an office and warehouses from the air (clip) | From first bid to finished project. |
+| 4.5 to 5.5 | The building at dusk (still), then the same building as one lit block in a whole district (clip) | Finished work builds a name. |
+| 5.5 to 7 | CONNECTED with the city inside the letters, then through a letter to the city | One industry. Endless opportunities. |
+
+- Clips are 720p, played forward then backward so the loop has no jump. Each loads only when its part of the scroll is near (a marker per clip), so first view fetches three pictures and one clip.
+- Files: public/video/home-v2 (interior, yard, types, city, tech) and public/images/home-v2 (same names, used as the stills).
+- Scroll check re-run: zero failures on desktop and phone. Frame rate while scrolling measured at 44 fps desktop and 60 fps phone on a machine with no graphics card.
+- Not generated (credits): the building-systems cutaway, a second trade, separate clips per property type. The wireframe still stands in for the cutaway.
+- Still cut by dissolve with a zoom, not true match cuts: roof crew to yard, yard to technician, technician to property types.
+
 ## Fourth pass (Dec 20, 2026, 1:49 PM brief): report. This overrides anything below that disagrees.
 
 ### Completed

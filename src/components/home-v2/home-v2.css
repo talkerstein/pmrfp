@@ -161,7 +161,7 @@
 .beat-word { min-height: 0; padding-block: 56px; grid-template-columns: minmax(0, 1fr); background: var(--hv2-ink); }
 .beat-word::before {
   content: "CONNECTED"; display: block; font-family: var(--pf-fp); font-weight: 700; font-size: 13.4vw; line-height: 0.9; letter-spacing: -0.05em;
-  background: url(/images/home-v2/dusk.webp) center 40% / cover; -webkit-background-clip: text; background-clip: text; color: transparent;
+  background: url(/images/home-v2/city.webp) center 60% / cover; -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .word-end { margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; }
 .word-end h2 { margin: 0; font-family: var(--pf-fp); font-weight: 700; font-size: clamp(26px, 3.4vw, 52px); line-height: 1.02; letter-spacing: -0.035em; color: #fff; }
@@ -361,47 +361,78 @@
       animation: cine-p linear both; animation-timeline: --cine; animation-range: contain 0% contain 100%;
     }
 
-    /* ---- the camera ---- */
+    /* Markers in the scroll flow, one per clip: on screen exactly while that clip's part of the story is. */
+    .cine-mark { display: block; position: absolute; left: 0; width: 1px; pointer-events: none; top: calc(100vh + var(--m0) * 70vh); height: calc((var(--m1) - var(--m0)) * 70vh); }
+
+    /* ---- layer 1, the camera: eight plates, each on its own window, widening from one room to the city ---- */
     .rig { display: block; position: absolute; left: var(--px); top: calc((var(--sh) - var(--ph)) / 2); width: var(--pw); height: var(--ph); }
-    .plate { position: absolute; inset: 0; will-change: transform, opacity; }
+    .plate {
+      position: absolute; top: 0; bottom: 0; width: 100%; will-change: transform, opacity;
+      /* on a narrow screen each plate slides so its own subject is the part that shows */
+      left: clamp(calc(100vw - var(--pw) - var(--px)), calc((0.62 - var(--fx, 0.62)) * var(--pw)), calc(-1 * var(--px)));
+    }
     .plate img, .plate video, .plate .cine-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-    /* day: a slow push toward the building, then through it */
+    /* the building by day: the hero, a push toward one window, then back outside for the systems, then on through it */
     .plate-day {
       transform-origin: 61% 40%;
-      --z1: clamp(0, (var(--p) - 0.3) / 1.7, 1);
+      --a: clamp(0, (var(--p) - 0.2) / 0.32, 1);
+      --g: clamp(0, (var(--p) - 1) * 1000, 1);
       --z2: clamp(0, (var(--p) - 2.1) / 0.5, 1);
-      transform: scale(calc(1 + 0.3 * var(--z1) + 1.4 * var(--z2)));
-      animation: cine-plate linear both; animation-timeline: --cine; animation-range: contain var(--r0) contain var(--r1);
+      opacity: max(calc(1 - clamp(0, (var(--p) - 0.38) / 0.14, 1)), min(clamp(0, (var(--p) - 1.4) / 0.14, 1), calc(1 - clamp(0, (var(--p) - 2.5) / 0.15, 1))));
+      transform: scale(calc(
+        (1 - var(--g)) * (1 + 0.9 * var(--a))
+        + var(--g) * (1 + 0.45 * (1 - clamp(0, (var(--p) - 1.4) / 0.45, 1)) + 0.2 * clamp(0, (var(--p) - 1.85) / 0.6, 1) + 1.4 * var(--z2))
+      ));
     }
-    /* roof: we arrive on the roof, settle, then push on toward the unit */
+    /* inside one unit: the camera keeps backing away from the stain, then out through the glass */
+    .plate-need {
+      --fx: 0.4; transform-origin: 40% 30%;
+      opacity: min(clamp(0, (var(--p) - 0.38) / 0.14, 1), calc(1 - clamp(0, (var(--p) - 1.4) / 0.14, 1)));
+      transform: scale(calc(1.3 - 0.3 * clamp(0, (var(--p) - 0.38) / 0.8, 1)));
+    }
+    /* the roof: we arrive with the crew, settle, then push past them */
     .plate-crew {
       transform-origin: 62% 62%;
-      --c1: clamp(0, (var(--p) - 2.15) / 0.45, 1);
-      --c2: clamp(0, (var(--p) - 3.35) / 0.35, 1);
-      opacity: min(var(--c1), calc(1 - var(--c2)));
-      transform: scale(calc(1.4 - 0.4 * clamp(0, (var(--p) - 2.15) / 0.9, 1) + 0.7 * var(--c2)));
+      opacity: min(clamp(0, (var(--p) - 2.15) / 0.45, 1), calc(1 - clamp(0, (var(--p) - 2.9) / 0.14, 1)));
+      transform: scale(calc(1.4 - 0.4 * clamp(0, (var(--p) - 2.15) / 0.7, 1) + 0.5 * clamp(0, (var(--p) - 2.85) / 0.2, 1)));
+    }
+    /* the supply yard */
+    .plate-yard {
+      --fx: 0.5; transform-origin: 50% 55%;
+      opacity: min(clamp(0, (var(--p) - 2.9) / 0.14, 1), calc(1 - clamp(0, (var(--p) - 3.42) / 0.14, 1)));
+      transform: scale(calc(1.3 - 0.3 * clamp(0, (var(--p) - 2.9) / 0.5, 1)));
     }
     .plate-tech {
       transform-origin: 72% 50%;
-      --t1: clamp(0, (var(--p) - 3.35) / 0.35, 1);
-      --t2: clamp(0, (var(--p) - 4.4) / 0.4, 1);
-      opacity: min(var(--t1), calc(1 - var(--t2)));
-      transform: scale(calc(1.3 - 0.3 * clamp(0, (var(--p) - 3.35) / 0.9, 1)));
+      opacity: min(clamp(0, (var(--p) - 3.42) / 0.14, 1), calc(1 - clamp(0, (var(--p) - 3.95) / 0.14, 1)));
+      transform: scale(calc(1.3 - 0.3 * clamp(0, (var(--p) - 3.42) / 0.5, 1)));
     }
-    /* dusk: pull all the way back to where we started, hours later, lights on */
+    /* homes, storefronts, offices, warehouses */
+    .plate-types {
+      --fx: 0.5; transform-origin: 50% 60%;
+      opacity: min(clamp(0, (var(--p) - 3.95) / 0.14, 1), calc(1 - clamp(0, (var(--p) - 4.45) / 0.2, 1)));
+      transform: scale(calc(1.25 - 0.25 * clamp(0, (var(--p) - 3.95) / 0.5, 1)));
+    }
+    /* back to the building, hours later, lights on */
     .plate-dusk {
       transform-origin: 61% 40%;
-      opacity: clamp(0, (var(--p) - 4.4) / 0.4, 1);
-      transform: scale(calc(1.6 - 0.6 * clamp(0, (var(--p) - 4.4) / 1, 1) + 0.12 * clamp(0, (var(--p) - 5.5) / 1.5, 1)));
+      opacity: min(clamp(0, (var(--p) - 4.45) / 0.25, 1), calc(1 - clamp(0, (var(--p) - 5.05) / 0.2, 1)));
+      transform: scale(calc(1.5 - 0.5 * clamp(0, (var(--p) - 4.45) / 0.6, 1)));
+    }
+    /* and out: the same building is one lit block in a whole district */
+    .plate-city {
+      --fx: 0.52; transform-origin: 52% 80%; filter: brightness(1.15);
+      opacity: clamp(0, (var(--p) - 5.05) / 0.2, 1);
+      transform: scale(calc(2.6 - 1.6 * clamp(0, (var(--p) - 5.05) / 0.55, 1)));
     }
 
     /* the wireframe draws itself over the building, line by line */
     .wire { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
     .wire path {
       fill: none; stroke: var(--pf-mint); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
-      stroke-dasharray: 1; stroke-dashoffset: calc(1 - clamp(0, (var(--p) - 0.38 - var(--k) * 0.05) / 0.5, 1));
+      stroke-dasharray: 1; stroke-dashoffset: calc(1 - clamp(0, (var(--p) - 1.46 - var(--k) * 0.03) / 0.3, 1));
       filter: drop-shadow(0 0 6px rgb(145 242 207 / 0.7));
-      opacity: calc(0.9 - 0.45 * clamp(0, (var(--p) - 1.3) / 0.5, 1));
+      opacity: calc(0.9 - 0.5 * clamp(0, (var(--p) - 1.95) / 0.3, 1));
     }
 
     /* layer 2: building systems light up one after another, each on its own window, gone before the cards land */
