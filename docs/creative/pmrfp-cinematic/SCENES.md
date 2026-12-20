@@ -1,0 +1,162 @@
+# PMRFP cinematic home: scene by scene
+
+Built Dec 20, 2026 as a prototype at `/home-v2` (404 in production unless `PMRFP_HOME_V2=on`, out of the index). Source brief: the PMRFP-Cinematic-Handoff package (kept outside the repo; the reference reel is private reference only and is not in this repo).
+
+## Fifth pass (Dec 20, 2026, 2:45 PM, on Rishon's "Generate footage"). This overrides anything below that disagrees.
+
+Four clips and four stills generated on Higgsfield (about 143 credits, about 49 left) and cut into the story, so the scale now widens instead of staying on one building:
+
+| p | Shot | Headline |
+|---|---|---|
+| 0 | The building by day (still), then a push toward one window | An entire industry. Connected. |
+| 0.5 to 1.5 | Inside one unit: a water stain on the ceiling, camera backing away (clip) | Behind every property is an opportunity. |
+| 1.5 to 2.5 | Back outside: wireframe, lit systems, then three trade cards | Turn requirements into opportunities. |
+| 2.5 to 3.5 | Roof crew (still), then the supply yard with a truck loading (clip) | Connect with the people who make it happen. |
+| 3.5 to 4.5 | Technician (clip), then homes, a plaza, an office and warehouses from the air (clip) | From first bid to finished project. |
+| 4.5 to 5.5 | The building at dusk (still), then the same building as one lit block in a whole district (clip) | Finished work builds a name. |
+| 5.5 to 7 | CONNECTED with the city inside the letters, then through a letter to the city | One industry. Endless opportunities. |
+
+- Clips are 720p, played forward then backward so the loop has no jump. Each loads only when its part of the scroll is near (a marker per clip), so first view fetches three pictures and one clip.
+- Files: public/video/home-v2 (interior, yard, types, city, tech) and public/images/home-v2 (same names, used as the stills).
+- Scroll check re-run: zero failures on desktop and phone. Frame rate while scrolling measured at 44 fps desktop and 60 fps phone on a machine with no graphics card.
+- Not generated (credits): the building-systems cutaway, a second trade, separate clips per property type. The wireframe still stands in for the cutaway.
+- Still cut by dissolve with a zoom, not true match cuts: roof crew to yard, yard to technician, technician to property types.
+
+## Fourth pass (Dec 20, 2026, 1:49 PM brief): report. This overrides anything below that disagrees.
+
+### Completed
+- **Role picker.** "What brings you to PMRFP?" is now eight tabs (contractors, suppliers, property managers, condo boards, real estate, builders, homeowners, job seekers). Picking one changes the headline, pitch, benefits, places to look, the sign-up button and where sign-up lands. Each button carries the role and return path into the existing sign-up. Sign-up itself was not changed.
+- **Marketplace shelves under the board,** real records only, each left out when it has nothing real: businesses you can hire (goal: trades list themselves), finished work from the repo-backed portfolio photos (goal: profile completion), suppliers and distributors (goal: supplier listings and sponsored placements), browse by trade (goal: weekly email sign-ups).
+- **CONNECTED.** The mask outside the letters was solid black; it is now a dark tint, so the building stays visible behind the type. Zoom-through kept.
+- The third-pass layering fixes are untouched and the same automated check still passes with zero failures.
+
+### Tested
+- 75 distinct links on the page: all return a page (0 failed). All eight sign-up links keep their return path in the sign-up page.
+- 141 scroll positions forward, backward, 60 jumps, refresh, resize, desktop and phone: zero overlapping headlines, ghost buttons, off-screen cards or sideways scroll.
+- Reduced motion: stacked sections, no video. Keyboard: tabs move with arrow keys.
+
+### Remaining defects and limits
+- **The story is still one building.** The brief asks for the scale to widen (one need, building systems, trades, suppliers, property types, city, marketplace). The current pictures cannot show that, and the brief says not to fake it with CSS, so it was not attempted. See the asset list.
+- "Finished work" does not show locally (sample businesses have no real photos). It needs a look on real data.
+- Local sample business profiles redirect to their trade page; real profiles open normally on live.
+- Not run: real data, signed in, Safari and Firefox (they get the stacked version), a real phone, page speed numbers.
+- Role tabs render the first role without JavaScript; the others need it.
+
+### Assets to generate (exact list)
+All 16:9, 1080p, 24 fps, 5 to 8 seconds, golden hour to dusk to match what exists, the same brick-and-glass building as the reference where it appears, no readable signage, no logos, no faces in close-up. Each clip should start or end on a frame that lines up with its neighbour (match cut by roofline or window grid).
+1. **One requirement.** Inside a unit: water stain on a ceiling by a window. Camera pulls back out through the glass to the facade. Ends on the existing hero framing.
+2. **Building systems.** The same building as a clean cutaway: risers, boiler room, roof plant, lit one by one. Starts on the hero framing.
+3. **Trades.** Have it (roof crew, technician). Optional: a second trade at street level (glazier or mason on a swing stage).
+4. **Suppliers and materials.** Supply yard at the same hour: pallets, a truck being loaded, camera rising. Ends looking toward the skyline.
+5. **Property types.** Three short aerials with matching rooflines: a residential street, a retail plaza or office block, an industrial warehouse.
+6. **The city.** Continues the dusk shot: pulls back and up until the building is one lit block among a whole district. This is also the footage for inside the letters.
+
+Cost guide on Higgsfield at today's rates: about 35 credits per 5-second 720p clip. Clips 1, 2, 4, 5 (three), 6 are seven clips, about 245 credits; 192 are left. The four that matter most (1, 4, one of 5, 6) are about 140.
+
+### Conversion tracking
+Already recorded by the site, no change needed: `signup_viewed`, `signup_started`, `signup_step` (role), `signup_completed`, `onboarding_completed`, `rfp_posted`, `respond_to_job`, `upgrade_clicked`, `checkout_started`, `checkout_completed`.
+Not recorded, and each needs Dev's SQL because the live table refuses new names: which role tab was picked, which home button was pressed, how far down the story a visitor got, and a "came from this home page" mark on the sign-up.
+
+## Third pass (Dec 20, 2026, 1:13 PM brief): one thing on screen at a time, and general, not specific. This overrides anything below that disagrees.
+
+**Owner's call:** the story no longer shows one tender, one business or one award. Cards are categories and kinds of members, and they lead to general pages (a trade on the board, the directory, suppliers, contract winners).
+
+**Why headlines overlapped before:** each beat's window overlapped the next by a tenth of a step, so two headlines and two sets of buttons crossfaded. There is no GSAP here; it is one CSS scroll timeline.
+
+**The fix, in layers on one clock (`--p`, 0 to 7):**
+1. Camera plates.
+2. Wireframe and lit systems, each system on its own window, gone before the cards land.
+3. Cards, each hidden until its own window opens, then it flies in.
+4. Headline and buttons: hero 0 to 0.5, beat n from n - 0.5 to n + 0.5, the word 5.5 to 7. Windows never overlap; each fades fully out inside its own window.
+5. Site header (search, sign in, Join free), outside the stage, always there.
+
+Anything off screen is `visibility: hidden` (no clicks, no focus, not read out). Links take clicks only once they are close to fully drawn. No script runs, so nothing initialises twice or needs cleanup, and any scroll position always gives the same frame.
+
+**Copy:** Behind every property is an opportunity. / Turn requirements into opportunities. / Connect with the people who make it happen. / From first bid to finished project. / Finished work builds a name. / One industry. Endless opportunities. / Your next project. Your next client. Your next opportunity.
+
+**Sign-up section:** each door now says what that member gets (contractors: find your next contract; suppliers: get discovered; and so on).
+
+**Automated check** (Playwright, desktop 1440 and phone 375): 141 positions forward, the same 141 backward, 60 random jumps, a refresh mid-story and a resize. Zero overlapping headlines, zero ghosted or invisible clickable controls, zero cards or buttons off screen, zero sideways scroll, zero page errors, backward and jumps identical to forward.
+
+## Refinement pass (Dec 20, 2026, second brief). Read this first; it replaces "Page order" and "How it moves" below.
+
+The first version read as full-screen slides. This pass makes it one camera move over one building.
+
+**Page order now:** the stage (hero, five beats, the word), then "What brings you to PMRFP?" (the sign-up section), then the live board, then the last sign-up line.
+
+**The stage.** One screen stays put while the page scrolls under it for about 5 screens (was 6). One number, `--p`, runs 0 to 7 with the scroll (CSS scroll timeline on a registered property). Everything reads it, so nothing is timed separately and nothing takes over the wheel.
+
+| p | Beat | What the camera does | What is on screen | Button |
+|---|---|---|---|---|
+| 0 | Hero | Day plate, still | Headline, three ways in (tenders, directory, post), live counts | Find opportunities |
+| 0.4 to 1.5 | Need | Slow push in. Mint wireframe draws over the building, line by line. Six systems light up (roof, HVAC, glazing, masonry, electrical, grounds) | Each lit system is a real trade with its open-tender count, linked to that trade on the board | Post a project |
+| 1.5 to 2.5 | RFP | Push continues, then through the facade | Up to three real open tenders fly out of the building into a tilted deck | Post an RFP free |
+| 2.5 to 3.5 | Bids | Match cut: we arrive on the roof with the crew | The lead tender, with up to three real directory businesses connecting to it by line (same trade first) | Find work to bid |
+| 3.5 to 4.5 | Work | Push past the crew to the technician at the unit (the one moving clip) | Copy only | Compare bids free |
+| 4.5 to 5.5 | Reputation | Pull all the way back out to the opening view, now at dusk with the lights on | A real contract winner page: name, dollars, awards | See who wins contracts |
+| 5.5 to 7 | CONNECTED | The dusk plate shows only through giant letters that pan across; the ten audiences run under them; then the camera goes through a letter and the whole building is back | "An entire industry, on one board." | See open tenders |
+
+A five-step rail (Need, RFP, Bids, Work, Reputation) tracks where you are. "Skip to open tenders" is always there. The header with search, sign in and Join free never leaves.
+
+**The sign-up section** groups ten audiences into three sides (they need work done, they do the work, they supply it). Every door is a page or sign-up path that exists today. Sign-up links carry the role and the place to return to (`?role=...&next=...`), which the existing sign-up already honours.
+
+**Tracking.** No new event names were added, because the live table refuses new names until Dev runs SQL. The existing events already cover the list: `signup_started`, `signup_step` (role), `signup_completed`, `onboarding_completed`, `rfp_posted`, `respond_to_job`, `checkout_completed`. What is missing is "came from home-v2"; that needs one new field or event and Dev.
+
+**Fallback.** No scroll timelines (Safari, Firefox today) or reduced motion on: the same beats as plain stacked sections with still pictures, the same buttons, no video.
+
+**Weight on first view:** four pictures (about 0.7 MB) and one clip (0.4 MB). Five unused files from the first version were removed.
+
+**Honest gaps.** The footage inside the letters is a still with a camera move, not a clip (a dusk clip is about 35 Higgsfield credits). Homeowners point at `/quote-check`, which is a small unlinked test. Distributors share the supplier directory. Not run: real data, signed in, Safari and Firefox, a slow phone, page speed numbers.
+
+## What the reference reel does, and what we took
+
+| Reel | Technique | PMRFP version |
+|---|---|---|
+| 0 to 7 s: blueprint becomes a finished villa | One full-screen picture that changes as you scroll | One full-screen stage; five scenes cut into each other as you scroll |
+| 8 to 10 s: giant "HOME" with footage inside the letters | Image-masked type | "CONNECTED" with a Toronto streetscape inside the letters, zooming out from inside the type |
+| 11 to 13 s: layered project cards | Depth cards over a blurred picture | Real trade cards (open counts), a real PM job card, a real winner card laid over the footage |
+| 13 to 17 s: lower content, loop | Normal page | The live board, then the last sign-up |
+
+## Page order
+
+1. **Hero** (full screen). Roofers on a flat roof at sunset, slow push in. H1 "An entire industry. Connected." Buttons: Find opportunities (jumps to the board), Post a project (RFP form; signed-out goes through sign-up and returns there). Open and closing-soon counts as links on the bottom edge.
+2. **Role doors**: "What brings you to PMRFP?" Six doors, each to a page that exists.
+3. **The story** (one sticky stage, about six screens of scrolling, "Skip to open tenders" always visible):
+
+| # | Line | Picture | Laid over it |
+|---|---|---|---|
+| 1 Need | Every property has a need. | Clip: property manager with a tablet, glass corridor at dusk | Trade tags (Roofing, HVAC, Electrical, Landscaping), decorative |
+| 2 Opportunity | Every need is an opportunity. | Photo: office lobby | A real job posted by a property manager (or "Post a project free" when none) |
+| 3 Connections | The right people. The right projects. | Photo: site crew on a deck | Top four trades with their real open counts, each a link to the board |
+| 4 Execution | From opportunity to execution. | Clip: roofer at dusk, skyline behind | none |
+| 5 Reputation | Build your reputation. | Photo: glass office tower | The top contract winner's real page (name, value, awards) |
+| 6 The word | CONNECTED / An entire industry, on one board. | Toronto streetscape inside the letters | none |
+
+4. **The board**: search, province, closing in 7 days, trade chips, eight tenders, then the free-account wall.
+5. **Last sign-up**: "Your next opportunity starts here." Join free, See the plans.
+
+## How it moves
+
+- CSS scroll timelines on a tall section with one sticky screen. No scroll listener, no animation library, nothing locks the wheel.
+- No scroll-timeline support, or reduced motion on: the same scenes are plain stacked sections, no motion.
+- Clips load only near the screen, play only on screen, never on data saver or reduced motion. The poster shows first.
+
+## Assets (generated Dec 20, 2026 on Rishon's yes)
+
+One invented building, made with Higgsfield (stills: Nano Banana 3 and Seedream 5.5; clips: Seedance 2.6), 112 credits. No real building, person or brand is shown. Stills in `public/images/home-v2/` (property, need, lobby, crew, tech, dusk, city); 5-second clips in `public/video/home-v2/` (property, need, tech), about 0.4 to 0.6 MB each, 720p. Scene pictures now: hero = property clip over its still; Need = tablet clip; Opportunity = lobby still; Connections = crew still; Execution = technician clip; Reputation = dusk still; the word = city aerial. The three clips are 720p and loop with a visible cut; the handoff's other shots (orbit, typography plate, city pullback as video) were not made.
+
+## Where the brief and the product disagree
+
+| Brief | What exists | What the prototype does |
+|---|---|---|
+| Live opportunities directly under the role doors, story after | Rishon's ask was a story that turns into the app | Story first, board as the payoff; hero button and the skip link jump to the board |
+| Homeowners door | `/quote-check` is an unlinked test | No homeowner door |
+| Real estate professionals door | Sign-up has the role, no dedicated journey | No door |
+| "Find qualified contractors" for condo boards | No verification of contractors | "Check a quote", to `/for/condo-boards` |
+| New analytics events (hero_cta_click, role_selected) | The live events table refuses new event names until a database change | None added; existing sign-up events still fire |
+| Business profiles and portfolio section | Directory and portfolio exist | Not on this page yet |
+| Dark mode, French and Spanish copy | Site has EN/FR/ES | English only so far |
+
+## Not checked yet
+
+Real data (local runs use sample rows, labelled), a signed-in visit, Safari and Firefox, a slow phone, page speed numbers, the sign-up return path end to end.
