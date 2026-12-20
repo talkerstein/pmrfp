@@ -169,22 +169,70 @@
 
 /* ------------------------------------------------------------ the ecosystem (conversion) */
 .hv2-eco { padding: 88px var(--hv2-edge) 104px; }
-.hv2-eco-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; }
 .hv2-eco h2 {
   margin: 0; font-family: var(--pf-fp); font-weight: 700; color: #fff;
   font-size: clamp(30px, 3.6vw, 52px); line-height: 1.02; letter-spacing: -0.035em;
 }
-.hv2-eco-grid { margin-top: 40px; display: grid; grid-template-columns: 5fr 3fr 2fr; gap: 20px; align-items: start; }
-.hv2-eco-sub { margin: 12px 0 0; max-width: 34em; color: var(--pf-lav); font-size: 18px; line-height: 1.45; }
-.hv2-side { display: flex; flex-direction: column; padding: 28px 28px 12px; border-radius: 20px; background: var(--pf-card); border: 1px solid var(--pf-rule-navy); }
-.hv2-side h3 { margin: 0 0 14px; font-family: var(--pf-fp); font-weight: 700; font-size: 22px; letter-spacing: -0.02em; color: var(--pf-mint); }
-.hv2-side ul { list-style: none; margin: 0; padding: 0; }
-.hv2-side li { border-top: 1px solid var(--pf-rule-navy); }
-.pf .hv2-side a { display: flex; flex-direction: column; gap: 3px; padding: 16px 0; color: #fff; text-decoration: none; }
-.hv2-door-who { color: var(--pf-lav); font-family: var(--hv2-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
-.hv2-side a b { font-family: var(--pf-fp); font-weight: 600; font-size: 18px; line-height: 1.3; letter-spacing: -0.01em; }
-.hv2-door-go { margin-top: 4px; color: var(--pf-mint); font-weight: 700; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: transparent; transition: text-decoration-color 0.2s; }
-.pf .hv2-side a:hover .hv2-door-go { text-decoration-color: currentColor; }
+.hv2-role-tabs { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 8px; }
+.hv2-role-tab {
+  min-height: 46px; padding: 0 20px; border-radius: 999px; cursor: pointer;
+  border: 1.5px solid var(--pf-rule-navy); background: transparent; color: #fff;
+  font: 700 16px/1 var(--pf-fl, inherit); transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.hv2-role-tab:hover { border-color: var(--pf-mint); }
+.hv2-role-tab[aria-selected="true"] { background: var(--pf-mint); border-color: var(--pf-mint); color: var(--pf-card); }
+.hv2-role-tab:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.hv2-role {
+  margin-top: 20px; padding: 40px; border-radius: 20px; background: var(--pf-card); border: 1px solid var(--pf-rule-navy);
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 40px; align-items: start;
+}
+.hv2-role h3 {
+  margin: 0; max-width: 14em; font-family: var(--pf-fp); font-weight: 700; color: #fff;
+  font-size: clamp(28px, 3.4vw, 50px); line-height: 1.04; letter-spacing: -0.035em; text-wrap: balance;
+}
+.hv2-role-main > p { margin: 16px 0 0; max-width: 30em; color: var(--hv2-soft); font-size: 19px; line-height: 1.5; }
+.hv2-role-main > p.hv2-role-lands { margin-top: 16px; color: var(--pf-lav); font-size: 15px; }
+.hv2-role-gets { list-style: none; margin: 0; padding: 0; }
+.hv2-role-gets li { position: relative; padding: 14px 0 14px 30px; border-top: 1px solid var(--pf-rule-navy); color: #fff; font-size: 17px; line-height: 1.4; }
+.hv2-role-gets li:first-child { border-top: 0; padding-top: 0; }
+.hv2-role-gets li::before { content: ""; position: absolute; left: 2px; top: 20px; width: 14px; height: 8px; border-left: 2.5px solid var(--pf-mint); border-bottom: 2.5px solid var(--pf-mint); rotate: -45deg; }
+.hv2-role-gets li:first-child::before { top: 6px; }
+.hv2-role-links { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--pf-rule-navy); display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.pf .hv2 .hv2-role-links a { color: var(--pf-mint); font-weight: 700; font-size: 16px; text-underline-offset: 4px; }
+
+/* ------------------------------------------------------------ the marketplace shelves (light ground, under the board) */
+.hv2-market { background: var(--pf-bg, #f4f5fb); color: var(--pf-card); padding: 8px var(--hv2-edge) 88px; }
+.hv2-shelf { padding-top: 64px; }
+.hv2-shelf-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; }
+.hv2-shelf h2 { margin: 0; font-family: var(--pf-fp); font-weight: 700; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.05; letter-spacing: -0.03em; color: var(--pf-indigo); }
+.hv2-shelf-head p { margin: 8px 0 0; color: var(--pf-sub); font-size: 17px; }
+.hv2-shelf-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+.pf .hv2 a.hv2-cta-dark { min-height: 48px; padding: 0 22px; background: var(--pf-indigo); color: #fff; font-size: 16px; }
+.pf .hv2 a.hv2-shelf-link { color: var(--pf-indigo); font-weight: 700; font-size: 16px; text-underline-offset: 4px; }
+.hv2-biz-grid, .hv2-work-grid, .hv2-trade-grid { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 12px; }
+.hv2-biz-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.pf .hv2 a.hv2-biz {
+  height: 100%; display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; border-radius: 16px;
+  background: #fff; border: 1px solid var(--pf-rule, #e2e4f0); color: var(--pf-card); text-decoration: none; transition: border-color 0.2s;
+}
+.hv2-biz strong { font-family: var(--pf-fp); font-size: 18px; line-height: 1.25; color: var(--pf-indigo); }
+.hv2-biz > span { color: var(--pf-sub); font-size: 15px; }
+.hv2-biz-tags { display: flex; gap: 8px; align-items: center; }
+.hv2-biz-tags em { font-style: normal; font-weight: 700; font-size: 13px; color: var(--pf-indigo); }
+.pf .hv2 a.hv2-biz:hover { border-color: var(--pf-indigo); }
+.hv2-work-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.pf .hv2 .hv2-work-grid a { display: flex; flex-direction: column; gap: 4px; color: var(--pf-card); text-decoration: none; }
+.hv2-work-grid img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; background: var(--pf-chip); margin-bottom: 6px; }
+.hv2-work-grid strong { font-family: var(--pf-fp); font-size: 16px; line-height: 1.25; color: var(--pf-indigo); }
+.hv2-work-grid span { color: var(--pf-sub); font-size: 14px; }
+.hv2-trade-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.pf .hv2 .hv2-trade-grid a {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 18px; border-radius: 12px;
+  background: #fff; border: 1px solid var(--pf-rule, #e2e4f0); color: var(--pf-card); text-decoration: none; transition: border-color 0.2s;
+}
+.hv2-trade-grid strong { font-family: var(--pf-fp); font-size: 16px; color: var(--pf-indigo); }
+.hv2-trade-grid span { color: var(--pf-sub); font-size: 13px; white-space: nowrap; }
+.pf .hv2 .hv2-trade-grid a:hover { border-color: var(--pf-indigo); }
 
 /* ------------------------------------------------------------ last sign-up */
 .hv2-final { padding: 120px var(--hv2-edge) 136px; }
@@ -277,8 +325,12 @@
   .cine-card strong { font-size: 20px; }
 
   .hv2-eco { padding: 56px var(--hv2-gutter) 64px; }
-  .hv2-eco-grid { grid-template-columns: minmax(0, 1fr); margin-top: 28px; }
-  .hv2-side { padding: 22px 20px 8px; }
+  .hv2-role-tabs { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--hv2-gutter) * -1); padding-inline: var(--hv2-gutter); scrollbar-width: none; }
+  .hv2-role-tab { flex: none; min-height: 44px; padding: 0 16px; font-size: 15px; }
+  .hv2-role { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 24px 20px; }
+  .hv2-market { padding: 0 var(--hv2-gutter) 56px; }
+  .hv2-shelf { padding-top: 44px; }
+  .hv2-shelf-ctas .pf-btn { flex: 1 1 auto; justify-content: center; }
   .hv2-final { padding: 72px var(--hv2-gutter) 96px; }
   .hv2-board { padding-top: 28px; border-radius: 24px 24px 0 0; }
   /* A sticky three-row tool bar would eat a phone screen: it scrolls with the list here. */
@@ -424,7 +476,7 @@
     /* ---- the word: the dusk plate shows through giant type that pans across ---- */
     .word-cover {
       display: grid; align-items: center; position: absolute; inset: 0; overflow: clip; pointer-events: none;
-      background: #000; mix-blend-mode: multiply;
+      background: #3d4052; mix-blend-mode: multiply;
       opacity: min(clamp(0, (var(--p) - 5.52) / 0.3, 1), calc(1 - clamp(0, (var(--p) - 6.72) / 0.22, 1)));
     }
     .word {
@@ -480,7 +532,7 @@
     .pf .hv2 a.cine-skip:hover { background: #fff; color: var(--pf-card); }
 
     /* The ecosystem doors and the last line rise in as they enter. */
-    .hv2-eco-grid, .hv2-final h2 { animation: hv2-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+    .hv2-role, .hv2-final h2 { animation: hv2-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
   }
 }
 

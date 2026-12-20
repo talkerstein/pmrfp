@@ -7,7 +7,11 @@ import { HomeBoard, type BoardItem, type BoardTrade } from "@/components/home-v2
 import "@/components/home-v2/home-v2.css";
 import { isDemoMode } from "@/lib/access/access";
 import { compactDollars, daysUntil } from "@/lib/data/fomo";
+import { listVendors } from "@/lib/data/directory";
 import { listRfps } from "@/lib/data/rfps";
+import type { VendorListItem } from "@/lib/data/types";
+import { coverOf, listWork, spreadAcrossCompanies, workPath } from "@/lib/portfolio-imports/store";
+import { RoleEntryPicker, type RoleEntry } from "@/components/home-v2/role-entry";
 import { awardsOnRecord, isPmListing } from "@/lib/data/site-counters";
 import { listAllRfpsCached } from "@/lib/data/trade-city";
 import type { RfpListItem } from "@/lib/data/types";
@@ -87,11 +91,13 @@ export default async function HomeV2Page({ params }: { params: Promise<object> }
   const countryName = country === "US" ? "the U.S." : "Canada";
 
   const sample = isDemoMode();
-  const [rawOpen, awardsValue, permits, fx] = await Promise.all([
+  const [rawOpen, awardsValue, permits, fx, vendors, suppliers] = await Promise.all([
     sample ? sampleOpen(country) : openTenders(country),
     listAllRfpsCached().then((rows) => awardsOnRecord(rows, country).value).catch(() => 0),
     loadPermitCityStats().then((cities) => cities.filter((c) => c.country === country).reduce((a, c) => a + c.count, 0)).catch(() => 0),
     getUsdPerCad(),
+    listVendors({ country }).catch(() => [] as VendorListItem[]),
+    listVendors({ orgType: "supplier", country }).catch(() => [] as VendorListItem[]),
   ]);
   const open = frenchLast(rawOpen, lang);
   const stats = visitorStats({ open, awardsValue, permits });
@@ -231,35 +237,127 @@ export default async function HomeV2Page({ params }: { params: Promise<object> }
     },
   ];
 
-  // The sign-up section: what each kind of member gets, and a door that exists today.
-  const sides = [
+  // "What brings you to PMRFP?": one entry per kind of member. Every benefit is something the
+  // site does today; every button is a sign-up link that carries the role and the place to land
+  // (the existing sign-up reads both), or that place itself when already signed in.
+  const enter = (role: string, next: string) => (session ? L(next) : signUp(role, next));
+  const openCount = open.length > 0 ? `${num(open.length)} open tenders${demo ? " (sample)" : ""}` : "Open tenders";
+  const roles: RoleEntry[] = [
     {
-      title: "You need work done",
-      doors: [
-        { who: "Property managers", gets: "Find contractors and publish procurement opportunities.", does: "Post an RFP", href: postHref },
-        { who: "Condo boards", gets: "Find businesses for your next building project.", does: "Check a quote", href: L("/for/condo-boards") },
-        { who: "Builders and general contractors", gets: "Find subcontractors and suppliers for the job.", does: "Find subcontractors", href: L("/for/general-contractors") },
-        { who: "Real estate professionals", gets: "Build your industry network.", does: "Join free", href: session ? L("/directory") : signUp("real_estate_agent", "/directory") },
-        { who: "Homeowners", gets: "Find professionals for your next project.", does: "Check a quote", href: L("/quote-check") },
-      ],
+      key: "contractors",
+      label: "Contractors and trades",
+      headline: "Find your next contract.",
+      pitch: `Open tenders and jobs posted by property managers across ${countryName}, sorted by trade and place.`,
+      benefits: ["Every open tender on one board, filtered to your trade", "A free weekly email of new work", "A business profile buyers can find in the directory"],
+      links: [{ label: openCount, href: "#board" }, { label: "Who wins contracts", href: L("/contract-winners") }, { label: "Weekly email", href: L("/weekly-email") }],
+      cta: { label: session ? "Open the board" : "Join free as a contractor", href: enter("trade", "/rfps") },
+      browse: { label: "Browse tenders first", href: "#board" },
+      lands: "After sign-up you land on the open tenders.",
     },
     {
-      title: "You do the work",
-      doors: [
-        { who: "Contractors", gets: "Find your next contract.", does: "See open tenders", href: "#board" },
-        { who: "Tradespeople", gets: "Get listed and get tender alerts in your trade.", does: "Join free", href: joinTrade },
-        { who: "Job seekers", gets: "Find work with the companies doing the building.", does: "Explore jobs", href: L("/jobs") },
-      ],
+      key: "suppliers",
+      label: "Suppliers",
+      headline: "Get discovered by contractors and property professionals.",
+      pitch: "A listing in the supplier directory, in front of the people buying materials and the people specifying them.",
+      benefits: ["Your own page in the supplier directory", "Shown by trade and by province or state", "Sponsored placements when you want more reach"],
+      links: [{ label: "Supplier directory", href: L("/suppliers") }, { label: "How listing works", href: L("/become-a-supplier") }, { label: "Advertise", href: L("/advertise") }],
+      cta: { label: session ? "List your business" : "Join free as a supplier", href: session ? L("/become-a-supplier") : signUp("supplier") },
+      browse: { label: "See the directory", href: L("/suppliers") },
+      lands: "After sign-up you set up your supplier listing.",
     },
     {
-      title: "You supply it",
-      doors: [
-        { who: "Suppliers", gets: "Get discovered by contractors and property professionals.", does: "List your business", href: L("/become-a-supplier") },
-        { who: "Distributors", gets: "Be on the list buyers and builders search.", does: "See suppliers", href: L("/suppliers") },
-      ],
+      key: "pm",
+      label: "Property managers",
+      headline: "Find contractors and publish procurement opportunities.",
+      pitch: "Post the job once. It goes in front of the trades who do that work in your area.",
+      benefits: ["Post an RFP free", "Start from an RFP template", "Line bids up side by side before you award"],
+      links: [{ label: "RFP templates", href: L("/rfp-templates") }, { label: "Compare bids", href: L("/bid-comparison") }, { label: "Find a contractor", href: L("/directory") }],
+      cta: { label: "Post an RFP free", href: postHref },
+      browse: { label: "Browse contractors first", href: L("/directory") },
+      lands: "After sign-up you land on the new RFP form.",
+    },
+    {
+      key: "condo",
+      label: "Condo boards",
+      headline: "Find businesses for your next building project.",
+      pitch: "Check a quote you already have, compare two, or ask for more before the board votes.",
+      benefits: ["Check a contractor quote", "Compare quotes side by side", "Ask for more quotes when you only have one"],
+      links: [{ label: "For condo boards", href: L("/for/condo-boards") }, { label: "Find a contractor", href: L("/directory") }],
+      cta: { label: session ? "Open the condo tools" : "Join free as a board", href: enter("property_manager", "/for/condo-boards") },
+      browse: { label: "See the condo tools", href: L("/for/condo-boards") },
+      lands: "After sign-up you land on the condo board tools.",
+    },
+    {
+      key: "realestate",
+      label: "Real estate professionals",
+      headline: "Build your industry network.",
+      pitch: "Find the trades and suppliers behind a listing, a client's renovation or a building you manage.",
+      benefits: ["Browse businesses by trade and place", "See who wins public contracts", "Find trades for a client or a listing"],
+      links: [{ label: "Directory", href: L("/directory") }, { label: "For real estate", href: L("/for/real-estate") }],
+      cta: { label: session ? "Open the directory" : "Join free", href: enter("real_estate_agent", "/directory") },
+      browse: { label: "Browse the directory", href: L("/directory") },
+      lands: "After sign-up you land on the directory.",
+    },
+    {
+      key: "builders",
+      label: "Builders and GCs",
+      headline: "Find subcontractors and suppliers for the job.",
+      pitch: "Trades by specialty, suppliers by material, and the tenders you can bid as the general.",
+      benefits: ["Subcontractors by trade and place", "Suppliers and distributors in one list", "Open tenders to bid as general contractor"],
+      links: [{ label: "GC hub", href: L("/gc-hub") }, { label: "Directory", href: L("/directory") }, { label: "Suppliers", href: L("/suppliers") }],
+      cta: { label: session ? "Open the GC hub" : "Join free as a builder", href: enter("general_contractor", "/gc-hub") },
+      browse: { label: "See the GC hub", href: L("/gc-hub") },
+      lands: "After sign-up you land on the GC hub.",
+    },
+    {
+      key: "homeowners",
+      label: "Homeowners",
+      headline: "Find professionals for your next project.",
+      pitch: "Check a contractor's quote before you sign, and find businesses that do the work.",
+      benefits: ["Check a contractor quote free", "Browse businesses by trade and place"],
+      links: [{ label: "Quote check", href: L("/quote-check") }, { label: "Directory", href: L("/directory") }],
+      cta: { label: session ? "Check a quote" : "Join free", href: enter("visitor", "/quote-check") },
+      browse: { label: "Check a quote, no account", href: L("/quote-check") },
+      lands: "After sign-up you land on the quote check.",
+    },
+    {
+      key: "jobs",
+      label: "Job seekers",
+      headline: "Find work with the companies doing the building.",
+      pitch: "Jobs in property and construction, from the businesses on the platform.",
+      benefits: ["Browse open jobs", "A profile employers can find"],
+      links: [{ label: "Jobs", href: L("/jobs") }, { label: "Talent profiles", href: L("/talent") }],
+      cta: { label: session ? "See the jobs" : "Join free", href: enter("talent", "/jobs") },
+      browse: { label: "Browse jobs first", href: L("/jobs") },
+      lands: "After sign-up you land on the jobs.",
     },
   ];
-  const audiences = sides.flatMap((s) => s.doors.map((d) => d.who));
+
+  // Below the board: real records only. A section with nothing real to show is left out.
+  const placeLine = (v: VendorListItem) => [v.categories[0] ? tradeName(v.categories[0], lang) : null, [v.city, v.province].filter(Boolean).join(", ")].filter(Boolean).join(" - ");
+  const shownVendors = vendors.slice(0, 6);
+  const shownSuppliers = suppliers.slice(0, 4);
+  const nameOf = new Map([...vendors, ...suppliers].map((v) => [v.slug, v.name]));
+  const work = spreadAcrossCompanies(listWork(nameOf.keys()), 6);
+  const tradeTiles = categories
+    .map((c) => ({ slug: c.slug, label: tradeName(c.name, lang), open: open.filter((r) => r.categories.includes(c.name)).length }))
+    .sort((a, b) => b.open - a.open || a.label.localeCompare(b.label))
+    .slice(0, 12);
+  const vendorCard = (v: VendorListItem) => (
+    <li key={v.slug}>
+      <a href={L(`/directory/${v.slug}`)} className="hv2-biz">
+        <strong>{v.name}</strong>
+        <span>{placeLine(v)}</span>
+        {(v.verified || sample) && (
+          <span className="hv2-biz-tags">
+            {v.verified && <em>Verified</em>}
+            {sample && <span className="hv2-sample-tag">Sample</span>}
+          </span>
+        )}
+      </a>
+    </li>
+  );
+  const audiences = roles.map((r) => r.label);
 
   return (
     <ServerMarketProvider value={{ market: country, usdPerCad: fx.usdPerCad }}>
@@ -307,33 +405,7 @@ export default async function HomeV2Page({ params }: { params: Promise<object> }
             }
           />
 
-          <section className="hv2-eco" aria-labelledby="hv2-eco-h">
-            <div className="hv2-eco-head">
-              <div>
-                <h2 id="hv2-eco-h">What brings you to PMRFP?</h2>
-                <p className="hv2-eco-sub">Free to join. Browse first, sign up when you want to bid, post or get listed.</p>
-              </div>
-              {!session && <a href={L(SIGN_UP)} className="pf-btn mint hv2-cta">Join free</a>}
-            </div>
-            <div className="hv2-eco-grid">
-              {sides.map((s) => (
-                <div key={s.title} className="hv2-side">
-                  <h3>{s.title}</h3>
-                  <ul>
-                    {s.doors.map((d) => (
-                      <li key={d.who}>
-                        <a href={d.href}>
-                          <span className="hv2-door-who">{d.who}</span>
-                          <b>{d.gets}</b>
-                          <span className="hv2-door-go">{d.does}</span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </section>
+          <RoleEntryPicker roles={roles} signedIn={!!session} />
 
           <HomeBoard
             items={items}
@@ -344,6 +416,94 @@ export default async function HomeV2Page({ params }: { params: Promise<object> }
             signedIn={!!session}
             hrefs={{ tender: L("/rfps/"), board: L("/rfps"), signUp: joinTrade, alert: L("/weekly-email") }}
           />
+
+          <div className="hv2-market">
+            {shownVendors.length > 0 && (
+              <section className="hv2-shelf" aria-labelledby="hv2-biz-h">
+                <div className="hv2-shelf-head">
+                  <div>
+                    <h2 id="hv2-biz-h">Businesses you can hire</h2>
+                    <p>{num(vendors.length)} listed in {countryName}{sample ? " (sample)" : ""}. Search by trade and place.</p>
+                  </div>
+                  <div className="hv2-shelf-ctas">
+                    <a href={L("/directory")} className="pf-btn hv2-cta-dark">Browse the directory</a>
+                    <a href={joinTrade} className="hv2-shelf-link">List your business free</a>
+                  </div>
+                </div>
+                <ul className="hv2-biz-grid">{shownVendors.map(vendorCard)}</ul>
+              </section>
+            )}
+
+            {work.length > 0 && (
+              <section className="hv2-shelf" aria-labelledby="hv2-work-h">
+                <div className="hv2-shelf-head">
+                  <div>
+                    <h2 id="hv2-work-h">Finished work</h2>
+                    <p>Real jobs from businesses in the directory.</p>
+                  </div>
+                  <div className="hv2-shelf-ctas">
+                    <a href={`${L("/directory")}?photos=1`} className="pf-btn hv2-cta-dark">See more work</a>
+                    <a href={joinTrade} className="hv2-shelf-link">Show your own work</a>
+                  </div>
+                </div>
+                <ul className="hv2-work-grid">
+                  {work.map((w) => {
+                    const cover = coverOf(w.entry);
+                    return (
+                      <li key={`${w.orgSlug}/${w.entry.slug}`}>
+                        <a href={L(workPath(w.orgSlug, w.entry.slug))}>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={cover.thumb} alt={cover.alt} width={cover.width} height={cover.height} loading="lazy" decoding="async" />
+                          <strong>{w.entry.title}</strong>
+                          <span>{nameOf.get(w.orgSlug)}</span>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
+
+            {shownSuppliers.length > 0 && (
+              <section className="hv2-shelf" aria-labelledby="hv2-sup-h">
+                <div className="hv2-shelf-head">
+                  <div>
+                    <h2 id="hv2-sup-h">Suppliers and distributors</h2>
+                    <p>Materials and equipment, by trade and by province or state.</p>
+                  </div>
+                  <div className="hv2-shelf-ctas">
+                    <a href={L("/suppliers")} className="pf-btn hv2-cta-dark">See all suppliers</a>
+                    <a href={L("/advertise")} className="hv2-shelf-link">Sponsor your trade</a>
+                  </div>
+                </div>
+                <ul className="hv2-biz-grid">{shownSuppliers.map(vendorCard)}</ul>
+              </section>
+            )}
+
+            {tradeTiles.length > 0 && (
+              <section className="hv2-shelf" aria-labelledby="hv2-trades-h">
+                <div className="hv2-shelf-head">
+                  <div>
+                    <h2 id="hv2-trades-h">Browse by trade</h2>
+                    <p>Open tenders in each category{demo ? " (sample counts)" : ""}.</p>
+                  </div>
+                  <div className="hv2-shelf-ctas">
+                    <a href={L("/weekly-email")} className="pf-btn hv2-cta-dark">Get the weekly email</a>
+                  </div>
+                </div>
+                <ul className="hv2-trade-grid">
+                  {tradeTiles.map((t) => (
+                    <li key={t.slug}>
+                      <a href={`${L("/rfps")}?category=${t.slug}`}>
+                        <strong>{t.label}</strong>
+                        <span>{t.open > 0 ? `${num(t.open)} open` : "See tenders"}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </div>
 
           <section className="hv2-final" aria-labelledby="hv2-final-h">
             <h2 id="hv2-final-h">Your next project. Your next client. Your next opportunity.</h2>

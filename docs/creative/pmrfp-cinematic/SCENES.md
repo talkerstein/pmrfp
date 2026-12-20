@@ -2,6 +2,41 @@
 
 Built Dec 20, 2026 as a prototype at `/home-v2` (404 in production unless `PMRFP_HOME_V2=on`, out of the index). Source brief: the PMRFP-Cinematic-Handoff package (kept outside the repo; the reference reel is private reference only and is not in this repo).
 
+## Fourth pass (Dec 20, 2026, 1:49 PM brief): report. This overrides anything below that disagrees.
+
+### Completed
+- **Role picker.** "What brings you to PMRFP?" is now eight tabs (contractors, suppliers, property managers, condo boards, real estate, builders, homeowners, job seekers). Picking one changes the headline, pitch, benefits, places to look, the sign-up button and where sign-up lands. Each button carries the role and return path into the existing sign-up. Sign-up itself was not changed.
+- **Marketplace shelves under the board,** real records only, each left out when it has nothing real: businesses you can hire (goal: trades list themselves), finished work from the repo-backed portfolio photos (goal: profile completion), suppliers and distributors (goal: supplier listings and sponsored placements), browse by trade (goal: weekly email sign-ups).
+- **CONNECTED.** The mask outside the letters was solid black; it is now a dark tint, so the building stays visible behind the type. Zoom-through kept.
+- The third-pass layering fixes are untouched and the same automated check still passes with zero failures.
+
+### Tested
+- 75 distinct links on the page: all return a page (0 failed). All eight sign-up links keep their return path in the sign-up page.
+- 141 scroll positions forward, backward, 60 jumps, refresh, resize, desktop and phone: zero overlapping headlines, ghost buttons, off-screen cards or sideways scroll.
+- Reduced motion: stacked sections, no video. Keyboard: tabs move with arrow keys.
+
+### Remaining defects and limits
+- **The story is still one building.** The brief asks for the scale to widen (one need, building systems, trades, suppliers, property types, city, marketplace). The current pictures cannot show that, and the brief says not to fake it with CSS, so it was not attempted. See the asset list.
+- "Finished work" does not show locally (sample businesses have no real photos). It needs a look on real data.
+- Local sample business profiles redirect to their trade page; real profiles open normally on live.
+- Not run: real data, signed in, Safari and Firefox (they get the stacked version), a real phone, page speed numbers.
+- Role tabs render the first role without JavaScript; the others need it.
+
+### Assets to generate (exact list)
+All 16:9, 1080p, 24 fps, 5 to 8 seconds, golden hour to dusk to match what exists, the same brick-and-glass building as the reference where it appears, no readable signage, no logos, no faces in close-up. Each clip should start or end on a frame that lines up with its neighbour (match cut by roofline or window grid).
+1. **One requirement.** Inside a unit: water stain on a ceiling by a window. Camera pulls back out through the glass to the facade. Ends on the existing hero framing.
+2. **Building systems.** The same building as a clean cutaway: risers, boiler room, roof plant, lit one by one. Starts on the hero framing.
+3. **Trades.** Have it (roof crew, technician). Optional: a second trade at street level (glazier or mason on a swing stage).
+4. **Suppliers and materials.** Supply yard at the same hour: pallets, a truck being loaded, camera rising. Ends looking toward the skyline.
+5. **Property types.** Three short aerials with matching rooflines: a residential street, a retail plaza or office block, an industrial warehouse.
+6. **The city.** Continues the dusk shot: pulls back and up until the building is one lit block among a whole district. This is also the footage for inside the letters.
+
+Cost guide on Higgsfield at today's rates: about 35 credits per 5-second 720p clip. Clips 1, 2, 4, 5 (three), 6 are seven clips, about 245 credits; 192 are left. The four that matter most (1, 4, one of 5, 6) are about 140.
+
+### Conversion tracking
+Already recorded by the site, no change needed: `signup_viewed`, `signup_started`, `signup_step` (role), `signup_completed`, `onboarding_completed`, `rfp_posted`, `respond_to_job`, `upgrade_clicked`, `checkout_started`, `checkout_completed`.
+Not recorded, and each needs Dev's SQL because the live table refuses new names: which role tab was picked, which home button was pressed, how far down the story a visitor got, and a "came from this home page" mark on the sign-up.
+
 ## Third pass (Dec 20, 2026, 1:13 PM brief): one thing on screen at a time, and general, not specific. This overrides anything below that disagrees.
 
 **Owner's call:** the story no longer shows one tender, one business or one award. Cards are categories and kinds of members, and they lead to general pages (a trade on the board, the directory, suppliers, contract winners).
