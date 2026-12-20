@@ -2,6 +2,36 @@
 
 Built Dec 20, 2026 as a prototype at `/home-v2` (404 in production unless `PMRFP_HOME_V2=on`, out of the index). Source brief: the PMRFP-Cinematic-Handoff package (kept outside the repo; the reference reel is private reference only and is not in this repo).
 
+## Refinement pass (Dec 20, 2026, second brief). Read this first; it replaces "Page order" and "How it moves" below.
+
+The first version read as full-screen slides. This pass makes it one camera move over one building.
+
+**Page order now:** the stage (hero, five beats, the word), then "What brings you to PMRFP?" (the sign-up section), then the live board, then the last sign-up line.
+
+**The stage.** One screen stays put while the page scrolls under it for about 5 screens (was 6). One number, `--p`, runs 0 to 7 with the scroll (CSS scroll timeline on a registered property). Everything reads it, so nothing is timed separately and nothing takes over the wheel.
+
+| p | Beat | What the camera does | What is on screen | Button |
+|---|---|---|---|---|
+| 0 | Hero | Day plate, still | Headline, three ways in (tenders, directory, post), live counts | Find opportunities |
+| 0.4 to 1.5 | Need | Slow push in. Mint wireframe draws over the building, line by line. Six systems light up (roof, HVAC, glazing, masonry, electrical, grounds) | Each lit system is a real trade with its open-tender count, linked to that trade on the board | Post a project |
+| 1.5 to 2.5 | RFP | Push continues, then through the facade | Up to three real open tenders fly out of the building into a tilted deck | Post an RFP free |
+| 2.5 to 3.5 | Bids | Match cut: we arrive on the roof with the crew | The lead tender, with up to three real directory businesses connecting to it by line (same trade first) | Find work to bid |
+| 3.5 to 4.5 | Work | Push past the crew to the technician at the unit (the one moving clip) | Copy only | Compare bids free |
+| 4.5 to 5.5 | Reputation | Pull all the way back out to the opening view, now at dusk with the lights on | A real contract winner page: name, dollars, awards | See who wins contracts |
+| 5.5 to 7 | CONNECTED | The dusk plate shows only through giant letters that pan across; the ten audiences run under them; then the camera goes through a letter and the whole building is back | "An entire industry, on one board." | See open tenders |
+
+A five-step rail (Need, RFP, Bids, Work, Reputation) tracks where you are. "Skip to open tenders" is always there. The header with search, sign in and Join free never leaves.
+
+**The sign-up section** groups ten audiences into three sides (they need work done, they do the work, they supply it). Every door is a page or sign-up path that exists today. Sign-up links carry the role and the place to return to (`?role=...&next=...`), which the existing sign-up already honours.
+
+**Tracking.** No new event names were added, because the live table refuses new names until Dev runs SQL. The existing events already cover the list: `signup_started`, `signup_step` (role), `signup_completed`, `onboarding_completed`, `rfp_posted`, `respond_to_job`, `checkout_completed`. What is missing is "came from home-v2"; that needs one new field or event and Dev.
+
+**Fallback.** No scroll timelines (Safari, Firefox today) or reduced motion on: the same beats as plain stacked sections with still pictures, the same buttons, no video.
+
+**Weight on first view:** four pictures (about 0.7 MB) and one clip (0.4 MB). Five unused files from the first version were removed.
+
+**Honest gaps.** The footage inside the letters is a still with a camera move, not a clip (a dusk clip is about 35 Higgsfield credits). Homeowners point at `/quote-check`, which is a small unlinked test. Distributors share the supplier directory. Not run: real data, signed in, Safari and Firefox, a slow phone, page speed numbers.
+
 ## What the reference reel does, and what we took
 
 | Reel | Technique | PMRFP version |
