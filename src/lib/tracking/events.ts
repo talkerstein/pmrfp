@@ -84,6 +84,21 @@ export type BoardEvent = (typeof BOARD_EVENTS)[number];
 export const BOARD_CLIENT_EVENTS = ["board_start", "check_complete", "report_used"] as const;
 export type BoardClientEvent = (typeof BOARD_CLIENT_EVENTS)[number];
 
+/**
+ * Home v2 events (docs/creative/pmrfp-cinematic/LAUNCH-READINESS.md). Same
+ * rule as the board events: written only while PMRFP_HOME_EVENTS is on
+ * (lib/home-v2/config), after Dev has run deploy/vps/home-v2-events.sql.
+ * Clicks and picks on the page, plus the Trade Pro offer coming on screen.
+ * Its button is the existing upgrade_clicked (where: "home_monthly" or "home_annual"); sign-ups, posted
+ * jobs, checkout starts and payments are the existing server-side events.
+ */
+export const HOME_EVENTS = ["home_search", "home_mode_selected", "home_card_clicked", "home_cta_clicked", "home_role_selected", "home_pro_viewed"] as const;
+export type HomeEvent = (typeof HOME_EVENTS)[number];
+
+export function isHomeEvent(v: unknown): v is HomeEvent {
+  return typeof v === "string" && (HOME_EVENTS as readonly string[]).includes(v);
+}
+
 export function isBoardEvent(v: unknown): v is BoardEvent {
   return typeof v === "string" && (BOARD_EVENTS as readonly string[]).includes(v);
 }

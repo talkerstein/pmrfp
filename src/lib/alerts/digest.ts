@@ -92,7 +92,7 @@ export function buildDigests(input: DigestInput): Digest[] {
 }
 
 /** "3 new HVAC matches today" / "1 new HVAC match today". */
-export function digestSubject(d: Pick<Digest, "items" | "tradeLabel">): string {
+export function digestSubject(d: { items: readonly unknown[]; tradeLabel: string }): string {
   const n = d.items.length;
   return `${n} new ${d.tradeLabel} ${n === 1 ? "match" : "matches"} on PMRFP today`;
 }

@@ -17,6 +17,9 @@ import { NAV_ICON_PATH, PLATFORM_HOME, SECTION_ROOTS, type NavIcon } from "@/lib
 import { inPlatformShell, isFocusPage } from "@/lib/platform/real-pages";
 import { fetchMe } from "@/lib/auth/me-client";
 
+/** Where the Trade Pro link goes: the one page with every price. */
+const PRO_PAGE = "/pricing";
+
 export interface ChromeLink {
   href: string;
   label: string;
@@ -115,8 +118,21 @@ function MarketSwitch({ label }: { label: string }) {
   );
 }
 
-export function PlatformHeader({ t, lang, menu, signedIn: known, accountLabel, probe = false }: { t: ChromeText; lang: Locale; menu: ChromeLink[]; signedIn: boolean; accountLabel: string; probe?: boolean }) {
+/** The Trade Pro link in the top bar goes away for a member who already has it (cached pages ask /api/me). */
+function useProLink(show: boolean, probe: boolean): boolean {
+  const [pro, setPro] = useState(false);
+  useEffect(() => {
+    if (!show || !probe) return;
+    let live = true;
+    void fetchMe().then((v) => { if (live && v.pro) setPro(true); });
+    return () => { live = false; };
+  }, [show, probe]);
+  return show && !pro;
+}
+
+export function PlatformHeader({ t, lang, menu, signedIn: known, accountLabel, probe = false, tradePro = false }: { t: ChromeText; lang: Locale; menu: ChromeLink[]; signedIn: boolean; accountLabel: string; probe?: boolean; /** Offer Trade Pro in the bar and the phone menu. */ tradePro?: boolean }) {
   const signedIn = useSignedIn(known, probe);
+  const showPro = useProLink(tradePro, probe);
   // The phone menu is open only on the page it was opened on, so it closes on navigation.
   const path = useLocalePath();
   const [openAt, setOpenAt] = useState<string | null>(null);
@@ -135,6 +151,7 @@ export function PlatformHeader({ t, lang, menu, signedIn: known, accountLabel, p
           <button type="submit" className="pf-btn">{t.search}</button>
         </form>
         <span className="pf-grow" />
+        {showPro && <a href={L(PRO_PAGE)} className="pf-link pro">Trade Pro</a>}
         <MarketSwitch label={t.market} />
         <LangLinks />
         <div className="pf-bar-tools">
@@ -148,7 +165,7 @@ export function PlatformHeader({ t, lang, menu, signedIn: known, accountLabel, p
       </header>
       <div id="pf-menu" role="dialog" aria-label={t.menu} className={`pf-menu${open ? " open" : ""}`}>
         {menu.map((m) => (
-          <a key={m.label} href={L(m.href)} className="l">{m.label}</a>
+          <a key={m.label} href={L(m.href)} className="l">{showPro && m.href === PRO_PAGE ? "Trade Pro" : m.label}</a>
         ))}
         <div className="pf-menu-ctas">
           <a href={L("/platform/post-job")} className="pf-btn mint">{t.postJob}</a>

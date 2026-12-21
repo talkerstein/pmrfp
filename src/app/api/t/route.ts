@@ -8,6 +8,7 @@ import { ingestBeacon } from "@/lib/tracking/ingest";
 import { requestFacts } from "@/lib/tracking/request";
 import { flushAfterResponse } from "@/lib/tracking/server";
 import { boardEventsEnabled } from "@/lib/condo-board/config";
+import { homeEventsEnabled } from "@/lib/home-v2/config";
 
 /**
  * POST /api/t: the first-party analytics beacon (lib/tracking/client).
@@ -37,7 +38,7 @@ export async function POST(request: NextRequest) {
   } catch {
     return empty(400);
   }
-  const parsed = parseBeacon(text, { boardEvents: boardEventsEnabled() });
+  const parsed = parseBeacon(text, { boardEvents: boardEventsEnabled(), homeEvents: homeEventsEnabled() });
   if (!parsed.ok) return empty(parsed.status);
 
   if (parsed.items.length) {

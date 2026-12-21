@@ -28,6 +28,8 @@ export interface SignupIntent {
   interval?: PlanInterval;
   next?: string;
   region?: string;
+  /** Trade slug picked before sign-up (the home's search). */
+  trade?: string;
   /** ms since the epoch. */
   at: number;
 }
@@ -42,8 +44,10 @@ export interface SignupParams {
   interval?: string;
   award?: string;
   region?: string;
+  trade?: string;
 }
 
+/** Region and trade slugs share this shape. */
 const REGION = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MAX_NEXT = 300;
 
@@ -60,8 +64,9 @@ export function intentFromParams(p: SignupParams, now: number = Date.now()): Sig
   const next = safeNextPath(p.next);
   if (next && next.length <= MAX_NEXT) out.next = next;
   if (typeof p.region === "string" && p.region.length <= 80 && REGION.test(p.region)) out.region = p.region;
+  if (typeof p.trade === "string" && p.trade.length <= 80 && REGION.test(p.trade)) out.trade = p.trade;
   // A role alone is the page's own default: not worth a cookie.
-  return out.plan || out.next || out.region ? out : null;
+  return out.plan || out.next || out.region || out.trade ? out : null;
 }
 
 export function serializeIntent(i: SignupIntent): string {
@@ -71,6 +76,7 @@ export function serializeIntent(i: SignupIntent): string {
   if (i.interval) o.i = i.interval;
   if (i.next) o.n = i.next;
   if (i.region) o.g = i.region;
+  if (i.trade) o.t = i.trade;
   return encodeURIComponent(JSON.stringify(o));
 }
 
@@ -88,6 +94,7 @@ export function parseIntent(raw: string | null | undefined, now: number = Date.n
         interval: typeof o.i === "string" ? o.i : undefined,
         next: typeof o.n === "string" ? o.n : undefined,
         region: typeof o.g === "string" ? o.g : undefined,
+        trade: typeof o.t === "string" ? o.t : undefined,
       },
       at,
     );
@@ -120,5 +127,6 @@ export function withRememberedIntent(p: SignupParams, remembered: SignupIntent |
     interval: remembered.interval,
     next: remembered.next,
     region: p.region ?? remembered.region,
+    trade: p.trade ?? remembered.trade,
   };
 }

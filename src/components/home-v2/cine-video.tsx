@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { phoneOf } from "@/lib/home-v2/images";
 
 /**
  * A muted background clip for one story scene. The poster image renders first
@@ -40,8 +41,13 @@ export function CineVideo({ src, poster, alt = "", watch }: { src: string; poste
 
   return (
     <div ref={box} className="cine-video">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {poster && (load || !watch) && <img src={poster} alt={alt} loading="lazy" decoding="async" />}
+      {poster && (load || !watch) && (
+        <picture>
+          {phoneOf(poster) && <source media="(max-width: 899px)" srcSet={phoneOf(poster)!} />}
+          { }
+          <img src={poster} alt={alt} loading="lazy" decoding="async" />
+        </picture>
+      )}
       {load && <video ref={video} src={src} muted autoPlay loop playsInline preload="auto" aria-hidden />}
     </div>
   );

@@ -131,6 +131,11 @@
 .pf-seg button, .pf .pf-seg a { min-height: 44px; min-width: 36px; padding: 0 8px; border: 0; background: transparent; color: var(--pf-lav); font: inherit; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; border-radius: 999px; }
 .pf-seg button[aria-pressed="true"], .pf .pf-seg a[aria-current="true"] { color: #fff; }
 .pf .pf-bar .pf-link { min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center; color: #fff; font-weight: 700; text-decoration: none; }
+.pf .pf-bar .pf-link.pro { padding: 0 6px; color: var(--pf-mint); white-space: nowrap; }
+.pf .pf-bar .pf-link.pro:hover { text-decoration: underline; text-underline-offset: 5px; }
+/* only where it fits on the bar's one line (the French and Spanish bars are longer) */
+@media (max-width: 1019px) { .pf .pf-bar .pf-link.pro { display: none; } }
+@media (max-width: 1179px) { .pf .pf-bar .pf-link.pro:is(:lang(fr), :lang(es)) { display: none; } }
 .pf-bar .pf-icon-btn { width: 44px; height: 44px; border: 0; border-radius: 999px; background: transparent; color: #fff; display: none; align-items: center; justify-content: center; cursor: pointer; }
 .pf-bar .pf-icon-btn[aria-expanded="true"] { background: var(--pf-mint); color: var(--pf-card); }
 .pf-bar-tools { display: flex; align-items: center; gap: 8px; }

@@ -11,7 +11,10 @@ import { DashHero } from "@/components/dashboard/dash-hero";
 import { buttonVariants } from "@/components/ui/button";
 import { gcFormPath } from "@/lib/gc/packages";
 import { getMyTrustedList } from "@/lib/trusted/data";
-import { propertiesAvailable } from "@/lib/properties/store";
+import { hasAnyProperty, propertiesAvailable } from "@/lib/properties/store";
+import { homeV2Enabled } from "@/lib/home-v2/config";
+import { firstSteps } from "@/lib/home-v2/first-steps";
+import { FirstStepsCard } from "@/components/dashboard/first-steps-card";
 import { CommandCentreCard } from "@/components/properties/home-card";
 import { ReputationCard } from "@/components/karma/reputation-card";
 import { ReferralCard } from "@/components/referrals/referral-card";
@@ -52,18 +55,22 @@ export default async function PmDashboardHome({
   let activeRfps = 0;
   let pendingReview = 0;
   let interestedVendors = 0;
+  // Everything sent in, whatever became of it.
+  let posted = 0;
 
   if (isVpsLiveCustomerAuth()) {
     const counts = await vpsAppDatabase().prepare(`
       SELECT
         (SELECT count(*) FROM rfp_posts WHERE posted_by_user_id=?1 AND status='published') AS active,
         (SELECT count(*) FROM rfp_posts WHERE posted_by_user_id=?1 AND status='pending_review') AS pending,
+        (SELECT count(*) FROM rfp_posts WHERE posted_by_user_id=?1 AND status<>'draft') AS posted,
         (SELECT count(*) FROM rfp_interests i INNER JOIN rfp_posts p ON p.id=i.rfp_id
           WHERE p.posted_by_user_id=?1) AS interested
-    `).bind(session.userId).first<{ active: number; pending: number; interested: number }>();
+    `).bind(session.userId).first<{ active: number; pending: number; posted: number; interested: number }>();
     activeRfps = counts?.active ?? 0;
     pendingReview = counts?.pending ?? 0;
     interestedVendors = counts?.interested ?? 0;
+    posted = counts?.posted ?? 0;
   } else if (!demo) {
     const supabase = await createClient();
     const { data: posts } = await supabase
@@ -73,6 +80,7 @@ export default async function PmDashboardHome({
     const rows = (posts as { id: string; status: string }[] | null) ?? [];
     activeRfps = rows.filter((r) => r.status === "published").length;
     pendingReview = rows.filter((r) => r.status === "pending_review").length;
+    posted = rows.filter((r) => r.status !== "draft").length;
     if (rows.length > 0) {
       const { count } = await supabase
         .from("rfp_interests")
@@ -85,6 +93,17 @@ export default async function PmDashboardHome({
     pendingReview = 1;
     interestedVendors = 5;
   }
+
+  // First steps for a new property manager or condo board, from their real records.
+  // Ships with the new home (PMRFP_HOME_V2); builders and realtors have their own first win below.
+  const orgId = session.organization?.id;
+  const steps = !demo && !gc && !realtor && orgId && homeV2Enabled()
+    ? firstSteps({
+        hasProperty: propertiesOn ? await hasAnyProperty({ userId: session.userId, orgId }).catch(() => null) : null,
+        savedTrades: trusted?.ready ? trusted.trades.length : null,
+        posted,
+      })
+    : null;
 
   return (
     <div>
@@ -109,6 +128,8 @@ export default async function PmDashboardHome({
           <p className="mt-1">{gc ? t.welcome.bodyGc : realtor && trusted?.ready ? t.welcome.bodyRealtor : t.welcome.body}</p>
         </div>
       )}
+
+      {steps && <FirstStepsCard steps={steps} />}
 
       {!demo && <JoinRequestsCard session={session} back="/pm-dashboard" flash={sp?.join} />}
 
