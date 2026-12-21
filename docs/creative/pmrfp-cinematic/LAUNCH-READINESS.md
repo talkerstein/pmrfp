@@ -1,6 +1,6 @@
 # New home: launch readiness
 
-Updated Dec 21, 2026. The page is `/home-v2`. Today's home at `/` is untouched and stays until this list is clear and Rishon says so.
+Updated Dec 21, 2026, after PR 377 merged. The page is `/home-v2`. Today's home at `/` is untouched and stays until this list is clear and Rishon says so.
 
 ## The ten items
 
@@ -21,7 +21,7 @@ Updated Dec 21, 2026. The page is `/home-v2`. Today's home at `/` is untouched a
 
 Must be true first:
 
-1. **The morning match email runs.** Trade Pro is sold on it, here and on /pricing today. Whether the `rfp-alerts` timer is sending is not confirmed.
+1. ~~The morning match email runs.~~ Confirmed by Dev on Dec 11: the `rfp-alerts` timer runs daily at 8:00 AM ET, all seven runs from Dec 5 to 11 succeeded, and it sent one email on each of Dec 5, 8 and 9. Days with nothing matching send nothing.
 2. **Seen once on real data**, signed out, as a free trade, as a Trade Pro member and as a property manager.
 3. **French and Spanish.** The footer is translated. The page itself is English in all three languages. Either translate it or keep today's home for /fr and /es.
 4. **SEO fields for `/`:** title, description, canonical, the language links, and indexing on. The prototype has a placeholder title and is kept out of Google.
@@ -41,7 +41,7 @@ Should be true, not blocking:
 | Checkout started | `checkout_started` | Yes |
 | Paid | `checkout_completed` | Yes |
 
-"Yes" means the live code already sends it. Whether the live table is filling is a separate open question to Dev.
+"Yes" means the live code already sends it and the live table is filling (Dev's count, Dec 1 to 11: 37 `upgrade_clicked`, 14 `signup_completed`, 8 `checkout_started`).
 
 ## What changes for the live site when this merges
 
