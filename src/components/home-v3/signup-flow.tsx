@@ -57,6 +57,8 @@ export interface SignupProps {
   regions: { slug: string; name: string }[];
   /** Regions picked before they arrive (a town page's "Follow this town"). */
   initialRegions?: string[];
+  /** Trade picked before they arrive (the home's search). */
+  initialTrades?: string[];
   /** A community group's link was used (lib/campaigns/community): shown as a confirmation on every step. */
   offer?: string | null;
 }
@@ -77,7 +79,7 @@ export function SignUpFlow(p: SignupProps) {
   useEffect(() => {
     if (audienceForRole(role) === "pm") rememberAudience("pm");
   }, [role]);
-  const [trades, setTrades] = useState<string[]>([]);
+  const [trades, setTrades] = useState<string[]>(p.initialTrades ?? []);
   const [regions, setRegions] = useState<string[]>(p.initialRegions ?? []);
   const [plan, setPlan] = useState<"free" | "pro">(p.intent ? "pro" : "free");
   const [allTrades, setAllTrades] = useState(false);
@@ -156,6 +158,7 @@ export function SignUpFlow(p: SignupProps) {
       interval: p.intent?.interval,
       next: p.next ?? undefined,
       region: p.initialRegions?.[0],
+      trade: p.initialTrades?.[0],
     });
     if (!i) return;
     try {
@@ -163,7 +166,7 @@ export function SignUpFlow(p: SignupProps) {
     } catch {
       /* cookies off: the URL still works */
     }
-  }, [p.roleFromLink, p.initialRole, p.intent, p.next, p.initialRegions]);
+  }, [p.roleFromLink, p.initialRole, p.intent, p.next, p.initialRegions, p.initialTrades]);
 
   const stepText = step === 3 ? t.done : fmt(t.stepOf, { n: step + 1 });
   const gets = supplierFree ? t.supplierPlan.points : isSeller ? (pro ? t.getsPro : t.getsSeller) : t.getsPoster;

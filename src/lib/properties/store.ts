@@ -139,6 +139,13 @@ export async function loadCommandCentre(s: Scope, db: D1Binding = vpsAppDatabase
   };
 }
 
+/** Has the company added a property yet (archived ones count)? */
+export async function hasAnyProperty(s: Scope, db: D1Binding = vpsAppDatabase()): Promise<boolean> {
+  const row = await db.prepare(`SELECT 1 AS found FROM pm_properties WHERE organization_id=? AND ${activeMember} LIMIT 1`)
+    .bind(s.orgId, s.userId, s.orgId).first<{ found: number }>();
+  return row !== null;
+}
+
 export interface PropertyWorkspace extends CompanyRecords {
   property: PropertyRow;
   vendors: VendorRow[];

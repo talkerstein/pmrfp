@@ -13,6 +13,14 @@ const en = {
       interested: "Interested vendors",
       trusted: "Trusted trades",
     },
+    firstSteps: {
+      title: "First steps",
+      progress: "{done} of {total} done",
+      done: "Done",
+      property: "Add your first property",
+      trade: "Save a contractor you would call again",
+      post: "Post your first project",
+    },
     trusted: {
       titleHas: "Your trusted-trades page",
       titleEmpty: "Build your trusted-trades page",
@@ -145,6 +153,14 @@ const fr: typeof en = {
       pending: "En attente de révision",
       interested: "Entrepreneurs intéressés",
       trusted: "Entrepreneurs de confiance",
+    },
+    firstSteps: {
+      title: "Premières étapes",
+      progress: "{done} sur {total} terminées",
+      done: "Terminé",
+      property: "Ajoutez votre premier immeuble",
+      trade: "Enregistrez un entrepreneur que vous rappelleriez",
+      post: "Publiez votre premier projet",
     },
     trusted: {
       titleHas: "Votre page d'entrepreneurs de confiance",
@@ -280,6 +296,14 @@ const es: typeof en = {
       pending: "Pendientes de revisión",
       interested: "Contratistas interesados",
       trusted: "Contratistas de confianza",
+    },
+    firstSteps: {
+      title: "Primeros pasos",
+      progress: "{done} de {total} listos",
+      done: "Listo",
+      property: "Agregue su primera propiedad",
+      trade: "Guarde un contratista al que volvería a llamar",
+      post: "Publique su primer proyecto",
     },
     trusted: {
       titleHas: "Su página de contratistas de confianza",

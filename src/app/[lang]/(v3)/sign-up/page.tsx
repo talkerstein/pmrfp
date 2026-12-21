@@ -73,7 +73,7 @@ export default async function SignUpPage({
   searchParams,
   params,
 }: {
-  searchParams: Promise<{ role?: string; kind?: string; next?: string; template?: string; plan?: string; interval?: string; award?: string; region?: string; claim?: string; sent?: string; error?: string; source?: string; return?: string; campaign?: string }>;
+  searchParams: Promise<{ role?: string; kind?: string; next?: string; template?: string; plan?: string; interval?: string; award?: string; region?: string; trade?: string; claim?: string; sent?: string; error?: string; source?: string; return?: string; campaign?: string }>;
   params: Promise<object>;
 }) {
   const lang = await setLangFrom(params);
@@ -95,7 +95,7 @@ export default async function SignUpPage({
   // remembered from the last visit (lib/auth/signup-intent), so going back,
   // switching language or clicking "Sign up" in the header never loses it.
   const remembered = query.role === PUBLIC_BUYER_ROLE ? null : parseIntent((await cookies()).get(SIGNUP_INTENT_COOKIE)?.value);
-  const { role: rawRole, kind, next: rawNext, template, plan, interval, award: rawAward, region: rawRegion } = withRememberedIntent(query, remembered);
+  const { role: rawRole, kind, next: rawNext, template, plan, interval, award: rawAward, region: rawRegion, trade: rawTrade } = withRememberedIntent(query, remembered);
   // Towns, cities, school boards, housing providers: their own one-field sign-up (PMRFP for Towns).
   if (rawRole === PUBLIC_BUYER_ROLE) {
     const key = parseBuyerKey(rawClaim);
@@ -150,6 +150,8 @@ export default async function SignUpPage({
     .map(({ slug, name }) => ({ slug, name }));
   // "Follow this town" (a town page): its region comes pre-picked.
   const initialRegions = rawRegion && regionChips.some((r) => r.slug === rawRegion) ? [rawRegion] : [];
+  // The trade they searched for on the home: pre-picked too, and still theirs to change.
+  const initialTrades = rawTrade && trades.some((c) => c.slug === rawTrade) ? [rawTrade] : [];
 
   return (
     <>
@@ -157,6 +159,7 @@ export default async function SignUpPage({
       <TrackOnMount event="signup_viewed" props={{ role: initialRole ?? null, plan: intent?.plan ?? (trialNext ? "trial" : null) }} />
       <SignUpFlow
         initialRegions={initialRegions}
+        initialTrades={initialTrades}
         lang={lang}
         t={{ ...t, linkNote: getT("agencies").signupLinkNote }}
         initialRole={initialRole as SignupRole | undefined}

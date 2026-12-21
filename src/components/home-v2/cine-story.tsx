@@ -1,6 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Check } from "lucide-react";
 import { CineVideo } from "./cine-video";
+import { LateImg } from "./late-img";
+import { phoneOf } from "@/lib/home-v2/images";
 
 /** A general card in the story: a category or a kind of member, linked to a general page. Never one record. */
 export interface CineCard {
@@ -12,6 +14,27 @@ export interface CineCard {
   /** Hero scene only: a small picture and the action line. */
   thumb?: string;
   action?: string;
+  /** Rows in the story: real photos of members' finished work, and when the row arrives (on --p). */
+  thumbs?: Shot[];
+  at?: number;
+}
+
+/** A real photo from a business in the directory. */
+export interface Shot {
+  src: string;
+  alt: string;
+}
+
+/** The one thing to look at on a picture: a pin with a card tied to it. */
+export interface CineFocus {
+  kicker: string;
+  label: string;
+  /** A second, smaller need in the same room, pinned a moment later. */
+  also?: string;
+  /** The card is a document that fills in, line by line. */
+  rows?: { k: string; v: string }[];
+  /** The last line, once every row is in. */
+  done?: string;
 }
 
 export interface CineBeat {
@@ -26,14 +49,15 @@ export interface CineBeat {
   cta2?: { label: string; href: string };
   /** Picture used when the scenes are stacked (no scroll timelines, or reduced motion). */
   still: string;
-  /** The one thing to look at on the picture: a pin with a card tied to it. */
-  focus?: { kicker: string; label: string; items?: string[] };
+  focus?: CineFocus;
   /** How far into the beat the first card starts (in steps of --p). */
   cardDelay?: number;
   /** Cards that fly out of the building into a deck. */
   cards?: CineCard[];
   /** A head pill with rows that connect to it, one line at a time. */
   graph?: { head: string; rows: CineCard[] };
+  /** Real photos of finished jobs, with the general page they lead to. */
+  shots?: { href: string; label: string; photos: Shot[] };
   /** One general figure with its page. */
   stat?: { kicker: string; value: string; meta: string; href: string };
 }
@@ -51,16 +75,35 @@ const win = (from: number, to: number) => ({ "--r0": pct(from), "--r1": pct(to) 
 /** Where each clip lives on the clock: [marker id, from, to]. */
 const MARKS: [string, number, number][] = [
   ["cm-yard", 2.8, 3.7],
-  ["cm-tech", 3.3, 4.2],
-  ["cm-types", 3.85, 4.75],
   ["cm-city", 4.9, 7],
 ];
 
 /** The roof of the building in the day plate, traced (1600 x 900): the part slide 3 is about. */
 const WIRE = ["M592 281 L970 147 L1352 226", "M742 214 L742 178 L815 173 L1022 100 L1125 121 L1125 160"];
 
-/** A pin on the picture with its card. Slide 2 pins the leak, slide 3 the roof above it. */
-function Focus({ f, at: pin, line, name, from, to }: { f: NonNullable<CineBeat["focus"]>; at: [number, number]; line: string; name: string; from: number; to: number }) {
+/** The document that fills in: what is wrong first, then what the bidders need to know. */
+function DocRows({ rows, done, style }: { rows: { k: string; v: string }[]; done?: string; style?: (i: number) => CSSProperties }) {
+  return (
+    <>
+      <dl className="fx-doc">
+        {rows.map((r, i) => (
+          <div key={r.k} style={style?.(i)}>
+            <dt>{r.k}</dt>
+            <dd>{r.v}</dd>
+          </div>
+        ))}
+      </dl>
+      {done && <p className="fx-done" style={style?.(rows.length)}><Check aria-hidden size={18} strokeWidth={3} />{done}</p>}
+    </>
+  );
+}
+
+/**
+ * A pin on the picture with its card. Slide 2 pins the leak (and, a moment
+ * later, a second need in the same room); slide 3 pins the roof above it and
+ * the card becomes the RFP.
+ */
+function Focus({ f, at: pin, line, name, from, to, second }: { f: CineFocus; at: [number, number]; line: string; name: string; from: number; to: number; second?: [number, number] }) {
   return (
     <div className={`fx fx-${name}`} style={{ "--s": from, ...win(from, to) } as CSSProperties}>
       <svg className="fx-line" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden>
@@ -70,14 +113,14 @@ function Focus({ f, at: pin, line, name, from, to }: { f: NonNullable<CineBeat["
       <div className="fx-card">
         <span className="hv2-kicker">{f.kicker}</span>
         <strong>{f.label}</strong>
-        {f.items && (
-          <ul>
-            {f.items.map((t, i) => (
-              <li key={t} style={{ "--k": i } as CSSProperties}><Check aria-hidden size={16} strokeWidth={3} />{t}</li>
-            ))}
-          </ul>
-        )}
+        {f.rows && <DocRows rows={f.rows} done={f.done} style={(i) => ({ "--k": i }) as CSSProperties} />}
       </div>
+      {f.also && second && (
+        <p className="fx-also" style={at(second)}>
+          <i className="hs-pin" aria-hidden />
+          {f.also}
+        </p>
+      )}
     </div>
   );
 }
@@ -89,12 +132,32 @@ const HS_MAIN: Record<string, [number, number]> = { rfp: [935, 319], trade: [149
 const HS_LINKS = ["M935 319 Q1250 300 1493 522", "M1493 522 Q1400 665 1179 656", "M1179 656 Q985 560 935 319"];
 const at = ([x, y]: [number, number]) => ({ left: `${(x / 16).toFixed(2)}%`, top: `${(y / 9).toFixed(2)}%` });
 
+/** The first picture: the only one the page fetches before it has loaded. */
+function HeroImg() {
+  const src = "/images/home-v2/hero.webp";
+  return (
+    <picture>
+      {/* The first thing a phone draws: half the weight of the webp, which stays for older phones. */}
+      <source media="(max-width: 899px)" type="image/avif" srcSet="/images/home-v2/hero-m.avif" />
+      <source media="(max-width: 899px)" srcSet={phoneOf(src)!} />
+      <img src={src} alt="" fetchPriority="high" decoding="async" />
+    </picture>
+  );
+}
+
 function Card({ c, className, style }: { c: CineCard; className: string; style: CSSProperties }) {
   return (
-    <a href={c.href} className={className} style={style}>
+    <a href={c.href} className={className} style={style} data-ev="home_card_clicked" data-ev-place="story" data-ev-kind={c.key}>
       <span className="hv2-kicker">{c.kicker}</span>
       <strong>{c.label}</strong>
       {c.meta && <span className="cine-card-meta">{c.meta}</span>}
+      {c.thumbs && c.thumbs.length > 0 && (
+        <span className="cine-thumbs">
+          {c.thumbs.map((t) => (
+            <LateImg key={t.src} src={t.src} alt={t.alt} width={160} height={120} />
+          ))}
+        </span>
+      )}
     </a>
   );
 }
@@ -143,8 +206,7 @@ export function CineStory({
         <div className="rig">
           {/* the building, by day, once we are back outside */}
           <div className="plate plate-day">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/home-v2/property.webp" alt="" loading="lazy" decoding="async" />
+            <LateImg src="/images/home-v2/property.webp" />
             {/* Layer 2: the wireframe and the lit systems, fixed to the building. */}
             <svg className="wire" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden>
               {WIRE.map((d, i) => (
@@ -155,29 +217,29 @@ export function CineStory({
           </div>
           {/* one requirement: inside a unit */}
           <div className="plate plate-need">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/home-v2/leak.webp" alt="" loading="lazy" decoding="async" />
-            {focusOf("need") && <Focus f={focusOf("need")!} at={[1100, 200]} line="M1100 200 L1100 400" name="need" from={0.8} to={1.5} />}
+            <LateImg src="/images/home-v2/leak.webp" />
+            {focusOf("need") && <Focus f={focusOf("need")!} at={[1100, 200]} line="M1100 200 L1100 400" name="need" from={0.8} to={1.5} second={[1235, 668]} />}
           </div>
           {/* the trades */}
           <div className="plate plate-crew" aria-hidden>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/home-v2/crew.webp" alt="" loading="lazy" decoding="async" />
+            <LateImg src="/images/home-v2/crew.webp" />
           </div>
           {/* suppliers and materials */}
           <div className="plate plate-yard" aria-hidden>
             <CineVideo src="/video/home-v2/yard.mp4" poster="/images/home-v2/yard.webp" watch="cm-yard" />
           </div>
-          <div className="plate plate-tech" aria-hidden>
-            <CineVideo src="/video/home-v2/tech.mp4" poster="/images/home-v2/tech.webp" watch="cm-tech" />
+          {/* the job: new membrane going down on a flat roof */}
+          <div className="plate plate-roof" aria-hidden>
+            <LateImg src="/images/home-v2/membrane.webp" />
           </div>
-          {/* homes, storefronts, offices, warehouses */}
-          <div className="plate plate-types" aria-hidden>
-            <CineVideo src="/video/home-v2/types.mp4" poster="/images/home-v2/types.webp" watch="cm-types" />
+          {/* the same room from slide 2: the repaired ceiling wipes over the stained one */}
+          <div className="plate plate-after">
+            <LateImg src="/images/home-v2/leak.webp" />
+            <LateImg className="after-new" src="/images/home-v2/repaired.webp" />
+            <i className="after-edge" aria-hidden />
           </div>
           <div className="plate plate-dusk" aria-hidden>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/home-v2/dusk.webp" alt="" loading="lazy" decoding="async" />
+            <LateImg src="/images/home-v2/dusk.webp" />
           </div>
           {/* the city: the same building, one lit block among a district */}
           <div className="plate plate-city" aria-hidden>
@@ -185,8 +247,7 @@ export function CineStory({
           </div>
           {/* the hero: a whole district, with the network drawn onto it during the first five seconds */}
           <div className="plate plate-hero">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/home-v2/hero.webp" alt="" fetchPriority="high" decoding="async" />
+            <HeroImg />
             <div className="hs" style={win(0, 0.34)}>
               <svg className="hs-lines" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden>
                 {HS_LINKS.map((d, i) => (
@@ -204,9 +265,9 @@ export function CineStory({
                 <i key={c.key} className="hs-pin main" aria-hidden style={{ ...at(HS_MAIN[c.key] ?? [0, 0]), "--n": 2 + i } as CSSProperties} />
               ))}
               {scene.map((c, i) => (
-                <a key={c.key} href={c.href} className={`hs-card hs-${c.key}`} style={{ "--n": i } as CSSProperties}>
+                <a key={c.key} href={c.href} className={`hs-card hs-${c.key}`} style={{ "--n": i } as CSSProperties} data-ev="home_card_clicked" data-ev-place="hero" data-ev-kind={c.key}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {c.thumb && <img className="hs-thumb" src={c.thumb} alt="" width={72} height={72} decoding="async" />}
+                  {c.thumb && <img className="hs-thumb" src={c.thumb} alt="" width={72} height={72} loading="lazy" decoding="async" />}
                   <span className="hs-body">
                     <span className="hv2-kicker">{c.kicker}</span>
                     <strong>{c.label}</strong>
@@ -224,8 +285,7 @@ export function CineStory({
         {/* Layer 4: one headline with its buttons at a time. */}
         <header className="beat beat-hero first" style={{ "--i": 0, ...win(0, 0.5) } as CSSProperties}>
           <div className="cine-media" aria-hidden>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/home-v2/hero.webp" alt="" fetchPriority="high" decoding="async" />
+            <HeroImg />
           </div>
           {hero}
         </header>
@@ -236,22 +296,26 @@ export function CineStory({
           return (
             <article key={b.key} className={`beat beat-${b.key}`} style={{ "--i": i + 1, ...win(from, to) } as CSSProperties}>
               <div className="cine-media" aria-hidden>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={b.still} alt="" loading="lazy" decoding="async" />
+                <picture>
+                  {phoneOf(b.still) && <source media="(max-width: 899px)" srcSet={phoneOf(b.still)!} />}
+                  { }
+                  <img src={b.still} alt="" loading="lazy" decoding="async" />
+                </picture>
               </div>
               <div className="cine-copy">
                 <h2>{b.line}{b.accent && <> <span>{b.accent}</span></>}</h2>
                 <p>{b.sub}</p>
                 <div className="cine-ctas">
-                  <a href={b.cta.href} className="pf-btn mint hv2-cta">{b.cta.label}</a>
-                  {b.cta2 && <a href={b.cta2.href} className="hv2-cta2">{b.cta2.label}</a>}
+                  <a href={b.cta.href} className="pf-btn mint hv2-cta" data-ev="home_cta_clicked" data-ev-place={`story-${b.key}`}>{b.cta.label}</a>
+                  {b.cta2 && <a href={b.cta2.href} className="hv2-cta2" data-ev="home_cta_clicked" data-ev-place={`story-${b.key}`}>{b.cta2.label}</a>}
                 </div>
               </div>
               {b.focus && (
                 <div className="cine-over fx-stack">
                   <span className="hv2-kicker">{b.focus.kicker}</span>
                   <strong>{b.focus.label}</strong>
-                  {b.focus.items && <ul>{b.focus.items.map((t) => <li key={t}><Check aria-hidden size={16} strokeWidth={3} />{t}</li>)}</ul>}
+                  {b.focus.rows && <DocRows rows={b.focus.rows} done={b.focus.done} />}
+                  {b.focus.also && <p className="fx-also-line">{b.focus.also}</p>}
                 </div>
               )}
               {/* Layer 3: cards, each on its own window inside the beat. */}
@@ -268,7 +332,7 @@ export function CineStory({
                   <p className="cine-graph-head">{b.graph.head}</p>
                   <ul>
                     {b.graph.rows.map((c, k) => {
-                      const s = from + 0.06 + k * 0.07;
+                      const s = c.at ?? from + 0.06 + k * 0.07;
                       return (
                         <li key={c.key} className="fly" style={{ "--k": k, "--s": s, ...win(s, to) } as CSSProperties}>
                           <Card c={c} className="cine-row" style={{}} />
@@ -278,13 +342,26 @@ export function CineStory({
                   </ul>
                 </div>
               )}
-              {b.stat && (
-                <div className="cine-over">
-                  <a href={b.stat.href} className="cine-win">
-                    <span className="hv2-kicker">{b.stat.kicker}</span>
-                    <span className="cine-win-n">{b.stat.value}</span>
-                    <span className="cine-win-meta">{b.stat.meta}</span>
-                  </a>
+              {(b.shots || b.stat) && (
+                <div className={`cine-over${b.shots ? " cine-name" : ""}`}>
+                  {b.shots && (
+                    <a href={b.shots.href} className="cine-shots" data-ev="home_card_clicked" data-ev-place="story" data-ev-kind="finished-work">
+                      <span className="cine-shots-grid">
+                        {b.shots.photos.map((p, k) => (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img key={p.src} src={p.src} alt={p.alt} width={640} height={480} loading="lazy" decoding="async" style={{ "--k": k, "--s": from + 0.06 + k * 0.08 } as CSSProperties} />
+                        ))}
+                      </span>
+                      <strong>{b.shots.label}</strong>
+                    </a>
+                  )}
+                  {b.stat && (
+                    <a href={b.stat.href} className={`cine-win${b.shots ? " slim" : ""}`} data-ev="home_card_clicked" data-ev-place="story" data-ev-kind="awards">
+                      <span className="hv2-kicker">{b.stat.kicker}</span>
+                      <span className="cine-win-n">{b.stat.value}</span>
+                      <span className="cine-win-meta">{b.stat.meta}</span>
+                    </a>
+                  )}
                 </div>
               )}
             </article>

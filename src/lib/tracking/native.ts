@@ -5,8 +5,9 @@ import { UUID } from "@/lib/d1/contracts";
 import { vpsAppDatabase } from "@/lib/d1/http-binding";
 import { customerAppAuthority } from "../../../workers/d1-api/customer-signup";
 import type { Batch } from "./buffer";
-import { countryCode, isBoardEvent, isSiteEvent, sanitizeProps } from "./events";
+import { countryCode, isBoardEvent, isHomeEvent, isSiteEvent, sanitizeProps } from "./events";
 import { boardEventsEnabled } from "@/lib/condo-board/config";
+import { homeEventsEnabled } from "@/lib/home-v2/config";
 
 const dayPattern = /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/;
 const hashPattern = /^[a-f0-9]{32}$/;
@@ -33,8 +34,8 @@ export async function flushNativeTracking(batch: Batch, db: D1Binding = vpsAppDa
       .map((r) => ({...r,country:countryCode(r.country) ?? "",n:tally(r.n)})).filter((r) => r.n),
     views: batch.views.filter((r) => dayPattern.test(r.day) && hashPattern.test(r.h) && slugPattern.test(r.slug))
       .map((r) => ({...r,id:randomUUID(),country:countryCode(r.country),lang:lang(r.lang),user_id:uid(r.user_id)})),
-    // Board events only once the live CHECK accepts them: one refused row fails the whole batch.
-    events: batch.events.filter((r) => isSiteEvent(r.event) || (boardEventsEnabled() && isBoardEvent(r.event))).map((r) => {
+    // Board and home events only once the live CHECK accepts them: one refused row fails the whole batch.
+    events: batch.events.filter((r) => isSiteEvent(r.event) || (boardEventsEnabled() && isBoardEvent(r.event)) || (homeEventsEnabled() && isHomeEvent(r.event))).map((r) => {
       const props = JSON.stringify(sanitizeProps(r.props));
       return {
         ...r,path:r.path?.startsWith("/") ? sanitizePath(r.path).slice(0,200) || null : null,country:countryCode(r.country),

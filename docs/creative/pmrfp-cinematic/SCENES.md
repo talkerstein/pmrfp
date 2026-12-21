@@ -2,6 +2,54 @@
 
 Built Dec 20, 2026 as a prototype at `/home-v2` (404 in production unless `PMRFP_HOME_V2=on`, out of the index). Source brief: the PMRFP-Cinematic-Handoff package (kept outside the repo; the reference reel is private reference only and is not in this repo).
 
+## Tenth pass: the commercial additions (Dec 21, 2026, from Rishon: "stop redesigning and finish the website commercially"). Hero, story and marketplace unchanged.
+
+**Order under the story:** board, businesses, finished work, major projects, suppliers, advertise, trades, Trade Pro, last sign-up, footer.
+
+- **Trade Pro** (`components/home-v2/trade-pro.tsx`). Four benefits, the price, the morning email, Free or Trade Pro, and a card that says posting is free. Price from `lib/billing/prices` through `lib/home-v2/pro.ts`; every tick from `lib/pricing/plan-matrix.ts`. Nothing is typed on the page.
+- **Who sees it.** Signed out: full offer, the button starts sign-up with the plan kept. Trade without Pro: straight to checkout. On a trial: "Keep Trade Pro". Already on Trade Pro: no offer, only "Open your matches" and "Manage your plan". Property managers and public buyers: only "Posting work is free". Suppliers, agents, job seekers: nothing, because checkout refuses them.
+- **The email** is the real alert email's words and colours with up to three real open tenders (same picker as /pricing, `lib/tenders/email-preview.ts`). Titles are text, not links. No real tender, no email.
+- **Early projects** is a Canada promise. In the U.S. that benefit is "Know who just won".
+- **Advertise** (`Advertise` in `market.tsx`). The offer beside the sponsor card that is running, at the price /advertise charges.
+- **Footer** (`components/footer/global-footer.tsx`). One footer for this page and every page that used the v3 one, in three languages. All old links kept. Links live in `lib/site-footer-links.ts`; a test fails if one has no page.
+- **Bar link** "Trade Pro" to /pricing. Hidden for members who have it, and hidden where it would push the bar onto a second line. Shows only while `PMRFP_HOME_V2` is on.
+- **Weekly email** wording follows `WEEKLY_DIGEST_ENABLED`: a list to join until it is being sent.
+
+Left out on purpose: Contractor Passport (a members-only preview, not a finished feature).
+
+## Ninth pass: pre-launch refinement (Dec 21, 2026, from Rishon's pasted brief, "#3 dont take it too literally"). Overrides anything below that disagrees.
+
+Same look, same cityscape, same order. Launch status and test results are in LAUNCH-READINESS.md.
+
+**First screen**
+- "Somewhere, a building needs what you do." Copy sits at the left edge of the picture, not in a centred column. The search is 892 px wide at 1440 (was 680, so 31% wider), with 17 px mode buttons and 18 px fields.
+- "Get your business found" and "Post a project free", one label for each across the page.
+- A bar along the bottom goes straight to open tenders, businesses, suppliers and major projects. It shows a count only from 25 up.
+- The header's own search stays hidden until the hero's has scrolled away (CSS only).
+- The dark wash is lighter in the middle, and text over pictures passes AA at four sizes.
+
+**Story: one leak from start to finish**
+1. Need: the stain, then a second, smaller note in the same room ("Draft around the windows").
+2. RFP: the same words land in an example RFP that fills in line by line and ends "Ready to post". Labelled "Example RFP".
+3. Bids: "Your RFP is open". Contractors and trades (three real photos from the directory), then suppliers when the yard comes into view.
+4. Work: two roofers lay the membrane, then we are back in the first room and the repaired ceiling wipes across the stain.
+5. Reputation: real finished jobs from businesses in the directory, and "Get your business found".
+6. CONNECTED is unchanged.
+
+The leak and its repair are illustration. Nothing says PMRFP ran that job.
+
+**Marketplace, now on the same dark ground as the story**
+- Businesses: up to three with a photo of their own work, then six compact rows. "Verified" only when the record says so.
+- Finished work: one large, four small, real jobs only.
+- Major projects: a full-width band with the value in large type (Canada only, like the page it opens).
+- Suppliers: the yard, the trades they sell to, then up to four listings.
+- Browse by trade: eight photo tiles.
+- A section with nothing real to show is left out, or offers categories to browse.
+
+**Role picker.** A photo per role and benefits taken from what the sign-up page already promises.
+
+**New pictures.** repaired.webp is an edit of leak.webp (Higgsfield, about 1 credit), lined up so the wipe is exact. membrane.webp is a crop of the existing hero-roofing picture. tech.mp4, types.mp4 and types.webp were removed because nothing uses them.
+
 ## Eighth pass: slides 2 and 3 refocused (Dec 20-21, 2026, from Rishon: "slide #2 and 3 kinda become weak not as focused as slide 1")
 
 - One thread: a leak in one unit (slide 2), then that leak as one RFP, pinned to the roof above it (slide 3).

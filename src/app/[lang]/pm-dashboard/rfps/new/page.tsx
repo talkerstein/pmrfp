@@ -27,12 +27,12 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 
 export default async function NewRfpPage({
   searchParams, params }: {
-  searchParams: Promise<{ template?: string; draft?: string; kind?: string; award?: string; contract?: string; again?: string; similar?: string }>;
+  searchParams: Promise<{ template?: string; draft?: string; kind?: string; award?: string; contract?: string; again?: string; similar?: string; category?: string; region?: string }>;
 } & { params: Promise<object> }) {
   await setLangFrom(params);
   const t = getT("pm").newRfp;
   const session = await requireRole(["property_manager", "real_estate_agent"]);
-  const [{ template: templateSlug, draft, kind, award: awardParam, contract, again, similar }, categories, regions, propertyTypes, geo] = await Promise.all([
+  const [{ template: templateSlug, draft, kind, award: awardParam, contract, again, similar, category, region }, categories, regions, propertyTypes, geo] = await Promise.all([
     searchParams,
     getCategories(),
     getRegions(),
@@ -41,10 +41,16 @@ export default async function NewRfpPage({
   ]);
   // Where the manager is browsing from: a starting point for province/region.
   const home = visitorRegionSlug(geo);
-  const geoDefaults: RfpPostDefaults = {
-    ...(geo.province ? { province: geo.province } : {}),
-    ...(home && regions.some((r) => r.slug === home) ? { regionSlug: home } : {}),
-  };
+  // ?region= (the place they searched on the home) wins over where they are browsing from.
+  const picked = region ? regions.find((r) => r.slug === region) : undefined;
+  const geoDefaults: RfpPostDefaults = picked
+    ? { regionSlug: picked.slug, ...(picked.province ? { province: picked.province } : {}) }
+    : {
+        ...(geo.province ? { province: geo.province } : {}),
+        ...(home && regions.some((r) => r.slug === home) ? { regionSlug: home } : {}),
+      };
+  // ?category=: the trade they searched for, already ticked on a blank form.
+  const tradeDefaults: RfpPostDefaults = category && categories.some((c) => c.slug === category) ? { categories: [category] } : {};
 
   // General contractors post sub-trade packages. ?kind=gc asks for that form;
   // a builder organization gets it by default (?kind=rfp for a plain RFP).
@@ -107,7 +113,7 @@ export default async function NewRfpPage({
       }
     : like
     ? { ...geoDefaults, ...like }
-    : geoDefaults;
+    : { ...geoDefaults, ...tradeDefaults };
 
   return (
     <div>

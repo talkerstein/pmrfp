@@ -1,6 +1,7 @@
 "use client";
 
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { carrySearch } from "@/lib/home-v2/carry";
 
 /** One open tender as the in-page board shows it (home-v2 prototype). Built on the server. */
 export interface BoardItem {
@@ -50,12 +51,14 @@ export function HomeBoard({
   trades,
   signedIn,
   hrefs,
+  alertLabel,
 }: {
   items: BoardItem[];
   total: number;
   countryName: string;
   regions: { slug: string; label: string }[];
   trades: BoardTrade[];
+  alertLabel: string;
   signedIn: boolean;
   hrefs: { tender: string; board: string; signUp: string; alert: string };
 }) {
@@ -114,6 +117,9 @@ export function HomeBoard({
     return s ? `${hrefs.board}?${s}` : hrefs.board;
   })();
 
+  // Joining from here comes back to this same list.
+  const joinHref = carrySearch(hrefs.signUp, { q: dq, category: trades.find((x) => x.key === trade)?.slug ?? undefined, region: region || undefined });
+
   const clear = () => {
     setQ("");
     setTrade(null);
@@ -126,7 +132,7 @@ export function HomeBoard({
       <div className="hv2-board-in">
         <div className="hv2-board-head">
           <h2 id="hv2-board-h">Open tenders in {regionLabel ?? countryName}</h2>
-          <a href={fullHref} className="hv2-textlink">Open the full board</a>
+          <a href={fullHref} className="hv2-textlink" data-ev="home_card_clicked" data-ev-place="board" data-ev-kind="full-board">Open the full board</a>
         </div>
 
         <div className="hv2-tools">
@@ -173,10 +179,10 @@ export function HomeBoard({
         {results.length === 0 ? (
           <div className="hv2-empty">
             <strong>Nothing open for that right now.</strong>
-            <span>Widen the search, or get the weekly email when one posts.</span>
+            <span>Widen the search, or leave your email for the weekly list.</span>
             <div className="hv2-empty-acts">
               <button type="button" className="pf-btn out sm" onClick={clear}>Clear filters</button>
-              <a href={hrefs.alert} className="hv2-textlink">Get the weekly email</a>
+              <a href={hrefs.alert} className="hv2-textlink">{alertLabel}</a>
             </div>
           </div>
         ) : (
@@ -189,7 +195,7 @@ export function HomeBoard({
                   <div className="m">{it.month}</div>
                 </div>
                 <div className="pf-opp-main">
-                  <a href={`${hrefs.tender}${it.slug}`} className="pf-opp-title">{it.title}</a>
+                  <a href={`${hrefs.tender}${it.slug}`} className="pf-opp-title" data-ev="home_card_clicked" data-ev-place="board" data-ev-kind="tender">{it.title}</a>
                   <span className="pf-opp-meta">
                     {[it.trade, it.place].filter(Boolean).join(" - ")}
                     {(it.trade || it.place) && " - "}
@@ -214,7 +220,7 @@ export function HomeBoard({
                 <strong>{held} more behind a free account.</strong>
                 <span>See the full list, save in one tap, and match the board to your trades and area.</span>
               </div>
-              <a href={hrefs.signUp} className="pf-btn mint">Create free account</a>
+              <a href={joinHref} className="pf-btn mint" data-ev="home_cta_clicked" data-ev-place="board-wall" data-ev-role="trade">Create free account</a>
             </div>
           ))}
       </div>
