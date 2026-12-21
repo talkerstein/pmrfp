@@ -2,6 +2,28 @@
 
 Built Dec 20, 2026 as a prototype at `/home-v2` (404 in production unless `PMRFP_HOME_V2=on`, out of the index). Source brief: the PMRFP-Cinematic-Handoff package (kept outside the repo; the reference reel is private reference only and is not in this repo).
 
+## Seventh pass: hero V4, from picture to marketplace (Dec 20, 2026, 11:55 PM, from Rishon's pasted brief). Overrides the sixth pass where they differ.
+
+**First screen answers four questions without scrolling**
+1. What is PMRFP: "Where property managers, contractors and suppliers find each other."
+2. What can I find: the search with four modes (Find work, Find businesses, Find suppliers, Find projects).
+3. How it helps my business: one line under the search that changes with the mode (contractors, property managers and boards, suppliers, builders). Each claim is something the site does today, taken from the role entries below the story.
+4. What next: search, or the join button beside that line.
+
+**Search.** A plain GET to pages that already exist, with the filters they already read: /rfps, /directory and /suppliers take q, category and region; /major-projects takes q. Empty fields are left out of the address. No account needed. Works without script on the first mode.
+
+**Sign-up keeps intent.** The join button follows the mode: trade + /rfps, property manager + the new-RFP form, supplier, general contractor + /gc-hub. Signed in, it goes straight to the place.
+
+**Picture.** Same cityscape, cropped to cut most of the sky and bring the buildings closer. The six tiles are gone; a small "Jump to" row (open tenders, businesses, finished work, suppliers) skips the story.
+
+**Cards.** Three compact cards with a picture, a label, a line and an action, pinned beside their property and clamped so they never leave the screen or cover the search. They name the trade with the most open tenders right now, so the three read as one story: tenders in that trade, the businesses that do it, the suppliers behind them. They link to the filtered tenders page, the filtered directory and the supplier directory. This keeps Rishon's Dec 20 call (categories and general pages, never one bid or one business) while using real data; the brief's "genuine recent opportunities" are in the board below, not in the hero.
+
+**Checked.** Search routing for all four modes on desktop and phone; results open without an account; sign-up links carry role and destination; cards inside the screen and clear of the search; scroll check zero failures; 77 links good; reduced motion still; every control takes keyboard focus.
+
+**Found and fixed.** The hero layer only let links take clicks, so the first build's search could not be used with a mouse. Caught by the routing test.
+
+**Not built (said so, not faked).** Personalised hero by visitor type (needs a decision on what we remember about visitors). Urgency from recent postings in the hero (conflicts with the Dec 20 call above). Live counts on the cards.
+
 ## Sixth pass: hero redesign (Dec 20, 2026, 4:45 PM, from Rishon's pasted brief). This overrides anything below about the hero.
 
 **Asset check.** The old pictures could not carry it: one condo by day, or a dusk city with no construction site and no supply yard. One new still was generated (Higgsfield, 2 options, about 1.5 credits): a golden-hour district with a mid-rise, an office block, a retail plaza, houses, an active site with a crane, a supply yard, warehouses and the skyline. File: public/images/home-v2/hero.webp (1920 wide, 328 KB).

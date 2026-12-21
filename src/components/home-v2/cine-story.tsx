@@ -19,6 +19,9 @@ export interface CineCard {
   label: string;
   meta?: string;
   href: string;
+  /** Hero scene only: a small picture and the action line. */
+  thumb?: string;
+  action?: string;
 }
 
 export interface CineBeat {
@@ -73,12 +76,11 @@ const WIRE = [
   "M742 186 L742 178 L965 100 L1125 100 L1125 172", // mechanical penthouse
 ];
 
-/* The hero scene, in the cityscape's 1600 x 900 space: three members of the network and the properties around them. */
-const HS_PINS: [number, number][] = [[1240, 395], [1510, 505]];
-const HS_MAIN: Record<string, [number, number]> = { rfp: [900, 400], trade: [1380, 575], supplier: [1110, 690] };
-const HS_LINKS = ['M900 400 Q1160 400 1380 575', 'M1380 575 Q1290 705 1110 690', 'M1110 690 Q930 610 900 400'];
-/** A short line from each main pin to its card. */
-const HS_STEMS = ['M900 400 L932 290', 'M1380 575 L1402 460', 'M1110 690 L990 620'];
+/* The hero scene, in the cityscape's 1600 x 900 space: three members of the network and two more lit properties. */
+const HS_PINS: [number, number][] = [[1330, 313], [726, 528]];
+const HS_MAIN: Record<string, [number, number]> = { rfp: [935, 319], trade: [1493, 522], supplier: [1179, 656] };
+/* tender to the businesses that bid, businesses to the suppliers behind them, supplies back to the property */
+const HS_LINKS = ["M935 319 Q1250 300 1493 522", "M1493 522 Q1400 665 1179 656", "M1179 656 Q985 560 935 319"];
 const at = ([x, y]: [number, number]) => ({ left: `${(x / 16).toFixed(2)}%`, top: `${(y / 9).toFixed(2)}%` });
 
 function Card({ c, className, style }: { c: CineCard; className: string; style: CSSProperties }) {
@@ -207,9 +209,6 @@ export function CineStory({
                     <path className="f" d={d} pathLength={1} />
                   </g>
                 ))}
-                {HS_STEMS.map((d, i) => (
-                  <path key={d} className="st" d={d} pathLength={1} style={{ "--k": i } as CSSProperties} />
-                ))}
               </svg>
               {HS_PINS.map((xy, i) => (
                 <i key={i} className="hs-pin" aria-hidden style={{ ...at(xy), "--n": i } as CSSProperties} />
@@ -218,7 +217,16 @@ export function CineStory({
                 <i key={c.key} className="hs-pin main" aria-hidden style={{ ...at(HS_MAIN[c.key] ?? [0, 0]), "--n": 2 + i } as CSSProperties} />
               ))}
               {scene.map((c, i) => (
-                <Card key={c.key} c={c} className={`hs-card hs-${c.key}`} style={{ "--n": i } as CSSProperties} />
+                <a key={c.key} href={c.href} className={`hs-card hs-${c.key}`} style={{ "--n": i } as CSSProperties}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {c.thumb && <img className="hs-thumb" src={c.thumb} alt="" width={72} height={72} decoding="async" />}
+                  <span className="hs-body">
+                    <span className="hv2-kicker">{c.kicker}</span>
+                    <strong>{c.label}</strong>
+                    {c.meta && <span className="hs-meta">{c.meta}</span>}
+                    {c.action && <em>{c.action}</em>}
+                  </span>
+                </a>
               ))}
             </div>
           </div>

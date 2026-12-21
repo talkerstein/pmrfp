@@ -1,4 +1,3 @@
-import { BadgeCheck, Building2, ClipboardList, HardHat, MapPinned, Package } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ServerMarketProvider } from "@/components/geo/server-market";
@@ -12,6 +11,7 @@ import { listVendors } from "@/lib/data/directory";
 import { listRfps } from "@/lib/data/rfps";
 import type { VendorListItem } from "@/lib/data/types";
 import { coverOf, listWork, spreadAcrossCompanies, workPath } from "@/lib/portfolio-imports/store";
+import { HeroSearch, type HeroSearchMode } from "@/components/home-v2/hero-search";
 import { RoleEntryPicker, type RoleEntry } from "@/components/home-v2/role-entry";
 import { awardsOnRecord, isPmListing } from "@/lib/data/site-counters";
 import { listAllRfpsCached } from "@/lib/data/trade-city";
@@ -230,15 +230,36 @@ export default async function HomeV2Page({ params }: { params: Promise<object> }
   // site does today; every button is a sign-up link that carries the role and the place to land
   // (the existing sign-up reads both), or that place itself when already signed in.
   const enter = (role: string, next: string) => (session ? L(next) : signUp(role, next));
-  // What a visitor came for, each to a page that already exists or the sign-up that leads to it.
-  const intents = [
-    { key: "work", label: "Find work", href: L("/rfps"), Icon: HardHat },
-    { key: "contractors", label: "Find contractors", href: L("/directory"), Icon: Building2 },
-    { key: "post", label: "Post a project", href: postHref, Icon: ClipboardList },
-    { key: "suppliers", label: "Find suppliers", href: L("/suppliers"), Icon: Package },
-    { key: "listed", label: "Get discovered", href: enter("trade", "/welcome"), Icon: BadgeCheck },
-    { key: "projects", label: "Explore projects", href: L("/major-projects"), Icon: MapPinned },
+  // The hero search: four modes, each an existing results page with the filters it already reads.
+  // The line under the field says what joining gives that kind of member today (same claims as the
+  // entries below), and its button carries the role and where they were heading into sign-up.
+  const searchModes: HeroSearchMode[] = [
+    {
+      key: "work", label: "Find work", action: L("/rfps"), placeholder: "Roof replacement, snow removal, HVAC...", byTrade: true, byRegion: true,
+      pitch: "Contractors: a free business profile buyers can find in the directory, and a weekly email of new work.",
+      join: { label: session ? "Open the board" : "Create your free profile", href: enter("trade", "/rfps") },
+    },
+    {
+      key: "businesses", label: "Find businesses", action: L("/directory"), placeholder: "Company name or service", byTrade: true, byRegion: true,
+      pitch: "Property managers and condo boards: post an RFP free and line the bids up side by side.",
+      join: { label: "Post an RFP free", href: postHref },
+    },
+    {
+      key: "suppliers", label: "Find suppliers", action: L("/suppliers"), placeholder: "Materials, equipment, distributor", byTrade: true, byRegion: true,
+      pitch: "Suppliers: your own page in the supplier directory, shown by trade and by province or state.",
+      join: { label: "List your business", href: session ? L("/become-a-supplier") : signUp("supplier") },
+    },
+    {
+      key: "projects", label: "Find projects", action: L("/major-projects"), placeholder: "Hospital, transit, a city or a builder", byTrade: false, byRegion: false,
+      pitch: "Builders: browse major projects by province and see who wins public contracts.",
+      join: { label: session ? "Open the GC hub" : "Join free as a builder", href: enter("general_contractor", "/gc-hub") },
+    },
   ];
+  const searchTrades = categories.map((c) => ({ slug: c.slug, label: tradeName(c.name, lang) })).sort((a, b) => a.label.localeCompare(b.label));
+  const searchRegions = regions.map((g) => ({ slug: g.slug, label: regionName(g.name, lang) }));
+  // The scene's cards name the trade with the most open tenders right now, so the three are one story:
+  // a tender in that trade, the businesses that do it, the suppliers behind them. Categories, not single records.
+  const lead = trades.find((t) => t.slug) ?? null;
   const openCount = open.length > 0 ? `${num(open.length)} open tenders${demo ? " (sample)" : ""}` : "Open tenders";
   const roles: RoleEntry[] = [
     {
@@ -375,38 +396,42 @@ export default async function HomeV2Page({ params }: { params: Promise<object> }
             audiences={audiences}
             skipHref="#board"
             scene={[
-              { key: "rfp", kicker: "Property managers post", label: "RFPs and tenders", href: L("/rfps") },
-              { key: "trade", kicker: "Contractors bid", label: "Trades and builders", href: L("/directory") },
-              { key: "supplier", kicker: "Suppliers deliver", label: "Building materials", href: L("/suppliers") },
+              {
+                key: "rfp", kicker: "Opportunities", thumb: "/images/home-v2/thumb-rfp.webp",
+                label: lead ? `${lead.label} tenders` : "Open tenders",
+                meta: "Posted by property managers and public buyers", action: "Explore opportunities",
+                href: lead ? `${L("/rfps")}?category=${lead.slug}` : L("/rfps"),
+              },
+              {
+                key: "trade", kicker: "Businesses", thumb: "/images/home-v2/thumb-trade.webp",
+                label: lead ? `${lead.label} contractors` : "Contractors and trades",
+                meta: "Profiles, service areas and past work", action: "Explore contractors",
+                href: lead ? `${L("/directory")}?category=${lead.slug}` : L("/directory"),
+              },
+              {
+                key: "supplier", kicker: "Suppliers", thumb: "/images/home-v2/thumb-supplier.webp",
+                label: "Materials and equipment", meta: "Listed by trade and by place", action: "Explore suppliers",
+                href: L("/suppliers"),
+              },
             ]}
             hero={
               <>
                 <div className="hv2-hero-copy">
-                  <p className="hv2-eyebrow">The property and construction network</p>
+                  <p className="hv2-eyebrow">The property and construction marketplace</p>
                   <h1 id="hv2-h1">
                     An entire <br />industry. <span>Connected.</span>
                   </h1>
                   <p className="hv2-sub">
-                    <strong>Find work. Find contractors. Find suppliers. Build relationships.</strong>
-                    <span>The marketplace connecting the people, businesses and opportunities behind every property.</span>
+                    Where property managers, contractors and suppliers find each other. Search open tenders, businesses, suppliers and major projects across {countryName}, free.
                   </p>
-                  <div className="hv2-hero-ctas">
-                    <a href="#board" className="pf-btn mint hv2-cta">Explore opportunities</a>
-                    {!session && <a href={L(SIGN_UP)} className="hv2-cta2">Create your free profile</a>}
-                  </div>
+                  <HeroSearch modes={searchModes} trades={searchTrades} regions={searchRegions} regionLabel={country === "US" ? "All states" : "All provinces"} />
                 </div>
-                <nav className="hv2-intents" aria-labelledby="hv2-intents-h">
-                  <p id="hv2-intents-h">What are you looking for?</p>
-                  <ul>
-                    {intents.map(({ key, label, href, Icon }) => (
-                      <li key={key}>
-                        <a href={href} className="hv2-intent">
-                          <Icon aria-hidden size={20} strokeWidth={1.75} />
-                          <span>{label}</span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
+                <nav className="hv2-jump" aria-label="Skip the story">
+                  <span>Jump to</span>
+                  <a href="#board">Open tenders</a>
+                  {shownVendors.length > 0 && <a href="#hv2-biz-h">Businesses</a>}
+                  {work.length > 0 && <a href="#hv2-work-h">Finished work</a>}
+                  {shownSuppliers.length > 0 && <a href="#hv2-sup-h">Suppliers</a>}
                 </nav>
               </>
             }
