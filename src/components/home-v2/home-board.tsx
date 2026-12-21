@@ -2,6 +2,7 @@
 
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { carrySearch } from "@/lib/home-v2/carry";
+import { LEAD_DAYS, biddableFirst } from "@/lib/home-v2/live-rows";
 
 /** One open tender as the in-page board shows it (home-v2 prototype). Built on the server. */
 export interface BoardItem {
@@ -47,6 +48,7 @@ export function HomeBoard({
   items,
   total,
   countryName,
+  areaLabel,
   regions,
   trades,
   signedIn,
@@ -56,6 +58,8 @@ export function HomeBoard({
   items: BoardItem[];
   total: number;
   countryName: string;
+  /** What the place list holds: "Province or city", "State". */
+  areaLabel: string;
   regions: { slug: string; label: string }[];
   trades: BoardTrade[];
   alertLabel: string;
@@ -91,19 +95,24 @@ export function HomeBoard({
 
   const results = useMemo(() => {
     const words = dq.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    return items.filter(
+    const match = items.filter(
       (it) =>
         (!trade || it.tradeKey === trade) &&
         (!region || it.region === region) &&
         (!closing || (it.days !== null && it.days >= 0 && it.days <= 7)) &&
         words.every((w) => `${it.title} ${it.trade ?? ""} ${it.place}`.toLowerCase().includes(w)),
     );
+    // Someone who asked for what closes this week wants it soonest first.
+    return closing ? match : biddableFirst(match);
   }, [items, dq, trade, region, closing]);
 
   const filtered = Boolean(dq.trim() || trade || region || closing);
   const limit = signedIn ? PREVIEW_IN : PREVIEW_OUT;
   const shown = results.slice(0, limit);
-  const held = results.length - shown.length;
+  // The server sends the soonest-closing part of a long board. With no filter on, the count is the whole board.
+  const found = filtered ? results.length : total;
+  const held = found - shown.length;
+  const later = !filtered && items.some((it) => it.days !== null && it.days < LEAD_DAYS);
   const regionLabel = regions.find((r) => r.slug === region)?.label;
 
   const fullHref = (() => {
@@ -143,7 +152,7 @@ export function HomeBoard({
             </label>
             {regions.length > 0 && (
               <label className="hv2-field">
-                <span className="hv2-sr">Province or region</span>
+                <span className="hv2-sr">{areaLabel}</span>
                 <select value={region} onChange={(e) => setRegion(e.target.value)}>
                   <option value="">All of {countryName}</option>
                   {regions.map((r) => (
@@ -169,8 +178,11 @@ export function HomeBoard({
         </div>
 
         <p className="hv2-count" aria-live="polite">
-          <b>{results.length}</b> open{filtered ? " match" : ""}
-          {items.length < total ? `, of the ${items.length} closing soonest` : ""}
+          <span>
+            <b>{found}</b> open{filtered ? " match" : ""}
+            {filtered && items.length < total ? `, of the ${items.length} closing soonest` : ""}
+            {later && ". The ones you still have time to bid on come first."}
+          </span>
           {filtered && (
             <button type="button" className="hv2-clear" onClick={clear}>Clear</button>
           )}
@@ -213,7 +225,7 @@ export function HomeBoard({
 
         {held > 0 &&
           (signedIn ? (
-            <a href={fullHref} className="pf-btn out sm hv2-more">See all {results.length} on the board</a>
+            <a href={fullHref} className="pf-btn out sm hv2-more">See all {found} on the board</a>
           ) : (
             <div className="hv2-wall">
               <div>
