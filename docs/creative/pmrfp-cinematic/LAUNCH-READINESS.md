@@ -72,4 +72,4 @@ The slow phone is a 4x slower processor on a 1.6 Mbps line. It was 8.3 s on Dec 
 
 ## Roll back
 
-Unset `PMRFP_HOME_V2` and restart: the page, the bar link and the card go away. The footer rolls back only with the code.
+Unset `PMRFP_HOME_V2` and recreate the app container (`docker compose up -d`, as in `deploy/vps/github-deploy.sh`; a plain `docker restart` keeps the old settings, because env files are read only when the container is created): the page, the bar link and the card go away. The footer rolls back only with the code.
