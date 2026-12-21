@@ -491,7 +491,7 @@ img.hv2-mark { background: #fff; padding: 5px; }
 .hv2-chip[aria-pressed="true"] { border-color: var(--pf-mint); background: var(--pf-mint); color: var(--pf-card); }
 
 .hv2-count { margin: 20px 0 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--hv2-soft); font-size: 16px; }
-.hv2-count b { font-family: var(--pf-fp); color: #fff; margin-right: -6px; }
+.hv2-count b { font-family: var(--pf-fp); color: #fff; }
 .hv2-clear { padding: 6px; border: 0; background: none; font: inherit; font-weight: 700; color: var(--pf-mint); text-decoration: underline; cursor: pointer; }
 .hv2-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(480px, 100%), 1fr)); gap: 12px 20px; }
 .hv2-opp .pf-opp-main { flex-basis: 180px; }

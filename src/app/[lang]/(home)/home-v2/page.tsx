@@ -16,6 +16,7 @@ import { listVendors } from "@/lib/data/directory";
 import { listRfps } from "@/lib/data/rfps";
 import type { VendorListItem } from "@/lib/data/types";
 import { homeV2Enabled, sampleMode } from "@/lib/home-v2/config";
+import { areasIn, provincesFirst } from "@/lib/home-v2/live-rows";
 import { majorSummary } from "@/lib/home-v2/major";
 import { PREVIEW_COMPANIES, PREVIEW_PROJECTS } from "@/lib/home-v2/preview";
 import { canUpgrade, compareRows, proOffer, proViewer } from "@/lib/home-v2/pro";
@@ -123,12 +124,12 @@ export default async function HomeV2Page({ params }: { params: Promise<object> }
   // Sample rows stand for jobs property managers posted (that is what the demo set is).
   const postedByPm = (r: RfpListItem) => isPmListing(r) || (sample && r.isDemo);
 
-  // The board: every open tender in this country (soonest closing first), slimmed to what a card shows.
+  // The board: this country's open tenders, the soonest closing ones when there are many, slimmed to what a card shows.
   const regionSlug = (r: RfpListItem): string | null =>
     regions.find((g) => g.name === r.regionName)?.slug ??
     regions.find((g) => g.province && (g.province === r.province || g.name === r.province))?.slug ??
     null;
-  const items: BoardItem[] = open.slice(0, BOARD_CAP).map((r) => {
+  const items: BoardItem[] = frenchLast(rawOpen.slice(0, BOARD_CAP), lang).map((r) => {
     const { day, month } = closesParts(r.deadline, lang);
     return {
       slug: r.slug,
@@ -150,7 +151,7 @@ export default async function HomeV2Page({ params }: { params: Promise<object> }
     .sort((a, b) => b[1] - a[1])
     .slice(0, TRADE_CHIPS)
     .map(([key, count]) => ({ key, count, label: tradeName(key, lang), slug: categories.find((c) => c.name === key)?.slug ?? null }));
-  const regionOptions = regions
+  const regionOptions = provincesFirst(regions)
     .filter((g) => items.some((it) => it.region === g.slug))
     .map((g) => ({ slug: g.slug, label: regionName(g.name, lang) }));
 
@@ -307,7 +308,7 @@ export default async function HomeV2Page({ params }: { params: Promise<object> }
       : []),
   ];
   const searchTrades = categories.map((c) => ({ slug: c.slug, label: tradeName(c.name, lang) })).sort((a, b) => a.label.localeCompare(b.label));
-  const searchRegions = regions.map((g) => ({ slug: g.slug, label: regionName(g.name, lang) }));
+  const searchRegions = provincesFirst(regions).map((g) => ({ slug: g.slug, label: regionName(g.name, lang) }));
   // The scene's cards name the trade with the most open tenders right now, so the three are one story:
   // a tender in that trade, the businesses that do it, the suppliers behind them. Categories, not single records.
   const lead = trades.find((t) => t.slug) ?? null;
@@ -413,7 +414,11 @@ export default async function HomeV2Page({ params }: { params: Promise<object> }
 
   // Below the board: real records only. A section with nothing real to show is left out, or says so.
   const tradeSlug = (name: string) => categories.find((c) => c.name === name)?.slug;
-  const areaOf = (v: VendorListItem) => (v.regions.length === 0 ? null : v.regions.length <= 2 ? v.regions.map((r) => regionName(r, lang)).join(" and ") : `${regionName(v.regions[0], lang)} and ${v.regions.length - 1} more areas`);
+  const here = new Set(regions.map((r) => r.name));
+  const areaOf = (v: VendorListItem) => {
+    const areas = areasIn(v.regions, here, country === "US" ? "United States" : "Canada").map((r) => regionName(r, lang));
+    return areas.length === 0 ? null : areas.length <= 2 ? areas.join(" and ") : `${areas[0]} and ${areas.length - 1} more areas`;
+  };
   const used = new Set(gridWork.map((w) => coverOf(w.entry).id));
   const bizPhoto = (slug: string): { photo: Shot; jobs: number } | null => {
     const entries = portfolioFor(slug)?.entries ?? [];
@@ -601,6 +606,7 @@ export default async function HomeV2Page({ params }: { params: Promise<object> }
             items={items}
             total={open.length}
             countryName={countryName}
+            areaLabel={country === "US" ? "State" : "Province or city"}
             regions={regionOptions}
             trades={trades}
             signedIn={!!session}
@@ -612,7 +618,7 @@ export default async function HomeV2Page({ params }: { params: Promise<object> }
             <Businesses
               photo={photoCards}
               plain={plainCards}
-              sub={`${count(vendors.length, `businesses listed in ${countryName}`, `Contractors and trades in ${countryName}`)}. Search by trade and place.`}
+              sub={`${count(vendors.length, `businesses listed in ${country === "US" ? "the United States" : countryName}`, `Contractors and trades in ${country === "US" ? "the United States" : countryName}`)}. Search by trade and place.`}
               main={{ label: "Browse the directory", href: L("/directory") }}
               side={{ label: "Get your business found", href: joinTrade, role: "trade" }}
             />
