@@ -1,16 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
+import { Check } from "lucide-react";
 import { CineVideo } from "./cine-video";
-
-/** A building system lit up on the picture. x/y are in the plate's 1600 x 900 space. */
-export interface CineHotspot {
-  key: string;
-  label: string;
-  x: number;
-  y: number;
-  /** Open tenders in that trade right now; 0 shows the name alone. */
-  count: number;
-  href: string | null;
-}
 
 /** A general card in the story: a category or a kind of member, linked to a general page. Never one record. */
 export interface CineCard {
@@ -29,11 +19,15 @@ export interface CineBeat {
   /** One word for the progress rail. */
   step: string;
   line: string;
+  /** The end of the headline, in mint, like the hero's last word. */
+  accent?: string;
   sub: string;
   cta: { label: string; href: string };
   cta2?: { label: string; href: string };
   /** Picture used when the scenes are stacked (no scroll timelines, or reduced motion). */
   still: string;
+  /** The one thing to look at on the picture: a pin with a card tied to it. */
+  focus?: { kicker: string; label: string; items?: string[] };
   /** How far into the beat the first card starts (in steps of --p). */
   cardDelay?: number;
   /** Cards that fly out of the building into a deck. */
@@ -47,7 +41,7 @@ export interface CineBeat {
 /*
  * The master clock. --p runs 0 (hero) to 7 (end of the word) with the scroll.
  * Layers, bottom to top, each with its own windows on that one clock:
- *   1 camera plates   2 wireframe and hotspots   3 cards   4 headlines and buttons   5 site header (outside the stage)
+ *   1 camera plates   2 the roofline and the pinned cards   3 cards   4 headlines and buttons   5 site header (outside the stage)
  * Headline windows never overlap: hero 0 to 0.5, beat n from n - 0.5 to n + 0.5, the word 5.5 to 7.
  */
 const TOTAL = 7;
@@ -56,25 +50,37 @@ const win = (from: number, to: number) => ({ "--r0": pct(from), "--r1": pct(to) 
 
 /** Where each clip lives on the clock: [marker id, from, to]. */
 const MARKS: [string, number, number][] = [
-  ["cm-need", 0.3, 1.6],
   ["cm-yard", 2.8, 3.7],
   ["cm-tech", 3.3, 4.2],
   ["cm-types", 3.85, 4.75],
   ["cm-city", 4.9, 7],
 ];
 
-/** Architectural lines traced over the building in the day plate (1600 x 900). */
-const WIRE = [
-  "M580 310 L975 185 L1395 268", // tower roof line
-  "M580 310 L580 440 M1395 268 L1395 440", // tower edges
-  "M975 185 L975 852", // the near corner
-  "M545 447 L975 447 L1452 447", // podium top
-  "M545 447 L545 625 M1452 447 L1452 745", // podium edges
-  "M545 625 L975 852 L1452 745", // ground line
-  "M580 343 L975 250 L1395 311 M580 375 L975 316 L1395 354 M580 408 L975 381 L1395 397", // tower floors
-  "M545 483 L975 528 L1452 507 M545 518 L975 609 L1452 566 M545 554 L975 690 L1452 626 M545 590 L975 771 L1452 685", // podium floors
-  "M742 186 L742 178 L965 100 L1125 100 L1125 172", // mechanical penthouse
-];
+/** The roof of the building in the day plate, traced (1600 x 900): the part slide 3 is about. */
+const WIRE = ["M592 281 L970 147 L1352 226", "M742 214 L742 178 L815 173 L1022 100 L1125 121 L1125 160"];
+
+/** A pin on the picture with its card. Slide 2 pins the leak, slide 3 the roof above it. */
+function Focus({ f, at: pin, line, name, from, to }: { f: NonNullable<CineBeat["focus"]>; at: [number, number]; line: string; name: string; from: number; to: number }) {
+  return (
+    <div className={`fx fx-${name}`} style={{ "--s": from, ...win(from, to) } as CSSProperties}>
+      <svg className="fx-line" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden>
+        <path d={line} pathLength={1} />
+      </svg>
+      <i className="hs-pin main" aria-hidden style={at(pin)} />
+      <div className="fx-card">
+        <span className="hv2-kicker">{f.kicker}</span>
+        <strong>{f.label}</strong>
+        {f.items && (
+          <ul>
+            {f.items.map((t, i) => (
+              <li key={t} style={{ "--k": i } as CSSProperties}><Check aria-hidden size={16} strokeWidth={3} />{t}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
 
 /* The hero scene, in the cityscape's 1600 x 900 space: three members of the network and two more lit properties. */
 const HS_PINS: [number, number][] = [[1330, 313], [726, 528]];
@@ -110,7 +116,6 @@ function Card({ c, className, style }: { c: CineCard; className: string; style: 
 export function CineStory({
   hero,
   beats,
-  hotspots,
   word,
   endLine,
   audiences,
@@ -119,7 +124,6 @@ export function CineStory({
 }: {
   hero: ReactNode;
   beats: CineBeat[];
-  hotspots: CineHotspot[];
   word: string;
   endLine: string;
   audiences: string[];
@@ -127,6 +131,7 @@ export function CineStory({
   /** Three general cards for the hero cityscape, keyed rfp, trade, supplier. */
   scene: CineCard[];
 }) {
+  const focusOf = (key: string) => beats.find((b) => b.key === key)?.focus;
   return (
     <section className="cine" aria-label="How PMRFP works">
       {/* Markers laid out where each clip's part of the scroll sits, so a clip loads and plays only near its moment. */}
@@ -146,31 +151,13 @@ export function CineStory({
                 <path key={i} d={d} pathLength={1} style={{ "--k": i } as CSSProperties} />
               ))}
             </svg>
-            <ul className="hots" aria-label="Building systems with open tenders">
-              {hotspots.map((h, i) => {
-                const inner = (
-                  <>
-                    <i aria-hidden />
-                    <span>
-                      <b>{h.label}</b>
-                      {h.count > 0 && <em>{h.count} open</em>}
-                    </span>
-                  </>
-                );
-                return (
-                  <li
-                    key={h.key}
-                    style={{ ...win(1.56 + i * 0.04, 1.98), left: `${(h.x / 16).toFixed(2)}%`, top: `${(h.y / 9).toFixed(2)}%` } as CSSProperties}
-                  >
-                    {h.href ? <a href={h.href}>{inner}</a> : <span className="hot">{inner}</span>}
-                  </li>
-                );
-              })}
-            </ul>
+            {focusOf("rfp") && <Focus f={focusOf("rfp")!} at={[1075, 172]} line="M1075 172 L1075 330" name="rfp" from={1.78} to={2.5} />}
           </div>
           {/* one requirement: inside a unit */}
-          <div className="plate plate-need" aria-hidden>
-            <CineVideo src="/video/home-v2/interior.mp4" poster="/images/home-v2/interior.webp" watch="cm-need" />
+          <div className="plate plate-need">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/home-v2/leak.webp" alt="" loading="lazy" decoding="async" />
+            {focusOf("need") && <Focus f={focusOf("need")!} at={[1100, 200]} line="M1100 200 L1100 400" name="need" from={0.8} to={1.5} />}
           </div>
           {/* the trades */}
           <div className="plate plate-crew" aria-hidden>
@@ -253,13 +240,20 @@ export function CineStory({
                 <img src={b.still} alt="" loading="lazy" decoding="async" />
               </div>
               <div className="cine-copy">
-                <h2>{b.line}</h2>
+                <h2>{b.line}{b.accent && <> <span>{b.accent}</span></>}</h2>
                 <p>{b.sub}</p>
                 <div className="cine-ctas">
                   <a href={b.cta.href} className="pf-btn mint hv2-cta">{b.cta.label}</a>
                   {b.cta2 && <a href={b.cta2.href} className="hv2-cta2">{b.cta2.label}</a>}
                 </div>
               </div>
+              {b.focus && (
+                <div className="cine-over fx-stack">
+                  <span className="hv2-kicker">{b.focus.kicker}</span>
+                  <strong>{b.focus.label}</strong>
+                  {b.focus.items && <ul>{b.focus.items.map((t) => <li key={t}><Check aria-hidden size={16} strokeWidth={3} />{t}</li>)}</ul>}
+                </div>
+              )}
               {/* Layer 3: cards, each on its own window inside the beat. */}
               {b.cards && b.cards.length > 0 && (
                 <div className="cine-over cine-deck">

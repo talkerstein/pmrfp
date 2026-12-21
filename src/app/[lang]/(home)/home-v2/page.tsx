@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ServerMarketProvider } from "@/components/geo/server-market";
 import { PlatformShell } from "@/components/platform/platform-shell";
-import { CineStory, type CineBeat, type CineCard, type CineHotspot } from "@/components/home-v2/cine-story";
+import { CineStory, type CineBeat } from "@/components/home-v2/cine-story";
 import { HomeBoard, type BoardItem, type BoardTrade } from "@/components/home-v2/home-board";
 import "@/components/home-v2/home-v2.css";
 import { isDemoMode } from "@/lib/access/access";
@@ -132,63 +132,44 @@ export default async function HomeV2Page({ params }: { params: Promise<object> }
   const postHref = session ? L(postPath) : signUp("property_manager", postPath);
   const joinTrade = session ? L("/rfps") : signUp("trade", "/rfps");
 
-  // Building systems lit up on the picture. Each one is a real trade; the count is its open tenders now.
-  const SYSTEMS = [
-    { key: "roof", label: "Roofing", match: "roof", x: 880, y: 205 },
-    { key: "hvac", label: "HVAC", match: "hvac", x: 1150, y: 158 },
-    { key: "glazing", label: "Windows and glazing", match: "window", x: 1012, y: 320 },
-    { key: "masonry", label: "Masonry", match: "mason", x: 1232, y: 560 },
-    { key: "electrical", label: "Electrical", match: "electric", x: 905, y: 772 },
-    { key: "landscape", label: "Landscaping", match: "landscap", x: 1262, y: 826 },
-  ];
-  const hotspots: CineHotspot[] = SYSTEMS.map((s) => {
-    const cat = categories.find((c) => c.name.toLowerCase().includes(s.match));
-    const count = cat ? open.filter((r) => r.categories.includes(cat.name)).length : 0;
-    return {
-      key: s.key,
-      label: cat ? tradeName(cat.name, lang) : s.label,
-      x: s.x,
-      y: s.y,
-      count,
-      href: cat ? `${L("/rfps")}?category=${cat.slug}` : null,
-    };
-  });
-
   // The story stays general on purpose (owner's call, Dec 20): categories and kinds of
   // members that lead to general pages, never one tender, one business or one award.
-  const openNote = (n: number) => (n > 0 ? `${num(n)} open now${demo ? " (sample)" : ""}` : "See what is open");
-  const systemCards: CineCard[] = hotspots
-    .filter((h) => h.href)
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 3)
-    .map((h) => ({ key: h.key, kicker: "RFPs and tenders", label: h.label, meta: openNote(h.count), href: h.href as string }));
+  // Slides 2 and 3 follow one thread: a leak in one unit, then that leak written up as one RFP.
+  // The card lists what the real RFP form asks for; it is not a listing.
+  const roofing = categories.find((c) => c.name.toLowerCase().includes("roof"));
+  const roofingHref = roofing ? `${L("/rfps")}?category=${roofing.slug}` : L("/rfps");
   const awards = stats.find((s) => s.key === "awards")?.n ?? 0;
 
   const beats: CineBeat[] = [
     {
       key: "need",
       step: "Need",
-      line: "Behind every property is an opportunity.",
-      sub: "A stain on a ceiling. A boiler near the end of its life. Every building has a list, and every item on it is work for someone.",
-      cta: { label: "Find opportunities", href: "#board" },
-      cta2: { label: "Post a project", href: postHref },
-      still: "/images/home-v2/interior.webp",
+      line: "Behind every property is an",
+      accent: "opportunity.",
+      sub: "One leak on the top floor. For the building it is a problem. For a roofer it is the next job.",
+      cta: { label: "Find work like this", href: roofingHref },
+      still: "/images/home-v2/leak.webp",
+      focus: { kicker: "The problem", label: "Water coming through the ceiling" },
     },
     {
       key: "rfp",
       step: "RFP",
-      line: "Turn requirements into opportunities.",
-      sub: "Roof, boiler, glazing, brick, lighting, grounds. Post the scope and the closing date. It goes in front of the trades who do that work.",
+      line: "Turn requirements into",
+      accent: "opportunities.",
+      sub: "Write the leak up once. Roofers see the same scope and the same closing date, so the bids compare.",
       cta: { label: "Post an RFP free", href: postHref },
-      cta2: { label: "Use an RFP template", href: L("/rfp-templates") },
       still: "/images/home-v2/property.webp",
-      cards: systemCards,
-      cardDelay: 0.36,
+      focus: {
+        kicker: "What goes in the RFP",
+        label: "Roof leak repair",
+        items: ["What is wrong, in plain words", "Site visit date", "Insurance you require", "Closing date for bids"],
+      },
     },
     {
       key: "bids",
       step: "Bids",
-      line: "Connect with the people who make it happen.",
+      line: "Connect with the people who",
+      accent: "make it happen.",
       sub: "Contractors find work in their trade and area. Suppliers get found by both sides.",
       cta: { label: "Browse the directory", href: L("/directory") },
       cta2: { label: "Find work to bid", href: joinTrade },
@@ -205,7 +186,8 @@ export default async function HomeV2Page({ params }: { params: Promise<object> }
     {
       key: "work",
       step: "Work",
-      line: "From first bid to finished project.",
+      line: "From first bid to",
+      accent: "finished project.",
       sub: "Homes, storefronts, offices, warehouses. Line the bids up side by side, pick one, and the work starts.",
       cta: { label: "Compare bids free", href: L("/bid-comparison") },
       cta2: { label: "Find a contractor", href: L("/directory") },
@@ -214,7 +196,8 @@ export default async function HomeV2Page({ params }: { params: Promise<object> }
     {
       key: "award",
       step: "Reputation",
-      line: "Finished work builds a name.",
+      line: "Finished work",
+      accent: "builds a name.",
       sub: "Public contract awards become pages: who won, what it was worth, who bought it.",
       cta: { label: "See who wins contracts", href: L("/contract-winners") },
       cta2: { label: "List your business", href: L("/become-a-supplier") },
@@ -390,7 +373,6 @@ export default async function HomeV2Page({ params }: { params: Promise<object> }
 
           <CineStory
             beats={beats}
-            hotspots={hotspots}
             word="CONNECTED"
             endLine="One industry. Endless opportunities."
             audiences={audiences}

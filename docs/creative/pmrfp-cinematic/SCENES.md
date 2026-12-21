@@ -2,6 +2,15 @@
 
 Built Dec 20, 2026 as a prototype at `/home-v2` (404 in production unless `PMRFP_HOME_V2=on`, out of the index). Source brief: the PMRFP-Cinematic-Handoff package (kept outside the repo; the reference reel is private reference only and is not in this repo).
 
+## Eighth pass: slides 2 and 3 refocused (Dec 20-21, 2026, from Rishon: "slide #2 and 3 kinda become weak not as focused as slide 1")
+
+- One thread: a leak in one unit (slide 2), then that leak as one RFP, pinned to the roof above it (slide 3).
+- Slide 2: the leak still, mirrored and cropped from the original so the stain sits on the clear side. One pin, one card, one button (Find work like this, to roofing tenders). The room clip was removed: its moving camera would drift off the pin.
+- Slide 3: the roofline draws itself, one pin, one card that fills in line by line with what the real RFP form asks for (description, site visit, insurance, closing date). One button (Post an RFP free). The six glowing labels, the full-building wireframe and the three white cards are gone.
+- Each picture settles before its card arrives and holds still while it is read. Slide 3 no longer dissolves into the roof crew halfway through.
+- Every story headline now ends in mint, like the hero. The dark wash stops at 56% of the width; on phones the copy sits on solid ground with the picture above.
+- Seams checked: scroll zero failures on desktop and phone, 75 links, hero search, reduced motion.
+
 ## Seventh pass: hero V4, from picture to marketplace (Dec 20, 2026, 11:55 PM, from Rishon's pasted brief). Overrides the sixth pass where they differ.
 
 **First screen answers four questions without scrolling**
