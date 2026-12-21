@@ -1,22 +1,29 @@
-import { track, type BeaconProps } from "@/lib/tracking/client";
-import { isHomeEvent, type HomeEvent } from "@/lib/tracking/events";
+import { trackPageView, type BeaconProps } from "@/lib/tracking/client";
 import { gaEvent } from "@/lib/tracking/ga-events";
+import { homeStepPath, isHomeEvent, type HomeEvent } from "./steps";
 
 /** Phone, tablet or desktop, by the width of the window (the same breaks the page uses). */
 export function deviceOf(width: number): "phone" | "tablet" | "desktop" {
   return width < 700 ? "phone" : width < 1100 ? "tablet" : "desktop";
 }
 
+/** Paths already counted since this page loaded. */
+const counted = new Set<string>();
+
 /**
- * One event from the home. Goes to our own counter (/api/t, which drops it until
- * PMRFP_HOME_EVENTS is on) and to GA4 when the visitor accepted analytics.
+ * One tap on the home. Goes to our own counter as a page view of its own (see
+ * steps.ts), once per page load, and to GA4 when the visitor accepted analytics.
  * Never pass what someone typed: only which mode, which button and which kind of
  * visitor. Where the visit came from is already on every row (utm, first touch).
  */
 export function homeEvent(event: HomeEvent, props: BeaconProps = {}): void {
   if (typeof window === "undefined") return;
+  const path = homeStepPath(event, props);
+  if (!counted.has(path)) {
+    counted.add(path);
+    trackPageView(path);
+  }
   const all: BeaconProps = { ...props, device: deviceOf(window.innerWidth) };
-  track(event, all);
   const ga: Record<string, string | number | boolean> = {};
   for (const [k, v] of Object.entries(all)) if (v !== null) ga[k] = v;
   gaEvent(event, ga);

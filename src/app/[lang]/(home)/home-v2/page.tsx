@@ -51,9 +51,9 @@ import { regionName, tradeName } from "@/i18n/terms";
 
 /**
  * PROTOTYPE (Dec 20, 2026): the home as a short scroll story that ends in the
- * live board, usable in place. Not linked from anywhere, out of the index, and
- * a 404 in production unless PMRFP_HOME_V2=on, so the live home (app/[lang]/(home)/page.tsx)
- * is untouched. English copy only for now.
+ * live board, usable in place. Not linked from anywhere and out of the index, so
+ * the live home (app/[lang]/(home)/page.tsx) is untouched. PMRFP_HOME_V2=off
+ * hides it. English copy only for now.
  *
  * Every record on the page comes from the same reads as the live home and the
  * board (openTenders, listWinners, awardsOnRecord, permit stats). In local demo

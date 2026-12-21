@@ -11,6 +11,8 @@ import { EMPTY_REPORT, marketView, pct, type FunnelStep, type MarketView, type R
 import { clarityId, gaMeasurementId } from "@/lib/tracking/ga";
 import { loadQuoteCheckUsage } from "@/lib/home-quotes/usage-server";
 import type { UsageRow } from "@/lib/home-quotes/steps";
+import { loadHomeUsage } from "@/lib/home-v2/usage-server";
+import type { HomeUsageRow } from "@/lib/home-v2/steps";
 import { setLangFrom } from "@/i18n/server";
 
 export const metadata: Metadata = { title: "Site analytics · Admin · PMRFP" };
@@ -63,7 +65,9 @@ export default async function AnalyticsPage({ params, searchParams }: { params: 
   }
   // Homeowner quote check (docs/home-quotes): its own small read, so a failure never takes the main report down.
   let quoteCheck: UsageRow[] | null = null;
-  if (!demo) quoteCheck = await loadQuoteCheckUsage(days).catch(() => null);
+  // The new home (docs/creative/pmrfp-cinematic): the same kind of read.
+  let home: HomeUsageRow[] | null = null;
+  if (!demo) [quoteCheck, home] = await Promise.all([loadQuoteCheckUsage(days).catch(() => null), loadHomeUsage(days).catch(() => null)]);
   const ca = marketView(report, "CA");
   const us = marketView(report, "US");
   const other = marketView(report, "other");
@@ -108,6 +112,26 @@ export default async function AnalyticsPage({ params, searchParams }: { params: 
           {other.visitors} visitors · {other.pageViews} page views · {other.signups} sign-ups. Visits from other countries, and anything the host couldn&apos;t place.
         </p>
       </section>
+
+      {home && (
+        <section className="mt-10" data-section="home-v2">
+          <h2 className="mb-1 text-lg font-semibold">New home (/home-v2)</h2>
+          <p className="mb-2 text-sm text-muted-foreground">
+            Taps in the last {days} days, all countries together. These are counts of taps, not people: each one counts once per page load. They are not part of the page views above.
+          </p>
+          <div className="max-w-xl">
+            <AdminTable columns={["What", "Which one", "Taps"]}>
+              {home.map((r) => (
+                <TableRow key={r.key}>
+                  <TableCell>{r.label}</TableCell>
+                  <TableCell>{r.detail}</TableCell>
+                  <TableCell className={r.taps ? "" : "text-muted-foreground"}>{r.taps}</TableCell>
+                </TableRow>
+              ))}
+            </AdminTable>
+          </div>
+        </section>
+      )}
 
       {quoteCheck && (
         <section className="mt-10" data-section="quote-check">

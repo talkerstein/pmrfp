@@ -1,4 +1,4 @@
-import type { BoardClientEvent, ClientEvent, HomeEvent } from "./events";
+import type { BoardClientEvent, ClientEvent } from "./events";
 import { browserOptedOut } from "./privacy";
 
 /**
@@ -16,7 +16,7 @@ export type BeaconProps = Record<string, string | number | boolean | null>;
 type Item =
   | { t: "pv"; p: string; r?: string }
   | { t: "lv"; s: string; p: string }
-  | { t: "ev"; e: ClientEvent | BoardClientEvent | HomeEvent; p: string; x?: BeaconProps };
+  | { t: "ev"; e: ClientEvent | BoardClientEvent; p: string; x?: BeaconProps };
 
 const ENDPOINT = "/api/t";
 const DELAY_MS = 1500;
@@ -109,7 +109,7 @@ export function trackListingView(slug: string): void {
 }
 
 /** A browser-side funnel event (signup_viewed, signup_step, pricing_viewed, upgrade_clicked, writer_started). */
-export function track(event: ClientEvent | BoardClientEvent | HomeEvent, props?: BeaconProps): void {
+export function track(event: ClientEvent | BoardClientEvent, props?: BeaconProps): void {
   enqueue({ t: "ev", e: event, p: typeof window === "undefined" ? "/" : window.location.pathname.slice(0, 200), ...(props ? { x: props } : {}) });
 }
 
