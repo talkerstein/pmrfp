@@ -3,6 +3,9 @@ import type { D1Binding } from "@/lib/d1/contracts";
 import { vpsAppDatabase } from "@/lib/d1/http-binding";
 import type { RawReport } from "./report";
 
+/** Taps on the new home are stored as page views under /home-v2/ (lib/home-v2/steps). They are not page views. */
+const PAGES_ONLY = "path NOT LIKE '/home-v2/%'";
+
 const market = (alias: string) => `CASE ${alias}.country WHEN 'CA' THEN 'CA' WHEN 'US' THEN 'US' ELSE 'other' END`;
 
 export async function fetchD1SiteReport(from: string, to: string, db: D1Binding = vpsAppDatabase()): Promise<RawReport> {
@@ -16,12 +19,12 @@ export async function fetchD1SiteReport(from: string, to: string, db: D1Binding 
        SELECT s.day,${market("s")} AS market,count(*) AS visitors,0 AS page_views
         FROM site_visitors s WHERE s.day BETWEEN ? AND ? GROUP BY 1,2
        UNION ALL SELECT s.day,${market("s")},0,sum(s.views)
-        FROM site_page_views s WHERE s.day BETWEEN ? AND ? GROUP BY 1,2
+        FROM site_page_views s WHERE s.day BETWEEN ? AND ? AND s.${PAGES_ONLY} GROUP BY 1,2
       ) GROUP BY day,market ORDER BY day,market`).bind(...range,...range),
     db.prepare(`SELECT market,path,views FROM (
       SELECT grouped.*,row_number() OVER(PARTITION BY market ORDER BY views DESC,path) AS rank
       FROM (SELECT ${market("s")} AS market,path,sum(views) AS views
-        FROM site_page_views s WHERE day BETWEEN ? AND ? GROUP BY 1,2) grouped
+        FROM site_page_views s WHERE day BETWEEN ? AND ? AND ${PAGES_ONLY} GROUP BY 1,2) grouped
       ) WHERE rank<=15 ORDER BY market,views DESC,path`).bind(...range),
     db.prepare(`SELECT market,host,visits FROM (
       SELECT grouped.*,row_number() OVER(PARTITION BY market ORDER BY visits DESC,host) AS rank

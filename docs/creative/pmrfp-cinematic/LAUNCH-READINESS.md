@@ -1,6 +1,6 @@
 # New home: launch readiness
 
-Updated Dec 21, 2026. The page is `/home-v2`. Today's home at `/` is untouched and stays until this list is clear and Rishon says so.
+Updated Dec 21, 2026, after PR 377 merged. The page is `/home-v2`, switched on in code. Today's home at `/` is untouched and stays until this list is clear and Rishon says so.
 
 ## The ten items
 
@@ -10,18 +10,18 @@ Updated Dec 21, 2026. The page is `/home-v2`. Today's home at `/` is untouched a
 | 2 | Mobile | Done at 375 and 320 wide in Chrome. Not tried on a real phone or in Safari. |
 | 3 | Search modes | Done. All four go to the existing public pages, no account needed. |
 | 4 | Registration journeys | Done for eight roles: role, trade, place and return page all survive sign-up. Not run to the end with a real new account. |
-| 5 | Live data | Code done. Not yet seen with the real database: needs `PMRFP_HOME_V2=on` on the server. |
+| 5 | Live data | Code done. Not yet seen with the real database: check it right after the switch-on deploys. |
 | 6 | Sample data out of production | Done. A production build with no database shows empty sections, no sample row, name, count or email. |
 | 7 | Profile activation | Done as a first-steps card on the property manager dashboard. Not seen on a real account. |
 | 8 | Membership conversion | Done. Price, plan limits and buttons come from the same settings as checkout. |
-| 9 | Analytics | Code done. Six home events wait on `deploy/vps/home-v2-events.sql`, then `PMRFP_HOME_EVENTS=1`. |
+| 9 | Analytics | Done, with no database step. Each tap is counted as a page view under `/home-v2/<action>/<detail>` (`src/lib/home-v2/steps.ts`), the way the homeowner quote check does it. Read them at /admin/analytics, "New home". They are left out of the site's page views. |
 | 10 | SEO and speed | Speed measured (below). SEO fields wait for the swap (below). |
 
 ## Before it replaces the home
 
 Must be true first:
 
-1. **The morning match email runs.** Trade Pro is sold on it, here and on /pricing today. Whether the `rfp-alerts` timer is sending is not confirmed.
+1. ~~The morning match email runs.~~ Confirmed by Dev on Dec 11: the `rfp-alerts` timer runs daily at 8:00 AM ET, all seven runs from Dec 5 to 11 succeeded, and it sent one email on each of Dec 5, 8 and 9. Days with nothing matching send nothing.
 2. **Seen once on real data**, signed out, as a free trade, as a Trade Pro member and as a property manager.
 3. **French and Spanish.** The footer is translated. The page itself is English in all three languages. Either translate it or keep today's home for /fr and /es.
 4. **SEO fields for `/`:** title, description, canonical, the language links, and indexing on. The prototype has a placeholder title and is kept out of Google.
@@ -29,24 +29,24 @@ Must be true first:
 Should be true, not blocking:
 
 5. The weekly email is being sent (`WEEKLY_DIGEST_ENABLED`). Until then the page and footer say "Join the weekly email list", and the sign-up page says it has not started.
-6. The events SQL has run, so the first week can be measured. Order: SQL, check, then the setting. The other way round breaks page-view counting.
+6. ~~The events SQL has run.~~ Not needed any more: the taps no longer use the events table.
 
 ## Trade Pro: what is counted
 
 | Step | Event | Counted today |
 |---|---|---|
-| The offer is on screen | `home_pro_viewed` | After the SQL |
+| The offer is on screen | `/home-v2/pro-seen/pro` (a counted tap, not an event) | Yes |
 | Upgrade clicked | `upgrade_clicked`, where `home_monthly` or `home_annual` | Yes |
 | Sign-up finished | `signup_completed` | Yes |
 | Checkout started | `checkout_started` | Yes |
 | Paid | `checkout_completed` | Yes |
 
-"Yes" means the live code already sends it. Whether the live table is filling is a separate open question to Dev.
+"Yes" means the live code already sends it and the live table is filling (Dev's count, Dec 1 to 11: 37 `upgrade_clicked`, 14 `signup_completed`, 8 `checkout_started`).
 
 ## What changes for the live site when this merges
 
-- **With the switch off:** the footer on most public pages (every page under `(v3)`: /rfps, /pricing, /directory, /suppliers, /contract-winners, /forum and so on) becomes the new one (three languages, country and language choice). Every link it had is kept. Nothing else a visitor sees changes.
-- **With `PMRFP_HOME_V2=on`:** `/home-v2` opens, "Trade Pro" appears in the top bar, and property managers get the first-steps card.
+- **PR 377, live since Dec 21, 5:58 PM:** the footer on most public pages (every page under `(v3)`: /rfps, /pricing, /directory, /suppliers, /contract-winners, /forum and so on) became the new one (three languages, country and language choice). Every link it had is kept.
+- **The switch-on:** `/home-v2` opens (kept out of Google, not linked from anywhere), "Trade Pro" appears in the top bar and goes to /pricing, and property managers get the first-steps card. On by default in code. `PMRFP_HOME_V2=off` hides all three.
 - Also touched, with no change for existing links: sign-up (accepts a carried trade and place), the new-RFP form (can start with a trade), the PM dashboard, the property store and the tracking allow-list.
 
 ## Checked on Dec 21
@@ -72,4 +72,4 @@ The slow phone is a 4x slower processor on a 1.6 Mbps line. It was 8.3 s on Dec 
 
 ## Roll back
 
-Unset `PMRFP_HOME_V2` and restart: the page, the bar link and the card go away. The footer rolls back only with the code.
+Revert the switch-on and deploy: the page, the bar link and the card go away. No database step and no server setting. (`PMRFP_HOME_V2=off` on the server does the same, but the app container has to be recreated to read it, not just restarted.) The footer rolls back only with the code.
