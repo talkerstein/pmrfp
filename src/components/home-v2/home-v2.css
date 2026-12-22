@@ -35,6 +35,16 @@
   font-weight: 700; font-size: 14px; text-align: center;
 }
 
+/* What sits above the hero (the moving tenders, or the local sample banner) pushes it down, so it ends that much
+   higher: its last row stays on the first screen. The cookie line takes the foot of that screen while it shows.
+   A tall computer screen has room to lift the hero over it. Elsewhere nothing moves: the last row waits for the answer. */
+.hv2 { --hv2-lift: var(--hv2-above, 0px); }
+.pf-tick + main .hv2 { --hv2-above: 41px; }
+.hv2:has(.hv2-sample) { --hv2-above: var(--hv2-sample-h, 36px); }
+@media (min-width: 900px) and (min-height: 860px) { .hv2 { --hv2-lift: calc(var(--hv2-above, 0px) + var(--consent-h, 0px)); } }
+@media (min-width: 900px) and (max-height: 859px) { [data-consent-line] .hv2-ways { visibility: hidden; } }
+@media (max-width: 899px) { [data-consent-line] .hv2-find-join p { visibility: hidden; } }
+
 /* ------------------------------------------------------------ buttons */
 .hv2-hero-ctas, .cine-ctas { margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .hv2 .hv2-cta { min-height: 54px; padding: 0 28px; font-size: 17px; }
@@ -88,7 +98,7 @@
 
 /* hero beat: copy on the left, the district on the right, six ways in along the bottom */
 .beat-hero {
-  min-height: calc(100dvh - var(--pf-bar-h) - 36px);
+  min-height: calc(100dvh - var(--pf-bar-h) - max(36px, var(--hv2-lift)));
   grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; align-content: stretch; gap: 0;
   padding-top: 20px; padding-bottom: 18px;
 }
@@ -151,7 +161,7 @@
 .pf .hv2 .hv2-ways a:hover strong { color: var(--pf-mint); }
 @media (max-width: 1199px) { .hv2-find-form .hv2-find-region, .hv2-find-join p { display: none; } .pf .hv2 .hv2-ways a { padding-inline: 14px; } .hv2-ways strong { font-size: 15px; } }
 @media (max-height: 800px) and (min-width: 900px) { .hv2-eyebrow { display: none; } }
-@media (max-height: 700px) and (min-width: 900px) { .hv2-ways span { display: none; } }
+@media (max-height: 760px) and (min-width: 900px) { .hv2-ways span { display: none; } }
 .plate-hero, .hero-shade { display: none; }
 
 /* story beats */
@@ -534,7 +544,9 @@ img.hv2-mark { background: #fff; padding: 5px; }
   .hv2 { --hv2-gutter: 20px; }
   .beat { grid-template-columns: minmax(0, 1fr); align-content: end; gap: 20px; padding: 56px var(--hv2-gutter) 64px; min-height: 0; }
   .cine-media::after { background: linear-gradient(0deg, rgb(13 14 34 / 0.95) 0%, rgb(13 14 34 / 0.72) 55%, rgb(13 14 34 / 0.3) 100%); }
-  .beat-hero { min-height: calc(100dvh - var(--pf-bar-h) - 60px); grid-template-rows: minmax(0, 1fr) auto; align-content: stretch; padding: 0 var(--hv2-gutter) 12px; }
+  .beat-hero { min-height: calc(100dvh - var(--pf-bar-h) - 60px - var(--hv2-lift)); grid-template-rows: minmax(0, 1fr) auto; align-content: stretch; padding: 0 var(--hv2-gutter) 12px; }
+  /* a very short phone: the headline, the search and the button come first */
+  @media (max-height: 720px) { .hv2-sub { display: none; } .beat-hero { padding-bottom: 28px; } }
   .beat-hero .cine-media::after { background: linear-gradient(0deg, rgb(13 14 34 / 1) 0%, rgb(13 14 34 / 0.96) 58%, rgb(13 14 34 / 0) 72%); }
   .hv2-hero-copy { align-self: end; padding: 0 0 14px; }
   .hv2-eyebrow, .hv2-ways, .hv2-find-form select, .pf .hv2 a.hv2-find-other { display: none; }
@@ -702,7 +714,11 @@ img.hv2-mark { background: #fff; padding: 5px; }
     .pf .hv2 a.hs-card:hover em { text-decoration: underline; text-underline-offset: 3px; }
     .hs-rfp { --x: 60%; top: 17.5%; }
     .hs-trade { --x: 74%; top: 41%; }
-    .hs-supplier { --x: 76.5%; top: 77%; }
+    /* the lowest card: beside its pin, and never under what covers the foot of the first screen (--ch is its height) */
+    .hs-supplier {
+      --x: 76.5%; --ch: 7.9em;
+      top: min(77%, calc((var(--sh) + var(--ph)) / 2 - var(--hv2-above, 0px) - var(--consent-h, 0px) - var(--ch) - 16px));
+    }
     @media (min-width: 900px) and (max-width: 1199px) {
       /* less room: label-only chips that sit right beside their pins */
       .pf .hv2 a.hs-card { --cw: 13em; display: block; width: auto; padding: 0.6em 0.9em; }
@@ -710,7 +726,7 @@ img.hv2-mark { background: #fff; padding: 5px; }
       .hs-card strong { white-space: nowrap; }
       .hs-rfp { --x: 60%; top: 27%; }
       .hs-trade { --x: 78%; top: 49%; }
-      .hs-supplier { --x: 76%; top: 77%; }
+      .hs-supplier { --x: 76%; --ch: 2.7em; }
     }
 
     /* inside one unit: we arrive on the leak itself, the room opens up around it, and it stays put while the card is read */
@@ -808,9 +824,7 @@ img.hv2-mark { background: #fff; padding: 5px; }
     .beat.first .hv2-find { animation: cine-live-first linear both; animation-timeline: --cine; animation-range: contain var(--r0) contain var(--r1); }
     .beat.last a { animation-name: cine-live-last; }
     .beat .cine-media { display: none; }
-    .beat-hero { min-height: 0; }
-    /* the local sample banner sits above the stage, so the first screen is that much shorter */
-    .hv2:has(.hv2-sample) .beat-hero { bottom: var(--hv2-sample-h, 36px); }
+    .beat-hero { min-height: 0; bottom: var(--hv2-lift); }
     .beat-hero .hv2-ways { translate: 0 calc(var(--p) * 30vh); }
     .beat-hero .hv2-hero-copy { translate: 0 calc(var(--p) * -18vh); }
     .cine-copy { translate: 0 calc(var(--l) * -10vh); }
@@ -909,9 +923,9 @@ img.hv2-mark { background: #fff; padding: 5px; }
     .hv2 { --hv2-sample-h: 56px; }
     /* half size; the first value keeps the right edge of the picture on the edge of the screen */
     .plate-hero { --fx: 0.76; --hs: 0.52; transform-origin: 76% 22%; translate: max(0px, calc(50vw - var(--pw) * 0.1248)) -25%; }
-    .hero-shade { background: linear-gradient(0deg, var(--hv2-ink) 0, var(--hv2-ink) 478px, rgb(13 14 34 / 0) 560px); }
+    .hero-shade { background: linear-gradient(0deg, var(--hv2-ink) 0, var(--hv2-ink) calc(478px + var(--hv2-lift)), rgb(13 14 34 / 0) calc(560px + var(--hv2-lift))); }
     .hv2:has(.hv2-sample) .hv2-sub { display: none; }
-    @media (max-height: 720px) { .hv2-sub { display: none; } .hero-shade { background: linear-gradient(0deg, var(--hv2-ink) 0, var(--hv2-ink) 418px, rgb(13 14 34 / 0) 500px); } }
+    @media (max-height: 720px) { .hero-shade { background: linear-gradient(0deg, var(--hv2-ink) 0, var(--hv2-ink) calc(418px + var(--hv2-lift)), rgb(13 14 34 / 0) calc(500px + var(--hv2-lift))); } }
     .hs { font-size: 21px; }
     .hs-pin:not(.main) { display: none; }
     .pf .hv2 a.hs-card { display: block; width: auto; left: auto; padding: 0.55em 0.8em; border-radius: 0.8em; }

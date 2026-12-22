@@ -164,6 +164,8 @@
 
 @media (max-width: 899px) {
   .pf { --pf-bar-h: 60px; padding-bottom: 61px; }
+  /* pages whose footer sits outside .pf: its last line stays clear of the tabs too */
+  .pmrfp-v3:has(.pf-tabs) > .gfoot { padding-bottom: 61px; }
   .pf-bar { padding: 8px 12px 8px 16px; gap: 4px; flex-wrap: nowrap; }
   .pf-logo { font-size: 19px; margin-right: auto; }
   .pf-logo svg { width: 28px; height: 28px; }

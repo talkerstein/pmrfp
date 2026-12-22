@@ -65,8 +65,10 @@ describe("the cookie line", () => {
   it("keeps room for itself while it shows, and gives it back after", async () => {
     await show();
     expect(reserved()).toBe("48px");
+    expect(document.documentElement.hasAttribute("data-consent-line")).toBe(true);
     fireEvent.click(screen.getByText("Accept"));
     expect(reserved()).toBe("");
+    expect(document.documentElement.hasAttribute("data-consent-line")).toBe(false);
     expect(scripts()).toBeGreaterThan(0);
     expect(stored()).toBe("granted");
   });
@@ -100,6 +102,20 @@ describe("bars at the bottom of a page sit above the line", () => {
     each((f, r, bottom) => { if (bottom !== undefined && bottom !== "auto" && last(r.selector).some((c) => bars.has(c)) && !bottom.includes("--consent-h")) under.push(`${f}: ${r.selector} { bottom: ${bottom} }`); });
     expect([...bars]).toEqual(expect.arrayContaining([".ob-nav", ".pf-tabs", ".pw-sticky", ".v3-sticky", ".v3-toast"]));
     expect(under).toEqual([]);
+  });
+
+  it("on the first screen of the home: the lowest photo card is lifted, and the last row waits for the answer where there is no room", () => {
+    const home = postcss.parse(readFileSync(join(src, "components/home-v2/home-v2.css"), "utf8"));
+    const of = (selector: string, prop: string) => {
+      const found: string[] = [];
+      home.walkRules((r) => { if (r.selector === selector) r.walkDecls(prop, (d) => { found.push(d.value); }); });
+      return found;
+    };
+    // his screenshot, Dec 22: "Materials and equipment" was under the box
+    expect(of(".hs-supplier", "top")).toHaveLength(1);
+    expect(of(".hs-supplier", "top")[0]).toContain("--consent-h");
+    expect(of(".hv2", "--hv2-lift").some((v) => v.includes("--consent-h"))).toBe(true);
+    expect(of("[data-consent-line] .hv2-ways", "visibility")).toEqual(["hidden"]);
   });
 
   it("in the components", () => {

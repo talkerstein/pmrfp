@@ -60,20 +60,22 @@ export function consentPending(): boolean {
 }
 
 /**
- * While the line is on screen, --consent-h on <html> is its height. The bars
+ * While the line is on screen, <html> has data-consent-line and --consent-h, its height. The bars
  * that sit at the bottom of a page (menu tabs, sign-up bar and the like) and
  * the end of the page itself move up by that much, so it never covers a button.
  */
 function reserveSpace(line: HTMLElement | null) {
   if (!line) return;
-  const root = document.documentElement.style;
-  const measure = () => root.setProperty("--consent-h", `${Math.ceil(line.getBoundingClientRect().height)}px`);
+  const root = document.documentElement;
+  const measure = () => root.style.setProperty("--consent-h", `${Math.ceil(line.getBoundingClientRect().height)}px`);
+  root.toggleAttribute("data-consent-line", true);
   measure();
   const watch = new ResizeObserver(measure);
   watch.observe(line);
   return () => {
     watch.disconnect();
-    root.removeProperty("--consent-h");
+    root.toggleAttribute("data-consent-line", false);
+    root.style.removeProperty("--consent-h");
   };
 }
 
