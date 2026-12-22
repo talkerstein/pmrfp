@@ -189,9 +189,28 @@ export function SignUpFlow(p: SignupProps) {
     return true;
   };
   const next = () => {
-    if (step === 0 && !role) return;
-    if (step === 1 && !goDetails()) return;
+    if (step === 0 && !role) return false;
+    if (step === 1 && !goDetails()) return false;
     setStep((s) => Math.min(2, s + 1));
+    return true;
+  };
+  // The bar stuck to the bottom of the screen does this step's own action. It used to
+  // offer "Post an RFP free", which took trades out of their sign-up to the PM writer
+  // while the real Continue sat below the fold. On the last step it presses Create on
+  // the same terms as the real button (bot check passed, not already sending); until
+  // then it brings the bot check into view instead.
+  const topRef = useRef<HTMLSpanElement>(null);
+  const footRef = useRef<HTMLDivElement>(null);
+  const canCreate = !pending && !(p.nativeSignup && !turnstileToken);
+  const stickyGo = () => {
+    if (step >= 2) {
+      const form = footRef.current?.closest("form");
+      if (form && canCreate) form.requestSubmit();
+      else footRef.current?.scrollIntoView({ block: "center", behavior: "instant" });
+      return;
+    }
+    // Not picked yet, or a field to fix: next() leaves the step as it is (the browser points at the field).
+    if (next() || step === 0) topRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
   };
   const back = () => setStep((s) => Math.max(locked ? 1 : 0, s - 1));
 
@@ -242,6 +261,7 @@ export function SignUpFlow(p: SignupProps) {
     <>
       <SignupFrame aside={aside}>
         <form action={action} onSubmit={submit}>
+          <span ref={topRef} aria-hidden style={{ display: "block", scrollMarginTop: 80 }} />
           <SignupTop eyebrow={t.eyebrow} have={<>{t.have} <a href={L(p.signInHref)}>{t.signIn}</a></>}>
             <Stepper labels={t.steps} step={step} onGo={(i) => setStep(Math.max(locked ? 1 : 0, i))} />
           </SignupTop>
@@ -428,7 +448,7 @@ export function SignUpFlow(p: SignupProps) {
             <p className="v3-su-note" style={{ marginTop: 16 }}>{t.later}</p>
           </div>
 
-          <div className="v3-su-foot">
+          <div ref={footRef} className="v3-su-foot">
             {p.nativeSignup && p.turnstileSiteKey && step === 2 && (
               <>
                 <StagingTurnstile siteKey={p.turnstileSiteKey} attempt={state} onToken={setTurnstileToken}
@@ -465,7 +485,7 @@ export function SignUpFlow(p: SignupProps) {
           a={fmt(t.stickyA, { n: num(p.stats.open) })}
           b={p.stats.closing7 != null ? fmt(t.stickyB, { n: num(p.stats.closing7) }) : ""}
           meta={stepText}
-          cta={{ href: L("/rfp-writer"), label: t.postFree }}
+          cta={step < 3 ? { onClick: stickyGo, label: pending ? t.creating : contLabel } : null}
         />
       )}
     </>

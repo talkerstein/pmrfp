@@ -236,10 +236,11 @@ export async function signUpAction(_prev: ActionState, formData: FormData): Prom
     const accountLimit = await checkStagingRateLimit("auth-account", email);
     if (accountLimit.status === 503) return { error: m.signUpFailed };
     if (accountLimit.status === 204) {
+      const session = await import("@/lib/d1/customer-staging-session");
+      const orgKind = role === "property_manager" ? parseBuyerKind(formData.get("orgKind")) : null;
+      let token: string | null;
       try {
-        const { requestCustomerStagingSignup } = await import("@/lib/d1/customer-staging-session");
-        const orgKind = role === "property_manager" ? parseBuyerKind(formData.get("orgKind")) : null;
-        const token = await requestCustomerStagingSignup({ email, fullName, role, lang, preferences: {
+        token = await session.requestCustomerStagingSignup({ email, fullName, role, lang, preferences: {
           org_kind: orgKind,
           gc_award: orgKind === "builder" ? parseAwardRef(formData.get("award")?.toString()) : null,
           pref_company: String(formData.get("pref_company") ?? "").trim().slice(0, 120),
@@ -247,13 +248,28 @@ export async function signUpAction(_prev: ActionState, formData: FormData): Prom
           pref_regions: parsePrefSlugs(formData.getAll("pref_regions")),
           ref: await (await import("@/lib/referrals/credit")).referralCookieValue(),
         } });
+      } catch {
+        // Before Dec 22 this also went on to "check your email", and the person waited for nothing.
+        console.error("[account signup] Account service unavailable");
+        return { error: m.signUpFailed };
+      }
+      try {
         if (token) {
           await sendNativeAccountLink("signup", email, token, lang, next);
           // The Supabase path below does the same inline (GHL, after the response).
           queueGhlSignupSync({ email, fullName, role, buyerKind: orgKind });
+        } else {
+          // No sign-up link: the address already has an account. It gets a sign-in
+          // link instead, as the Supabase path below does, and the page is the same
+          // either way, so it can't be used to find out who is a member.
+          const signIn = await session.requestVpsCustomerLoginLink(email, await session.bindVpsCustomerLoginLink());
+          if (signIn) await sendNativeAccountLink("signin", email, signIn, lang, next);
         }
       } catch {
-        console.error("[account signup] Request or delivery unavailable");
+        // Mostly info@pmrfp.com's daily sending limit (lib/email/smtp). Say so instead of
+        // "check your email": nothing is on its way, and a later try or Google works.
+        console.error("[account signup] Link email not sent");
+        return { error: m.emailNotSent };
       }
     }
     // The address goes to the check-email page in a short-lived cookie, never in the URL (lib/auth/check-email).
