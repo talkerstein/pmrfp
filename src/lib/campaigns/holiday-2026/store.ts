@@ -2,7 +2,7 @@
  * The holiday campaign on the live D1 database: the audience (with every
  * exclusion reason), the guarded batch sender, open and click tracking, and
  * the results. Nothing here runs by itself: the admin page calls it, and the
- * bulk send needs HOLIDAY_2026_SEND=enabled plus a typed confirmation.
+ * bulk send needs a typed confirmation (and HOLIDAY_2026_SEND not set to off).
  *
  * No duplicate sends: each person's row is written as 'sending' BEFORE the
  * email goes out (primary key campaign + user), so a double click, a retry

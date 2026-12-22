@@ -16,7 +16,13 @@ export const PREHEADER = "Five simple ways to get more out of PMRFP in 2027.";
 /** Display name on the From line; the address is always info@pmrfp.com. */
 export const FROM_NAME = "PMRFP";
 
-/** The bulk send stays off unless this env var is exactly "enabled" (and an admin confirms on the page). */
+/**
+ * The bulk send is on unless this env var is set to an off value (0, false,
+ * off, no, disabled). Rishon said `launch holiday` on Dec 18, 2026; the server
+ * switch waited on Dev for three days, so it is switched on in code (Dec 21),
+ * the same way as the condo pilot (PR 369). Every batch still needs an admin
+ * to type "SEND <n>" on the page, and the daily cap still applies.
+ */
 export const SEND_FLAG = "HOLIDAY_2026_SEND";
 /** info@pmrfp.com sends 100 a day, shared with sign-in and sign-up links: the campaign takes at most this many. */
 export const DAILY_CAP_DEFAULT = 40;
@@ -28,7 +34,7 @@ export function dailyCap(env: Record<string, string | undefined> = process.env):
 }
 
 export function sendEnabled(env: Record<string, string | undefined> = process.env): boolean {
-  return env[SEND_FLAG] === "enabled";
+  return !/^(0|false|off|no|disabled)$/i.test((env[SEND_FLAG] ?? "").trim());
 }
 
 /**

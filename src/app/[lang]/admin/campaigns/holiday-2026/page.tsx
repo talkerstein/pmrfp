@@ -32,7 +32,7 @@ const FLASH: Record<string, string> = {
   no_sample: "Nobody eligible in that group to preview.",
   test_sent: "Test sent to your own address.",
   test_failed: "The test email failed to send.",
-  send_off: "Bulk sending is switched off (HOLIDAY_2026_SEND is not \"enabled\" on the server).",
+  send_off: "Bulk sending is switched off (HOLIDAY_2026_SEND is set to off on the server).",
   confirm_mismatch: "Not sent: type SEND followed by the same number.",
 };
 
@@ -47,8 +47,8 @@ const STOP: Record<string, string> = {
 /**
  * Admin: the 2026 holiday email. Who would get it and who is left out (and
  * why), the email as real members would see it (desktop and phone), a test
- * to your own inbox, and the bulk send, which stays locked until
- * HOLIDAY_2026_SEND=enabled and a typed confirmation. Results below.
+ * to your own inbox, and the bulk send, which needs a typed confirmation
+ * (on in code; HOLIDAY_2026_SEND=off on the server locks it). Results below.
  */
 export default async function HolidayCampaignPage({ params, searchParams }: { params: Promise<object>; searchParams: SP }) {
   await setLangFrom(params);
