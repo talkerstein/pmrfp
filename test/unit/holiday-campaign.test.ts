@@ -154,10 +154,13 @@ describe("the email", () => {
 });
 
 describe("switches", () => {
-  it("keeps bulk sending off unless the env says exactly enabled, and caps the day", () => {
-    expect(sendEnabled({})).toBe(false);
-    expect(sendEnabled({ HOLIDAY_2026_SEND: "true" })).toBe(false);
+  it("has bulk sending on in code, off only when the env says off, and caps the day", () => {
+    expect(sendEnabled({})).toBe(true);
     expect(sendEnabled({ HOLIDAY_2026_SEND: "enabled" })).toBe(true);
+    expect(sendEnabled({ HOLIDAY_2026_SEND: "" })).toBe(true);
+    for (const off of ["off", "OFF", " false ", "0", "no", "disabled"]) {
+      expect(sendEnabled({ HOLIDAY_2026_SEND: off })).toBe(false);
+    }
     expect(dailyCap({})).toBe(40);
     expect(dailyCap({ HOLIDAY_2026_DAILY_CAP: "25" })).toBe(25);
     expect(dailyCap({ HOLIDAY_2026_DAILY_CAP: "500" })).toBe(60);

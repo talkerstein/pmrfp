@@ -48,8 +48,8 @@ export async function sendHolidayTest(formData: FormData) {
 }
 
 /**
- * The bulk send, one batch at a time. Refused unless HOLIDAY_2026_SEND is
- * "enabled" on the server AND the admin typed exactly "SEND <n>". Never past
+ * The bulk send, one batch at a time. Refused when HOLIDAY_2026_SEND is set to
+ * off on the server, or unless the admin typed exactly "SEND <n>". Never past
  * the daily cap; never twice to the same person.
  */
 export async function sendHolidayBatch(formData: FormData) {
