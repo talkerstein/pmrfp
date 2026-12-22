@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { globSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import postcss from "postcss";
@@ -82,10 +82,10 @@ describe("the cookie line", () => {
 
 describe("bars at the bottom of a page sit above the line", () => {
   const src = join(process.cwd(), "src");
-  const files = (pattern: string) => globSync(pattern, { cwd: src }).map((f) => [f.replaceAll("\\", "/"), readFileSync(join(src, f), "utf8")] as const);
+  const files = (ending: string) => readdirSync(src, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(ending)).map((f) => [f.replaceAll("\\", "/"), readFileSync(join(src, f), "utf8")] as const);
 
   it("in the style files", () => {
-    const sheets = files("**/*.css").map(([f, css]) => [f, postcss.parse(css)] as const);
+    const sheets = files(".css").map(([f, css]) => [f, postcss.parse(css)] as const);
     // Every class that is fixed or sticky at the bottom somewhere, then every rule that sets its bottom.
     const bars = new Set<string>();
     const last = (selector: string) => selector.split(",").map((s) => s.trim().match(/\.[\w-]+(?=[^.\s>+~]*$)/)?.[0]).filter((c): c is string => !!c);
@@ -106,7 +106,7 @@ describe("bars at the bottom of a page sit above the line", () => {
     // The email box waits for the cookie answer (consentPending), so the two are never up together.
     // The side panel opens over the whole page, the line included.
     const exempt = ["components/analytics-consent.tsx", "components/public/email-capture.tsx", "components/ui/sheet.tsx"];
-    const under = files("**/*.tsx").filter(([f]) => !exempt.includes(f)).flatMap(([f, code]) => (code.match(/"[^"\n]*\b(?:fixed|sticky)\b[^"\n]*\bbottom-\d[^"\n]*"/g) ?? []).map((c) => `${f}: ${c.slice(0, 80)}`));
+    const under = files(".tsx").filter(([f]) => !exempt.includes(f)).flatMap(([f, code]) => (code.match(/"[^"\n]*\b(?:fixed|sticky)\b[^"\n]*\bbottom-\d[^"\n]*"/g) ?? []).map((c) => `${f}: ${c.slice(0, 80)}`));
     expect(under).toEqual([]);
   });
 });
