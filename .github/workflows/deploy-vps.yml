@@ -17,7 +17,13 @@ jobs:
     if: github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    steps:
+    outputs:
+      reached: ${{ steps.send.outputs.reached }}
+    env:
+      TRIES: "5"
+      WAIT: "20"
+      LAST_MACHINE: "no"
+    steps: &steps
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
@@ -55,19 +61,23 @@ jobs:
           cp -a node_modules/@img/sharp-linux-x64 node_modules/@img/sharp-libvips-linux-x64 "$release/node_modules/@img/"
           tar --exclude='.env*' --exclude='./.next/cache' -C "$release" -czf "$RUNNER_TEMP/pmrfp-release.tar.gz" .
       - name: Deploy the validated release over SSH
+        id: send
         env:
           SSH_KEY: ${{ secrets.PMRFP_VPS_DEPLOY_KEY }}
           SSH_HOST: ${{ secrets.PMRFP_VPS_HOST }}
           SSH_HOST_KEY: ${{ secrets.PMRFP_VPS_HOST_KEY }}
-        run: |
-          set -eu
-          : "${SSH_KEY:?Missing VPS deployment key}" "${SSH_HOST:?Missing VPS host}" "${SSH_HOST_KEY:?Missing VPS host key}"
-          ssh_state=$(mktemp -d)
-          trap 'rm -rf "$ssh_state"' EXIT
-          chmod 700 "$ssh_state"
-          printf '%s\n' "$SSH_KEY" > "$ssh_state/key"
-          printf '%s\n' "$SSH_HOST_KEY" > "$ssh_state/known_hosts"
-          chmod 600 "$ssh_state/key" "$ssh_state/known_hosts"
-          ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
-            -o ConnectTimeout=15 -o ServerAliveInterval=15 -o UserKnownHostsFile="$ssh_state/known_hosts" \
-            -i "$ssh_state/key" "root@$SSH_HOST" "deploy $GITHUB_REF_NAME $GITHUB_SHA" < "$RUNNER_TEMP/pmrfp-release.tar.gz"
+        run: bash deploy/vps/send-release.sh
+
+  # Only when the server never answered the first machine: a fresh one, which GitHub may
+  # start somewhere else, builds the same commit and knocks for longer. It builds its own
+  # copy because the build holds the form key and this repository is public.
+  deploy-again:
+    needs: deploy
+    if: needs.deploy.outputs.reached == 'no'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      TRIES: "16"
+      WAIT: "20"
+      LAST_MACHINE: "yes"
+    steps: *steps

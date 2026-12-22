@@ -13,6 +13,12 @@ branch head, checks available disk space, and tests the new container before
 switching the live one. It restores the previous release if the replacement
 fails its health check.
 
+If the VPS does not answer, [send-release.sh](send-release.sh) tries again every
+20 seconds. After 5 tries a second GitHub machine builds the same commit and
+tries 16 more times. Only an unanswered connection is retried, never a deploy
+that had started. If both machines fail, the site stays on the previous release
+and GitHub emails whoever merged. Re-run the workflow from the Actions tab.
+
 Use Hostinger hPanel to reach the VPS or add an individual SSH public key.
 The production Compose file lives at
 `/opt/pmrfp/canonical/canonical-google-rehearsal.compose.yaml` and the release
