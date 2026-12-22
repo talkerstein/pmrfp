@@ -1,5 +1,5 @@
 import "./work.css";
-import { listVendors } from "@/lib/data/directory";
+import type { VendorListItem } from "@/lib/data/types";
 import { listWork, spreadAcrossCompanies, workPath } from "@/lib/portfolio-imports/store";
 import { IMPORTED_PORTFOLIOS } from "@/data/portfolio-imports";
 import { getLang, getT } from "@/i18n/server";
@@ -12,17 +12,12 @@ import { WorkCard, workCardData } from "./work-card";
  * one company at a time so no single business fills the strip. Renders
  * nothing when there is no imported work or the directory cannot be read.
  */
-export async function RecentWork({ limit = 4 }: { limit?: number }) {
+export function RecentWork({ vendors, limit = 4 }: { /** The live directory, read by the page. Empty when it can't be read. */ vendors: Pick<VendorListItem, "slug" | "name">[]; limit?: number }) {
   if (!IMPORTED_PORTFOLIOS.length) return null;
   const t = getT("work");
   const lang = getLang();
   const L = (p: string) => localizePath(p, lang);
-  let names: Map<string, string>;
-  try {
-    names = new Map((await listVendors()).map((v) => [v.slug, v.name]));
-  } catch {
-    return null;
-  }
+  const names = new Map(vendors.map((v) => [v.slug, v.name]));
   const items = spreadAcrossCompanies(listWork(names.keys()), limit);
   if (items.length < 2) return null;
   return (
