@@ -1,6 +1,6 @@
 import { trackPageView, type BeaconProps } from "@/lib/tracking/client";
 import { gaEvent } from "@/lib/tracking/ga-events";
-import { homeStepPath, isHomeEvent, type HomeEvent } from "./steps";
+import { HOME_OPENED, HOME_PATH, homeStepPath, isHomeEvent, type HomeEvent } from "./steps";
 
 /** Phone, tablet or desktop, by the width of the window (the same breaks the page uses). */
 export function deviceOf(width: number): "phone" | "tablet" | "desktop" {
@@ -9,6 +9,13 @@ export function deviceOf(width: number): "phone" | "tablet" | "desktop" {
 
 /** Paths already counted since this page loaded. */
 const counted = new Set<string>();
+
+/** The new home was shown. At its own address the page view already says so. Once per page load. */
+export function homeOpened(pathname: string): void {
+  if (pathname.endsWith(HOME_PATH) || counted.has(HOME_OPENED)) return;
+  counted.add(HOME_OPENED);
+  trackPageView(HOME_OPENED);
+}
 
 /**
  * One tap on the home. Goes to our own counter as a page view of its own (see

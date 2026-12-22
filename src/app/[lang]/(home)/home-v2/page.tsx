@@ -51,12 +51,13 @@ import { formatDate, formatNumber } from "@/i18n/format";
 import { regionName, tradeName } from "@/i18n/terms";
 
 /**
- * PROTOTYPE (Dec 20, 2026): the home as a short scroll story that ends in the
- * live board, usable in place. Not linked from anywhere and out of the index, so
- * the live home (app/[lang]/(home)/page.tsx) is untouched. PMRFP_HOME_V2=off
- * hides it. English copy only for now.
+ * The home as a short scroll story that ends in the live board, usable in place.
+ * Shown at `/` to signed-out visitors in English ((home)/page.tsx, which also
+ * sets the title and the rest of the metadata there). This address stays open so
+ * a signed-in member can look at it too; it is not linked and out of the index.
+ * PMRFP_HOME_V2=off hides both. English copy only for now.
  *
- * Every record on the page comes from the same reads as the live home and the
+ * Every record on the page comes from the same reads as the members' home and the
  * board (openTenders, listWinners, awardsOnRecord, permit stats). In local demo
  * mode those reads return the built-in sample rows, so the page says so at the top.
  * Sample rows cannot reach production: see sampleMode (lib/home-v2/config).
@@ -69,7 +70,7 @@ const TRADE_CHIPS = 7;
 const COUNT_MIN = 25;
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: "Home v2 (prototype)", robots: { index: false, follow: false } };
+  return { title: "New home", robots: { index: false, follow: false } };
 }
 
 /**

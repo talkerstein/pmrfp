@@ -1,6 +1,16 @@
 # New home: launch readiness
 
-Updated Dec 21, 2026, after PR 377 merged. The page is `/home-v2`, switched on in code. Today's home at `/` is untouched and stays until this list is clear and Rishon says so.
+Updated Dec 21, 2026, with the swap. Rishon said `swap` at 7:12 PM. From the merge of that PR, `/` shows the new home to signed-out visitors in English.
+
+## Who sees which home at `/`
+
+| Visitor | Home |
+|---|---|
+| Signed out, English (Canada and U.S.) | The new one |
+| Members, any role | The feed matched to their trades and area, as before |
+| French, Spanish | The previous home, translated, as before |
+
+`newHomeAtRoot` in `src/lib/home-v2/config.ts` decides. `/home-v2` stays open, unlinked and out of Google, so a signed-in member can look at the new page.
 
 ## The ten items
 
@@ -10,21 +20,21 @@ Updated Dec 21, 2026, after PR 377 merged. The page is `/home-v2`, switched on i
 | 2 | Mobile | Done at 375 and 320 wide in Chrome. Not tried on a real phone or in Safari. |
 | 3 | Search modes | Done. All four go to the existing public pages, no account needed. |
 | 4 | Registration journeys | Done for eight roles: role, trade, place and return page all survive sign-up. Not run to the end with a real new account. |
-| 5 | Live data | Code done. Not yet seen with the real database: check it right after the switch-on deploys. |
+| 5 | Live data | Done. Seen on the real database signed out, Canada and U.S., desktop and phone (Dec 21). What that showed was fixed in PR 379. |
 | 6 | Sample data out of production | Done. A production build with no database shows empty sections, no sample row, name, count or email. |
 | 7 | Profile activation | Done as a first-steps card on the property manager dashboard. Not seen on a real account. |
 | 8 | Membership conversion | Done. Price, plan limits and buttons come from the same settings as checkout. |
-| 9 | Analytics | Done, with no database step. Each tap is counted as a page view under `/home-v2/<action>/<detail>` (`src/lib/home-v2/steps.ts`), the way the homeowner quote check does it. Read them at /admin/analytics, "New home". They are left out of the site's page views. |
-| 10 | SEO and speed | Speed measured (below). SEO fields wait for the swap (below). |
+| 9 | Analytics | Done, with no database step. Each tap is counted as a page view under `/home-v2/<action>/<detail>` (`src/lib/home-v2/steps.ts`), the way the homeowner quote check does it. `/home-v2/opened` counts that the page was shown at `/`, which the members' feed shares. Read them at /admin/analytics, "New home". They are left out of the site's page views. |
+| 10 | SEO and speed | Speed measured (below). Title, description, canonical and language links at `/` are the ones Google already has. |
 
 ## Before it replaces the home
 
-Must be true first:
+What had to be true first, and how each was met:
 
 1. ~~The morning match email runs.~~ Confirmed by Dev on Dec 11: the `rfp-alerts` timer runs daily at 8:00 AM ET, all seven runs from Dec 5 to 11 succeeded, and it sent one email on each of Dec 5, 8 and 9. Days with nothing matching send nothing.
-2. **Seen once on real data**, signed out, as a free trade, as a Trade Pro member and as a property manager.
-3. **French and Spanish.** The footer is translated. The page itself is English in all three languages. Either translate it or keep today's home for /fr and /es.
-4. **SEO fields for `/`:** title, description, canonical, the language links, and indexing on. The prototype has a placeholder title and is kept out of Google.
+2. ~~Seen once on real data.~~ Signed out: done. Members keep their own feed at `/`, so the new page's member view does not hold the swap. It has still not been seen on a real account at `/home-v2`.
+3. ~~French and Spanish.~~ /fr and /es keep the previous home. The new page is still English only.
+4. ~~SEO fields for `/`.~~ Unchanged from the previous home, and indexable. Checked word for word on a production build.
 
 Should be true, not blocking:
 
@@ -72,4 +82,6 @@ The slow phone is a 4x slower processor on a 1.6 Mbps line. It was 8.3 s on Dec 
 
 ## Roll back
 
-Revert the switch-on and deploy: the page, the bar link and the card go away. No database step and no server setting. (`PMRFP_HOME_V2=off` on the server does the same, but the app container has to be recreated to read it, not just restarted.) The footer rolls back only with the code.
+**Only the home:** make `newHomeAtRoot` return false (or revert the swap PR) and deploy. `/` is the previous home again for everyone; nothing else changes.
+
+**Everything:** revert the switch-on and deploy: the page, the bar link and the card go away. No database step and no server setting. (`PMRFP_HOME_V2=off` on the server does the same, but the app container has to be recreated to read it, not just restarted.) The footer rolls back only with the code.

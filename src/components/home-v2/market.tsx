@@ -4,7 +4,7 @@ import type { SponsorUnit } from "@/lib/sponsors/pick";
 import type { Shot } from "./cine-story";
 
 /**
- * The marketplace under the board (home-v2 prototype). Every section is built
+ * The marketplace under the board (home v2). Every section is built
  * from live records the server passed in. A section with nothing real to show
  * is left out, or says so and offers the way in; nothing is ever filled with
  * made-up rows. Server components only: no script.

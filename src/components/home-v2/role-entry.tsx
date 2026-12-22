@@ -23,7 +23,7 @@ export interface RoleEntry {
 }
 
 /**
- * "What brings you to PMRFP?" (home-v2 prototype). Pick who you are; the
+ * "What brings you to PMRFP?" (home v2). Pick who you are; the
  * headline, pitch, benefits, places to look and the sign-up button all change.
  * The button's link already carries the role and the return path, which the
  * existing sign-up reads, so the choice survives account creation.

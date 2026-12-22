@@ -13,6 +13,11 @@
  */
 
 export const HOME_PATH = "/home-v2";
+/**
+ * The new home shown at `/`. That address also serves the members' feed, so its
+ * page views can't say which one was seen; this can.
+ */
+export const HOME_OPENED = `${HOME_PATH}/opened`;
 
 /** GA4 name (after cookie consent) → our path segment and what the admin table calls it. */
 const ACTIONS = {
@@ -53,7 +58,7 @@ export interface HomeUsageRow {
   taps: number;
 }
 
-const OPENED = new Set([HOME_PATH, `/fr${HOME_PATH}`, `/es${HOME_PATH}`]);
+const OPENED = new Set([HOME_OPENED, HOME_PATH, `/fr${HOME_PATH}`, `/es${HOME_PATH}`]);
 const MAX_ROWS = 60;
 
 /** Stored page-view rows → the page itself, then each action in order, most tapped first. Other paths are ignored. */

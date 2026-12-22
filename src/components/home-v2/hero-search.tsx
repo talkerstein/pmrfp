@@ -35,7 +35,7 @@ interface Option {
 }
 
 /**
- * The hero's marketplace search (home-v2 prototype). Four modes, each a plain
+ * The hero's marketplace search (home v2). Four modes, each a plain
  * GET to a results page that already exists, with the filters that page
  * already reads (q, category, region). Nothing here needs an account.
  *
