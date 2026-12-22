@@ -115,9 +115,9 @@ export default async function AnalyticsPage({ params, searchParams }: { params: 
 
       {home && (
         <section className="mt-10" data-section="home-v2">
-          <h2 className="mb-1 text-lg font-semibold">New home (/home-v2)</h2>
+          <h2 className="mb-1 text-lg font-semibold">New home</h2>
           <p className="mb-2 text-sm text-muted-foreground">
-            Taps in the last {days} days, all countries together. These are counts of taps, not people: each one counts once per page load. They are not part of the page views above.
+            What signed-out visitors in English do on the home page, last {days} days, all countries together. These are counts of taps, not people: each one counts once per page load. They are not part of the page views above.
           </p>
           <div className="max-w-xl">
             <AdminTable columns={["What", "Which one", "Taps"]}>

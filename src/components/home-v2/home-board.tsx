@@ -4,7 +4,7 @@ import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { carrySearch } from "@/lib/home-v2/carry";
 import { LEAD_DAYS, biddableFirst } from "@/lib/home-v2/live-rows";
 
-/** One open tender as the in-page board shows it (home-v2 prototype). Built on the server. */
+/** One open tender as the in-page board shows it (home v2). Built on the server. */
 export interface BoardItem {
   slug: string;
   title: string;
@@ -39,7 +39,7 @@ const left = (days: number | null) =>
   days === null ? "No closing date" : days <= 0 ? "Closes today" : days === 1 ? "Closes tomorrow" : `${days} days left`;
 
 /**
- * The live board at the bottom of the home-v2 prototype: search, region, trade
+ * The live board at the bottom of home v2: search, region, trade
  * and "closing in 7 days", all working in place on the open tenders the server
  * sent. Signed out, the first 8 matches show and the rest sit behind one push
  * to a free account; the full public board is one link away either way.

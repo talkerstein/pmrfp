@@ -163,7 +163,7 @@ function Card({ c, className, style }: { c: CineCard; className: string; style: 
 }
 
 /**
- * The cinematic stage (home-v2 prototype). One screen that stays put while the
+ * The cinematic stage (home v2). One screen that stays put while the
  * page scrolls under it. One number, --p, is driven by the section's scroll
  * position through a CSS scroll timeline; every layer reads it. There is no
  * script, so nothing initialises twice, nothing needs cleanup, and any scroll
