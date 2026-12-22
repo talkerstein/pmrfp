@@ -175,11 +175,11 @@
   .pf-h.xl { font-size: 34px; letter-spacing: -1.1px; }
   .pf-h.lg { font-size: 28px; letter-spacing: -0.9px; }
 
-  .pf-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; background: var(--pf-navy); border-top: 1px solid var(--pf-rule-navy); }
+  .pf-tabs { position: fixed; left: 0; right: 0; bottom: var(--consent-h, 0px); z-index: 30; display: flex; background: var(--pf-navy); border-top: 1px solid var(--pf-rule-navy); }
   .pf .pf-tabs a { flex: 1 1 0; min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; font-size: 11px; font-weight: 700; color: var(--pf-lav); }
   .pf .pf-tabs a[aria-current="page"] { color: var(--pf-mint); }
 
-  .pf-menu.open { position: fixed; left: 0; right: 0; top: var(--pf-bar-h); bottom: 0; z-index: 40; background: var(--pf-navy); padding: 8px 18px 24px; overflow-y: auto; display: flex; flex-direction: column; }
+  .pf-menu.open { position: fixed; left: 0; right: 0; top: var(--pf-bar-h); bottom: var(--consent-h, 0px); z-index: 40; background: var(--pf-navy); padding: 8px 18px 24px; overflow-y: auto; display: flex; flex-direction: column; }
   .pf .pf-menu a.l { min-height: 48px; display: flex; align-items: center; padding: 0 6px; border-bottom: 1px solid var(--pf-rule-navy); color: #fff; text-decoration: none; font-family: var(--pf-fp); font-weight: 700; font-size: 18px; }
   .pf .pf-menu a.l:hover { color: var(--pf-mint); }
   .pf-menu-ctas { display: flex; gap: 10px; padding-top: 20px; }

@@ -61,7 +61,7 @@ export function AppTabBar({ nav, area, labels }: { nav: readonly NavItem[]; area
     <>
       <nav
         aria-label={labels.tabs}
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden print:hidden"
+        className="fixed inset-x-0 bottom-[var(--consent-h,0px)] z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden print:hidden"
       >
         <ul className="mx-auto grid h-16 max-w-lg grid-cols-5">
           {tabs.map((tab) => {

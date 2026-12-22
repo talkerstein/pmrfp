@@ -50,7 +50,7 @@
 .ob-tick input { margin-top: 2px; width: 18px; height: 18px; flex: none; accent-color: var(--ob-navy); }
 .ob-notice { margin: 0; font-size: 13px; color: var(--ob-meta); }
 .ob-notice a { color: inherit; }
-.ob-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; position: sticky; bottom: 0; padding: 12px 0; background: linear-gradient(transparent, #fff 30%); }
+.ob-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; position: sticky; bottom: var(--consent-h, 0px); padding: 12px 0; background: linear-gradient(transparent, #fff 30%); }
 .ob-go { min-height: 54px; padding: 0 28px; border: 0; border-radius: 999px; background: var(--ob-navy); color: #fff; font: inherit; font-weight: 700; font-size: 17px; cursor: pointer; transition: transform 0.12s ease; }
 .ob-go:hover { transform: translateY(-1px); }
 .ob-go:disabled { opacity: 0.6; cursor: default; }
@@ -66,10 +66,10 @@
 .ob-strength b { display: inline-block; animation: ob-bump 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.6); }
 @keyframes ob-bump { from { transform: scale(1.35); color: #0b7a4f; } to { transform: none; } }
 /* The phone tab bar is fixed at the bottom: keep the Next button above it. */
-@media (max-width: 899px) { .pf .ob-nav { bottom: 61px; } }
+@media (max-width: 899px) { .pf .ob-nav { bottom: calc(61px + var(--consent-h, 0px)); } }
 @media (prefers-reduced-motion: reduce) { .ob-strength b { animation: none; } }
 /* Phone: Back and Next stay on screen, above the tab bar, however long the step is. */
 @media (max-width: 899px) {
   .ob { padding-bottom: 84px; }
-  .pf .ob-nav, .ob-nav { position: fixed; left: 0; right: 0; bottom: 61px; z-index: 30; padding: 10px 16px; background: #fff; border-top: 1px solid var(--ob-line); box-shadow: 0 -6px 18px rgba(22, 24, 52, 0.08); }
+  .pf .ob-nav, .ob-nav { position: fixed; left: 0; right: 0; bottom: calc(61px + var(--consent-h, 0px)); z-index: 30; padding: 10px 16px; background: #fff; border-top: 1px solid var(--ob-line); box-shadow: 0 -6px 18px rgba(22, 24, 52, 0.08); }
 }
