@@ -10,7 +10,7 @@ import { BuyerNote, ProMember, TradePro, type MailPreview } from "@/components/h
 import type { PriceOption } from "@/components/home-v2/pro-price";
 import { GlobalFooter } from "@/components/footer/global-footer";
 import "@/components/home-v2/home-v2.css";
-import { isDemoMode } from "@/lib/access/access";
+import { getSession, isDemoMode } from "@/lib/access/access";
 import { compactDollars, daysUntil } from "@/lib/data/fomo";
 import { listVendors } from "@/lib/data/directory";
 import { listRfps } from "@/lib/data/rfps";
@@ -44,7 +44,7 @@ import { loadPermitCityStats } from "@/lib/open-data/permit-pages";
 import { frenchLast, openTenders, platformContext } from "@/lib/platform/feed";
 import { SIGN_UP } from "@/lib/platform/nav";
 import { visitorStats } from "@/lib/platform/visitor-stats";
-import { getVisitorCountry } from "@/lib/visitor-geo.server";
+import { getVisitorCountry, getVisitorMarket } from "@/lib/visitor-geo.server";
 import { getT, setLangFrom } from "@/i18n/server";
 import { localizePath, type Locale } from "@/i18n/config";
 import { formatDate, formatNumber } from "@/i18n/format";
@@ -98,15 +98,17 @@ export default async function HomeV2Page({ params }: { params: Promise<object> }
   if (!homeV2Enabled()) notFound();
   const lang = await setLangFrom(params);
   const L = (p: string) => localizePath(p, lang);
-  const ctx = await platformContext();
-  const { country, regions, categories, session } = ctx;
-  const countryName = country === "US" ? "the U.S." : "Canada";
-
   const mode = sampleMode(isDemoMode());
   const sample = mode === "sample";
   const blank = mode === "blank";
-  const { province } = await getVisitorCountry({ session }).catch(() => ({ province: null as string | null }));
-  const [rawOpen, awardsValue, permits, fx, allVendors, allSuppliers, major] = await Promise.all([
+  // The country comes from the request itself, so every read starts at once. None may wait
+  // for another: each trip to the database adds about a third of a second to every visit.
+  const country = await getVisitorMarket();
+  const countryName = country === "US" ? "the U.S." : "Canada";
+  const visitorProvince = () => getSession().catch(() => null).then((session) => getVisitorCountry({ session })).then((c) => c.province ?? null, () => null);
+  const [{ regions, categories, session }, sponsors, rawOpen, awardsValue, permits, fx, allVendors, allSuppliers, major] = await Promise.all([
+    platformContext(),
+    getSponsorSnapshot().catch(() => []),
     blank ? [] : sample ? sampleOpen(country) : openTenders(country).then((rows) => rows.filter((r) => !r.isDemo)),
     blank ? 0 : listAllRfpsCached().then((rows) => awardsOnRecord(rows, country).value).catch(() => 0),
     loadPermitCityStats().then((cities) => cities.filter((c) => c.country === country).reduce((a, c) => a + c.count, 0)).catch(() => 0),
@@ -114,7 +116,7 @@ export default async function HomeV2Page({ params }: { params: Promise<object> }
     listVendors({ country }).catch(() => [] as VendorListItem[]),
     listVendors({ orgType: "supplier", country }).catch(() => [] as VendorListItem[]),
     // Canada only, like the page it leads to.
-    country === "CA" && mode === "real" ? majorSummary(province ?? null).catch(() => null) : null,
+    country === "CA" && mode === "real" ? visitorProvince().then(majorSummary).catch(() => null) : null,
   ]);
   const vendors = blank ? [] : allVendors;
   const suppliers = blank ? [] : allSuppliers;
@@ -538,7 +540,7 @@ export default async function HomeV2Page({ params }: { params: Promise<object> }
   };
 
   // The advertising spot: the live sponsor unit for this country, and what a province slot costs.
-  const sponsor = pickSponsorUnit({ placement: "home", market: country, seed: rotationSeed("home") }, await getSponsorSnapshot().catch(() => []), lang);
+  const sponsor = pickSponsorUnit({ placement: "home", market: country, seed: rotationSeed("home") }, sponsors, lang);
   const adPrice = sponsorPrice("province", country);
 
   return (
