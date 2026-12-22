@@ -15,8 +15,10 @@
 .pf .pf-onnavy { min-height: 40px; display: flex; align-items: center; color: #fff; }
 .pf-sticker { padding: 6px 12px; border-radius: 999px; background: var(--pf-mint); color: var(--pf-card); font-family: var(--pf-fm); font-size: 12px; font-weight: 500; text-transform: uppercase; }
 
-/* home hero */
-.pf-homehero { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 32px; overflow: hidden; }
+/* home hero: the art sits beside the words (300 + 24 + 250). With less room it would drop below them, and its circle,
+   which reaches 70px up, would cover them. So it is left out there, as on phones. */
+.pf-homehero { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 32px; overflow: hidden; container-type: inline-size; }
+@container (max-width: 573.98px) { .pf-homehero > .pf-heroart { display: none; } }
 .pf-heroart { flex: 0 0 250px; height: 190px; position: relative; }
 .pf-heroart i { position: absolute; right: -60px; top: -70px; width: 220px; height: 220px; border-radius: 50%; background: var(--pf-mint); }
 .pf-heroart img { position: absolute; object-fit: cover; border: 6px solid #fff; border-radius: 16px; }

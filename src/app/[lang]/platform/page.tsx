@@ -133,7 +133,7 @@ export default async function PlatformHomePage({ params, searchParams }: { param
       <div className="pf-cols">
         <div className="pf-main" style={{ flex: "999 1 560px" }}>
           <div className="pf-navy pf-homehero">
-            <div className="pf-stack" style={{ flex: "1 1 380px", minWidth: 0, gap: 10 }}>
+            <div className="pf-stack" style={{ flex: "1 1 300px", minWidth: 0, gap: 10 }}>
               <div className="pf-mo">{t.eyebrow}</div>
               <h1 className="pf-h" style={{ fontSize: 38, letterSpacing: -1.3 }}>{headline}</h1>
               <p className="pf-mu" style={{ margin: 0, fontSize: 17 }}>{subline}</p>
