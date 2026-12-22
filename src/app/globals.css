@@ -176,6 +176,8 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    /* Room for the cookie line at the end of the page while it shows: --consent-h is its height (components/analytics-consent). */
+    padding-bottom: var(--consent-h, 0px);
   }
   html {
     @apply font-sans;

@@ -97,7 +97,7 @@
   .pw-cols { grid-template-columns: 1fr; gap: 24px; }
   .pw-aside { position: static; }
   .pw-page { padding-bottom: 110px; }
-  .pw-sticky { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: #fff; border-top: 1px solid #E3E4F1; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); }
+  .pw-sticky { display: block; position: fixed; left: 0; right: 0; bottom: var(--consent-h, 0px); z-index: 40; background: #fff; border-top: 1px solid #E3E4F1; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 560px) {
   .pw-grid { grid-template-columns: 1fr 1fr; gap: 10px; }

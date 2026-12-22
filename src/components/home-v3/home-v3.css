@@ -347,7 +347,7 @@ button.v3-pill { font: inherit; font-weight: 700; border: 0; cursor: pointer; }
 .v3-browse li { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .v3-browse li .c { color: var(--sub); }
 .v3-browse .more { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 4px 20px; font-weight: 700; font-size: 15px; }
-.v3-sticky { position: sticky; bottom: 0; z-index: 40; background: var(--ink); color: #FFFFFF; box-shadow: 0 -8px 24px rgba(20,22,58,0.25); }
+.v3-sticky { position: sticky; bottom: var(--consent-h, 0px); z-index: 40; background: var(--ink); color: #FFFFFF; box-shadow: 0 -8px 24px rgba(20,22,58,0.25); }
 .v3-sticky-in { max-width: 1200px; margin: 0 auto; padding: 12px 32px; display: flex; align-items: center; gap: 20px; }
 .v3-sticky .txt { flex-grow: 1; min-width: 0; }
 .v3-sticky .txt b { font-weight: 700; }
@@ -356,7 +356,7 @@ button.v3-pill { font: inherit; font-weight: 700; border: 0; cursor: pointer; }
 .v3-sticky button.v3-pill { padding: 12px 26px; }
 
 /* ------------------------------------------------------------ toast + modal */
-.v3-toast { position: fixed; left: 24px; bottom: 92px; width: 340px; z-index: 45; box-sizing: border-box !important; background: #FFFFFF; border: 2px solid var(--ink); border-radius: 18px; padding: 14px 44px 14px 16px; box-shadow: 0 14px 30px rgba(27,29,58,0.25); }
+.v3-toast { position: fixed; left: 24px; bottom: calc(92px + var(--consent-h, 0px)); width: 340px; z-index: 45; box-sizing: border-box !important; background: #FFFFFF; border: 2px solid var(--ink); border-radius: 18px; padding: 14px 44px 14px 16px; box-shadow: 0 14px 30px rgba(27,29,58,0.25); }
 .v3-toast .x { position: absolute; right: 2px; top: 2px; width: 40px; height: 40px; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .v3-toast .tg { display: flex; align-items: center; gap: 8px; font-family: var(--fm); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
 .v3-toast .tg span { width: 8px; height: 8px; border-radius: 999px; background: currentColor; }
@@ -601,7 +601,7 @@ button.v3-pill { font: inherit; font-weight: 700; border: 0; cursor: pointer; }
   .v3-sticky .v3-pill.ghost { display: none; }
   .v3-sticky button.v3-pill { height: 48px; padding: 0 20px; }
 
-  .v3-toast { left: 12px; right: 12px; bottom: 80px; width: auto; max-width: 351px; }
+  .v3-toast { left: 12px; right: 12px; bottom: calc(80px + var(--consent-h, 0px)); width: auto; max-width: 351px; }
   .v3-overlay { align-items: flex-end; padding: 0; }
   .v3-dialog { display: block; max-width: 480px; border-radius: 26px 26px 0 0; padding: 30px 20px 26px; }
   .pmrfp-v3 .v3-dialog { animation-name: v3-sheet; }
