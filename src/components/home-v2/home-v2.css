@@ -37,13 +37,21 @@
 
 /* What sits above the hero (the moving tenders, or the local sample banner) pushes it down, so it ends that much
    higher: its last row stays on the first screen. The cookie line takes the foot of that screen while it shows.
-   A tall computer screen has room to lift the hero over it. Elsewhere nothing moves: the last row waits for the answer. */
+   A tall computer screen has room to lift the hero over it. A short one does not: the last row waits for the answer.
+   A phone fits under the tenders as it is. While the line shows it keeps the headline, the search and the button,
+   and they slide up over the line (--hv2-rise) without moving the page. */
 .hv2 { --hv2-lift: var(--hv2-above, 0px); }
 .pf-tick + main .hv2 { --hv2-above: 41px; }
 .hv2:has(.hv2-sample) { --hv2-above: var(--hv2-sample-h, 36px); }
 @media (min-width: 900px) and (min-height: 860px) { .hv2 { --hv2-lift: calc(var(--hv2-above, 0px) + var(--consent-h, 0px)); } }
 @media (min-width: 900px) and (max-height: 859px) { [data-consent-line] .hv2-ways { visibility: hidden; } }
-@media (max-width: 899px) { [data-consent-line] .hv2-find-join p { visibility: hidden; } }
+@media (max-width: 899px) {
+  .hv2 { --hv2-lift: 0px; --hv2-rise: 0px; }
+  [data-consent-line] .hv2 { --hv2-rise: calc(var(--consent-h, 0px) - 42px); }
+  .beat-hero .hv2-hero-copy { transform: translateY(calc(-1 * var(--hv2-rise))); }
+  @media (prefers-reduced-motion: no-preference) { .beat-hero .hv2-hero-copy { transition: transform 0.25s var(--hv2-ease); } }
+  [data-consent-line] .hv2-find-join p { visibility: hidden; }
+}
 
 /* ------------------------------------------------------------ buttons */
 .hv2-hero-ctas, .cine-ctas { margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
@@ -544,7 +552,7 @@ img.hv2-mark { background: #fff; padding: 5px; }
   .hv2 { --hv2-gutter: 20px; }
   .beat { grid-template-columns: minmax(0, 1fr); align-content: end; gap: 20px; padding: 56px var(--hv2-gutter) 64px; min-height: 0; }
   .cine-media::after { background: linear-gradient(0deg, rgb(13 14 34 / 0.95) 0%, rgb(13 14 34 / 0.72) 55%, rgb(13 14 34 / 0.3) 100%); }
-  .beat-hero { min-height: calc(100dvh - var(--pf-bar-h) - 60px - var(--hv2-lift)); grid-template-rows: minmax(0, 1fr) auto; align-content: stretch; padding: 0 var(--hv2-gutter) 12px; }
+  .beat-hero { min-height: calc(100dvh - var(--pf-bar-h) - 60px); grid-template-rows: minmax(0, 1fr) auto; align-content: stretch; padding: 0 var(--hv2-gutter) 12px; }
   /* a very short phone: the headline, the search and the button come first */
   @media (max-height: 720px) { .hv2-sub { display: none; } .beat-hero { padding-bottom: 28px; } }
   .beat-hero .cine-media::after { background: linear-gradient(0deg, rgb(13 14 34 / 1) 0%, rgb(13 14 34 / 0.96) 58%, rgb(13 14 34 / 0) 72%); }
@@ -552,6 +560,7 @@ img.hv2-mark { background: #fff; padding: 5px; }
   .hv2-eyebrow, .hv2-ways, .hv2-find-form select, .pf .hv2 a.hv2-find-other { display: none; }
   .beat-hero h1 { font-size: clamp(34px, 10.4vw, 42px); }
   .hv2-sub { margin-top: 10px; font-size: 16px; line-height: 1.4; }
+  [data-consent-line] .hv2-sub { display: none; }
   .hv2-find { margin-top: 14px; max-width: none; }
   .hv2-find-modes { flex-wrap: nowrap; gap: 6px; overflow-x: auto; margin-inline: calc(var(--hv2-gutter) * -1); padding-inline: var(--hv2-gutter); scrollbar-width: none; }
   .hv2-find-mode { flex: none; min-height: 44px; padding: 0 15px; font-size: 15px; }
@@ -923,9 +932,9 @@ img.hv2-mark { background: #fff; padding: 5px; }
     .hv2 { --hv2-sample-h: 56px; }
     /* half size; the first value keeps the right edge of the picture on the edge of the screen */
     .plate-hero { --fx: 0.76; --hs: 0.52; transform-origin: 76% 22%; translate: max(0px, calc(50vw - var(--pw) * 0.1248)) -25%; }
-    .hero-shade { background: linear-gradient(0deg, var(--hv2-ink) 0, var(--hv2-ink) calc(478px + var(--hv2-lift)), rgb(13 14 34 / 0) calc(560px + var(--hv2-lift))); }
+    .hero-shade { background: linear-gradient(0deg, var(--hv2-ink) 0, var(--hv2-ink) calc(478px + var(--hv2-rise)), rgb(13 14 34 / 0) calc(560px + var(--hv2-rise))); }
     .hv2:has(.hv2-sample) .hv2-sub { display: none; }
-    @media (max-height: 720px) { .hero-shade { background: linear-gradient(0deg, var(--hv2-ink) 0, var(--hv2-ink) calc(418px + var(--hv2-lift)), rgb(13 14 34 / 0) calc(500px + var(--hv2-lift))); } }
+    @media (max-height: 720px) { .hero-shade { background: linear-gradient(0deg, var(--hv2-ink) 0, var(--hv2-ink) calc(418px + var(--hv2-rise)), rgb(13 14 34 / 0) calc(500px + var(--hv2-rise))); } }
     .hs { font-size: 21px; }
     .hs-pin:not(.main) { display: none; }
     .pf .hv2 a.hs-card { display: block; width: auto; left: auto; padding: 0.55em 0.8em; border-radius: 0.8em; }
@@ -934,6 +943,7 @@ img.hv2-mark { background: #fff; padding: 5px; }
     .pf .hv2 a.hs-rfp { left: 50.2%; top: 27.5%; }
     .pf .hv2 a.hs-trade { right: 8%; top: 54.6%; }
     .pf .hv2 a.hs-supplier { right: 25%; top: 74%; }
+    @media (max-height: 720px) { .pf .hv2 a.hs-supplier, .hs .hs-pin:last-of-type, [data-consent-line] .pf .hv2 a.hs-trade { display: none; } }
     .cine-over { transform: none; translate: 0 calc(var(--l) * -10vh); }
     /* the picture and its card on top, the copy on solid ground below */
     .cine-shade { background: linear-gradient(0deg, var(--hv2-ink) 0, rgb(13 14 34 / 0.94) 44%, rgb(13 14 34 / 0) 66%); }

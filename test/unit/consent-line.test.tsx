@@ -116,6 +116,9 @@ describe("bars at the bottom of a page sit above the line", () => {
     expect(of(".hs-supplier", "top")[0]).toContain("--consent-h");
     expect(of(".hv2", "--hv2-lift").some((v) => v.includes("--consent-h"))).toBe(true);
     expect(of("[data-consent-line] .hv2-ways", "visibility")).toEqual(["hidden"]);
+    // phones slide the text up instead of re-laying the page, and only while the line shows
+    expect(of(".hv2", "--hv2-rise")).toEqual(["0px"]);
+    expect(of("[data-consent-line] .hv2", "--hv2-rise")[0]).toContain("--consent-h");
   });
 
   it("in the components", () => {
