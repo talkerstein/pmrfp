@@ -15,7 +15,8 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), unstable_cache: (fn: unknown) => fn }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
-vi.mock("@/lib/supabase/config", () => ({ isSupabaseConfigured: () => true, isServiceConfigured: () => true }));
+const host = vi.hoisted(() => ({ supabase: true }));
+vi.mock("@/lib/supabase/config", () => ({ isSupabaseConfigured: () => host.supabase, isServiceConfigured: () => host.supabase }));
 vi.mock("@/lib/supabase/service", () => ({ createServiceClient: () => ({}) }));
 
 const state = vi.hoisted(() => ({ session: null as unknown, startResult: { ok: true } as unknown, started: [] as unknown[], events: [] as unknown[] }));
@@ -108,6 +109,19 @@ describe("the one-click trial action", () => {
     state.startResult = { ok: false, reason: "org" };
     expect(await run({ source: "gate", lang: "en" })).toBe("/dashboard?trial=org");
     expect(state.events).toEqual([]);
+  });
+  it("on the live server (no Supabase) the button works; with no database at all it says so", async () => {
+    host.supabase = false;
+    try {
+      expect(await run({ source: "billing", return: "/dashboard/billing", lang: "en" })).toBe("/dashboard?trial=unavailable");
+      expect(state.started).toEqual([]);
+      vi.stubEnv("PMRFP_VPS_LIVE_AUTH", "enabled");
+      expect(await run({ source: "billing", return: "/dashboard/billing", lang: "en" })).toBe("/dashboard/billing?trial=started");
+      expect(state.started).toEqual(["billing"]);
+    } finally {
+      host.supabase = true;
+      vi.unstubAllEnvs();
+    }
   });
   it("signed out: sign-up for the trial, which resumes into it after onboarding", async () => {
     state.session = null;

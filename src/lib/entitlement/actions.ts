@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { getSession } from "@/lib/access/access";
+import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { EVENT, trackEvent } from "@/lib/analytics";
 import { DEFAULT_LOCALE, isEnabledLocale, localizePath, splitLocale, type Locale } from "@/i18n/config";
@@ -40,7 +41,7 @@ export async function startTrialAction(formData: FormData): Promise<void> {
   const lang = await formLang(formData);
   const source = parseTrialSource(formData.get("source"));
   const returnTo = safeReturnPath(typeof formData.get("return") === "string" ? (formData.get("return") as string) : null);
-  if (!isSupabaseConfigured()) redirect(localizePath("/dashboard?trial=unavailable", lang));
+  if (!isVpsLiveCustomerAuth() && !isSupabaseConfigured()) redirect(localizePath("/dashboard?trial=unavailable", lang));
   const session = await getSession();
   if (!session) redirect(localizePath(trialSignUpHref(source, returnTo), lang));
   const result = await startOrgTrial(session, source);
