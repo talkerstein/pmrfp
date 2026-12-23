@@ -1,12 +1,20 @@
 import "server-only";
-import { usesD1CustomerAuth, isIsolatedD1Staging } from "./staging-config";
+import { listSavedRfps } from "../../../workers/d1-api/saved-rfps";
+import { vpsAppDatabase } from "./http-binding";
+import { usesD1CustomerAuth, isIsolatedD1Staging, isVpsLiveCustomerAuth } from "./staging-config";
 import { stagingSavedRfps } from "./staging-session";
 import type { SavedRfpItem } from "./contracts";
 import { createClient } from "@/lib/supabase/server";
 import { d1AccessToken, d1SavedRfpsClient, d1SavedRfpsEnabled } from "./server";
 
-/** One provider decision covers both saves and the saved-list page; a D1 failure never falls back to source. */
+/**
+ * `userId` is the signed-in member's own, from getSession(), never from the request.
+ * One provider decision covers both saves and the saved-list page; a D1 failure never falls back to source.
+ */
 export async function loadSavedRfps(userId: string): Promise<SavedRfpItem[]> {
+  // The page has just checked this session. Going back through the sign-in service checked it
+  // all over again, one trip to the database after another, before the list was even read.
+  if (isVpsLiveCustomerAuth()) return listSavedRfps(vpsAppDatabase(), userId, new Date().toISOString(), true);
   if (usesD1CustomerAuth() || isIsolatedD1Staging()) {
     const response = usesD1CustomerAuth()
       ? await (await import("./customer-staging-session")).customerStagingSavedRfps()

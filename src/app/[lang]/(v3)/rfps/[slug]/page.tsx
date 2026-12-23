@@ -194,11 +194,12 @@ export default async function RfpDetailPage({
   const trade = (name: string) => tradeName(name, lang);
   const { slug } = await params;
   const sp = await searchParams;
-  const teaser = await getRfpTeaser(slug, { archived: true });
+  // On the live site every read is a trip to the database, so the reads on this page start
+  // together wherever one doesn't need another's answer (test/unit/member-pages-read-together.test.tsx).
+  const [teaser, session] = await Promise.all([getRfpTeaser(slug, { archived: true }), getSession()]);
   if (!teaser) notFound();
 
   const configured = isVpsLiveCustomerAuth() || isSupabaseConfigured();
-  const session = await getSession();
   const access = await hasActiveTradeAccess();
   // A public buyer's job (PMRFP for Towns): free and never behind the paywall, with its Q&A and addenda.
   const town = isTownSource(teaser.sourceType) ? await getTownListing(slug) : null;
@@ -264,7 +265,19 @@ export default async function RfpDetailPage({
   const closedNotice = closedArchive ? closedArchiveNoticeUrl(teaser.slug) : null;
   const closedAward = closedArchive ? closedArchiveAward(teaser.summary) : null;
   const locked = !town && !isAward && !isClosed && !(showFull && full);
-  const bidCheck = !isAward && !isClosed ? await getBidCheckBySlug(teaser.slug) : null;
+  // An open listing that isn't a town's own post gets the depth blocks (summary, buyer, similar work …).
+  const openListing = !town && !isAward && !isClosed;
+  // Free with an account (lib/access/free-actions): save, and a public tender's official notice.
+  const viewer = viewerOf(session);
+  const canSave = configured && canSaveRfps(viewer);
+  const [bidCheck, changes, savedHere, freeNoticeHref] = await Promise.all([
+    !isAward && !isClosed ? getBidCheckBySlug(teaser.slug) : null,
+    // Change log: what the importer saw change on notices we read.
+    openListing && isPublicTender ? loadRfpChanges(teaser.slug) : [],
+    // The member's own saved list, so a tender they saved reads "Saved" on every visit, not "Save".
+    canSave && session ? loadSavedRfps(session.userId).then((rows) => rows.some((r) => r.slug === teaser.slug)).catch(() => false) : false,
+    locked && configured && canOpenOfficialLink(viewer, teaser.sourceType, Boolean(permission)) ? getPublicTenderNoticeUrl(teaser.slug) : null,
+  ]);
   // Ask for monthly only when a monthly price exists (a "monthly" link with no monthly price ended in "That plan isn't available yet").
   const askInterval = upgradeInterval(Boolean(process.env.STRIPE_PRICE_TRADE_PRO_MONTHLY));
   const upgradeHref = session ? `/dashboard/billing?plan=pro&interval=${askInterval}` : signUpHrefForPlan("pro", askInterval);
@@ -278,8 +291,6 @@ export default async function RfpDetailPage({
   const gateBtn = (source: TrialSource, paidLabel: string, className?: string, extra: { showPlans?: boolean; plansClassName?: string } = {}) => (
     <ProGateCta offer={offerFor(source)} source={source} returnTo={returnPath} paidLabel={paidLabel} className={className} {...extra} />
   );
-  // An open listing that isn't a town's own post gets the depth blocks (summary, buyer, similar work …).
-  const openListing = !town && !isAward && !isClosed;
   const bidChecklist = bidCheck ? (
     // The plain-language summary has its own block on open listings, so the checklist doesn't repeat it.
     <BidChecklist check={bidCheck} locked={!showFull} proHref={upgradeHref} cta={gateBtn("checklist", getT("shared").checklist.lockedCta, buttonVariants({ size: "sm" }))} translated={isPublicTender && tenderSource.key === "seao"} showSummary={!openListing} />
@@ -379,12 +390,6 @@ export default async function RfpDetailPage({
   const monthlyEnabled = Boolean(process.env.STRIPE_PRICE_TRADE_PRO_MONTHLY);
 
   // Primary action, by state.
-  // Free with an account (lib/access/free-actions): save, and a public tender's official notice.
-  const viewer = viewerOf(session);
-  const canSave = configured && canSaveRfps(viewer);
-  // The member's own saved list, so a tender they saved reads "Saved" on every visit, not "Save".
-  const savedHere = canSave && session ? await loadSavedRfps(session.userId).then((rows) => rows.some((r) => r.slug === teaser.slug)).catch(() => false) : false;
-  const freeNoticeHref = locked && configured && canOpenOfficialLink(viewer, teaser.sourceType, Boolean(permission)) ? await getPublicTenderNoticeUrl(teaser.slug) : null;
   const bidHref = showFull && full && isPublicTender ? full.sourceUrl : freeNoticeHref;
 
   /* ── The deeper tender page (depth plan, Step 2) ────────────────────────
@@ -466,9 +471,6 @@ export default async function RfpDetailPage({
 
   // The 14-day trial control inside the locked blocks below (never a way to hide their free parts).
   const proCta = <ProCta offer={offerFor("listing")} returnTo={returnPath} />;
-
-  // 5. Change log: what the importer saw change on notices we read.
-  const changes = openListing && isPublicTender ? await loadRfpChanges(teaser.slug) : [];
 
   // 2. Buyer profile, with the office details the buyer made public (free for everyone).
   const managed = openListing && buyerPage ? (await getManagedPagesSnapshot()).get(buyerKey(buyerPage.provinceSlug, buyerPage.buyer.slug)) ?? null : null;

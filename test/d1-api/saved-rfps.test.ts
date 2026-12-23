@@ -41,7 +41,7 @@ beforeEach(()=>{
     db.prepare('INSERT INTO users_profile(id,email,primary_role) VALUES(?,?,?)').run(id,`${id}@example.invalid`,'trade');
   }
   db.prepare("INSERT INTO rfp_posts(id,title,slug,status,contact_email,scope,budget_min,keep_alive_token) VALUES(?,?,?,'published',?,?,?,?)").run(rid,'Synthetic roof project','synthetic-roof','private@example.invalid','PRIVATE_SCOPE','99999.99','synthetic-token');
-  env={DB:{prepare:statement,batch:async()=>{throw new Error('unused');}} as D1Binding,GATEWAY_SECRET:secret,SUPABASE_URL:'https://synthetic.supabase.co',SUPABASE_ANON_KEY:'synthetic-anon',SAVED_RFPS_MODE:'sandbox-write'};
+  env={DB:{prepare:statement,batch:async (list: D1Statement[])=>Promise.all(list.map(s=>s.all()))} as D1Binding,GATEWAY_SECRET:secret,SUPABASE_URL:'https://synthetic.supabase.co',SUPABASE_ANON_KEY:'synthetic-anon',SAVED_RFPS_MODE:'sandbox-write'};
 });
 afterEach(()=>db.close());
 describe('Next transport → Worker → Auth verification → real SQLite',()=>{
