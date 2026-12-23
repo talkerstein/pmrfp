@@ -48,7 +48,7 @@ describe("the site footer", () => {
 
   it("is the one footer the v3 pages and the new home both use", () => {
     expect(readFileSync(join(process.cwd(), "src/components/home-v3/chrome.tsx"), "utf8")).toContain("<GlobalFooter t={t.footer} lang={lang} />");
-    expect(readFileSync(join(APP, "(home)", "home-v2", "page.tsx"), "utf8")).toContain("footer={<GlobalFooter");
+    expect(readFileSync(join(APP, "(home)", "home-v2.tsx"), "utf8")).toContain("footer={<GlobalFooter");
     // the Featured link lands on that plan
     expect(readFileSync(join(APP, "(v3)", "pricing", "page.tsx"), "utf8")).toContain('id="featured"');
   });
