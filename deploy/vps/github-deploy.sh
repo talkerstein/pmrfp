@@ -117,3 +117,8 @@ if ! deploy_writer "$release"; then
 fi
 [[ "$(release_of "$service")" == "$release" ]]
 printf 'Deployed %s to the site and billing writer\n' "$revision"
+
+# Retention is maintenance. A failure here leaves the healthy deployment live.
+if ! /usr/local/sbin/pmrfp-prune-github-releases --apply; then
+  echo 'Warning: PMRFP release retention failed. Review the VPS before retrying cleanup.' >&2
+fi
