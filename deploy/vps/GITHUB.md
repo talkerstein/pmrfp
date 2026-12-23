@@ -32,6 +32,20 @@ Cloudflare Workers, R2, Stripe, DNS, or systemd timer configuration. Prepare
 compatible D1 schema changes before deploying application code that depends on
 them. The older Supabase migration workflow can only be dispatched manually.
 
+## Release retention
+
+Install `deploy/vps/prune-github-releases.py` as
+`/usr/local/sbin/pmrfp-prune-github-releases` with mode `0755`. The deployment
+script runs it after both services pass readiness, while still holding
+`/opt/pmrfp/canonical/.github-deploy.lock`. Retention preserves mounted
+releases, releases referenced by the active proxy or Compose files, the
+current release symlinks, five rollback builds, and builds newer than 48 hours.
+
+For manual maintenance, acquire the same lock with `flock` and run the
+helper without options to preview the list. Add `--measure` for the size
+and `--apply` to remove the eligible builds. A retention error does not
+roll back a healthy deployment.
+
 ## Bulk import jobs
 
 Install `deploy/vps/run-import-cron.sh` as
