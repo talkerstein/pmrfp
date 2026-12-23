@@ -40,8 +40,10 @@ function verifyDeployment() {
     throw Error("Production deploys require a merged pull request for the exact revision.");
   }
 
-  const query = new URLSearchParams({ event: "pull_request", head_sha: pr.head.sha, per_page: "1" });
-  const { workflow_runs: [run] } = api(`repos/${repo}/actions/workflows/production-readiness.yml/runs?${query}`);
+  const query = new URLSearchParams({ event: "pull_request", head_sha: pr.head.sha, per_page: "100" });
+  const { workflow_runs: runs } = api(`repos/${repo}/actions/workflows/production-readiness.yml/runs?${query}`);
+  // GitHub can return runs created in the same second out of run-number order.
+  const [run] = runs.toSorted((a, b) => b.run_number - a.run_number);
   if (run?.head_sha !== pr.head.sha || run.status !== "completed" || run.conclusion !== "success") {
     throw Error(`The latest PMRFP release readiness run must pass for PR #${pr.number} before deploying.`);
   }
