@@ -1,5 +1,5 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { getRedirectUrl, unstable_getResponseFromNextConfig } from "next/experimental/testing/server";
+import nextConfig from "../../next.config";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { newHomeAtRoot } from "@/lib/home-v2/config";
@@ -19,7 +19,7 @@ vi.mock("@/lib/visitor-geo.server", () => ({ getVisitorMarket: async () => "CA" 
 vi.mock("@/lib/fx", () => ({ getUsdPerCad: async () => ({ usdPerCad: 0.7 }) }));
 vi.mock("@/components/platform/platform-shell", () => ({ PlatformShell: ({ children }: { children: React.ReactNode }) => <div>{children}</div> }));
 vi.mock("@/app/[lang]/platform/page", () => ({ default: () => <p>feed</p> }));
-vi.mock("@/app/[lang]/(home)/home-v2/page", () => ({ default: () => <p>new home</p> }));
+vi.mock("@/app/[lang]/(home)/home-v2", () => ({ default: () => <p>new home</p> }));
 vi.mock("@/lib/tracking/client", () => ({ trackPageView: (path: string) => h.views.push(path) }));
 
 const load = () => import("@/app/[lang]/(home)/page");
@@ -72,9 +72,17 @@ describe("what Google reads at /", () => {
     expect(m.robots).toBeUndefined();
   });
 
-  it("the look-only copy at /home-v2 stays out", () => {
-    const page = readFileSync(join(process.cwd(), "src", "app", "[lang]", "(home)", "home-v2", "page.tsx"), "utf8");
-    expect(page).toContain('return { title: "New home", robots: { index: false, follow: false } };');
+  it.each([
+    ["/home-v2?utm_source=preview", "/?utm_source=preview"],
+    ["/en/home-v2", "/"],
+    ["/fr/home-v2", "/fr"],
+    ["/es/home-v2", "/es"],
+  ])("permanently redirects %s to its homepage", async (source, destination) => {
+    const response = await unstable_getResponseFromNextConfig({
+      url: `https://pmrfp.com${source}`, nextConfig,
+    });
+    expect(response.status).toBe(308);
+    expect(getRedirectUrl(response)).toBe(`https://pmrfp.com${destination}`);
   });
 });
 

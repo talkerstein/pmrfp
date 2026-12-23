@@ -11,13 +11,13 @@ import { getDictionary } from "@/i18n/dictionaries";
 import { hasLocale } from "@/i18n/config";
 import { alternatesFor } from "@/i18n/metadata";
 import PlatformHomePage from "../platform/page";
-import HomeV2Page from "./home-v2/page";
+import HomeV2Page from "./home-v2";
 
 /**
  * Homepage. Two pages share the address (newHomeAtRoot, lib/home-v2/config):
  *
  * - Signed out, in English: the scroll story into the live marketplace
- *   (./home-v2/page), since Dec 21, 2026.
+ *   (./home-v2), since Dec 21, 2026.
  * - Members, and everyone in French or Spanish: the platform home feed
  *   (../platform/page), the home since Dec 1, 2026. Members keep their matched
  *   tenders, saves and first steps there, and /?setup=tailor opens the trade

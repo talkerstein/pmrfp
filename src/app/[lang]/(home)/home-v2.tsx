@@ -1,5 +1,3 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { ServerMarketProvider } from "@/components/geo/server-market";
 import { PlatformShell } from "@/components/platform/platform-shell";
 import { CineStory, type CineBeat, type Shot } from "@/components/home-v2/cine-story";
@@ -15,7 +13,7 @@ import { compactDollars, daysUntil } from "@/lib/data/fomo";
 import { listVendors } from "@/lib/data/directory";
 import { listRfps } from "@/lib/data/rfps";
 import type { VendorListItem } from "@/lib/data/types";
-import { homeV2Enabled, sampleMode } from "@/lib/home-v2/config";
+import { sampleMode } from "@/lib/home-v2/config";
 import { areasIn, provincesFirst } from "@/lib/home-v2/live-rows";
 import { majorSummary } from "@/lib/home-v2/major";
 import { PREVIEW_COMPANIES, PREVIEW_PROJECTS } from "@/lib/home-v2/preview";
@@ -52,26 +50,18 @@ import { regionName, tradeName } from "@/i18n/terms";
 
 /**
  * The home as a short scroll story that ends in the live board, usable in place.
- * Shown at `/` to signed-out visitors in English ((home)/page.tsx, which also
- * sets the title and the rest of the metadata there). This address stays open so
- * a signed-in member can look at it too; it is not linked and out of the index.
- * PMRFP_HOME_V2=off hides both. English copy only for now.
+ * The root homepage chooses this renderer for signed-out English visitors and
+ * owns the public metadata and rollout switch.
  *
  * Every record on the page comes from the same reads as the members' home and the
  * board (openTenders, listWinners, awardsOnRecord, permit stats). In local demo
  * mode those reads return the built-in sample rows, so the page says so at the top.
  * Sample rows cannot reach production: see sampleMode (lib/home-v2/config).
  */
-export const dynamic = "force-dynamic";
-
 const BOARD_CAP = 300;
 const TRADE_CHIPS = 7;
 /** A count is only shown once it says something. Below this, the plain words do. */
 const COUNT_MIN = 25;
-
-export async function generateMetadata(): Promise<Metadata> {
-  return { title: "New home", robots: { index: false, follow: false } };
-}
 
 /**
  * Local demo mode only: the built-in sample rows closed in mid-2026, so the
@@ -95,7 +85,6 @@ function closesParts(deadline: string | null, lang: Locale): { day: string; mont
 }
 
 export default async function HomeV2Page({ params }: { params: Promise<object> }) {
-  if (!homeV2Enabled()) notFound();
   const lang = await setLangFrom(params);
   const L = (p: string) => localizePath(p, lang);
   const mode = sampleMode(isDemoMode());

@@ -37,11 +37,11 @@ vi.mock("@/lib/fx", () => ({ getUsdPerCad: h.read("rate", { usdPerCad: 0.7 }) })
 const startedBeforeFirstEnd = () => h.log.slice(0, h.log.findIndex((l) => l.startsWith("end"))).map((l) => l.slice(6)).sort();
 const allReads = () => h.log.filter((l) => l.startsWith("start")).map((l) => l.slice(6)).sort();
 
-let HomeV2Page: typeof import("@/app/[lang]/(home)/home-v2/page").default;
+let HomeV2Page: typeof import("@/app/[lang]/(home)/home-v2").default;
 let PlatformHomePage: typeof import("@/app/[lang]/platform/page").default;
 // Both pages are big. Loaded here, a busy computer can't run a test out of time while it loads one.
 beforeAll(async () => {
-  HomeV2Page = (await import("@/app/[lang]/(home)/home-v2/page")).default;
+  HomeV2Page = (await import("@/app/[lang]/(home)/home-v2")).default;
   PlatformHomePage = (await import("@/app/[lang]/platform/page")).default;
 }, 180_000);
 
