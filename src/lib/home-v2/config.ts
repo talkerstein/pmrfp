@@ -1,7 +1,7 @@
 /**
  * Home v2 switches (docs/creative/pmrfp-cinematic/LAUNCH-READINESS.md).
  *
- * PMRFP_HOME_V2  the new home at / and /home-v2, the "Trade Pro" link in the top
+ * PMRFP_HOME_V2  the new home at /, the "Trade Pro" link in the top
  *                bar and the first-steps card on the property manager dashboard.
  *                On unless set to an off value (0, false, off, no, disabled): the
  *                owner asked for it on Dec 21, 2026, and it is switched on in

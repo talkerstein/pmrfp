@@ -56,7 +56,7 @@ describe("the Trade Pro section, as each person sees it", () => {
   });
 
   it("closes with the plan offer only for people who can take it", () => {
-    const page = readFileSync(join(process.cwd(), "src/app/[lang]/(home)/home-v2/page.tsx"), "utf8");
+    const page = readFileSync(join(process.cwd(), "src/app/[lang]/(home)/home-v2.tsx"), "utf8");
     expect(page).toMatch(/\{canUpgrade\(viewer\) && <a href=\{L\("\/pricing"\)\}[^>]*>Explore Trade Pro<\/a>\}/);
     expect(page).toContain("Create your free account");
   });
