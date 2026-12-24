@@ -67,6 +67,10 @@
       "schedule": "50 12 * * 1"
     },
     {
+      "path": "/api/cron/signup-digest",
+      "schedule": "10 12 * * 0,1,2,3,4,5"
+    },
+    {
       "path": "/api/cron/bid-checks",
       "schedule": "7,22,37,52 * * * *"
     },
