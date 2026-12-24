@@ -15,6 +15,7 @@ const h = vi.hoisted(() => ({
   sets: [] as { name: string; value: string; options: Record<string, unknown> }[],
   lang: "en" as "en" | "fr" | "es",
   native: false,
+  live: false,
 }));
 
 vi.mock("server-only", () => ({}));
@@ -27,6 +28,7 @@ vi.mock("next/headers", () => ({
 vi.mock("@/lib/d1/staging-config", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/d1/staging-config")>()),
   isVpsNativeAccountSignup: () => h.native,
+  isVpsLiveCustomerAuth: () => h.live,
   authTurnstileSiteKey: () => undefined,
 }));
 vi.mock("@/components/v3-pages/directory.css", () => ({}));
@@ -62,6 +64,7 @@ beforeEach(() => {
   h.sets = [];
   h.lang = "en";
   h.native = false;
+  h.live = false;
 });
 
 describe("checkEmailPath (the sign-up action's side)", () => {
@@ -143,6 +146,34 @@ describe("the check-your-email page", () => {
     expect(html).toContain(`data-email="${EMAIL}"`);
     expect(hrefs(html).some((href) => href.startsWith("/fr/"))).toBe(true);
     for (const href of hrefs(html)) expect(href).not.toMatch(/@|%40|email=/i);
+  });
+});
+
+describe("signed up from a free trial button", () => {
+  const START = "/start-trial?source=pricing";
+  const text = (s: string) => renderToStaticMarkup(<>{s}</>);
+
+  it.each(["en", "fr", "es"] as const)("%s: says the trial is next, not that the plan is free", async (lang) => {
+    const t = getDictionary(lang).v3Pages.signup;
+    h.live = true;
+    h.cookie = EMAIL;
+    const html = await page({ role: "trade", method: "link", next: START }, lang);
+    for (const s of [t.trial.plan, t.trial.nextHead, t.trial.nextBody, t.getPro]) expect(html).toContain(text(s));
+    expect(html).not.toContain(text(t.planFree));
+  });
+
+  it("stays on the free plan's wording for a supplier (no trial for them), another next step, or closed trials", async () => {
+    const t = getDictionary("en").v3Pages.signup;
+    h.cookie = EMAIL;
+    h.live = true;
+    const others: Record<string, string>[] = [{ role: "supplier", next: START }, { role: "trade", next: "/rfps/roof-repair" }, { role: "trade" }];
+    for (const q of others) {
+      const html = await page({ method: "link", ...q });
+      expect(html).toContain(t.planFree);
+      expect(html).not.toContain(t.trial.nextHead);
+    }
+    h.live = false;
+    expect(await page({ role: "trade", method: "link", next: START })).not.toContain(t.trial.nextHead);
   });
 });
 

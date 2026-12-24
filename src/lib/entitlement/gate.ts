@@ -102,6 +102,11 @@ export function trialNextFromSignUp(q: { plan?: string | null; source?: string |
   return startTrialPath(parseTrialSource(q.source), q.return ?? null);
 }
 
+/** The account being made continues to the trial's start page: sign-up and check-your-email say so. */
+export function isStartTrialPath(path: string | null | undefined): boolean {
+  return path === "/start-trial" || Boolean(path?.startsWith("/start-trial?"));
+}
+
 export interface GateOffer {
   mode: GateMode;
   /** A link for every mode but "trial", which is a form posting startTrialAction. */

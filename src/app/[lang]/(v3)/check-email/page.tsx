@@ -8,6 +8,8 @@ import { authTurnstileSiteKey, isVpsNativeAccountSignup } from "@/lib/d1/staging
 import { mailProviderFor } from "@/lib/auth/mail-provider";
 import { checkEmailAddressFor } from "@/lib/auth/check-email";
 import { safeNextPath } from "@/lib/auth/next";
+import { isStartTrialPath } from "@/lib/entitlement/gate";
+import { trialsOpen } from "@/lib/entitlement/server";
 import { getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
 import { hasLocale, localizePath } from "@/i18n/config";
@@ -46,6 +48,8 @@ export default async function CheckEmailPage({
   const role: Role | null = rawRole && (ROLES as readonly string[]).includes(rawRole) ? (rawRole as Role) : null;
   const seller = role === "trade" || role === "supplier" || role === "talent" || role === null;
   const pro = (role === "trade" || role === "supplier") && plan === "pro";
+  // Signed up from a free trial button: the same wording rule as the sign-up form.
+  const trial = role === "trade" && !pro && isStartTrialPath(next) && (await trialsOpen());
   const [counts, categories, regions] = await Promise.all([getVisitorListCounts(), getCategories(), getRegions()]);
   const L = (p: string) => localizePath(p, lang);
   const num = (n: number) => formatNumber(n, lang);
@@ -80,13 +84,13 @@ export default async function CheckEmailPage({
                 { n: num(categories.length), l: t.trades },
                 { n: num(regions.length), l: t.regions },
               ],
-              getsLabel: pro ? t.getPro : t.getFree,
-              gets: seller ? (pro ? t.getsPro : t.getsSeller) : t.getsPoster,
+              getsLabel: pro || trial ? t.getPro : t.getFree,
+              gets: seller ? (pro || trial ? t.getsPro : t.getsSeller) : t.getsPoster,
               setupLabel: t.setup,
               stepText: t.done,
               summary: [
                 ...(role ? [{ k: t.sumAccount, v: t.roles[role].name, tone: "on" as const }] : []),
-                { k: t.sumPlan, v: seller ? (pro ? t.planPro : t.planFree) : t.planPoster, tone: "mint" as const },
+                { k: t.sumPlan, v: trial ? t.trial.plan : seller ? (pro ? t.planPro : t.planFree) : t.planPoster, tone: "mint" as const },
               ],
               lock: t.noCard,
             }}
@@ -123,6 +127,12 @@ export default async function CheckEmailPage({
             <div className="v3-su-checkout">
               <div><div className="h">{t.checkoutHead}</div><div className="p">{t.checkoutBody}</div></div>
               <a href={L(checkout)} className="v3-pill mint">{t.checkoutCta}</a>
+            </div>
+          )}
+
+          {trial && (
+            <div className="v3-su-checkout" data-testid="trial-next">
+              <div><div className="h">{t.trial.nextHead}</div><div className="p">{t.trial.nextBody}</div></div>
             </div>
           )}
 

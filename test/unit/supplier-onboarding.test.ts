@@ -78,7 +78,7 @@ describe("supplier set-up: what you sell picks the trades that buy it", () => {
     expect(flow).toContain("const supplierFree = isSupplier && !p.intent;");
     expect(flow).toContain('plan === "pro" && !supplierFree');
     // The two-plan picker is for trades only; the supplier pane links to ads and keeps Trade Pro one link away.
-    expect(flow).toContain("{isSeller && !p.intent && !supplierFree && (");
+    expect(flow).toContain("{isSeller && !p.intent && !supplierFree && !trial && (");
     expect(flow).toContain('href={L("/advertise")}');
     expect(flow).toContain('href={L("/pricing")}');
     for (const lang of ["en", "fr", "es"] as const) {
