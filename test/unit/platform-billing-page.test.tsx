@@ -14,6 +14,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 const h = vi.hoisted(() => ({
   lang: "en" as "en" | "fr",
   role: "trade",
+  company: "trade_company",
   row: null as Record<string, unknown> | null,
 }));
 
@@ -26,7 +27,7 @@ vi.mock("@/lib/access/access", () => ({
   getSession: async () => {
     // "Paid" is Trade Pro access. Realtor Pro never sets it.
     const paid = h.role === "trade" && h.row?.status === "active";
-    return { userId: "u1", paid, hasTradeAccess: paid, profile: { primary_role: h.role }, organization: { id: "org-1" } };
+    return { userId: "u1", paid, hasTradeAccess: paid, profile: { primary_role: h.role }, organization: { id: "org-1", organization_type: h.company } };
   },
 }));
 vi.mock("@/lib/billing/current-subscription", () => ({ currentSubscription: async () => h.row }));
@@ -55,7 +56,7 @@ async function visit() {
   }
 }
 
-beforeEach(() => Object.assign(h, { lang: "en", role: "trade", row: null }));
+beforeEach(() => Object.assign(h, { lang: "en", role: "trade", company: "trade_company", row: null }));
 afterEach(cleanup);
 
 describe("the billing page behind the Account link", () => {
@@ -83,6 +84,7 @@ describe("the billing page behind the Account link", () => {
 
   it.each(["property_manager", "real_estate_agent"])("sends someone (%s) who pays for Realtor Pro to the page it is managed on", async (role) => {
     h.role = role;
+    h.company = "property_manager";
     for (const status of ["active", "past_due", "canceled"]) {
       h.row = plan(status);
       expect(await visit()).toBe("REDIRECT /pm-dashboard/saved-vendors");
@@ -91,6 +93,14 @@ describe("the billing page behind the Account link", () => {
 
   it("a property manager without a plan still reads that managers never pay", async () => {
     h.role = "property_manager";
+    h.company = "property_manager";
+    expect(await visit()).toContain(getDictionary("en").platformMoney.billing.notSeller);
+  });
+
+  it.each(["trade_company", "supplier"])("so does one who belongs to a %s: its plan is not theirs, and their own page says nothing about it", async (company) => {
+    h.role = "property_manager";
+    h.company = company;
+    h.row = plan("past_due");
     expect(await visit()).toContain(getDictionary("en").platformMoney.billing.notSeller);
   });
 

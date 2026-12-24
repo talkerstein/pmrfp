@@ -43,11 +43,13 @@ vi.mock("@/i18n/server", async () => {
 });
 
 import BillingPage from "@/app/[lang]/dashboard/billing/page";
+import { TrialStatus } from "@/components/leads/trial";
 import { I18nProvider } from "@/i18n/provider";
 import { clientMessages, getDictionary } from "@/i18n/dictionaries";
 import { fmt, formatDate, plural } from "@/i18n/format";
 
-const TRIAL_ENDS = "2027-01-02T15:00:00.000Z";
+const TRIAL_ENDS = "2027-01-08T01:30:00.000Z"; // begun in the evening: 8:30 PM on January 7 in Toronto
+const TRIAL_LAST_DAY = { en: "Jan 7, 2027", fr: "7 janv. 2027", es: "7 ene 2027" };
 const MONTHLY = "price_fixture_monthly";
 const paying = {
   status: "active", current_period_end: "2027-01-24T15:00:00.000Z", amount: 29, currency: "CAD",
@@ -124,9 +126,14 @@ describe.each(["en", "fr", "es"] as const)("the Billing page (%s)", (lang) => {
     h.trial = "active";
     const { t, text } = await show({ ...paying, status: "canceled" });
     const trial = getDictionary(lang).leads.trial;
-    expect(text).toContain(`${plural(9, trial.active)}${fmt(trial.activeBody, { date: formatDate(TRIAL_ENDS, lang) })}`);
+    const words = `${plural(9, trial.active)}${fmt(trial.activeBody, { date: TRIAL_LAST_DAY[lang] })}`;
+    expect(text).toContain(words);
     expect(text).not.toContain(t.freeBody);
     expect(screen.getByRole("button", { name: t.receipts })).toBeTruthy();
+    // The card on the dashboard says the same, to the day.
+    cleanup();
+    render(await TrialStatus({ trial: { status: "active", startedAt: null, endsAt: TRIAL_ENDS, daysLeft: 9 }, country: "CA" }));
+    expect(document.body.textContent).toContain(words);
   });
 
   it("a plan that goes on still says when it renews", async () => {
@@ -159,6 +166,13 @@ describe.each(["en", "fr", "es"] as const)("the Billing page (%s)", (lang) => {
     // A row without a Stripe customer (access given by hand, now ended).
     await show({ ...paying, status: "canceled", stripe_customer_id: null, stripe_subscription_id: null });
     expect(screen.queryByRole("button", { name: t.receipts })).toBeNull();
+  });
+
+  it("someone who paid and pressed again before it was on reads that it is switching on", async () => {
+    const { t } = await show(null, { checkout: "paid" });
+    expect(screen.getByRole("status").textContent).toBe(t.checkoutPaid);
+    cleanup();
+    expect((await show(paying, { checkout: "paid" })).text).not.toContain(t.checkoutPaid);
   });
 });
 

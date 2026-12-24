@@ -25,6 +25,9 @@ const show = (lang: Locale = "en") => render(
 );
 const seconds = (n: number) => act(() => vi.advanceTimersByTimeAsync(n * 1000));
 const press = async (name: string) => { fireEvent.click(screen.getByRole("button", { name })); await seconds(0.1); };
+/** The browser shows our page: for the first time, once it has loaded, or brought back as it was left. */
+const shown = ({ fromMemory }: { fromMemory: boolean }) =>
+  act(async () => void window.dispatchEvent(Object.assign(new Event("pageshow"), { persisted: fromMemory })));
 const labels = () => screen.getAllByRole("button").map((b) => b.textContent);
 const waiting = clientMessages("en").dashClient.billing.redirecting;
 
@@ -56,7 +59,7 @@ describe("after a pay button was pressed", () => {
   it("the buttons work again for someone who comes back from Stripe, and the next press counts in full", async () => {
     show();
     await press("Yearly");
-    await act(async () => void window.dispatchEvent(new Event("pageshow")));
+    await shown({ fromMemory: true });
     expect(labels()).toEqual(["Yearly", "Monthly"]);
     await seconds(8);
     await press("Monthly");
@@ -66,9 +69,10 @@ describe("after a pay button was pressed", () => {
     expect(fetched).toHaveBeenCalledTimes(2);
   });
 
-  it("a slow connection doesn't free them while Stripe is still loading", async () => {
+  it("a slow connection doesn't free them: neither our own page finishing late, nor Stripe taking its time", async () => {
     show();
     await press("Yearly");
+    await shown({ fromMemory: false });
     await seconds(8);
     expect(labels()).toEqual([waiting, "Monthly"]);
   });

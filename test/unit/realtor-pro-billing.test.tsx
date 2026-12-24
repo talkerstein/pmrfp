@@ -50,9 +50,9 @@ const paying = {
 };
 const day = () => formatDate(paying.current_period_end, h.lang, { month: "long", day: "numeric", year: "numeric" });
 
-async function show(row: Record<string, unknown> | null) {
+async function show(row: Record<string, unknown> | null, query: { checkout?: string; upgraded?: string } = {}) {
   h.row = row;
-  const page = await TrustedTradesPage({ params: Promise.resolve({ lang: h.lang }), searchParams: Promise.resolve({}) });
+  const page = await TrustedTradesPage({ params: Promise.resolve({ lang: h.lang }), searchParams: Promise.resolve(query) });
   render(<I18nProvider lang={h.lang} messages={clientMessages(h.lang)}>{page}</I18nProvider>);
   const words = getDictionary(h.lang);
   return {
@@ -122,5 +122,19 @@ describe.each(["en", "fr", "es"] as const)("Realtor Pro on the trusted trades pa
   it("someone who never paid only sees the offer", async () => {
     const { buy } = await show(null);
     expect(buttons()).toEqual([buy]);
+  });
+
+  it("someone who paid and pressed again before it was on reads that it is switching on", async () => {
+    const { t } = await show(null, { checkout: "paid" });
+    expect(screen.getByRole("status").textContent).toBe(t.checkoutPaid);
+    cleanup();
+    expect((await show(paying, { checkout: "paid" })).text).not.toContain(t.checkoutPaid);
+  });
+
+  it("back from paying: it says Realtor Pro is on once it is, not before", async () => {
+    const on = getDictionary(lang).pm.trusted.upgraded;
+    expect((await show(null, { upgraded: "1" })).text).not.toContain(on);
+    cleanup();
+    expect((await show(paying, { upgraded: "1" })).text).toContain(on);
   });
 });

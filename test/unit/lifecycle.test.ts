@@ -241,6 +241,13 @@ describe("lifecycle copy", () => {
     expect(ca12).toContain("249 $ CAD");
   });
 
+  it("the day a trial ends is Toronto's: one begun in the evening doesn't end a day later", () => {
+    const sample = sampleCopyData("trial_day12", "en", "CA");
+    const { text } = renderStep("trial_day12", { ...sample, trial: { ...sample.trial!, endsAt: "2027-01-08T01:30:00.000Z" } }, CTX);
+    expect(text).toContain("January 7");
+    expect(text).not.toContain("January 8");
+  });
+
   it("Canada and U.S. content never mixed in the benchmark teaser", () => {
     const us = renderStep("benchmark", sampleCopyData("benchmark", "en", "US"), CTX).text;
     expect(us).toContain("Texas");

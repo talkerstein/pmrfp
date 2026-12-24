@@ -77,7 +77,7 @@ export async function createTradeCheckout(
       allow_promotion_codes: true,
       metadata,
       subscription_data: { metadata },
-    });
+    }, "/dashboard/billing?checkout=paid");
   } catch (e) {
     console.error("[checkout]", e instanceof Error ? e.message : e);
     return fail("stripe_error");

@@ -6,12 +6,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  * started two plans that were both billed every month; the billing writer
  * takes the first and refuses the second, after the money is gone. Now there
  * is one page to pay on: the same plan gives back the page that is already
- * open, another plan closes it first. Synthetic data only.
+ * open, another plan closes it first, and someone who has just paid gets none.
+ * Synthetic data only.
  */
 
-type Page = { id: string; status: string; mode: string; metadata: Record<string, string>; url: string; expires_at: number };
+/** `plan` is the status of the subscription the page started, once it was paid. */
+type Page = { id: string; status: string; mode: string; metadata: Record<string, string>; url: string; created: number; expires_at: number; plan?: string };
 const h = vi.hoisted(() => ({
-  pages: [] as { id: string; status: string; mode: string; metadata: Record<string, string>; url: string; expires_at: number }[],
+  pages: [] as { id: string; status: string; mode: string; metadata: Record<string, string>; url: string; created: number; expires_at: number; plan?: string }[],
   listFails: false,
   live: false,
   user: "u1",
@@ -19,17 +21,21 @@ const h = vi.hoisted(() => ({
   plan: null as Record<string, unknown> | null,
 }));
 
-/** Stripe as far as payment pages go: it keeps them, lists the open ones, and closes one on request. */
+/** Stripe as far as payment pages go: it keeps them, lists them by status and age, and closes an open one on request. */
 const sessions = vi.hoisted(() => ({
   create: vi.fn(async (made: { mode: string; metadata: Record<string, string> }) => {
     const id = `cs_${h.pages.length + 1}`;
-    const page = { id, status: "open", mode: made.mode, metadata: made.metadata, url: `https://checkout.stripe.com/c/pay/${id}`, expires_at: Date.now() / 1000 + 86_400 };
+    const created = Math.floor(Date.now() / 1000);
+    const page = { id, status: "open", mode: made.mode, metadata: made.metadata, url: `https://checkout.stripe.com/c/pay/${id}`, created, expires_at: created + 86_400 };
     h.pages.push(page);
     return page;
   }),
-  list: vi.fn(async (q: { status?: string }) => {
+  list: vi.fn(async (q: { status?: string; created?: { gte: number }; expand?: string[] }) => {
     if (h.listFails) throw new Error("not allowed");
-    return { data: h.pages.filter((p) => !q.status || p.status === q.status), has_more: false };
+    if (q.created && !Number.isInteger(q.created.gte)) throw new Error("Invalid integer: created[gte]");
+    const data = h.pages.filter((p) => (!q.status || p.status === q.status) && (!q.created || p.created >= q.created.gte));
+    // Without `expand` Stripe gives only the subscription's id.
+    return { data: data.map((p) => ({ ...p, subscription: p.plan ? (q.expand?.includes("data.subscription") ? { status: p.plan } : "sub_1") : null })), has_more: false };
   }),
   retrieve: vi.fn(async (id: string) => h.pages.find((p) => p.id === id)),
   expire: vi.fn(async (id: string) => {
@@ -76,6 +82,7 @@ const session = () => ({
   profile: { primary_role: "trade", email: "checkout@example.invalid" },
 }) as unknown as SessionContext;
 const press = (plan: "pro" | "featured" = "pro", interval: "annual" | "monthly" = "annual") => createTradeCheckout(session(), { plan, interval }, "api");
+const pressPro = async () => { const made = await press(); return made.ok && made.url; };
 const pressRealtor = async () => {
   h.type = "property_manager";
   return (await (await POST(new Request("https://pmrfp.com/api/stripe/checkout", { method: "POST", body: JSON.stringify({ plan: "realtor" }) }))).json()).url;
@@ -83,7 +90,9 @@ const pressRealtor = async () => {
 const pressIntel = async (lang = "en") => (await intelPost(new Request("https://pmrfp.com/api/stripe/intel-checkout", { method: "POST", body: new URLSearchParams({ interval: "monthly", lang }) }))).headers.get("location");
 const at = (id: string) => `https://checkout.stripe.com/c/pay/${id}`;
 const open = () => h.pages.filter((p) => p.status === "open").map((p) => p.id);
-const page = (id: string, metadata: Record<string, string>, mode = "subscription"): Page => ({ id, status: "open", mode, metadata, url: at(id), expires_at: Date.now() / 1000 + 86_400 });
+const page = (id: string, metadata: Record<string, string>, mode = "subscription"): Page =>
+  ({ id, status: "open", mode, metadata, url: at(id), created: Date.now() / 1000, expires_at: Date.now() / 1000 + 86_400 });
+const paid = (page: Page, plan = "active") => Object.assign(page, { status: "complete", plan });
 
 beforeEach(() => {
   Object.assign(h, { pages: [], listFails: false, live: false, user: "u1", type: "trade_company", plan: null });
@@ -100,7 +109,7 @@ afterEach(() => vi.unstubAllEnvs());
 describe("two payment pages for one company", () => {
   // Someone who presses twice may already be on the first page: closing it would lose the sale.
   it.each([
-    ["Trade Pro", async () => { const made = await press(); return made.ok && made.url; }],
+    ["Trade Pro", pressPro],
     ["Realtor Pro", pressRealtor],
     ["Award Intelligence", () => pressIntel()],
   ])("%s pressed again gives back the page that is already open", async (_, buy) => {
@@ -134,12 +143,9 @@ describe("two payment pages for one company", () => {
     expect(h.pages[0].status).toBe("expired");
   });
 
-  it("stops when the first page was just paid", async () => {
+  it("sells nothing when Stripe won't close the first page", async () => {
     await press();
-    sessions.expire.mockImplementationOnce(async (id) => {
-      h.pages.find((p) => p.id === id)!.status = "complete";
-      throw new Error("Only Checkout Sessions with a status in [\"open\"] can be expired.");
-    });
+    sessions.expire.mockRejectedValueOnce(new Error("Stripe is down"));
     expect(await press("featured")).toEqual({ ok: false, reason: "stripe_error" });
     expect(sessions.create).toHaveBeenCalledTimes(1);
   });
@@ -159,6 +165,42 @@ describe("two payment pages for one company", () => {
   it("still sells when Stripe won't list the open pages", async () => {
     h.listFails = true;
     expect(await press()).toEqual({ ok: true, url: at("cs_1") });
+  });
+});
+
+// Stripe's message normally reaches us before they are back on our site. While it is late our pages still
+// read "Free", and a second press used to open a second page to pay on.
+describe("someone who has just paid and presses again", () => {
+  it.each([
+    ["Trade Pro", pressPro, "/dashboard/billing?checkout=paid"],
+    ["Realtor Pro", pressRealtor, "/pm-dashboard/saved-vendors?checkout=paid"],
+    ["Award Intelligence", () => pressIntel("fr"), "https://pmrfp.com/fr/intel?checkout=success"],
+  ])("gets no second page for %s, but one that says the payment went through", async (_, buy, says) => {
+    await buy();
+    paid(h.pages[0]);
+    expect(await buy()).toBe(says);
+    expect(sessions.create).toHaveBeenCalledTimes(1);
+  });
+
+  it("nor for another plan, when the first was paid in the other tab this very moment", async () => {
+    await press();
+    sessions.expire.mockImplementationOnce(async (id) => {
+      paid(h.pages.find((p) => p.id === id)!);
+      throw new Error("Only Checkout Sessions with a status in [\"open\"] can be expired.");
+    });
+    expect(await press("featured")).toEqual({ ok: true, url: "/dashboard/billing?checkout=paid" });
+    expect(sessions.create).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["the plan has ended since", () => void paid(h.pages[0], "canceled")],
+    ["it was days ago: Stripe has stopped repeating its message", () => void (paid(h.pages[0]).created -= 5 * 86_400)],
+    ["it was another company that paid", () => void (paid(h.pages[0]).metadata = { ...h.pages[0].metadata, organization_id: "org-2" })],
+    ["they paid for something else we sell", () => void (paid(h.pages[0]).metadata = { ...h.pages[0].metadata, product: INTEL_PRODUCT })],
+  ])("can buy when %s", async (_, meanwhile) => {
+    await press();
+    meanwhile();
+    expect(await press()).toEqual({ ok: true, url: at("cs_2") });
   });
 });
 

@@ -70,7 +70,7 @@ export async function POST(request: Request) {
     allow_promotion_codes: true,
     metadata,
     subscription_data: { metadata },
-  });
+  }, "/pm-dashboard/saved-vendors?checkout=paid");
 
   await trackEvent(EVENT.CHECKOUT_STARTED, { plan, interval }, { userId: session.userId, role: session.profile.primary_role });
   return NextResponse.json({ url });

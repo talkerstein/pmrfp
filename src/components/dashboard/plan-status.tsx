@@ -1,7 +1,7 @@
 import { ManageBillingButton } from "@/components/dashboard/billing-actions";
 import type { MemberSubscription } from "@/lib/billing/plan-change";
 import { getLang, getT } from "@/i18n/server";
-import { fmt, formatDate } from "@/i18n/format";
+import { fmt, formatEndDay } from "@/i18n/format";
 
 /**
  * How a plan paid through Stripe is doing, in words. Shared by the two pages a plan is managed from:
@@ -25,6 +25,15 @@ export function PaymentFailed({ sub, name }: { sub: MemberSubscription; name: st
   );
 }
 
+/** For someone who paid and pressed again before we knew (lib/billing/payment-page). */
+export function JustPaid() {
+  return (
+    <p role="status" className="mb-4 rounded-lg border border-teal-300 bg-teal-50/60 p-4 text-sm font-medium">
+      {getT("dash").billing.checkoutPaid}
+    </p>
+  );
+}
+
 /** When a running plan renews. For someone who asked to cancel: when it ends, and how to keep it. */
 export function PlanDate({ sub, name }: { sub: MemberSubscription; name: string }) {
   if (!sub.current_period_end) return null;
@@ -38,10 +47,7 @@ export function PlanDate({ sub, name }: { sub: MemberSubscription; name: string 
   );
 }
 
-/**
- * "Ends January 24, 2027" or "Renews". Stripe counts to the minute the plan was bought, so the day is
- * Toronto's: in UTC an evening purchase would end a day later.
- */
+/** "Ends January 24, 2027" or "Renews". */
 function LastOrNextDay({ sub }: { sub: MemberSubscription }) {
   const t = getT("dash").billing;
   if (!sub.current_period_end) return null;
@@ -49,7 +55,7 @@ function LastOrNextDay({ sub }: { sub: MemberSubscription }) {
     <p className="mt-4 text-sm text-muted-foreground">
       {sub.cancel_at_period_end ? t.ends : t.renews}{" "}
       <strong className="text-foreground">
-        {formatDate(sub.current_period_end, getLang(), { month: "long", day: "numeric", year: "numeric", timeZone: "America/Toronto" })}
+        {formatEndDay(sub.current_period_end, getLang(), { month: "long", day: "numeric", year: "numeric" })}
       </strong>
     </p>
   );

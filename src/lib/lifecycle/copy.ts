@@ -13,7 +13,7 @@
  * unsubscribe, sender name and postal address (CASL / CAN-SPAM).
  */
 import { localizePath, type Locale } from "@/i18n/config";
-import { formatDate, formatNumber } from "@/i18n/format";
+import { formatDate, formatEndDay, formatNumber } from "@/i18n/format";
 import { emailUtmUrl } from "@/lib/email/utm";
 import { FOUNDING, FOUNDING_LOW_SPOTS, foundingPrice, type FoundingScarcity } from "@/lib/founding/config";
 import { FREE_LEAD_LIMIT } from "@/lib/leads/view";
@@ -979,7 +979,7 @@ function body(step: StepId, d: CopyData, url: (path: string) => string, base: st
     case "trial_day12": {
       const t = s.trialDay12;
       const tr = d.trial ?? { endsAt: new Date().toISOString(), daysLeft: 2, alertsSent: 0, saved: 0, interests: 0 };
-      const date = formatDate(tr.endsAt, d.lang, { month: "long", day: "numeric" });
+      const date = formatEndDay(tr.endsAt, d.lang, { month: "long", day: "numeric" });
       return {
         subject: pl(tr.daysLeft, ...t.subject),
         blocks: [{ p: t.intro(date) }, { p: t.keep }, { list: [t.founding(founding), t.annual(annual)] }, link(t.cta, PATHS.founding), link(t.cta2, PATHS.annual)],

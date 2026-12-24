@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/dashboard/stat-card";
 import { EmptyState } from "@/components/public/empty-state";
 import { buttonVariants } from "@/components/ui/button";
 import { ActivateButton, ManageBillingButton } from "@/components/dashboard/billing-actions";
-import { PaymentFailed, PlanDate } from "@/components/dashboard/plan-status";
+import { JustPaid, PaymentFailed, PlanDate } from "@/components/dashboard/plan-status";
 import { ServiceLinks, ShareLink, TrustedPageForm, TrustedTradeList } from "@/components/trusted/trusted-editor";
 import { getMyTrustedIntros, getMyTrustedList, isRealtorPro } from "@/lib/trusted/data";
 import { FREE_LIMIT, servicesOf, visibleTrades } from "@/lib/trusted/rules";
@@ -27,12 +27,12 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 
 const BASE = (process.env.NEXT_PUBLIC_SITE_URL || "https://pmrfp.com").replace(/\/$/, "");
 
-export default async function TrustedTradesPage({ searchParams, params }: { searchParams: Promise<{ upgraded?: string }> } & { params: Promise<object> }) {
+export default async function TrustedTradesPage({ searchParams, params }: { searchParams: Promise<{ upgraded?: string; checkout?: string }> } & { params: Promise<object> }) {
   await setLangFrom(params);
   const t = getT("pm").trusted;
   const lang = getLang();
   const session = await requireRole(["property_manager", "real_estate_agent"]);
-  const { upgraded } = await searchParams;
+  const { upgraded, checkout } = await searchParams;
   // Realtor Pro is managed here: the Billing page is for trades and suppliers. A manager can belong to
   // one of those companies, and its plan is not Realtor Pro.
   const sells = ["trade_company", "supplier"].includes(session.organization?.organization_type ?? "");
@@ -58,11 +58,12 @@ export default async function TrustedTradesPage({ searchParams, params }: { sear
         description={t.description}
       />
 
-      {upgraded && (
+      {upgraded && pro && (
         <p className="flex items-center gap-2 rounded-lg border border-teal-300 bg-teal-50/60 p-4 text-sm font-medium">
           <Check className="size-4 text-teal-700" /> {t.upgraded}
         </p>
       )}
+      {checkout === "paid" && !pro && !failed && <JustPaid />}
 
       {sub && failed && (
         <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">

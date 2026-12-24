@@ -4,7 +4,7 @@ import { paymentFailed } from "@/lib/billing/plan-change";
 import { PageHeader } from "@/components/dashboard/stat-card";
 import { StatusBadge } from "@/components/status-badge";
 import { ActivateButton, ManageBillingButton } from "@/components/dashboard/billing-actions";
-import { PaymentFailed, PlanDate } from "@/components/dashboard/plan-status";
+import { JustPaid, PaymentFailed, PlanDate } from "@/components/dashboard/plan-status";
 import { TrialStartForm, canStartTrial } from "@/components/leads/trial";
 import { annualSaving } from "@/lib/pricing/annual";
 import { checkoutPricing, planFromPriceId, type CheckoutPricing } from "@/lib/billing/prices";
@@ -13,7 +13,7 @@ import type { Metadata } from "next";
 import { getLang, getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
 import { hasLocale } from "@/i18n/config";
-import { fmt, formatDate, plural } from "@/i18n/format";
+import { fmt, formatEndDay, plural } from "@/i18n/format";
 import { isLifetimeSubscriptionId } from "@/lib/founding/config";
 import { isSeoPriceId } from "@/lib/stripe/server";
 
@@ -87,6 +87,8 @@ export default async function BillingPage({
           {sp.checkout === "failed" ? t.checkoutFailed : t.checkoutUnavailable}
         </div>
       )}
+
+      {sp.checkout === "paid" && !isActive && <JustPaid />}
 
       {/* No card, one click: the way in for a company that isn't ready to pay (14 days, once per company). */}
       {!isActive && canStartTrial({ paid: session.paid, trial: session.trial, organizationType: session.organization?.organization_type, organizationStatus: session.organization?.status, organizationProfileStatus: session.organization?.profile_status, riskFlagged: session.organization?.risk_flagged }) && (
@@ -166,7 +168,7 @@ export default async function BillingPage({
             <div className="eyebrow text-muted-foreground">{t.currentPlan}</div>
             <div className="mt-1 text-xl font-semibold">{trial ? plural(trial.daysLeft, trialWords.active) : t.free}</div>
             <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
-              {trial?.endsAt ? fmt(trialWords.activeBody, { date: formatDate(trial.endsAt, lang) }) : t.freeBody}
+              {trial?.endsAt ? fmt(trialWords.activeBody, { date: formatEndDay(trial.endsAt, lang) }) : t.freeBody}
             </p>
             {saving && monthlyEnabled && (
               <p className="mt-3 text-sm font-medium text-foreground" data-section="annual-compare">

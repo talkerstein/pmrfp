@@ -61,16 +61,17 @@ export async function POST(request: Request) {
       const fix = await billingPortalUrl(getStripe(), { customer: plan.stripe_customer_id, return_url: `${SITE_URL}${localizePath(next, lang)}` });
       return NextResponse.redirect(fix, 303);
     }
+    const paid = `${SITE_URL}${localizePath("/intel?checkout=success", lang)}`;
     const url = await paymentPageUrl(getStripe(), {
       mode: "subscription",
       line_items: [{ price, quantity: 1 }],
       customer_email: session.profile.email,
-      success_url: `${SITE_URL}${localizePath("/intel?checkout=success", lang)}`,
+      success_url: paid,
       cancel_url: `${SITE_URL}${localizePath(next, lang)}`,
       allow_promotion_codes: true,
       metadata: { ...metadata, lang }, // an open page in another language would bring them back in that one
       subscription_data: { metadata },
-    });
+    }, paid);
     await trackEvent(EVENT.CHECKOUT_STARTED, { plan: "intel", interval });
     if (!url) return back("error");
     return NextResponse.redirect(url, 303);
