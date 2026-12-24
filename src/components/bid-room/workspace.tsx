@@ -1,12 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { Check, Plus, RefreshCw, TriangleAlert, X } from "lucide-react";
 import Link from "@/i18n/link";
 import type { Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/dictionaries";
 import { fmt, formatNumber } from "@/i18n/format";
-import { LIMITS, STAGES, oneLine, pricePosition, progressOf, readPrice, type Decision, type OwnItem, type PricePosition, type StoredRoom } from "@/lib/bid-room/model";
+import { LIMITS, STAGES, oneLine, pricePosition, progressOf, readPrice, sameRoom, type Decision, type OwnItem, type PricePosition, type Room, type Stage, type StoredRoom } from "@/lib/bid-room/model";
 import { TYPE_MS, newId, openSaver, sendRoom, type SaveState, type Saver } from "@/lib/bid-room/saver";
 
 /** One line of "what to hand in", worded by the page. */
@@ -38,6 +38,35 @@ export type WorkspaceCopy = Pick<Messages["bidRoom"], "stage" | "decide" | "hand
 };
 
 type Part = "stage" | "decide" | "handIn" | "price" | "notes";
+
+/**
+ * On a slow phone the page is there before this script is, and they may be
+ * working in it already. React would put every box back the way the server
+ * sent it at the next change, so what they did first is taken over now.
+ *
+ * What the browser itself fills back in after "Back" or a reload would look
+ * the same and may be older than what is saved. Hence autoComplete="off" on
+ * every box here.
+ */
+function useTakeOver(take: () => void) {
+  const now = useEffectEvent(take);
+  useLayoutEffect(() => now(), []);
+}
+
+/** The room as the boxes on the page have it. `early`: the notes as they stood just before React took the page over. */
+function onScreen(page: HTMLElement, room: Room, early: string | null): Room {
+  const boxes = (attr: string) => new Map([...page.querySelectorAll(`li[${attr}]`)].map((li) => [li.getAttribute(attr) ?? "", li.querySelector("input")?.checked]));
+  const items = boxes("data-item");
+  const own = boxes("data-own");
+  const notes = page.querySelector<HTMLTextAreaElement>(".br-notes")?.value ?? room.notes;
+  return {
+    ...room,
+    stage: (page.querySelector<HTMLInputElement>(".br-pill input:checked")?.value as Stage | undefined) ?? room.stage,
+    ticks: [...room.ticks.filter((t) => items.get(t) !== false), ...[...items.keys()].filter((id) => items.get(id) && !room.ticks.includes(id))],
+    own: room.own.map((o) => ({ ...o, done: own.get(o.id) ?? o.done })),
+    notes: notes === room.notes ? (early ?? notes) : notes,
+  };
+}
 
 /**
  * The part of a Bid Room the member works in: where they are with it, their
@@ -94,6 +123,15 @@ export function BidWorkspace({
   // Another page of the site: the tab stays open, so the save finishes by itself. Closing the tab is the saver's own business.
   useEffect(() => () => saver.flush(), [saver]);
 
+  const page = useRef<HTMLDivElement>(null);
+  // React puts a textarea that came with text in it back at once, before any effect runs: read it while it still says
+  // what they typed. Only the page the server sent has one with this id by now.
+  const [early] = useState(() => (typeof document === "undefined" ? null : (document.getElementById(`${uid}-text`) as HTMLTextAreaElement | null)?.value ?? null));
+  useTakeOver(() => {
+    const seen = page.current && onScreen(page.current, room, early);
+    if (seen && !sameRoom(seen, room)) saver.change({ stage: seen.stage, ticks: seen.ticks, own: seen.own, notes: seen.notes });
+  });
+
   const edit = (where: Part, patch: Parameters<typeof saver.change>[0], wait?: number) => {
     setPart(where);
     saver.change(patch, wait);
@@ -117,14 +155,14 @@ export function BidWorkspace({
 
   return (
     <>
-      <div className="br">
+      <div className="br" ref={page}>
         <div className="br-col">
           <section className="br-card" aria-labelledby={`${uid}-stage`}>
             <Head id={`${uid}-stage`} title={copy.stage.title} mark={mark("stage")} />
             <div role="radiogroup" aria-labelledby={`${uid}-stage`} className="br-pills">
               {STAGES.map((s) => (
                 <label key={s} className="br-pill">
-                  <input type="radio" name={`${uid}-stage`} value={s} checked={room.stage === s} onChange={() => edit("stage", { stage: s })} />
+                  <input type="radio" name={`${uid}-stage`} value={s} autoComplete="off" checked={room.stage === s} onChange={() => edit("stage", { stage: s })} />
                   <span>{copy.stage.names[s]}</span>
                 </label>
               ))}
@@ -194,16 +232,21 @@ export function BidWorkspace({
           {earlier}
           <section className="br-card" aria-labelledby={`${uid}-notes`}>
             <Head id={`${uid}-notes`} title={copy.notes.title} mark={mark("notes")} />
-            <textarea
-              className="br-notes"
-              aria-labelledby={`${uid}-notes`}
-              placeholder={copy.notes.placeholder}
-              maxLength={LIMITS.notes}
-              rows={8}
-              value={room.notes}
-              onChange={(e) => edit("notes", { notes: e.target.value }, TYPE_MS)}
-              onBlur={() => saver.flush()}
-            />
+            {/* The form is only there for its autoComplete: Chrome doesn't look for it on a textarea. */}
+            <form autoComplete="off">
+              <textarea
+                id={`${uid}-text`}
+                className="br-notes"
+                aria-labelledby={`${uid}-notes`}
+                placeholder={copy.notes.placeholder}
+                maxLength={LIMITS.notes}
+                rows={8}
+                autoComplete="off"
+                value={room.notes}
+                onChange={(e) => edit("notes", { notes: e.target.value }, TYPE_MS)}
+                onBlur={() => saver.flush()}
+              />
+            </form>
             {LIMITS.notes - room.notes.length < 500 && (
               <p className="br-note">{fmt(copy.notes.left, { n: formatNumber(LIMITS.notes - room.notes.length, lang) })}</p>
             )}
@@ -289,7 +332,7 @@ function Row({ item, on, onTick, more }: { item: HandInItem; on: boolean; onTick
   return (
     <li data-item={item.id}>
       <label className="br-row">
-        <input type="checkbox" checked={on} onChange={(e) => onTick(item.id, e.target.checked)} />
+        <input type="checkbox" autoComplete="off" checked={on} onChange={(e) => onTick(item.id, e.target.checked)} />
         <span>
           <b>{item.label}</b>
           {item.stated && <span className="br-stated" lang={item.statedLang}>{item.stated}</span>}
@@ -320,6 +363,14 @@ function OwnList({ copy, lang, saver, own, onAdd, onChange }: { copy: WorkspaceC
     onAdd(line);
   }, [onAdd]);
 
+  const type = (next: string) => {
+    draft.current = next;
+    setText(next);
+  };
+  useTakeOver(() => {
+    if (input.current?.value) type(input.current.value);
+  });
+
   // A line they typed but didn't add is theirs all the same: it goes along when they leave.
   useEffect(() => {
     const undo = saver.beforeLeaving(take);
@@ -341,9 +392,9 @@ function OwnList({ copy, lang, saver, own, onAdd, onChange }: { copy: WorkspaceC
       {own.length > 0 && (
         <ul>
           {own.map((o) => (
-            <li key={o.id} className="br-own">
+            <li key={o.id} className="br-own" data-own={o.id}>
               <label className="br-row">
-                <input type="checkbox" checked={o.done} onChange={(e) => onChange(own.map((x) => (x.id === o.id ? { ...x, done: e.target.checked } : x)))} />
+                <input type="checkbox" autoComplete="off" checked={o.done} onChange={(e) => onChange(own.map((x) => (x.id === o.id ? { ...x, done: e.target.checked } : x)))} />
                 <span><b>{o.text}</b></span>
               </label>
               <button
@@ -376,10 +427,7 @@ function OwnList({ copy, lang, saver, own, onAdd, onChange }: { copy: WorkspaceC
             placeholder={copy.placeholder}
             autoComplete="off"
             enterKeyHint="done"
-            onChange={(e) => {
-              draft.current = e.target.value;
-              setText(e.target.value);
-            }}
+            onChange={(e) => type(e.target.value)}
             onBlur={(e) => {
               // Looking something up in another window or app: they're still typing it. The Add button adds it by itself.
               if (document.activeElement === e.currentTarget || e.currentTarget.form?.contains(e.relatedTarget)) return;
@@ -404,12 +452,26 @@ function PriceField({ copy, lang, price, band, onPrice, onLeave }: { copy: Works
   const bad = typed !== null && typed.trim() !== "" && readPrice(typed) === null;
   const where = bad ? null : pricePosition(price, band);
 
+  const type = (next: string) => {
+    if (typed === null) before.current = price;
+    setTyped(next);
+    const n = readPrice(next);
+    // Not a number: the price from before stands, not whatever the first few digits happened to say.
+    const wrong = n === null && next.trim() !== "";
+    onPrice(wrong ? before.current : n, wrong);
+  };
+  const input = useRef<HTMLInputElement>(null);
+  useTakeOver(() => {
+    if (input.current && input.current.value !== text) type(input.current.value);
+  });
+
   return (
     <div className="br-price">
       <label htmlFor={id}>{copy.label}</label>
       <div className={`br-money${lang === "fr" ? " after" : ""}`}>
         <span aria-hidden>$</span>
         <input
+          ref={input}
           id={id}
           type="text"
           inputMode="decimal"
@@ -417,15 +479,7 @@ function PriceField({ copy, lang, price, band, onPrice, onLeave }: { copy: Works
           value={text}
           aria-invalid={bad || undefined}
           aria-describedby={`${id}-say`}
-          onChange={(e) => {
-            const next = e.target.value;
-            if (typed === null) before.current = price;
-            setTyped(next);
-            const n = readPrice(next);
-            // Not a number: the price from before stands, not whatever the first few digits happened to say.
-            const wrong = n === null && next.trim() !== "";
-            onPrice(wrong ? before.current : n, wrong);
-          }}
+          onChange={(e) => type(e.target.value)}
           onBlur={() => {
             // A number is tidied up; something that isn't one stays, with the message, until they fix it.
             if (!bad) setTyped(null);

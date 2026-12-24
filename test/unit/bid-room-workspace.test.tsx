@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { LIMITS, emptyRoom, type Room, type StoredRoom } from "@/lib/bid-room/model";
 import { forgetSavers, type RoomSave } from "@/lib/bid-room/saver";
 import bidRoom from "@/i18n/messages/bidRoom";
@@ -41,10 +42,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const show = (over: Partial<Parameters<typeof BidWorkspace>[0]> = {}) =>
-  render(
-    <BidWorkspace owner="u1" slug="roof" lang="en" initial={null} items={items} asks={null} band={band} copy={words()} signs={<p>signs</p>} prices={null} earlier={null} side={null} {...over} />,
-  );
+const room = (over: Partial<Parameters<typeof BidWorkspace>[0]> = {}) => (
+  <BidWorkspace owner="u1" slug="roof" lang="en" initial={null} items={items} asks={null} band={band} copy={words()} signs={<p>signs</p>} prices={null} earlier={null} side={null} {...over} />
+);
+const show = (over: Partial<Parameters<typeof BidWorkspace>[0]> = {}) => render(room(over));
 const wait = (ms = 3_000) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
 const last = () => posts.at(-1)?.room;
 const type = (el: HTMLElement, value: string) => fireEvent.change(el, { target: { value } });
@@ -249,6 +250,58 @@ describe("their own list", () => {
     show({ initial: stored({ own: Array.from({ length: LIMITS.own }, (_, i) => ({ id: `o${i}`, text: `Line ${i}`, done: false })) }) });
     expect(screen.queryByLabelText("Add a line to your list")).toBeNull();
     expect(screen.getByText(/the most this list can hold \(20 lines\)/)).toBeTruthy();
+  });
+});
+
+describe("a slow phone: the page is there before its script", () => {
+  const saved = stored({ stage: "looking", ticks: ["forms"], own: [{ id: "a", text: "Call Dave", done: false }, { id: "b", text: "Rent a lift", done: true }], price: 500, notes: "Monday." }, 4);
+  const box = <T extends HTMLElement>(at: string) => document.querySelector<T>(at)!;
+  /** The page as the server sent it, what they do in it, and then the script. */
+  const arrive = (first: () => void) => {
+    const container = document.body.appendChild(document.createElement("div"));
+    container.innerHTML = renderToString(room({ initial: saved }));
+    first();
+    render(room({ initial: saved }), { container, hydrate: true });
+  };
+
+  it("keeps everything they did before it, and saves it", async () => {
+    arrive(() => {
+      box<HTMLInputElement>('.br-pill input[value="pricing"]').checked = true;
+      box<HTMLInputElement>('[data-item="insurance"] input').checked = true;
+      box<HTMLInputElement>('[data-item="forms"] input').checked = false;
+      box<HTMLInputElement>('[data-own="a"] input').checked = true;
+      box<HTMLInputElement>(".br-money input").value = "188500";
+      box<HTMLInputElement>(".br-add input").value = "Measure the ro";
+      box<HTMLTextAreaElement>(".br-notes").value = "Monday. Dave called back.";
+    });
+    await wait();
+    expect(posts).toHaveLength(1);
+    expect(posts[0]).toMatchObject({ rev: 4, room: { stage: "pricing", ticks: ["insurance"], own: [{ id: "a", done: true }, { id: "b", done: true }], price: 188_500, notes: "Monday. Dave called back." } });
+    // The next tap redraws the page. Nothing goes back to how the server sent it.
+    fireEvent.click(screen.getByRole("button", { name: "I'm bidding" }));
+    await wait();
+    expect([notesBox().value, box<HTMLInputElement>(".br-money input").value, box<HTMLInputElement>(".br-add input").value]).toEqual(["Monday. Dave called back.", "188500", "Measure the ro"]);
+    expect((screen.getByRole("radio", { name: "Pricing" }) as HTMLInputElement).checked).toBe(true);
+    expect(last()).toMatchObject({ decision: "go", stage: "pricing", ticks: ["insurance"], price: 188_500 });
+    // The line they were in the middle of is still theirs to finish.
+    fireEvent.submit(box<HTMLFormElement>(".br-add"));
+    await wait();
+    expect(last()?.own.map((o) => o.text)).toEqual(["Call Dave", "Rent a lift", "Measure the ro"]);
+  });
+
+  it("saves nothing when they did nothing", async () => {
+    arrive(() => {});
+    await wait(20_000);
+    expect(posts).toHaveLength(0);
+    expect([marks(), spoken(), notesBox().value]).toEqual([[], "", "Monday."]);
+  });
+
+  it("asks the browser not to fill in what was there on an earlier visit", () => {
+    show({ initial: saved });
+    const open = [...document.querySelectorAll<HTMLInputElement>(".br input, .br textarea")].filter((el) => el.getAttribute("autocomplete") !== "off");
+    expect(open).toEqual([]);
+    // Chrome and Safari ask the form around a textarea, not the textarea.
+    expect(notesBox().form?.getAttribute("autocomplete")).toBe("off");
   });
 });
 
