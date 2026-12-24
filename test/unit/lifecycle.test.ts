@@ -248,6 +248,11 @@ describe("lifecycle copy", () => {
     expect(text).not.toContain("January 8");
   });
 
+  it("the email after a trial doesn't say it ended today: it goes out the next morning, or up to three days later", () => {
+    const says = { en: "Your Trade Pro trial has ended.", fr: "Votre essai Trade Pro est terminé.", es: "Su prueba de Trade Pro ya terminó." };
+    for (const lang of ["en", "fr", "es"] as const) expect(renderStep("trial_expired", sampleCopyData("trial_expired", lang, "CA"), CTX).text).toContain(says[lang]);
+  });
+
   it("Canada and U.S. content never mixed in the benchmark teaser", () => {
     const us = renderStep("benchmark", sampleCopyData("benchmark", "en", "US"), CTX).text;
     expect(us).toContain("Texas");

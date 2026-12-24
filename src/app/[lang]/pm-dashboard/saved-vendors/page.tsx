@@ -63,7 +63,8 @@ export default async function TrustedTradesPage({ searchParams, params }: { sear
           <Check className="size-4 text-teal-700" /> {t.upgraded}
         </p>
       )}
-      {checkout === "paid" && !pro && !failed && <JustPaid />}
+      {/* With a plan on record, `upgraded` may be an old address from their history. */}
+      {(checkout === "paid" || (upgraded && !sub)) && !pro && !failed && <JustPaid />}
 
       {sub && failed && (
         <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">

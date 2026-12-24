@@ -25,7 +25,7 @@ export function PaymentFailed({ sub, name }: { sub: MemberSubscription; name: st
   );
 }
 
-/** For someone who paid and pressed again before we knew (lib/billing/payment-page). */
+/** For someone who has paid while Stripe's message about it is still on its way (lib/billing/payment-page). */
 export function JustPaid() {
   return (
     <p role="status" className="mb-4 rounded-lg border border-teal-300 bg-teal-50/60 p-4 text-sm font-medium">

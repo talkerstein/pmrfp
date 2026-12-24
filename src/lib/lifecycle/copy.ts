@@ -364,7 +364,7 @@ const EN: Strings = {
   },
   trialExpired: {
     subject: "Your trial ended. Your free account stays.",
-    intro: "Your Trade Pro trial ended today. No charge and nothing to cancel: your free account and profile stay as they are.",
+    intro: "Your Trade Pro trial has ended. No charge and nothing to cancel: your free account and profile stay as they are.",
     offer: (p) => `If the leads were useful, Founding 500 is still open: ${p} once, Trade Pro for as long as PMRFP runs it, with a ${FOUNDING.refundDays}-day refund.`,
     cta: "See Founding 500",
     cta2: "Trade Pro yearly",
@@ -498,7 +498,7 @@ const FR: Strings = {
   },
   trialExpired: {
     subject: "Votre essai est terminé. Votre compte gratuit reste.",
-    intro: "Votre essai Trade Pro s'est terminé aujourd'hui. Aucuns frais, rien à annuler : votre compte gratuit et votre profil restent tels quels.",
+    intro: "Votre essai Trade Pro est terminé. Aucuns frais, rien à annuler : votre compte gratuit et votre profil restent tels quels.",
     offer: (p) => `Si les occasions vous ont été utiles, Fondateurs 500 est encore ouvert : ${p} une fois, Trade Pro tant que PMRFP exploite le service, remboursement sous ${FOUNDING.refundDays} jours.`,
     cta: "Voir Fondateurs 500",
     cta2: "Trade Pro à l'année",
@@ -633,7 +633,7 @@ const ES: Strings = {
   },
   trialExpired: {
     subject: "Su prueba terminó. Su cuenta gratuita sigue.",
-    intro: "Su prueba de Trade Pro terminó hoy. Sin cargos y nada que cancelar: su cuenta gratuita y su perfil siguen igual.",
+    intro: "Su prueba de Trade Pro ya terminó. Sin cargos y nada que cancelar: su cuenta gratuita y su perfil siguen igual.",
     offer: (p) => `Si las oportunidades le sirvieron, Fundadores 500 sigue abierto: ${p} una vez, Trade Pro mientras PMRFP opere el servicio, con reembolso en ${FOUNDING.refundDays} días.`,
     cta: "Ver Fundadores 500",
     cta2: "Trade Pro anual",

@@ -131,10 +131,17 @@ describe.each(["en", "fr", "es"] as const)("Realtor Pro on the trusted trades pa
     expect((await show(paying, { checkout: "paid" })).text).not.toContain(t.checkoutPaid);
   });
 
-  it("back from paying: it says Realtor Pro is on once it is, not before", async () => {
+  it("back from paying: that it is switching on, and that it is on once it is", async () => {
     const on = getDictionary(lang).pm.trusted.upgraded;
-    expect((await show(null, { upgraded: "1" })).text).not.toContain(on);
+    const { t, text } = await show(null, { upgraded: "1" });
+    expect(text).toContain(t.checkoutPaid);
+    expect(text).not.toContain(on);
     cleanup();
-    expect((await show(paying, { upgraded: "1" })).text).toContain(on);
+    const later = await show(paying, { upgraded: "1" });
+    expect(later.text).toContain(on);
+    expect(later.text).not.toContain(t.checkoutPaid);
+    // The same address from their history, long after the plan ended.
+    cleanup();
+    expect((await show({ ...paying, status: "canceled" }, { upgraded: "1" })).text).not.toContain(t.checkoutPaid);
   });
 });
