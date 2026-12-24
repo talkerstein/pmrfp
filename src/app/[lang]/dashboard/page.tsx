@@ -74,45 +74,46 @@ export default async function TradeDashboardHome({
   const flash = sp?.trial;
   // Country-first: the company's own country (its profile, else the CA|US switch / IP).
   const { country, province } = await getVisitorCountry({ session });
-  const [rfps, matches, photoProjects, tradeSlugs, market] = await Promise.all([
-    listRfps({ country }),
-    // The open tenders that match this company, by the alert email's rule (lib/alerts/match).
-    loadCompanyMatches(session, country),
-    projectsReady(),
-    orgTradeSlugs(org?.id ?? null, demo),
-    demo ? Promise.resolve(null) : getMemberMarket(session, country).catch((e) => {
-      console.warn("[leads] market unavailable", e instanceof Error ? e.message : e);
-      return null;
-    }),
-  ]);
+  const lang = getLang();
   const onTrial = !session.paid && session.trial?.status === "active";
   const trialOffer = !demo && canStartTrial({ paid: session.paid, trial: session.trial, organizationType: org?.organization_type, organizationStatus: org?.status, organizationProfileStatus: org?.profile_status, riskFlagged: org?.risk_flagged });
-  // Trial-first (lib/entitlement/gate): every Pro gate on this page offers the free trial in one click when the company can still start one.
-  const gate = await gateKit(demo ? null : session, { returnPath: "/dashboard", paidHref: "/dashboard/billing?plan=pro&interval=monthly" });
-  // "Bids you may have missed" (free members) and "Pro this month" (trial or paid): real counts, or nothing.
-  const missed = demo ? null : await loadMissedBids(session);
   const ledgerSince = ledgerStart(session.trial?.status === "active" ? session.trial.startedAt : null);
-  const ledger = !demo && session.hasTradeAccess ? await loadTrialUsage(session.userId, org?.id ?? null, ledgerSince) : null;
+  // On the live site each read is a trip to the database, so they all start together; only a read
+  // that needs another's answer waits for it (test/unit/member-pages-read-together.test.tsx).
+  const trades = orgTradeSlugs(org?.id ?? null, demo);
+  const projectPhotos = projectsReady();
+  const memberMarket = demo ? Promise.resolve(null) : getMemberMarket(session, country).catch((e) => {
+    console.warn("[leads] market unavailable", e instanceof Error ? e.message : e);
+    return null;
+  });
+  const [matches, photoProjects, market, gate, missed, ledger, activity, recentWins, benches, nudge, insights] = await Promise.all([
+    // The open tenders that match this company, by the alert email's rule (lib/alerts/match).
+    loadCompanyMatches(session, country),
+    projectPhotos,
+    memberMarket,
+    // Trial-first (lib/entitlement/gate): every Pro gate on this page offers the free trial in one click when the company can still start one.
+    gateKit(demo ? null : session, { returnPath: "/dashboard", paidHref: "/dashboard/billing?plan=pro&interval=monthly" }),
+    // "Bids you may have missed" (free members) and "Pro this month" (trial or paid): real counts, or nothing.
+    demo ? null : loadMissedBids(session),
+    !demo && session.hasTradeAccess ? loadTrialUsage(session.userId, org?.id ?? null, ledgerSince) : null,
+    demo ? { saved: 0, interests: 0 } : isVpsLiveCustomerAuth() ? Promise.all([
+      loadSavedRfps(session.userId).then(rows => rows.length).catch(() => null),
+      countVpsTradeInterests(session).catch(() => null),
+    ]).then(([saved, interests]) => ({ saved, interests })) : activityCounts(session.userId, org?.id ?? null),
+    Promise.all([listRfps({ country }), trades]).then(([rfps, slugs]) => gcWinsForTrades(rfps, slugs)),
+    // Price benchmarks for this company's trades, in its own country and province first.
+    trades.then((slugs) => slugs.length ? benchmarksForTrades(slugs, country, province).catch(() => []) : []),
+    projectPhotos.then((ready) => ready && org && !demo ? projectNudge(org.id) : null),
+    // "Insights for you": facts from the cached snapshots, gated on the session's entitlements.
+    memberMarket.then((m) => m ? dashboardInsights(session, m, lang).catch((e) => {
+      console.warn("[insights] unavailable", e instanceof Error ? e.message : e);
+      return null;
+    }) : null),
+  ]);
   // A true count, a prompt to add trades or regions, or no tile at all (never a 0 that isn't real).
   const tile = matchTile(matches);
-  const activity = demo ? { saved: 0, interests: 0 } : isVpsLiveCustomerAuth() ? await Promise.all([
-    loadSavedRfps(session.userId).then(rows => rows.length).catch(() => null),
-    countVpsTradeInterests(session).catch(() => null),
-  ]).then(([saved, interests]) => ({ saved, interests })) : await activityCounts(session.userId, org?.id ?? null);
-  const recentWins = await gcWinsForTrades(rfps, tradeSlugs);
-  // Price benchmarks for this company's trades, in its own country and province first.
-  const benches = tradeSlugs.length ? await benchmarksForTrades(tradeSlugs, country, province).catch(() => []) : [];
   const tb = getT("benchmarks").dash;
-  const lang = getLang();
   const tp = getT("portfolio").home;
-  const nudge = photoProjects && org && !demo ? await projectNudge(org.id) : null;
-  // "Insights for you": facts from the cached snapshots, gated on the session's entitlements.
-  const insights = market
-    ? await dashboardInsights(session, market, lang).catch((e) => {
-        console.warn("[insights] unavailable", e instanceof Error ? e.message : e);
-        return null;
-      })
-    : null;
 
   return (
     <div>

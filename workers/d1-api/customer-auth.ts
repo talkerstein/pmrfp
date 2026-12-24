@@ -116,6 +116,13 @@ export async function handleCustomerAuth(request: Request, env: Env): Promise<Re
     // An independently synchronized serving database is required. The sealed
     // mirror and synthetic rehearsal databases deliberately lack this marker.
     const now = Date.now();
+    const auth = customerPasswordAuth(env.AUTH_DB, env.AUTH_SECRET, env.AUTH_ORIGIN);
+    // This check runs before every page a member opens, and on the VPS each read is a trip to
+    // Cloudflare. So here the session is looked up beside the marker, and the profile (below)
+    // beside the account's block: nothing is answered until every check has passed.
+    const sessionCheck = url.pathname === "/api/auth/get-session";
+    const lookup = native && sessionCheck ? auth.api.getSession({ headers: request.headers }) : null;
+    lookup?.catch(() => {});
     if (native) {
       const marker = await env.AUTH_DB.prepare(`SELECT 1 AS id WHERE ${nativeAuthAuthority}`)
         .first<{ id: number }>();
@@ -130,12 +137,13 @@ export async function handleCustomerAuth(request: Request, env: Env): Promise<Re
       }
     }
 
-    const auth = customerPasswordAuth(env.AUTH_DB, env.AUTH_SECRET, env.AUTH_ORIGIN);
     if (method === "GET" || savedRfps || onboarding || rolePick || projectPhoto) {
-      const session = await auth.api.getSession({ headers: request.headers });
+      const session = await (lookup ?? auth.api.getSession({ headers: request.headers }));
       if (!session?.user.emailVerified || !UUID.test(session.user.id) || session.user.email.endsWith("@example.invalid")) {
         throw new D1ApiError(401, "sign_in_required");
       }
+      const context = sessionCheck ? readCustomerSession(env.APP_DB, session.user.id, new Date(now)) : null;
+      context?.catch(() => {});
       const user = await env.AUTH_DB.prepare('SELECT emailVerified, banned, banExpires FROM user WHERE id=?')
         .bind(session.user.id).first<{ emailVerified: number; banned: number; banExpires: string | null }>();
       const banExpires = Date.parse(user?.banExpires ?? "");
@@ -164,7 +172,7 @@ export async function handleCustomerAuth(request: Request, env: Env): Promise<Re
           : await listStagingSavedRfps(env.APP_DB, env.AUTH_DB, session.user.id, timestamp);
         return Response.json({ items }, { headers });
       }
-      return Response.json(await readCustomerSession(env.APP_DB, session.user.id, new Date(now)), { headers });
+      return Response.json(await context, { headers });
     }
 
     const passwordLogin = native && url.pathname === "/api/auth/sign-in/email";
