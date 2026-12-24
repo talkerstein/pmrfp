@@ -60,7 +60,7 @@ const en = {
   room: {
     back: "My bids",
     eyebrow: "Bid Room",
-    private: "Private to your login. No other company or buyer sees what you write.",
+    private: "Private to your login. No buyer or other PMRFP member sees what you write.",
     notice: "Open the official notice",
     tender: "Tender page",
     moved: "Closing date moved from {from} to {to}.",
@@ -160,7 +160,7 @@ const en = {
   price: {
     title: "Your price",
     label: "Your price, before tax",
-    hint: "Only you see this number.",
+    hint: "No buyer or other PMRFP member sees this number.",
     none: "We don't have enough past prices for this kind of work here to compare it.",
     bad: "Type a number, like 12500.",
     half: {
@@ -276,7 +276,7 @@ const fr: typeof en = {
   room: {
     back: "Mes soumissions",
     eyebrow: "Espace soumission",
-    private: "Réservé à votre compte. Aucune autre entreprise ni aucun acheteur ne voit ce que vous écrivez.",
+    private: "Réservé à votre compte. Aucun acheteur ni aucun autre membre de PMRFP ne voit ce que vous écrivez.",
     notice: "Ouvrir l'avis officiel",
     tender: "Page de l'appel d'offres",
     moved: "La date de clôture est passée du {from} au {to}.",
@@ -376,7 +376,7 @@ const fr: typeof en = {
   price: {
     title: "Votre prix",
     label: "Votre prix, avant taxes",
-    hint: "Vous êtes la seule personne à voir ce montant.",
+    hint: "Aucun acheteur ni aucun autre membre de PMRFP ne voit ce montant.",
     none: "Nous n'avons pas assez de prix passés pour ce genre de travaux ici pour le comparer.",
     bad: "Entrez un nombre, par exemple 12500.",
     half: {
@@ -492,7 +492,7 @@ const es: typeof en = {
   room: {
     back: "Mis ofertas",
     eyebrow: "Espacio de oferta",
-    private: "Privado para su cuenta. Ninguna otra empresa ni comprador ve lo que escribe.",
+    private: "Privado para su cuenta. Ningún comprador ni otro miembro de PMRFP ve lo que escribe.",
     notice: "Abrir el aviso oficial",
     tender: "Página de la licitación",
     moved: "La fecha de cierre pasó del {from} al {to}.",
@@ -592,7 +592,7 @@ const es: typeof en = {
   price: {
     title: "Su precio",
     label: "Su precio, antes de impuestos",
-    hint: "Solo usted ve este número.",
+    hint: "Ningún comprador ni otro miembro de PMRFP ve este número.",
     none: "No tenemos suficientes precios pasados de este tipo de trabajo aquí para compararlo.",
     bad: "Escriba un número, como 12500.",
     half: {

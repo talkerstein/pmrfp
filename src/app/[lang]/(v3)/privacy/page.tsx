@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Fragment, type ReactNode } from "react";
 import Link from "@/i18n/link";
 import { SH2, SimplePage } from "@/components/v3/simple";
+import { assistantStage } from "@/lib/assistant/apps";
 import { SITE } from "@/lib/site";
 import { getLang, getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -70,6 +71,8 @@ export default async function PrivacyPage({ params }: { params: Promise<object> 
   const lang = getLang();
   const m = getT("misc");
   const t = m.privacy;
+  /** The plugin for Claude and ChatGPT: part of the policy once every member can connect it. */
+  const plugin = getT("assistant").privacy;
   const updated =
     lang === "en" ? LAST_UPDATED : formatDate(LAST_UPDATED_ISO, lang, { day: "numeric", month: "long", year: "numeric" });
   const L = m.legal.links;
@@ -113,6 +116,12 @@ export default async function PrivacyPage({ params }: { params: Promise<object> 
             <Block b={s} links={links} />
           </LegalSection>
         ))}
+
+        {assistantStage() === "members" && (
+          <LegalSection no={++n} title={plugin.title}>
+            <Block b={plugin} links={links} />
+          </LegalSection>
+        )}
 
         <LegalSection no={++n} title={t.contact.title}>
           <p><Rich text={t.contact.body} links={links} /></p>
