@@ -31,11 +31,11 @@ import { POST } from "@/app/api/stripe/webhook/route";
 
 const signing = "whsec_local_fixture_only";
 const stripe = new Stripe("sk_test_local_fixture");
-const signed = (eventId: string) => {
+const signed = (eventId: string, type = "customer.subscription.updated") => {
   const body = JSON.stringify({
     id: eventId,
     object: "event",
-    type: "customer.subscription.updated",
+    type,
     data: { object: { id: "sub_localfixture" } },
   });
   const signature = stripe.webhooks.generateTestHeaderString({ payload: body, secret: signing });
@@ -89,6 +89,18 @@ it("processes a signed delivery once and acknowledges a duplicate", async () => 
     organization_id: "local-fixture-org", stripe_subscription_id: "sub_localfixture",
     status: "active", amount: 249, currency: "CAD",
   }), { onConflict: "organization_id" });
+});
+
+it("ends the plan and leaves the company listed when a subscription is cancelled", async () => {
+  f.save.mockResolvedValue({ error: null });
+  f.retrieve.mockResolvedValue({
+    id: "sub_localfixture", status: "canceled", customer: "cus_localfixture",
+    metadata: { organization_id: "local-fixture-org" },
+    items: { data: [{ price: { id: "price_localfixture", currency: "cad", unit_amount: 24900 } }] },
+  });
+  // The fixture's organizations table can only be read: a write to the company would fail the delivery.
+  expect((await POST(signed("evt_localEnd", "customer.subscription.deleted"))).status).toBe(200);
+  expect(f.save).toHaveBeenCalledWith(expect.objectContaining({ status: "canceled" }), { onConflict: "organization_id" });
 });
 
 it("releases the delivery claim and lets Stripe retry after a failed save", async () => {

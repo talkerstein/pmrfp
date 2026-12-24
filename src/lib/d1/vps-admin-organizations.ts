@@ -89,8 +89,12 @@ export async function changeVpsOrganization(
       metadata = { changes: row.review_changes ? JSON.parse(row.review_changes) : null };
       break;
     case "reinstate":
-      change = db.prepare(`UPDATE organizations SET profile_status='approved',approved_at=coalesce(approved_at,?),updated_at=?
-        WHERE ${guard} AND profile_status='suspended'`).bind(now, ...end);
+      // Undoes both ways a company was taken off the site: suspended by an admin (profile_status), or
+      // hidden when its paid plan ended (status, until Dec 24, 2026). A review still waiting stays waiting.
+      change = db.prepare(`UPDATE organizations SET status='active',
+        approved_at=CASE WHEN profile_status='suspended' THEN coalesce(approved_at,?) ELSE approved_at END,
+        profile_status=CASE WHEN profile_status='suspended' THEN 'approved' ELSE profile_status END,updated_at=?
+        WHERE ${guard} AND (profile_status='suspended' OR status='suspended')`).bind(now, ...end);
       event = "organization.reinstated";
       break;
   }

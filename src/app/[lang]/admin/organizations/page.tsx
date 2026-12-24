@@ -68,12 +68,14 @@ type Search = { view?: string; stale?: string; screened?: string; flagged?: stri
 const isEdited = (o: OrgRow) => o.profile_status === "approved" && Boolean(o.review_flagged_at);
 /** The spam check flagged it (new listing held or rejected, or a live one flagged after an edit). */
 const isHeld = (o: OrgRow) => Boolean(o.risk_flagged) && o.status !== "deleted";
+/** Off the site: suspended by an admin (profile_status), or hidden when its paid plan ended (status, until Dec 24, 2026). */
+const isSuspended = (o: OrgRow) => o.status === "suspended" || (o.profile_status === "suspended" && o.status !== "deleted");
 const FILTER: Record<View, (o: OrgRow) => boolean> = {
   all: () => true,
   waiting: (o) => o.profile_status === "pending_review",
   held: isHeld,
   edited: isEdited,
-  suspended: (o) => o.profile_status === "suspended" && o.status !== "deleted",
+  suspended: isSuspended,
 };
 const VIEW_LABEL: Record<View, string> = {
   all: "All",
@@ -214,7 +216,7 @@ export default async function AdminOrganizationsPage({ params, searchParams }: {
                 )}
               </TableCell>
               <TableCell className="capitalize">{o.organization_type.replace(/_/g, " ")}</TableCell>
-              <TableCell><StatusBadge status={o.profile_status} /></TableCell>
+              <TableCell><StatusBadge status={isSuspended(o) ? "suspended" : o.profile_status} /></TableCell>
               <TableCell>{o.verified ? "✓" : "—"}</TableCell>
               <TableCell className="text-muted-foreground">{o.profile_completion_score}%</TableCell>
               <TableCell className="text-muted-foreground">{fmtDate(o.created_at)}</TableCell>
@@ -246,7 +248,7 @@ export default async function AdminOrganizationsPage({ params, searchParams }: {
                     </button>
                   </form>
                 )}
-                {FILTER.suspended(o) && !isDemoMode() && (
+                {isSuspended(o) && !isDemoMode() && (
                   <form action={reinstateOrganizationAction}>
                     <input type="hidden" name="id" value={o.id} />
                     <button className="rounded-full border border-border px-3 py-1 text-xs font-semibold hover:bg-secondary">

@@ -22,7 +22,11 @@ vi.mock("@/lib/access/access", () => ({
 vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
 vi.mock("@/lib/d1/staging-config", () => ({ isVpsLiveCustomerAuth: () => true }));
 vi.mock("@/lib/d1/vps-company-profile", () => ({
-  readVpsCompanySelections: async () => ({ categories: [], regions: [], propertyTypes: [], paid: false, insurancePolicyNumber: "" }),
+  // As the live read: it only answers for a company that is on the site.
+  readVpsCompanySelections: async (session: { organization: { status: string } }) => {
+    if (session.organization.status !== "active") throw new Error("company_profile_unavailable");
+    return { categories: [], regions: [], propertyTypes: [], paid: false, insurancePolicyNumber: "" };
+  },
 }));
 vi.mock("@/lib/data/taxonomy", () => ({ getCategories: async () => [], getRegions: async () => [], getPropertyTypes: async () => [] }));
 vi.mock("@/lib/projects/server", () => ({ listMyProjects: async () => [], projectsReady: async () => false }));
@@ -44,22 +48,24 @@ vi.mock("@/i18n/server", async () => {
 
 import { companyEditorGate } from "@/lib/onboarding/set-up";
 import { CompanyProfileForm } from "@/components/forms/company-profile-form";
+import { ListingStatusBanner } from "@/components/dashboard/listing-status-banner";
 import CompanyProfilePage from "@/app/[lang]/dashboard/company/page";
 
-function account({ completed, company }: { completed: boolean; company: boolean }) {
+function account({ completed, company, status = "active" }: { completed: boolean; company: boolean; status?: string }) {
   return {
     userId: USER,
     hasTradeAccess: false,
     profile: { id: USER, email: "pat.example@example.com", full_name: "Pat Example", primary_role: "trade", onboarding_completed: completed, status: "active" },
-    organization: company ? { id: "org-1", name: "Example Construction", slug: "example-construction", profile_status: "pending_review" } : null,
+    organization: company ? { id: "org-1", name: "Example Construction", slug: "example-construction", status, profile_status: "pending_review" } : null,
   };
 }
 
-/** Where the page sent them, "FORM" when it showed the editor, else the text it showed. */
+/** Where the page sent them, "FORM" when it showed the editor, "STATUS" for the listing's status alone, else the text it showed. */
 async function visit(lang = "en"): Promise<string> {
   try {
     const element = await CompanyProfilePage({ params: Promise.resolve({ lang }) });
-    return contains(element, CompanyProfileForm) ? "FORM" : text(element);
+    if (contains(element, CompanyProfileForm)) return "FORM";
+    return contains(element, ListingStatusBanner) ? "STATUS" : text(element);
   } catch (e) {
     const m = /^REDIRECT:(.*)$/.exec((e as Error).message);
     if (m) return m[1];
@@ -120,6 +126,11 @@ describe("/dashboard/company", () => {
     const shown = await visit();
     expect(shown).toContain("no company yet");
     expect(shown).toContain("info@pmrfp.com");
+  });
+
+  it("tells a member whose company is off the site where it stands, instead of the crash page", async () => {
+    h.session = account({ completed: true, company: true, status: "suspended" });
+    expect(await visit()).toBe("STATUS");
   });
 
   it("keeps the form in demo previews, which have no accounts", async () => {

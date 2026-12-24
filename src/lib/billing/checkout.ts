@@ -5,6 +5,20 @@ import type { CheckoutAsk, CheckoutFailure } from "@/lib/billing/checkout-flow";
 import { tradePriceId } from "@/lib/billing/prices";
 import { changeablePlan, createPlanChange, type MemberSubscription } from "@/lib/billing/plan-change";
 import { currentSubscription } from "@/lib/billing/current-subscription";
+import { vpsAppDatabase } from "@/lib/d1/http-binding";
+import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
+import { canStartPlan } from "../../../workers/d1-api/stripe-subscription";
+
+/**
+ * Will this plan switch on once it is paid for? Stripe charges first and our
+ * billing writer decides after, so every checkout for a company asks the
+ * writer's own rule before Stripe opens. False: do not take the money.
+ */
+export async function planCanStart(session: SessionContext, tier: CheckoutAsk["plan"] | "realtor"): Promise<boolean> {
+  if (!isVpsLiveCustomerAuth()) return true; // the rule belongs to the live writer
+  if (!session.organization) return false;
+  return canStartPlan(vpsAppDatabase(), { organizationId: session.organization.id, userId: session.userId, tier });
+}
 
 /**
  * Creates the Stripe Checkout page for Trade Pro or Featured, for a signed-in
@@ -54,6 +68,13 @@ export async function createTradeCheckout(
     if (!change.ok) return fail(change.reason);
     await trackEvent(EVENT.CHECKOUT_STARTED, { plan, interval, where, change: true }, { userId: session.userId, role: session.profile.primary_role });
     return change;
+  }
+
+  try {
+    if (!(await planCanStart(session, plan))) return fail("company_unavailable");
+  } catch (e) {
+    console.error("[checkout] company check", e instanceof Error ? e.message : e);
+    return fail("stripe_error");
   }
 
   const metadata = {

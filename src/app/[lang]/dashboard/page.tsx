@@ -140,7 +140,7 @@ export default async function TradeDashboardHome({
         ]}
       />
 
-      {!demo && <ListingStatusBanner status={org?.profile_status} name={org?.name} slug={org?.slug} welcome={sp?.welcome === "1"} />}
+      {!demo && <ListingStatusBanner org={org} welcome={sp?.welcome === "1"} />}
       {!demo && <JoinRequestsCard session={session} back="/dashboard" flash={sp?.join} />}
       <TrialFlash value={flash} />
       <TrialStatus trial={session.trial} paid={session.paid} country={country} />

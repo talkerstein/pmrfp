@@ -3,7 +3,7 @@ import { getSession } from "@/lib/access/access";
 import { getStripe, isStripeConfigured, realtorPriceId, SITE_URL } from "@/lib/stripe/server";
 import { EVENT, trackEvent } from "@/lib/analytics";
 import { checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
-import { createTradeCheckout } from "@/lib/billing/checkout";
+import { createTradeCheckout, planCanStart } from "@/lib/billing/checkout";
 import { checkoutFailureMessage } from "@/lib/billing/checkout-flow";
 
 export async function POST(request: Request) {
@@ -51,6 +51,10 @@ export async function POST(request: Request) {
   const price = (await realtorPriceId()) ?? undefined;
   if (!price) {
     return NextResponse.json({ error: "That plan isn't available yet." }, { status: 400 });
+  }
+  if (!(await planCanStart(session, plan))) {
+    const { status, error } = checkoutFailureMessage("company_unavailable");
+    return NextResponse.json({ error }, { status });
   }
 
   const metadata = {

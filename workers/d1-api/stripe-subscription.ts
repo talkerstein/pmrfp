@@ -95,7 +95,10 @@ const stripeStatuses: Readonly<Record<string, string>> = {
   unpaid: "unpaid", incomplete: "inactive", incomplete_expired: "inactive", paused: "inactive",
 };
 
-/** Apply the current Stripe state to an already-linked subscription. */
+/**
+ * Apply the current Stripe state to an already-linked subscription. The end of a plan ends the plan
+ * only: the company keeps its free listing, like any company that never paid.
+ */
 export async function applyRecurringSubscriptionState(request: Request, env: BillingEnv) {
   await verifyGateway(request.headers.get("x-pmrfp-stripe-gateway"), env.STRIPE_BILLING_GATEWAY_SECRET);
   if (request.method !== "POST") throw new D1ApiError(405, "method_not_allowed");
@@ -104,14 +107,13 @@ export async function applyRecurringSubscriptionState(request: Request, env: Bil
     throw new D1ApiError(400, "invalid_subscription_state");
   }
   const { eventId, organizationId, userId, subscriptionId, customerId, priceId, periodEnd,
-    observedEventTime, status, cancelAtPeriodEnd, suspendOrganization, unitAmount } = input as Record<string, unknown>;
+    observedEventTime, status, cancelAtPeriodEnd, unitAmount } = input as Record<string, unknown>;
   if (!stripeId("evt", eventId) || !stripeId("sub", subscriptionId) || !stripeId("cus", customerId) ||
       !stripeId("price", priceId) || typeof organizationId !== "string" || !UUID.test(organizationId) ||
       typeof userId !== "string" || !UUID.test(userId) || typeof periodEnd !== "string" ||
       !Number.isFinite(Date.parse(periodEnd)) || typeof observedEventTime !== "number" ||
       !Number.isSafeInteger(observedEventTime) || observedEventTime <= 0 || typeof status !== "string" ||
-      !Object.hasOwn(stripeStatuses, status) || typeof cancelAtPeriodEnd !== "boolean" ||
-      typeof suspendOrganization !== "boolean" || (suspendOrganization && status !== "canceled")) {
+      !Object.hasOwn(stripeStatuses, status) || typeof cancelAtPeriodEnd !== "boolean") {
     throw new D1ApiError(400, "invalid_subscription_state");
   }
   const legacySeo = d1LegacySeoPrice(priceId, env);
@@ -146,14 +148,14 @@ export async function applyRecurringSubscriptionState(request: Request, env: Bil
       AND NOT EXISTS (SELECT 1 FROM stripe_webhook_events WHERE id=?)`)
       .bind(stripeStatuses[status], new Date(periodEnd).toISOString(), Number(cancelAtPeriodEnd),
         priceId, plan.amount, plan.currency, plan.tier, organizationId, subscriptionId, subscriptionId, eventId, eventId),
-    db.prepare(`UPDATE organizations SET
-      featured=CASE WHEN ?='featured' THEN ? ELSE featured END,
-      status=CASE WHEN ? AND status='active' THEN 'suspended' ELSE status END
-      WHERE id=? AND (?='featured' OR ?)
+    // Only a live Featured plan holds the Featured spot. The end of any plan ends its extras: that spot and
+    // the followed website link (lib/links/policy), without waiting for the daily link job.
+    db.prepare(`UPDATE organizations SET featured=?,link_paid=CASE WHEN ?='canceled' THEN 0 ELSE link_paid END
+      WHERE id=? AND (?='featured' OR ?='canceled')
       AND EXISTS (SELECT 1 FROM _billing_subscription_state WHERE subscription_id=? AND event_id=?)
       AND NOT EXISTS (SELECT 1 FROM stripe_webhook_events WHERE id=?)`)
-      .bind(plan.tier, Number(status === "active" || status === "trialing"), Number(suspendOrganization),
-        organizationId, plan.tier, Number(suspendOrganization), subscriptionId, eventId, eventId),
+      .bind(Number(plan.tier === "featured" && (status === "active" || status === "trialing")), status,
+        organizationId, plan.tier, status, subscriptionId, eventId, eventId),
     db.prepare(`SELECT email,name FROM organizations WHERE id=?
       AND EXISTS (SELECT 1 FROM _billing_subscription_state WHERE subscription_id=? AND event_id=?)
       AND NOT EXISTS (SELECT 1 FROM stripe_webhook_events WHERE id=?)`).bind(organizationId, subscriptionId, eventId, eventId),
@@ -163,6 +165,41 @@ export async function applyRecurringSubscriptionState(request: Request, env: Bil
     throw new D1ApiError(503, "billing_write_failed");
   }
   return { applied: write.meta.changes === 1, duplicate: receipt.meta.changes === 0, organization: organization.results[0] };
+}
+
+/**
+ * Who a paid plan can start for: an active member of a real company that is on the site. Binds the
+ * company, the person and the tier. Until Dec 24, 2026 a cancellation hid the company
+ * (status='suspended'), so one with an ended Stripe plan counts too, and paying brings it back.
+ * Paying never lifts an admin's ban (profile_status) or a merge ('deleted').
+ */
+const planCompany = `EXISTS (
+    SELECT 1 FROM organizations o JOIN organization_members m ON m.organization_id=o.id
+    JOIN users_profile u ON u.id=m.user_id
+    WHERE o.id=? AND m.user_id=? AND u.status='active' AND o.is_demo=0
+      AND (o.status='active' OR (o.status='suspended' AND EXISTS (SELECT 1 FROM subscriptions
+        WHERE organization_id=o.id AND status='canceled' AND stripe_subscription_id GLOB 'sub_*')))
+      AND ((o.organization_type IN ('trade_company','supplier'))<>(?='realtor'))
+  )`;
+/** Another plan the company still pays or owes for. Binds the company and the plan being started. */
+const otherPlan = `EXISTS (
+    SELECT 1 FROM subscriptions WHERE organization_id=?
+      AND stripe_subscription_id IS NOT NULL AND stripe_subscription_id <> ?
+      AND stripe_subscription_id NOT GLOB 'lifetime_*'
+      AND status IN ('active','trialing','past_due','unpaid','comped')
+  )`;
+
+/**
+ * Stripe charges first and applyPaidTradeCheckout writes after, so the checkout asks this before it
+ * opens: would the write below go through? It is built from the same conditions on purpose.
+ */
+export async function canStartPlan(
+  db: D1Binding, { organizationId, userId, tier }: { organizationId: string; userId: string; tier: string },
+): Promise<boolean> {
+  const row = await db.prepare(`SELECT ${planCompany} AND NOT ${otherPlan} AND NOT EXISTS (
+      SELECT 1 FROM subscriptions WHERE organization_id=? AND stripe_subscription_id GLOB 'lifetime_*') AS ok`)
+    .bind(organizationId, userId, tier, organizationId, "", organizationId).first<{ ok: number }>();
+  return row?.ok === 1;
 }
 
 /** Internal write for a paid recurring checkout verified by the server. */
@@ -192,22 +229,11 @@ export async function applyPaidTradeCheckout(request: Request, env: BillingEnv) 
   if (!authority) throw new D1ApiError(503, "billing_authority_unavailable");
 
   const db = env.APP_DB;
-  const eligibleCompany = `EXISTS (
-    SELECT 1 FROM organizations o JOIN organization_members m ON m.organization_id=o.id
-    JOIN users_profile u ON u.id=m.user_id
-    WHERE o.id=? AND m.user_id=? AND u.status='active' AND o.status='active'
-      AND o.is_demo=0 AND ((o.organization_type IN ('trade_company','supplier'))<>(?='realtor'))
-  )`;
   const [gate, write, placement, receipt] = await db.batch([
     db.prepare(`SELECT CASE WHEN EXISTS (
       SELECT 1 FROM _billing_authority WHERE id=1 AND mode='d1-authoritative-v1'
     ) AND (EXISTS (SELECT 1 FROM stripe_webhook_events WHERE id=?) OR (
-      ${eligibleCompany} AND NOT EXISTS (
-        SELECT 1 FROM subscriptions WHERE organization_id=?
-          AND stripe_subscription_id IS NOT NULL AND stripe_subscription_id <> ?
-          AND stripe_subscription_id NOT GLOB 'lifetime_*'
-          AND status IN ('active','trialing','past_due','unpaid','comped')
-      )
+      ${planCompany} AND NOT ${otherPlan}
     )) THEN 1 ELSE json('billing_authority_or_organization_unavailable') END`)
       .bind(eventId, organizationId, userId, plan.tier, organizationId, subscriptionId),
     db.prepare(`INSERT INTO subscriptions (
@@ -219,6 +245,8 @@ export async function applyPaidTradeCheckout(request: Request, env: BillingEnv) 
       user_id=excluded.user_id, stripe_customer_id=excluded.stripe_customer_id,
       stripe_subscription_id=excluded.stripe_subscription_id, stripe_price_id=excluded.stripe_price_id,
       status=excluded.status, current_period_end=excluded.current_period_end,
+      cancel_at_period_end=CASE WHEN subscriptions.stripe_subscription_id IS excluded.stripe_subscription_id
+        THEN subscriptions.cancel_at_period_end ELSE 0 END,
       amount=excluded.amount, currency=excluded.currency, tier=excluded.tier,
       updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
     WHERE (subscriptions.stripe_subscription_id IS NULL
@@ -229,14 +257,17 @@ export async function applyPaidTradeCheckout(request: Request, env: BillingEnv) 
         OR julianday(subscriptions.current_period_end) <= julianday(excluded.current_period_end))`)
       .bind(crypto.randomUUID(), organizationId, userId, customerId, subscriptionId, priceId,
         new Date(periodEnd).toISOString(), plan.amount, plan.currency, plan.tier, eventId),
-    db.prepare(`UPDATE organizations SET
+    // The first statement let a hidden company through only when its own plan had ended: put it back.
+    // The followed website link comes with the plan, as it leaves with it above.
+    db.prepare(`UPDATE organizations SET status='active',
       featured=CASE WHEN ?='featured' THEN 1 ELSE featured END,
+      link_paid=CASE WHEN ?='realtor' THEN link_paid ELSE 1 END,
       profile_status=CASE WHEN profile_status IN ('pending_review','draft') THEN 'approved' ELSE profile_status END
-      WHERE id=? AND status='active'
+      WHERE id=? AND status IN ('active','suspended')
       AND EXISTS (SELECT 1 FROM subscriptions WHERE organization_id=? AND stripe_subscription_id=?
         AND stripe_customer_id=? AND status='active' AND stripe_price_id=?)
       AND NOT EXISTS (SELECT 1 FROM stripe_webhook_events WHERE id=?)`)
-      .bind(plan.tier, organizationId, organizationId, subscriptionId, customerId, priceId, eventId),
+      .bind(plan.tier, plan.tier, organizationId, organizationId, subscriptionId, customerId, priceId, eventId),
     db.prepare("INSERT INTO stripe_webhook_events(id) VALUES(?) ON CONFLICT(id) DO NOTHING").bind(eventId),
   ]);
   if (!gate?.success || !write?.success || !placement?.success || !receipt?.success) throw new D1ApiError(503, "billing_write_failed");

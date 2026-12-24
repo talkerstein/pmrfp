@@ -67,7 +67,7 @@ export default async function FinishListingPage({
         <h1>{t.title}</h1>
         <p>{t.description}</p>
       </header>
-      {!isDemoMode() && <ListingStatusBanner status={org.profile_status} name={org.name} slug={org.slug} welcome={sp.welcome === "1"} />}
+      {!isDemoMode() && <ListingStatusBanner org={org} welcome={sp.welcome === "1"} />}
       {step ? (
         <ListingFinishStep
           key={step}

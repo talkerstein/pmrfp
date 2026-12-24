@@ -5,6 +5,7 @@ import { checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
 import { EVENT, trackEvent } from "@/lib/analytics";
 import { FOUNDING_PATH, FOUNDING_PRODUCT, checkoutRefusal, foundingPrice, parseMarket, type FoundingMarket } from "@/lib/founding/config";
 import { countLifetimeOrgs, isOrgLifetime } from "@/lib/founding/server";
+import { checkoutFailureMessage } from "@/lib/billing/checkout-flow";
 
 /**
  * Starts the one-time Founding 500 checkout (lifetime Trade Pro). Requires a
@@ -49,6 +50,11 @@ export async function POST(request: Request) {
   }
 
   const org = session!.organization!;
+  // Pro only works for a company that is on the site, so never sell it to one that is not.
+  if (org.status !== "active") {
+    const { status, error } = checkoutFailureMessage("company_unavailable");
+    return NextResponse.json({ error }, { status });
+  }
   const metadata = { product: FOUNDING_PRODUCT, organization_id: org.id, user_id: session!.userId, market };
   const stripe = getStripe();
   const make = (m: FoundingMarket) => {

@@ -2,10 +2,11 @@ import Stripe from "stripe";
 import { deliverD1Billing, rehearseD1TradeCheckout } from "../../src/lib/stripe/d1-rehearsal";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { D1Binding, D1Statement } from "../../src/lib/d1/contracts";
 import { handleCustomerAuth } from "../../workers/d1-api/customer-auth";
 import { readCustomerSession } from "../../workers/d1-api/customer-session";
+import { canStartPlan } from "../../workers/d1-api/stripe-subscription";
 import rehearsalWorker from "../../workers/d1-api/stripe-rehearsal";
 import { sendSpotlightCheckoutEmails } from "../../src/lib/spotlight/delivery";
 import { sendSubscriptionCheckoutUpdates, syncSubscriptionContact } from "../../src/lib/stripe/subscription-delivery";
@@ -150,6 +151,143 @@ it("preserves lifetime access and does not replace a different active Stripe sub
   db.exec("UPDATE subscriptions SET stripe_subscription_id='lifetime_previous'");
   expect(await (await checkout()).json()).toEqual({ applied: false, duplicate: false });
   expect(db.prepare("SELECT stripe_subscription_id AS id FROM subscriptions").get()?.id).toBe("lifetime_previous");
+});
+
+/** The signed-in write for a renewal, a failed payment or a cancellation. */
+function subscriptionState(overrides: object = {}) {
+  return handleCustomerAuth(new Request(origin + "/v1/billing/subscription-state", {
+    method: "POST", headers: { "content-type": "application/json", "x-pmrfp-stripe-gateway": secret },
+    body: JSON.stringify({
+      eventId: "evt_state1", organizationId, userId, subscriptionId: "sub_fixture1", customerId: "cus_fixture1",
+      priceId: "price_fixtureMonthly", periodEnd: new Date(Date.now() + 86400000).toISOString(),
+      observedEventTime: 100, status: "canceled", cancelAtPeriodEnd: false, ...overrides,
+    }),
+  }), {
+    MODE: "customer-native", AUTH_ORIGIN: origin, APP_DB: binding, AUTH_DB: binding,
+    GATEWAY_SECRET: "", AUTH_SECRET: "", STRIPE_BILLING_GATEWAY_SECRET: secret,
+    STRIPE_PRICE_TRADE_PRO_MONTHLY: "price_fixtureMonthly", STRIPE_PRICE_REALTOR_ANNUAL: "price_fixtureRealtor",
+  });
+}
+const company = () => db.prepare("SELECT status,profile_status FROM organizations WHERE id=?").get(organizationId);
+const plan = () => db.prepare("SELECT status,stripe_subscription_id AS id FROM subscriptions").get();
+
+describe("a member who cancels", () => {
+  beforeEach(() => {
+    activateAuthority();
+    db.exec(readFileSync("deploy/vps/stripe-subscription-state.sql", "utf8"));
+    db.exec("UPDATE organizations SET profile_status='approved'");
+  });
+
+  it("goes back to the free listing: Pro ends, the company stays", async () => {
+    await checkout();
+    expect(await (await subscriptionState()).json()).toMatchObject({ applied: true, duplicate: false });
+    expect(plan()).toEqual({ status: "canceled", id: "sub_fixture1" });
+    expect(company()).toEqual({ status: "active", profile_status: "approved" });
+    const session = await readCustomerSession(binding, userId);
+    expect(session.hasTradeAccess).toBe(false);
+    expect(session.organization?.id).toBe(organizationId);
+  });
+
+  it("does not keep the paid extras for free: the Featured spot (even after moving down to Pro) or the followed link", async () => {
+    const extras = () => db.prepare("SELECT featured,link_paid FROM organizations").get();
+    await checkout();
+    db.exec("UPDATE organizations SET featured=1,link_paid=1");
+    await subscriptionState({ eventId: "evt_renewal", status: "active", cancelAtPeriodEnd: true });
+    expect(extras()).toEqual({ featured: 1, link_paid: 1 });
+    await subscriptionState({ observedEventTime: 200 });
+    expect(plan()?.status).toBe("canceled");
+    expect(extras()).toEqual({ featured: 0, link_paid: 0 });
+  });
+
+  it("gets Pro back by paying again, and a late event of the old plan changes nothing", async () => {
+    const leaving = () => db.prepare("SELECT cancel_at_period_end FROM subscriptions").get()?.cancel_at_period_end;
+    await checkout();
+    await subscriptionState({ eventId: "evt_asked", status: "active", cancelAtPeriodEnd: true });
+    await checkout({ eventId: "evt_sameCheckoutLate" });
+    expect(leaving()).toBe(1); // they did ask to leave: a late copy of their first checkout does not undo it
+    await subscriptionState({ cancelAtPeriodEnd: true });
+    expect(await (await checkout({ eventId: "evt_back", subscriptionId: "sub_back", customerId: "cus_back" })).json())
+      .toEqual({ applied: true, duplicate: false });
+    const followedLink = () => db.prepare("SELECT link_paid FROM organizations").get()?.link_paid;
+    expect(plan()).toEqual({ status: "active", id: "sub_back" });
+    expect(leaving()).toBe(0);
+    expect(followedLink()).toBe(1);
+    expect((await readCustomerSession(binding, userId)).hasTradeAccess).toBe(true);
+    expect(await (await subscriptionState({ eventId: "evt_lateOld", observedEventTime: 900 })).json())
+      .toMatchObject({ applied: false });
+    expect(plan()).toEqual({ status: "active", id: "sub_back" });
+    expect(followedLink()).toBe(1);
+    expect(company()).toEqual({ status: "active", profile_status: "approved" });
+    expect((await readCustomerSession(binding, userId)).hasTradeAccess).toBe(true);
+  });
+
+  it("is brought back by paying again if the old rule had hidden the company", async () => {
+    await checkout();
+    await subscriptionState();
+    db.exec("UPDATE organizations SET status='suspended'"); // what a cancellation did until Dec 24, 2026
+    const back = { eventId: "evt_back", subscriptionId: "sub_back", customerId: "cus_back" };
+    expect(await (await checkout(back)).json()).toEqual({ applied: true, duplicate: false });
+    expect(company()).toEqual({ status: "active", profile_status: "approved" });
+    expect((await readCustomerSession(binding, userId)).hasTradeAccess).toBe(true);
+    expect(await (await checkout(back)).json()).toEqual({ applied: false, duplicate: true });
+  });
+
+  it("does not get round an admin's ban by paying again", async () => {
+    await checkout();
+    await subscriptionState();
+    db.exec("UPDATE organizations SET status='suspended',profile_status='suspended'");
+    await checkout({ eventId: "evt_back", subscriptionId: "sub_back", customerId: "cus_back" });
+    expect(company()?.profile_status).toBe("suspended");
+  });
+
+  it("is not brought back by a late checkout of the plan that already ended", async () => {
+    await checkout();
+    await subscriptionState();
+    db.exec("UPDATE organizations SET status='suspended'");
+    expect(await (await checkout({ eventId: "evt_lateCheckout" })).json()).toEqual({ applied: false, duplicate: false });
+    expect(plan()).toEqual({ status: "canceled", id: "sub_fixture1" });
+    expect(company()?.status).toBe("suspended");
+  });
+});
+
+/**
+ * Stripe takes the money first and the write comes after. So the checkout asks the writer's own
+ * question before it opens (lib/billing/checkout): a card is never charged for a plan that cannot start.
+ */
+describe("the checkout and the billing writer agree on who can start a plan", () => {
+  const row = (status: string, id: string | null) => db.prepare(
+    "INSERT INTO subscriptions(id,organization_id,status,stripe_subscription_id,tier) VALUES('fixture',?,?,?,'pro')",
+  ).run(organizationId, status, id);
+  const cases: [name: string, starts: boolean, arrange: () => void][] = [
+    ["a company that never paid", true, () => {}],
+    ["a company whose plan ended", true, () => row("canceled", "sub_old")],
+    ["a company the old cancel rule hid", true, () => { row("canceled", "sub_old"); db.exec("UPDATE organizations SET status='suspended'"); }],
+    ["a company given Pro for free by an admin", true, () => row("comped", null)],
+    ["a company taken off the site for another reason", false, () => db.exec("UPDATE organizations SET status='suspended'")],
+    ["a company merged into another", false, () => { row("canceled", "sub_old"); db.exec("UPDATE organizations SET status='deleted'"); }],
+    ["a sample company", false, () => db.exec("UPDATE organizations SET is_demo=1")],
+    ["a property manager's company", false, () => db.exec("UPDATE organizations SET organization_type='property_manager'")],
+    ["a suspended person", false, () => db.exec("UPDATE users_profile SET status='suspended'")],
+    ["someone who left the company", false, () => db.exec("DELETE FROM organization_members")],
+    ["a member who is already paying", false, () => row("active", "sub_other")],
+    ["a member with an unpaid plan", false, () => row("unpaid", "sub_other")],
+    ["a Founding member, paid once for life", false, () => row("active", "lifetime_cs_live_founding")],
+  ];
+  it.each(cases)("%s", async (_name, starts, arrange) => {
+    activateAuthority();
+    arrange();
+    expect(await canStartPlan(binding, { organizationId, userId, tier: "pro" })).toBe(starts);
+    const written = await checkout();
+    expect(written.ok && (await written.json()).applied).toBe(starts);
+    if (starts) expect((await readCustomerSession(binding, userId)).hasTradeAccess).toBe(true);
+  });
+
+  it("Realtor Pro is for buyers, never for a trade", async () => {
+    activateAuthority();
+    expect(await canStartPlan(binding, { organizationId, userId, tier: "realtor" })).toBe(false);
+    db.exec("UPDATE organizations SET organization_type='property_manager'");
+    expect(await canStartPlan(binding, { organizationId, userId, tier: "realtor" })).toBe(true);
+  });
 });
 
 it("records Realtor Pro for a buyer without granting Trade Pro", async () => {
@@ -343,7 +481,8 @@ it("handles signed recurring events inside the VPS process and writes authoritat
   expect((await send("customer.subscription.deleted", { id: "sub_fixture1" }, true, "evt_featuredCancelled")).applied)
     .toBe(true);
   expect(db.prepare("SELECT featured FROM organizations").get()?.featured).toBe(0);
-  expect(db.prepare("SELECT status FROM organizations").get()?.status).toBe("suspended");
+  // Cancelling ends the paid plan, not the listing: "Your profile and saved tenders stay" (platformMoney.cancelNote).
+  expect(db.prepare("SELECT status,profile_status FROM organizations").get()).toEqual({ status: "active", profile_status: "approved" });
   expect((await readCustomerSession(binding, userId)).hasTradeAccess).toBe(false);
 
   // Grandfathered SEO renewals retain directory-only access. Checkout stays closed.
