@@ -4,9 +4,10 @@ import { cleanup, render, screen } from "@testing-library/react";
 
 /**
  * "Billing, receipts and cancel" on the Account page opens this second billing
- * page. It only knows paid or not, so a member whose card failed, or whose plan
- * had ended, read "Free listing. No payment on file." with no way to their card
- * or receipts. Anyone Stripe has billed goes to the full Billing page instead.
+ * page. It only knows Trade Pro, on or off, so a member whose card failed, or
+ * whose plan had ended, read "Free listing. No payment on file." with no way to
+ * their card or receipts, and someone paying for Realtor Pro read that managers
+ * never pay. Anyone Stripe has billed goes to the page their plan is managed on.
  * Synthetic data only.
  */
 
@@ -23,7 +24,8 @@ vi.mock("next/navigation", async (original) => ({
 }));
 vi.mock("@/lib/access/access", () => ({
   getSession: async () => {
-    const paid = h.row?.status === "active";
+    // "Paid" is Trade Pro access. Realtor Pro never sets it.
+    const paid = h.role === "trade" && h.row?.status === "active";
     return { userId: "u1", paid, hasTradeAccess: paid, profile: { primary_role: h.role }, organization: { id: "org-1" } };
   },
 }));
@@ -74,9 +76,22 @@ describe("the billing page behind the Account link", () => {
     expect(await visit()).toContain(t.freeBody);
   });
 
-  it("a property manager still reads that managers never pay", async () => {
+  it.each(["property_manager", "real_estate_agent"])("sends someone (%s) who pays for Realtor Pro to the page it is managed on", async (role) => {
+    h.role = role;
+    for (const status of ["active", "past_due", "canceled"]) {
+      h.row = plan(status);
+      expect(await visit()).toBe("REDIRECT /pm-dashboard/saved-vendors");
+    }
+  });
+
+  it("a property manager without a plan still reads that managers never pay", async () => {
     h.role = "property_manager";
-    h.row = plan("past_due");
     expect(await visit()).toContain(getDictionary("en").platformMoney.billing.notSeller);
+  });
+
+  it.each(["admin", "visitor"])("keeps an account (%s) that may not open those pages here", async (role) => {
+    h.role = role;
+    h.row = plan("past_due");
+    expect(await visit()).toContain(getDictionary("en").platformMoney.billing.h1);
   });
 });
