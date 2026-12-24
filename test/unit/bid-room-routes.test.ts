@@ -92,11 +92,20 @@ describe("POST /api/bid-room", () => {
 
   it.each([
     [{ status: "changed", stored: { rev: 7, room: room({ notes: "Theirs" }) }, seen: 2 }, 409, { error: "changed", rev: 7, room: room({ notes: "Theirs" }), seen: 2 }],
-    [{ status: "plan" }, 403, { error: "plan_required" }], [{ status: "missing" }, 404, { error: "not_found" }], [new Error("down"), 503, { error: "try_again" }],
+    [{ status: "plan" }, 403, { error: "plan_required" }], [{ status: "missing" }, 404, { error: "not_found" }],
   ])("passes on what the database said: %j", async (result, status, body) => {
     h.result = result;
     const res = await post(good);
     expect([res.status, await res.json()]).toEqual([status, body]);
+  });
+
+  it("a database that is down goes in the log, without a word of what they wrote", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    h.result = new Error("database_query_unavailable");
+    const res = await post({ ...good, room: room({ notes: "Dave wants 12,500", price: 12_500 }) });
+    expect([res.status, await res.json()]).toEqual([503, { error: "try_again" }]);
+    expect(log.mock.calls).toEqual([["[bid-room] save failed", "database_query_unavailable"]]);
+    log.mockRestore();
   });
 
   it("says so where there is no database, and keeps nothing on a sample copy", async () => {

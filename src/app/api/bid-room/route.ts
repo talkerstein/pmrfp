@@ -61,7 +61,9 @@ export async function POST(request: Request) {
     if (result.status === "saved") return json({ ok: true, rev: result.rev });
     if (result.status === "changed") return json({ error: "changed", rev: result.stored.rev, room: result.stored.room, seen: result.seen }, 409);
     return result.status === "plan" ? json({ error: "plan_required" }, 403) : json({ error: "not_found" }, 404);
-  } catch {
+  } catch (e) {
+    // Never the room itself: what they wrote stays out of the logs.
+    console.error("[bid-room] save failed", e instanceof Error ? e.message : "unknown");
     return json({ error: "try_again" }, 503);
   }
 }
