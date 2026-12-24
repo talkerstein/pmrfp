@@ -33,6 +33,7 @@ vi.mock("@/lib/d1/staging-config", () => ({ isVpsLiveCustomerAuth: () => true })
 vi.mock("@/lib/d1/vps-billing-account", () => ({ readVpsBillingAccount: async () => h.row }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
 vi.mock("@/lib/entitlement/actions", () => ({ startTrialAction: vi.fn() }));
+vi.mock("@/lib/badge/server", () => ({ getOrgBadgeStatus: async () => ({ install: { detected: true, domain: "sample.example" }, reward: { endsAt: TRIAL_ENDS } }) }));
 vi.mock("@/i18n/server", async () => {
   const { getDictionary } = await import("@/i18n/dictionaries");
   return {
@@ -43,6 +44,7 @@ vi.mock("@/i18n/server", async () => {
 });
 
 import BillingPage from "@/app/[lang]/dashboard/billing/page";
+import { BadgeInstallCard } from "@/components/dashboard/badge-install-card";
 import { TrialStatus } from "@/components/leads/trial";
 import { I18nProvider } from "@/i18n/provider";
 import { clientMessages, getDictionary } from "@/i18n/dictionaries";
@@ -134,6 +136,10 @@ describe.each(["en", "fr", "es"] as const)("the Billing page (%s)", (lang) => {
     cleanup();
     render(await TrialStatus({ trial: { status: "active", startedAt: null, endsAt: TRIAL_ENDS, daysLeft: 9 }, country: "CA" }));
     expect(document.body.textContent).toContain(words);
+    // And the badge card, for a trial that was the thank-you for the badge.
+    cleanup();
+    render(await BadgeInstallCard({ org: { id: "org-1", slug: "sample", name: "Sample", website: "https://sample.example" }, lang, paid: false }));
+    expect(document.body.textContent).toContain(formatDate("2027-01-07", lang, { month: "long", day: "numeric" }));
   });
 
   it("a plan that goes on still says when it renews", async () => {
