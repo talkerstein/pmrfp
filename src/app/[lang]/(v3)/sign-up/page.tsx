@@ -9,7 +9,8 @@ import { nativeGoogleConfigured } from "@/lib/auth/vps-google";
 import { isGoogleAuthEnabled } from "@/lib/auth/google";
 import { parsePlanIntent } from "@/lib/billing/plan-intent";
 import { checkoutPath, parseCheckoutAsk, signedInSignUpRedirect, upgradeInterval } from "@/lib/billing/checkout-flow";
-import { trialNextFromSignUp } from "@/lib/entitlement/gate";
+import { isStartTrialPath, trialNextFromSignUp } from "@/lib/entitlement/gate";
+import { trialsOpen } from "@/lib/entitlement/server";
 import { SIGNUP_INTENT_COOKIE, parseIntent, withRememberedIntent } from "@/lib/auth/signup-intent";
 import { parseAwardRef } from "@/lib/gc/packages";
 import { getCategories, getRegions } from "@/lib/data/taxonomy";
@@ -125,6 +126,8 @@ export default async function SignUpPage({
   // plan=trial&return=/rfps/x: the free trial from a Pro gate. It resumes at /start-trial after the emailed link and onboarding.
   const trialNext = trialNextFromSignUp({ plan: query.plan, source: query.source, return: query.return });
   const next = safeNextPath(rawNext ?? trialNext ?? (template ? `/pm-dashboard/rfps/new?template=${template}` : intent ? checkoutPath(intent.plan, intent.interval) : null));
+  // Say so on the page: it used to call the plan "Free, $0" to people who had just picked the trial.
+  const trial = !intent && isStartTrialPath(next) && (await trialsOpen());
   const signInHref = next ? `/sign-in?next=${encodeURIComponent(next)}` : "/sign-in";
   // A community group's unlisted page (/welcome/<code>): confirm its link was used. Wording only; free registration is free for everyone.
   const campaign = parseCommunityCampaign(query.campaign);
@@ -167,6 +170,7 @@ export default async function SignUpPage({
         consent={getT("auth").emailConsent}
         intent={intent ? { plan: intent.plan, interval: intent.interval, name: ta.plans[intent.plan] } : null}
         next={next}
+        trial={trial}
         proInterval={upgradeInterval(Boolean(process.env.STRIPE_PRICE_TRADE_PRO_MONTHLY))}
         award={award}
         google={google}

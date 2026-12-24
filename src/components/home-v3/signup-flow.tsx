@@ -40,6 +40,8 @@ export interface SignupProps {
   /** Arrived from a paid-plan button: the role (trade/supplier) and plan are decided. */
   intent: { plan: PlanId; interval: PlanInterval; name: string } | null;
   next: string | null;
+  /** `next` is the free trial's start page (lib/entitlement/gate): name the trial instead of the free plan. */
+  trial?: boolean;
   /**
    * What "Trade Pro" picked on this page asks checkout for: monthly when a
    * monthly Stripe price exists, else yearly (lib/billing upgradeInterval,
@@ -106,6 +108,8 @@ export function SignUpFlow(p: SignupProps) {
   // (a paid-plan link still decides, and Trade Pro stays one link away).
   const supplierFree = isSupplier && !p.intent;
   const pro = isSeller && plan === "pro" && !supplierFree;
+  // Only a trade company can start a trial (lib/entitlement/trial, trialRefusal).
+  const trial = !!p.trial && !p.intent && role === "trade" && !pro;
   const roleName = role ? t.roles[role].name : t.notPicked;
   const toggle = (list: string[], set: (v: string[]) => void, slug: string, single = false) =>
     set(list.includes(slug) ? list.filter((x) => x !== slug) : single ? [slug] : [...list, slug]);
@@ -169,13 +173,13 @@ export function SignUpFlow(p: SignupProps) {
   }, [p.roleFromLink, p.initialRole, p.intent, p.next, p.initialRegions, p.initialTrades]);
 
   const stepText = step === 3 ? t.done : fmt(t.stepOf, { n: step + 1 });
-  const gets = supplierFree ? t.supplierPlan.points : isSeller ? (pro ? t.getsPro : t.getsSeller) : t.getsPoster;
+  const gets = supplierFree ? t.supplierPlan.points : isSeller ? (pro || trial ? t.getsPro : t.getsSeller) : t.getsPoster;
   const summary: { k: string; v: string; tone: "on" | "no" | "mint" }[] = [{ k: t.sumAccount, v: roleName, tone: role ? "on" : "no" }];
   const tradeNames = trades.map((x) => tradeBySlug.get(x)?.name ?? x);
   const regionNames = regions.map((x) => regionBySlug.get(x)?.name ?? x);
   if (pickTrades) summary.push({ k: role === "talent" ? t.sumTrade : t.sumTrades, v: listText(tradeNames), tone: trades.length ? "on" : "no" });
   summary.push({ k: t.sumRegions, v: listText(regionNames), tone: regions.length ? "on" : "no" });
-  summary.push({ k: t.sumPlan, v: supplierFree ? t.supplierPlan.sum : isSeller ? (pro ? t.planPro : t.planFree) : t.planPoster, tone: "mint" });
+  summary.push({ k: t.sumPlan, v: trial ? t.trial.plan : supplierFree ? t.supplierPlan.sum : isSeller ? (pro ? t.planPro : t.planFree) : t.planPoster, tone: "mint" });
 
   const goDetails = () => {
     const fields = [nameRef.current, companyRef.current, emailRef.current, method === "password" ? passRef.current : null];
@@ -215,7 +219,7 @@ export function SignUpFlow(p: SignupProps) {
   const back = () => setStep((s) => Math.max(locked ? 1 : 0, s - 1));
 
   const canGo = step !== 0 || !!role;
-  const contLabel = step === 0 ? t.cont : step === 1 ? t.contEmail : supplierFree ? t.supplierPlan.cont : isSeller ? (pro ? t.contPro : t.contFree) : t.contPoster;
+  const contLabel = step === 0 ? t.cont : step === 1 ? t.contEmail : trial ? t.trial.cont : supplierFree ? t.supplierPlan.cont : isSeller ? (pro ? t.contPro : t.contFree) : t.contPoster;
   const hint = step === 0 ? (role ? "" : t.hintPick) : step === 1 ? t.hintLater : isSeller && pro ? t.hintCheckout : t.hintNoCard;
   const intentPrice = (): ReactNode => {
     if (!p.intent) return null;
@@ -237,7 +241,7 @@ export function SignUpFlow(p: SignupProps) {
           { n: num(p.stats.trades), l: t.trades },
           { n: num(p.stats.regions), l: t.regions },
         ],
-        getsLabel: isSeller && pro ? t.getPro : t.getFree,
+        getsLabel: trial || (isSeller && pro) ? t.getPro : t.getFree,
         gets,
         setupLabel: t.setup,
         stepText,
@@ -267,6 +271,7 @@ export function SignUpFlow(p: SignupProps) {
           </SignupTop>
 
           {p.offer && <div role="status" className="v3-su-offer" data-testid="community-offer">✓ {p.offer}</div>}
+          {trial && <div role="status" className="v3-su-offer" data-testid="trial-picked">✓ {t.trial.picked}</div>}
           {state.error && <div ref={errRef} role="alert" className="v3-su-err">{state.error}</div>}
 
           <input type="hidden" name="lang" value={lang} />
@@ -394,7 +399,20 @@ export function SignUpFlow(p: SignupProps) {
                 <p className="v3-su-note">{t.supplierPlan.proNote} <a href={L("/pricing")} target="_blank" rel="noopener">{t.supplierPlan.proLink}</a></p>
               </div>
             )}
-            {isSeller && !p.intent && !supplierFree && (
+            {trial && (
+              <>
+                {step === 2 && <h1 className="v3-su-h1">{t.trial.head}</h1>}
+                <div className="v3-su-chosen">
+                  <b>{t.trial.plan}</b>
+                  <a href={L("/pricing")}>{t.changePlan}</a>
+                </div>
+                <div className="v3-su-info">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#282B59" strokeWidth="2" aria-hidden><circle cx="10" cy="10" r="7.5" /><path d="M10 9v5M10 6.2v.3" /></svg>
+                  <span>{t.trial.how}</span>
+                </div>
+              </>
+            )}
+            {isSeller && !p.intent && !supplierFree && !trial && (
               <>
                 {step === 2 && <h1 className="v3-su-h1">{t.planHead}</h1>}
                 <p className="v3-su-sub">{t.planSub}</p>
