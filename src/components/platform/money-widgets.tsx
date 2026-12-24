@@ -8,16 +8,17 @@
  */
 import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { useT } from "@/i18n/provider";
+import { useLang, useT } from "@/i18n/provider";
 
 /** Opens Stripe's billing portal (card, receipts, cancel), exactly as the dashboard button does. */
 export function PortalButton({ className = "pf-btn mint", children }: { className?: string; children: ReactNode }) {
   const msgs = useT("dashClient").billing;
+  const lang = useLang();
   const [busy, setBusy] = useState(false);
   async function open() {
     setBusy(true);
     try {
-      const res = await fetch("/api/stripe/portal", { method: "POST" });
+      const res = await fetch("/api/stripe/portal", { method: "POST", body: JSON.stringify({ lang }) });
       const json = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
       if (json.url) {
         window.location.href = json.url;

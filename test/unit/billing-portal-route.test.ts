@@ -32,8 +32,8 @@ import Stripe from "stripe";
 import { POST } from "@/app/api/stripe/portal/route";
 import { POST as INTEL } from "@/app/api/stripe/intel-portal/route";
 
-const press = async () => {
-  const answer = await POST(new Request("https://pmrfp.com/api/stripe/portal", { method: "POST" }));
+const press = async (body?: string) => {
+  const answer = await POST(new Request("https://pmrfp.com/api/stripe/portal", { method: "POST", body }));
   return { status: answer.status, ...(await answer.json()) };
 };
 /** The same button for Award Intelligence, on its own page: a form that leads straight there. */
@@ -64,6 +64,12 @@ describe("Stripe's page for a member", () => {
     await press();
     expect(h.create).toHaveBeenCalledExactlyOnceWith({ customer: "cus_fixture", return_url: "https://pmrfp.com/pm-dashboard/saved-vendors" });
   });
+
+  it.each([['{"lang":"fr"}', "/fr/dashboard/billing"], ['{"lang":"es"}', "/es/dashboard/billing"], ['{"lang":"//evil.example"}', "/dashboard/billing"], ["not json", "/dashboard/billing"]])(
+    "brings them back in the language of the page they left (%s)", async (body, path) => {
+      await press(body);
+      expect(h.create).toHaveBeenCalledExactlyOnceWith({ customer: "cus_fixture", return_url: `https://pmrfp.com${path}` });
+    });
 
   it("is not opened for a company Stripe has never billed, or one that paid once for life", async () => {
     h.row = null;

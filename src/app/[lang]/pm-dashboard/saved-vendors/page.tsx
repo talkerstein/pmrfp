@@ -33,12 +33,14 @@ export default async function TrustedTradesPage({ searchParams, params }: { sear
   const lang = getLang();
   const session = await requireRole(["property_manager", "real_estate_agent"]);
   const { upgraded } = await searchParams;
+  // Realtor Pro is managed here: the Billing page is for trades and suppliers. A manager can belong to
+  // one of those companies, and its plan is not Realtor Pro.
+  const sells = ["trade_company", "supplier"].includes(session.organization?.organization_type ?? "");
   const [{ ready, list, trades }, pro, sub] = await Promise.all([
     getMyTrustedList(session.userId),
     isRealtorPro(session.organization?.id ?? null),
-    isDemoMode() ? null : currentSubscription(session),
+    isDemoMode() || sells ? null : currentSubscription(session),
   ]);
-  // Realtor Pro is managed here: the Billing page is for trades and suppliers.
   const failed = paymentFailed(sub);
   const canCheckout = Boolean(await realtorPriceId());
   const pagePath = list ? `/trusted/${list.handle}` : "";
@@ -62,10 +64,10 @@ export default async function TrustedTradesPage({ searchParams, params }: { sear
         </p>
       )}
 
-      {failed && (
+      {sub && failed && (
         <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
           <h2 className="font-semibold">Realtor Pro</h2>
-          <PaymentFailed name="Realtor Pro" />
+          <PaymentFailed sub={sub} name="Realtor Pro" />
         </section>
       )}
 

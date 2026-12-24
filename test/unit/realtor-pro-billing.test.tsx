@@ -11,6 +11,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 
 const h = vi.hoisted(() => ({
   lang: "en" as "en" | "fr" | "es",
+  type: "property_manager",
   row: null as Record<string, unknown> | null,
 }));
 
@@ -18,7 +19,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 vi.mock("@/lib/access/access", () => ({
   isDemoMode: () => false,
-  requireRole: async () => ({ userId: "u1", profile: { primary_role: "real_estate_agent" }, organization: { id: "org-1", organization_type: "property_manager" } }),
+  requireRole: async () => ({ userId: "u1", profile: { primary_role: "real_estate_agent" }, organization: { id: "org-1", organization_type: h.type } }),
 }));
 vi.mock("@/lib/billing/current-subscription", () => ({ currentSubscription: async () => h.row }));
 vi.mock("@/lib/stripe/server", () => ({ realtorPriceId: async () => "price_realtor" }));
@@ -64,10 +65,11 @@ async function opensStripe(name: string) {
   const fetched = vi.fn(async () => new Response(JSON.stringify({}), { status: 400 }));
   vi.stubGlobal("fetch", fetched);
   fireEvent.click(screen.getByRole("button", { name }));
-  await waitFor(() => expect(fetched).toHaveBeenCalledExactlyOnceWith("/api/stripe/portal", expect.objectContaining({ method: "POST" })));
+  await waitFor(() => expect(fetched).toHaveBeenCalledExactlyOnceWith("/api/stripe/portal", expect.objectContaining({ method: "POST", body: JSON.stringify({ lang: h.lang }) })));
 }
 
 afterEach(() => {
+  h.type = "property_manager";
   cleanup();
   vi.unstubAllGlobals();
 });
@@ -95,6 +97,20 @@ describe.each(["en", "fr", "es"] as const)("Realtor Pro on the trusted trades pa
     expect(buttons()).toEqual([t.fixPayment]);
     expect(text).not.toContain(getDictionary(lang).pm.trusted.pro.title);
     await opensStripe(t.fixPayment);
+  });
+
+  it("a failed payment on a plan they cancelled: also the day it ends", async () => {
+    const { t, text } = await show({ ...paying, status: "past_due", cancel_at_period_end: true });
+    expect(text).toContain(`${t.ends} ${day()}`);
+    expect(buttons()).toEqual([t.fixPayment]);
+  });
+
+  // A manager can belong to a trade company, whose plan is Trade Pro and is managed on Billing.
+  it.each(["trade_company", "supplier"])("says nothing here about the plan of a %s they belong to", async (type) => {
+    h.type = type;
+    const { t, text } = await show({ ...paying, status: "past_due" });
+    expect(text).not.toContain(t.failedHead);
+    expect(buttons()).not.toContain(t.fixPayment);
   });
 
   it("after it ended: the offer again, and the old receipts", async () => {

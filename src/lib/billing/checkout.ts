@@ -1,7 +1,7 @@
 import { getStripe, isStripeConfigured, SITE_URL } from "@/lib/stripe/server";
 import { EVENT, trackEvent } from "@/lib/analytics";
 import type { SessionContext } from "@/lib/access/access";
-import { closeOpenCheckouts } from "@/lib/billing/open-checkouts";
+import { paymentPageUrl } from "@/lib/billing/payment-page";
 import type { CheckoutAsk, CheckoutFailure } from "@/lib/billing/checkout-flow";
 import { tradePriceId } from "@/lib/billing/prices";
 import { changeablePlan, createPlanChange, paymentFailed, type MemberSubscription } from "@/lib/billing/plan-change";
@@ -68,8 +68,7 @@ export async function createTradeCheckout(
 
   let url: string | null = null;
   try {
-    await closeOpenCheckouts(getStripe(), metadata);
-    const checkout = await getStripe().checkout.sessions.create({
+    url = await paymentPageUrl(getStripe(), {
       mode: "subscription",
       line_items: [{ price, quantity: 1 }],
       customer_email: session.profile.email,
@@ -79,7 +78,6 @@ export async function createTradeCheckout(
       metadata,
       subscription_data: { metadata },
     });
-    url = checkout.url;
   } catch (e) {
     console.error("[checkout]", e instanceof Error ? e.message : e);
     return fail("stripe_error");

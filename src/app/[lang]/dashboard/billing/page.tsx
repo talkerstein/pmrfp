@@ -13,7 +13,7 @@ import type { Metadata } from "next";
 import { getLang, getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
 import { hasLocale } from "@/i18n/config";
-import { fmt } from "@/i18n/format";
+import { fmt, formatDate, plural } from "@/i18n/format";
 import { isLifetimeSubscriptionId } from "@/lib/founding/config";
 import { isSeoPriceId } from "@/lib/stripe/server";
 
@@ -68,6 +68,9 @@ export default async function BillingPage({
         : t.plans.pro;
   // Inside a sentence: "Trade Pro", not "Trade Pro · Monthly".
   const shortName = planName === t.plans.proMonthly ? t.plans.pro : planName;
+  // Without a plan, someone on the free trial reads that, not "Free".
+  const trial = session.trial?.status === "active" ? session.trial : null;
+  const trialWords = getT("leads").trial;
   const intentName = intent ? (lang === "en" ? intent.name : t.plans[intent.plan]) : "";
   const intentPriceLabel = intent ? intentPrice(intent, PRICING, t.perMonth, t.perYear) : "";
   // The real saving from the price constants; null (and no line) unless yearly is actually cheaper.
@@ -122,7 +125,7 @@ export default async function BillingPage({
               <StatusBadge status={sub.status} />
             </div>
             {failed ? (
-              <PaymentFailed name={shortName} />
+              <PaymentFailed sub={sub} name={shortName} />
             ) : isLifetime ? (
               <p className="mt-4 text-sm text-muted-foreground">{tf.billingBody}</p>
             ) : (<>
@@ -161,8 +164,10 @@ export default async function BillingPage({
         ) : (
           <>
             <div className="eyebrow text-muted-foreground">{t.currentPlan}</div>
-            <div className="mt-1 text-xl font-semibold">{t.free}</div>
-            <p className="mt-3 max-w-2xl text-sm text-muted-foreground">{t.freeBody}</p>
+            <div className="mt-1 text-xl font-semibold">{trial ? plural(trial.daysLeft, trialWords.active) : t.free}</div>
+            <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
+              {trial?.endsAt ? fmt(trialWords.activeBody, { date: formatDate(trial.endsAt, lang) }) : t.freeBody}
+            </p>
             {saving && monthlyEnabled && (
               <p className="mt-3 text-sm font-medium text-foreground" data-section="annual-compare">
                 {fmt(getT("trialFirst").compare, { annual: saving.annual, yearly: saving.yearly, monthly: saving.monthly, save: saving.save })}

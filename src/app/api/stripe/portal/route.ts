@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getStripe, isStripeConfigured, SITE_URL } from "@/lib/stripe/server";
 import { billingPortalUrl } from "@/lib/billing/portal";
 import { isLifetimeSubscriptionId } from "@/lib/founding/config";
+import { DEFAULT_LOCALE, isEnabledLocale, localizePath } from "@/i18n/config";
 
 export async function POST(request: Request) {
   const native = isVpsLiveCustomerAuth();
@@ -35,11 +36,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "No billing account yet. Activate Trade Pro first." }, { status: 400 });
   }
 
-  // Back to the page the button is on: a buyer's plan (Realtor Pro) is on their trusted trades page.
+  // Back to the page the button is on, in its language: a buyer's plan (Realtor Pro) is on their trusted trades page.
   const sells = ["trade_company", "supplier"].includes(session.organization.organization_type);
+  const body = await request.json().catch(() => null);
+  const lang = isEnabledLocale(body?.lang) ? body.lang : DEFAULT_LOCALE;
   const url = await billingPortalUrl(getStripe(), {
     customer: sub.stripe_customer_id,
-    return_url: `${SITE_URL}${sells ? "/dashboard/billing" : "/pm-dashboard/saved-vendors"}`,
+    return_url: `${SITE_URL}${localizePath(sells ? "/dashboard/billing" : "/pm-dashboard/saved-vendors", lang)}`,
   });
   return NextResponse.json({ url });
 }

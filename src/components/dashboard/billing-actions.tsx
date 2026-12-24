@@ -3,12 +3,14 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n/provider";
+import { localizePath, type Locale } from "@/i18n/config";
+import { useLang, useT } from "@/i18n/provider";
 
 type Msgs = { unavailable: string; failed: string };
 
 async function go(
   endpoint: string,
+  lang: Locale,
   setBusy: (b: boolean) => void,
   msgs: Msgs,
   body?: Record<string, unknown>,
@@ -22,7 +24,7 @@ async function go(
     });
     const json = await res.json().catch(() => ({}));
     if (json.url) {
-      window.location.href = json.url;
+      window.location.href = localizePath(json.url, lang);
       return;
     }
     toast.error(json.error ?? msgs.unavailable);
@@ -47,6 +49,7 @@ export function ActivateButton({
   className?: string;
 }) {
   const t = useT("dashClient").billing;
+  const lang = useLang();
   const [busy, setBusy] = useState(false);
   return (
     <Button
@@ -57,7 +60,7 @@ export function ActivateButton({
       data-track="upgrade_clicked"
       data-plan={plan}
       data-where="billing"
-      onClick={() => go("/api/stripe/checkout", setBusy, t, { plan, interval })}
+      onClick={() => go("/api/stripe/checkout", lang, setBusy, t, { plan, interval })}
     >
       {busy ? t.redirecting : (label ?? t.activate)}
     </Button>
@@ -77,9 +80,10 @@ export function ManageBillingButton({
   className?: string;
 }) {
   const t = useT("dashClient").billing;
+  const lang = useLang();
   const [busy, setBusy] = useState(false);
   return (
-    <Button variant={variant} size={size} className={className} disabled={busy} onClick={() => go("/api/stripe/portal", setBusy, t)}>
+    <Button variant={variant} size={size} className={className} disabled={busy} onClick={() => go("/api/stripe/portal", lang, setBusy, t, { lang })}>
       {busy ? t.opening : (label ?? t.manage)}
     </Button>
   );

@@ -24,7 +24,7 @@ vi.mock("@/lib/access/access", () => ({
   requireRole: async () => ({
     userId: "u1",
     paid: h.row?.status === "active" || h.row?.status === "comped",
-    trial: { status: h.trial, startedAt: null, endsAt: null, daysLeft: 0 },
+    trial: h.trial === "active" ? { status: "active", startedAt: null, endsAt: TRIAL_ENDS, daysLeft: 9 } : { status: h.trial, startedAt: null, endsAt: null, daysLeft: 0 },
     profile: { primary_role: "trade" },
     organization: { id: "org-1", organization_type: "trade_company", status: "active", profile_status: "approved", country: "Canada" },
   }),
@@ -45,8 +45,10 @@ vi.mock("@/i18n/server", async () => {
 import BillingPage from "@/app/[lang]/dashboard/billing/page";
 import { I18nProvider } from "@/i18n/provider";
 import { clientMessages, getDictionary } from "@/i18n/dictionaries";
-import { fmt, formatDate } from "@/i18n/format";
+import { fmt, formatDate, plural } from "@/i18n/format";
+import { ActivateButton } from "@/components/dashboard/billing-actions";
 
+const TRIAL_ENDS = "2027-01-02T15:00:00.000Z";
 const MONTHLY = "price_fixture_monthly";
 const paying = {
   status: "active", current_period_end: "2027-01-24T15:00:00.000Z", amount: 29, currency: "CAD",
@@ -61,12 +63,12 @@ async function show(row: Row, query: Record<string, string> = {}) {
   const words = getDictionary(h.lang);
   return { t: words.dash.billing, client: words.dashClient.billing, trial: words.trialFirst.cta.start, text: document.body.textContent ?? "" };
 }
-/** The button opens Stripe's own page (card, receipts, cancel), never a new checkout. */
+/** The button opens Stripe's own page (card, receipts, cancel), never a new checkout. It says which language to come back in. */
 async function opensStripe(name: string) {
   const fetched = vi.fn(async () => new Response(JSON.stringify({}), { status: 400 }));
   vi.stubGlobal("fetch", fetched);
   fireEvent.click(screen.getByRole("button", { name }));
-  await waitFor(() => expect(fetched).toHaveBeenCalledExactlyOnceWith("/api/stripe/portal", expect.objectContaining({ method: "POST" })));
+  await waitFor(() => expect(fetched).toHaveBeenCalledExactlyOnceWith("/api/stripe/portal", expect.objectContaining({ method: "POST", body: JSON.stringify({ lang: h.lang }) })));
 }
 const buttons = () => screen.getAllByRole("button").map((b) => b.textContent);
 
@@ -110,6 +112,34 @@ describe.each(["en", "fr", "es"] as const)("the Billing page (%s)", (lang) => {
     expect(text).not.toContain(t.featuredNote);
     expect(text).not.toContain(t.switchAnnual.split("{n}")[0]);
     await opensStripe(client.manage);
+  });
+
+  it("a failed card on a plan they cancelled: also the day it ends", async () => {
+    const { t, text } = await show({ ...paying, status: "past_due", cancel_at_period_end: true });
+    expect(text).toContain(`${t.ends} ${formatDate(paying.current_period_end, lang, LONG)}`);
+    expect(text, "the plan is off, so they don't keep it until then").not.toContain(t.endsNote.split("{name}")[1].split(".")[0]);
+    expect(buttons()).toEqual([t.fixPayment]);
+  });
+
+  it("on the free trial after a plan ended: the trial they have, not \"Free\", and their receipts", async () => {
+    h.trial = "active";
+    const { t, text } = await show({ ...paying, status: "canceled" });
+    const trial = getDictionary(lang).leads.trial;
+    expect(text).toContain(`${plural(9, trial.active)}${fmt(trial.activeBody, { date: formatDate(TRIAL_ENDS, lang) })}`);
+    expect(text).not.toContain(t.freeBody);
+    expect(screen.getByRole("button", { name: t.receipts })).toBeTruthy();
+  });
+
+  it("a pay button that leads back to Billing keeps the language, and leaves Stripe's address alone", async () => {
+    for (const [answer, goes] of [["/dashboard/billing", lang === "en" ? "/dashboard/billing" : `/${lang}/dashboard/billing`], ["https://checkout.stripe.com/c/pay/cs_1", "https://checkout.stripe.com/c/pay/cs_1"]]) {
+      const place = { href: "" };
+      vi.stubGlobal("location", place);
+      vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ url: answer })));
+      render(<I18nProvider lang={lang} messages={clientMessages(lang)}><ActivateButton label="Go" /></I18nProvider>);
+      fireEvent.click(screen.getByRole("button", { name: "Go" }));
+      await waitFor(() => expect(place.href).toBe(goes));
+      cleanup();
+    }
   });
 
   it("a plan that goes on still says when it renews", async () => {
