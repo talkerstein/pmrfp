@@ -90,8 +90,12 @@ export async function changeVpsOrganization(
       break;
     case "reinstate":
       // Undoes both ways a company was taken off the site: suspended by an admin (profile_status), or
-      // hidden when its paid plan ended (status, until Dec 24, 2026). A review still waiting stays waiting.
+      // hidden when its paid plan ended (status, until Dec 24, 2026). A review still waiting stays waiting,
+      // and what the ended plan paid for does not come back with it. Lifetime Pro bought since then runs.
       change = db.prepare(`UPDATE organizations SET status='active',
+        featured=CASE WHEN status='suspended' THEN 0 ELSE featured END,
+        link_paid=CASE WHEN status='suspended' AND NOT EXISTS (SELECT 1 FROM subscriptions s
+          WHERE s.organization_id=organizations.id AND s.status IN ('active','comped')) THEN 0 ELSE link_paid END,
         approved_at=CASE WHEN profile_status='suspended' THEN coalesce(approved_at,?) ELSE approved_at END,
         profile_status=CASE WHEN profile_status='suspended' THEN 'approved' ELSE profile_status END,updated_at=?
         WHERE ${guard} AND (profile_status='suspended' OR status='suspended')`).bind(now, ...end);

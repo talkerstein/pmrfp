@@ -39,7 +39,7 @@ export async function POST(request: Request) {
     const made = await createTradeCheckout(session, { plan, interval }, "api");
     if (!made.ok) {
       const { status, error } = checkoutFailureMessage(made.reason);
-      return NextResponse.json({ error }, { status });
+      return NextResponse.json({ error, reason: made.reason }, { status });
     }
     return NextResponse.json({ url: made.url });
   }
@@ -54,7 +54,7 @@ export async function POST(request: Request) {
   }
   if (!(await planCanStart(session, plan))) {
     const { status, error } = checkoutFailureMessage("company_unavailable");
-    return NextResponse.json({ error }, { status });
+    return NextResponse.json({ error, reason: "company_unavailable" }, { status });
   }
 
   const metadata = {

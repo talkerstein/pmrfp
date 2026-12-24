@@ -105,15 +105,29 @@ it("reinstates a company that was hidden when its paid plan ended, and leaves it
     expect(await changeVpsOrganization(admin, org, { kind: "reinstate" }, db)).toMatchObject({ state: "changed" });
     expect(state()).toEqual({ status: "active", profile_status: "pending_review", approved_at: null });
 
-    // Suspended by an admin and hidden by billing: one tap lifts both.
+    // Suspended by an admin and hidden by billing: one tap lifts both. What its ended plan left behind stays gone.
+    const extras = () => sqlite.prepare("SELECT featured,link_paid FROM organizations WHERE id=?").get(org);
+    sqlite.prepare("UPDATE organizations SET featured=1,link_paid=1 WHERE id=?").run(org);
     hide("suspended");
     expect(await changeVpsOrganization(admin, org, { kind: "reinstate" }, db)).toMatchObject({ state: "changed" });
     expect(state()).toEqual({ status: "active", profile_status: "approved", approved_at: expect.any(String) });
+    expect(extras()).toEqual({ featured: 0, link_paid: 0 });
 
-    // A company merged into another stays gone.
-    sqlite.prepare("UPDATE organizations SET status='deleted' WHERE id=?").run(org);
+    // Suspended by an admin only: its plan never ended, so it keeps what it pays for.
+    sqlite.prepare("UPDATE organizations SET profile_status='suspended',featured=1,link_paid=1 WHERE id=?").run(org);
+    expect(await changeVpsOrganization(admin, org, { kind: "reinstate" }, db)).toMatchObject({ state: "changed" });
+    expect(extras()).toEqual({ featured: 1, link_paid: 1 });
+
+    // Hidden, then bought lifetime Pro: that plan runs, so its followed link stays. It never paid for Featured.
+    sqlite.prepare("INSERT INTO subscriptions(id,organization_id,status,tier,stripe_subscription_id) VALUES('lifetime',?,'active','pro','lifetime_cs_live_fixture')").run(org);
+    hide("approved");
+    expect(await changeVpsOrganization(admin, org, { kind: "reinstate" }, db)).toMatchObject({ state: "changed" });
+    expect(extras()).toEqual({ featured: 0, link_paid: 1 });
+
+    // A company merged into another stays gone. A merge writes both (vps-organization-merge).
+    sqlite.prepare("UPDATE organizations SET status='deleted',profile_status='suspended' WHERE id=?").run(org);
     expect(await changeVpsOrganization(admin, org, { kind: "reinstate" }, db)).toEqual({ state: "unavailable" });
-    expect(sqlite.prepare("SELECT action FROM audit_logs").all().map(r => r.action)).toEqual(Array(3).fill("organization.reinstated"));
+    expect(sqlite.prepare("SELECT action FROM audit_logs").all().map(r => r.action)).toEqual(Array(5).fill("organization.reinstated"));
   } finally {
     sqlite.close();
   }

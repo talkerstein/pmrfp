@@ -224,20 +224,32 @@ describe("a member who cancels", () => {
   it("is brought back by paying again if the old rule had hidden the company", async () => {
     await checkout();
     await subscriptionState();
-    db.exec("UPDATE organizations SET status='suspended'"); // what a cancellation did until Dec 24, 2026
+    // What a cancellation did until Dec 24, 2026. After a move from Featured down to Pro it left the Featured flag on.
+    db.exec("UPDATE organizations SET status='suspended',featured=1");
     const back = { eventId: "evt_back", subscriptionId: "sub_back", customerId: "cus_back" };
     expect(await (await checkout(back)).json()).toEqual({ applied: true, duplicate: false });
     expect(company()).toEqual({ status: "active", profile_status: "approved" });
+    expect(db.prepare("SELECT featured FROM organizations").get()?.featured).toBe(0); // Pro does not buy that spot
     expect((await readCustomerSession(binding, userId)).hasTradeAccess).toBe(true);
     expect(await (await checkout(back)).json()).toEqual({ applied: false, duplicate: true });
   });
 
-  it("does not get round an admin's ban by paying again", async () => {
+  it("does not get round an admin's ban by paying again: Pro starts, the listing stays off", async () => {
+    await checkout();
+    await subscriptionState();
+    db.exec("UPDATE organizations SET profile_status='suspended'");
+    await checkout({ eventId: "evt_back", subscriptionId: "sub_back", customerId: "cus_back" });
+    expect(plan()).toEqual({ status: "active", id: "sub_back" });
+    expect(company()).toEqual({ status: "active", profile_status: "suspended" });
+  });
+
+  it("stays hidden if an admin banned it too: status is what keeps its project pages off the site", async () => {
     await checkout();
     await subscriptionState();
     db.exec("UPDATE organizations SET status='suspended',profile_status='suspended'");
-    await checkout({ eventId: "evt_back", subscriptionId: "sub_back", customerId: "cus_back" });
-    expect(company()?.profile_status).toBe("suspended");
+    expect((await checkout({ eventId: "evt_back", subscriptionId: "sub_back", customerId: "cus_back" })).ok).toBe(false);
+    expect(plan()).toEqual({ status: "canceled", id: "sub_fixture1" });
+    expect(company()).toEqual({ status: "suspended", profile_status: "suspended" });
   });
 
   it("is not brought back by a late checkout of the plan that already ended", async () => {
@@ -263,7 +275,9 @@ describe("the checkout and the billing writer agree on who can start a plan", ()
     ["a company whose plan ended", true, () => row("canceled", "sub_old")],
     ["a company the old cancel rule hid", true, () => { row("canceled", "sub_old"); db.exec("UPDATE organizations SET status='suspended'"); }],
     ["a company given Pro for free by an admin", true, () => row("comped", null)],
-    ["a company taken off the site for another reason", false, () => db.exec("UPDATE organizations SET status='suspended'")],
+    ["a company an admin banned (its listing stays off)", true, () => db.exec("UPDATE organizations SET profile_status='suspended'")],
+    ["a company an admin banned, hidden by the old cancel rule too", false, () => { row("canceled", "sub_old"); db.exec("UPDATE organizations SET status='suspended',profile_status='suspended'"); }],
+    ["a hidden company with no ended plan", false, () => db.exec("UPDATE organizations SET status='suspended'")],
     ["a company merged into another", false, () => { row("canceled", "sub_old"); db.exec("UPDATE organizations SET status='deleted'"); }],
     ["a sample company", false, () => db.exec("UPDATE organizations SET is_demo=1")],
     ["a property manager's company", false, () => db.exec("UPDATE organizations SET organization_type='property_manager'")],

@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/i18n/provider";
 
-type Msgs = { unavailable: string; failed: string };
+type Msgs = { unavailable: string; company: string; failed: string };
 
 async function go(
   endpoint: string,
@@ -25,7 +25,7 @@ async function go(
       window.location.href = json.url;
       return;
     }
-    toast.error(json.error ?? msgs.unavailable);
+    toast.error(json.reason === "company_unavailable" ? msgs.company : (json.error ?? msgs.unavailable));
   } catch {
     toast.error(msgs.failed);
   } finally {

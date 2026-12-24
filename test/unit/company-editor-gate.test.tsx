@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { isValidElement } from "react";
+import { isValidElement, type ReactElement } from "react";
 
 /**
  * /dashboard/company for an account with no company. A member who signed up but
@@ -34,6 +34,9 @@ vi.mock("@/components/dashboard/stat-card", () => ({ PageHeader: () => null }));
 vi.mock("@/components/dashboard/listing-status-banner", () => ({ ListingStatusBanner: () => null }));
 vi.mock("@/components/dashboard/profile-share-card", () => ({ ProfileShareCard: () => null }));
 vi.mock("@/components/forms/company-profile-form", () => ({ CompanyProfileForm: () => null }));
+vi.mock("@/components/forms/listing-finish", () => ({ ListingFinishStep: () => null }));
+vi.mock("@/lib/entitlement/actions", () => ({ startTrialAction: vi.fn() }));
+vi.mock("@/lib/visitor-geo.server", () => ({ getVisitorCountry: async () => ({ country: "CA", province: null }) }));
 vi.mock("@/i18n/server", async () => {
   const { getDictionary } = await import("@/i18n/dictionaries");
   return {
@@ -49,7 +52,11 @@ vi.mock("@/i18n/server", async () => {
 import { companyEditorGate } from "@/lib/onboarding/set-up";
 import { CompanyProfileForm } from "@/components/forms/company-profile-form";
 import { ListingStatusBanner } from "@/components/dashboard/listing-status-banner";
+import { ListingFinishStep } from "@/components/forms/listing-finish";
+import { TrialFlash, TrialStartForm } from "@/components/leads/trial";
 import CompanyProfilePage from "@/app/[lang]/dashboard/company/page";
+import FinishListingPage from "@/app/[lang]/dashboard/company/finish/page";
+import TrialPage from "@/app/[lang]/dashboard/trial/page";
 
 function account({ completed, company, status = "active" }: { completed: boolean; company: boolean; status?: string }) {
   return {
@@ -73,12 +80,14 @@ async function visit(lang = "en"): Promise<string> {
   }
 }
 
-function contains(node: unknown, type: unknown): boolean {
-  if (Array.isArray(node)) return node.some((n) => contains(n, type));
-  if (!isValidElement(node)) return false;
-  if (node.type === type) return true;
-  return contains((node.props as { children?: unknown }).children, type);
+function find(node: unknown, type: unknown): ReactElement | undefined {
+  if (Array.isArray(node)) return node.map((n) => find(n, type)).find(Boolean);
+  if (!isValidElement(node)) return undefined;
+  if (node.type === type) return node;
+  return find((node.props as { children?: unknown }).children, type);
 }
+
+const contains = (node: unknown, type: unknown): boolean => Boolean(find(node, type));
 
 function text(node: unknown): string {
   if (typeof node === "string") return node;
@@ -137,5 +146,39 @@ describe("/dashboard/company", () => {
     h.demo = true;
     h.session = account({ completed: false, company: false });
     expect(await visit()).toBe("FORM");
+  });
+});
+
+describe("the pages beside it, for a company that is off the site", () => {
+  const member = (status: string) => {
+    const base = account({ completed: true, company: true, status });
+    return { ...base, paid: false, trial: { status: "none" }, organization: { ...base.organization!, organization_type: "trade_company" } };
+  };
+
+  it("Finish your listing says where it stands, with no question it could not save", async () => {
+    const open = async () => {
+      const page = await FinishListingPage({ params: Promise.resolve({}), searchParams: Promise.resolve({}) });
+      return { status: contains(page, ListingStatusBanner), question: contains(page, ListingFinishStep) };
+    };
+    h.session = member("active");
+    expect(await open()).toEqual({ status: true, question: true });
+    h.session = member("suspended");
+    expect(await open()).toEqual({ status: true, question: false });
+  });
+
+  it("the free trial page has no button the server would refuse, and says why there is none", async () => {
+    const offer = async (company: object, trial = "none") => {
+      const base = member("active");
+      h.session = { ...base, trial: { status: trial }, organization: { ...base.organization, ...company } };
+      const page = await TrialPage({ params: Promise.resolve({}) });
+      return { button: contains(page, TrialStartForm), why: (find(page, TrialFlash)?.props as { value?: string } | undefined)?.value };
+    };
+    expect(await offer({})).toEqual({ button: true, why: undefined });
+    expect(await offer({ status: "suspended" })).toEqual({ button: false, why: "suspended" });
+    for (const held of [{ profile_status: "suspended" }, { profile_status: "rejected" }, { profile_status: "approved", risk_flagged: true }]) {
+      expect(await offer(held)).toEqual({ button: false, why: "held" });
+    }
+    // Already on its trial, or had it: the page says so itself.
+    expect(await offer({ risk_flagged: true }, "active")).toEqual({ button: false, why: undefined });
   });
 });

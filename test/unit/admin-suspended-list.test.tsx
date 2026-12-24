@@ -62,11 +62,12 @@ describe("the admin's Suspended list", () => {
     expect(page.html).toContain("Suspended (2)");
   });
 
-  it("offers Reinstate on each, and says suspended rather than approved", async () => {
+  it("offers Reinstate on each, and says which one an admin banned: Reinstate lifts a ban too", async () => {
     const page = await open();
-    for (const name of ["plan-ended", "banned"]) {
+    for (const [name, says, not] of [["plan-ended", "plan ended", "suspended"], ["banned", "suspended", "plan ended"]]) {
       expect(page.row(name)).toContain("Reinstate");
-      expect(page.row(name)).toContain("suspended");
+      expect(page.row(name)).toContain(`>${says}<`);
+      expect(page.row(name)).not.toContain(`>${not}<`);
       expect(page.row(name)).not.toContain("approved");
     }
     expect(page.row("listed")).toContain("approved");

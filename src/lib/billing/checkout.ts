@@ -11,7 +11,7 @@ import { canStartPlan } from "../../../workers/d1-api/stripe-subscription";
 
 /**
  * Will this plan switch on once it is paid for? Stripe charges first and our
- * billing writer decides after, so every checkout for a company asks the
+ * billing writer decides after, so Trade Pro, Featured and Realtor Pro ask the
  * writer's own rule before Stripe opens. False: do not take the money.
  */
 export async function planCanStart(session: SessionContext, tier: CheckoutAsk["plan"] | "realtor"): Promise<boolean> {
@@ -44,6 +44,9 @@ export async function createTradeCheckout(
   if (!isStripeConfigured()) return fail("not_configured");
   if (!session) return fail("no_session");
   if (!session.organization) return fail("no_company");
+  // The billing writer only starts these for trades and suppliers. It is not asked about a plan
+  // change, so a Realtor Pro member would be billed for one that never switches on.
+  if (!["trade_company", "supplier"].includes(session.organization.organization_type)) return fail("plan_unavailable");
 
   // Trade Pro and Featured both sell monthly or yearly. U.S. companies pay USD.
   const price = tradePriceId(plan, interval, session.organization.country);

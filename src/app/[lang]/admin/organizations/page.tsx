@@ -216,7 +216,8 @@ export default async function AdminOrganizationsPage({ params, searchParams }: {
                 )}
               </TableCell>
               <TableCell className="capitalize">{o.organization_type.replace(/_/g, " ")}</TableCell>
-              <TableCell><StatusBadge status={isSuspended(o) ? "suspended" : o.profile_status} /></TableCell>
+              {/* Hidden when its paid plan ended (until Dec 24, 2026) is not a ban, and Reinstate lifts both. */}
+              <TableCell><StatusBadge status={o.status === "suspended" && o.profile_status !== "suspended" ? "plan_ended" : o.profile_status} /></TableCell>
               <TableCell>{o.verified ? "✓" : "—"}</TableCell>
               <TableCell className="text-muted-foreground">{o.profile_completion_score}%</TableCell>
               <TableCell className="text-muted-foreground">{fmtDate(o.created_at)}</TableCell>

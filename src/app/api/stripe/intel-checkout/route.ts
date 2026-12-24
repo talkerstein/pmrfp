@@ -36,7 +36,7 @@ export async function POST(request: Request) {
   if (!session) return to(`/sign-in?next=${encodeURIComponent(next)}`);
   if (!session.organization) return back("org");
   if (session.hasIntelAccess) return to(next);
-  // It only works for a company that is on the site ("Nothing was charged. Try again, or ask us.").
+  // It does nothing for a company the old cancel rule hid ("Nothing was charged. Try again, or ask us.").
   if (session.organization.status !== "active") return back("error");
 
   const interval = parseIntelInterval(form?.get("interval"));

@@ -41,7 +41,8 @@ export default async function CheckoutPage({
   const made = await createTradeCheckout(session, ask!, "link");
   if (!made.ok) {
     // Say so on the billing page instead of dropping them on a blank error.
-    redirect(localizePath(`/dashboard/billing?plan=${ask!.plan}&interval=${ask!.interval}&checkout=failed`, lang));
+    const why = made.reason === "company_unavailable" ? "company" : "failed";
+    redirect(localizePath(`/dashboard/billing?plan=${ask!.plan}&interval=${ask!.interval}&checkout=${why}`, lang));
   }
   redirect(made.url);
 }

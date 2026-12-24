@@ -60,6 +60,8 @@ export default async function FinishListingPage({
   const steps = stepsFor(org);
   const missing = missingSteps(org);
   const live = org.profile_status === "approved" && org.slug;
+  // Off the site: no answer here could save, so only say where the listing stands (as Company Profile does).
+  const offSite = !isDemoMode() && org.status !== "active";
 
   return (
     <div className="lf-page">
@@ -68,7 +70,7 @@ export default async function FinishListingPage({
         <p>{t.description}</p>
       </header>
       {!isDemoMode() && <ListingStatusBanner org={org} welcome={sp.welcome === "1"} />}
-      {step ? (
+      {offSite ? null : step ? (
         <ListingFinishStep
           key={step}
           step={step}

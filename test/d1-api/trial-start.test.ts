@@ -79,6 +79,12 @@ describe("starting the free trial on the live server", () => {
     expect(trials()).toHaveLength(1);
   });
 
+  it("a company whose paid plan ended still has its one trial, like any company that doesn't pay", async () => {
+    app.exec(`INSERT INTO subscriptions(id,organization_id,status,tier,stripe_subscription_id) VALUES('s1','${org}','canceled','pro','sub_ended')`);
+    expect(await startOrgTrial(await session(), "billing", NOW)).toMatchObject({ ok: true, trial: { daysLeft: 14 } });
+    expect(await startOrgTrial(await session(later(30)), "billing", later(30))).toEqual({ ok: false, reason: "used" });
+  });
+
   it("the database has the last word when a page is out of date", async () => {
     // Each of these changed after the page read the session, so the session still says yes.
     const stale = await session();

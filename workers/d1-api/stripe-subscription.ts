@@ -168,16 +168,18 @@ export async function applyRecurringSubscriptionState(request: Request, env: Bil
 }
 
 /**
- * Who a paid plan can start for: an active member of a real company that is on the site. Binds the
- * company, the person and the tier. Until Dec 24, 2026 a cancellation hid the company
+ * Who a paid plan can start for: an active member of a real company whose status is active. Binds
+ * the company, the person and the tier. Until Dec 24, 2026 a cancellation hid the company
  * (status='suspended'), so one with an ended Stripe plan counts too, and paying brings it back.
- * Paying never lifts an admin's ban (profile_status) or a merge ('deleted').
+ * An admin's ban is profile_status: the plan starts and the listing stays off. A company with both
+ * stays hidden, because only its status keeps its project pages off the site.
  */
 const planCompany = `EXISTS (
     SELECT 1 FROM organizations o JOIN organization_members m ON m.organization_id=o.id
     JOIN users_profile u ON u.id=m.user_id
     WHERE o.id=? AND m.user_id=? AND u.status='active' AND o.is_demo=0
-      AND (o.status='active' OR (o.status='suspended' AND EXISTS (SELECT 1 FROM subscriptions
+      AND (o.status='active' OR (o.status='suspended' AND o.profile_status<>'suspended' AND EXISTS (
+        SELECT 1 FROM subscriptions
         WHERE organization_id=o.id AND status='canceled' AND stripe_subscription_id GLOB 'sub_*')))
       AND ((o.organization_type IN ('trade_company','supplier'))<>(?='realtor'))
   )`;
@@ -257,10 +259,11 @@ export async function applyPaidTradeCheckout(request: Request, env: BillingEnv) 
         OR julianday(subscriptions.current_period_end) <= julianday(excluded.current_period_end))`)
       .bind(crypto.randomUUID(), organizationId, userId, customerId, subscriptionId, priceId,
         new Date(periodEnd).toISOString(), plan.amount, plan.currency, plan.tier, eventId),
-    // The first statement let a hidden company through only when its own plan had ended: put it back.
-    // The followed website link comes with the plan, as it leaves with it above.
+    // The first statement let a hidden company through only when its own plan had ended: put it back,
+    // without a Featured spot that plan left behind. The followed website link comes with the plan,
+    // as it leaves with it above.
     db.prepare(`UPDATE organizations SET status='active',
-      featured=CASE WHEN ?='featured' THEN 1 ELSE featured END,
+      featured=CASE WHEN ?='featured' THEN 1 WHEN status='suspended' THEN 0 ELSE featured END,
       link_paid=CASE WHEN ?='realtor' THEN link_paid ELSE 1 END,
       profile_status=CASE WHEN profile_status IN ('pending_review','draft') THEN 'approved' ELSE profile_status END
       WHERE id=? AND status IN ('active','suspended')

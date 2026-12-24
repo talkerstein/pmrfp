@@ -50,10 +50,10 @@ export async function POST(request: Request) {
   }
 
   const org = session!.organization!;
-  // Pro only works for a company that is on the site, so never sell it to one that is not.
+  // The lifetime writer does not bring back a company the old cancel rule hid, so never sell it to one.
   if (org.status !== "active") {
     const { status, error } = checkoutFailureMessage("company_unavailable");
-    return NextResponse.json({ error }, { status });
+    return NextResponse.json({ error, reason: "company_unavailable" }, { status });
   }
   const metadata = { product: FOUNDING_PRODUCT, organization_id: org.id, user_id: session!.userId, market };
   const stripe = getStripe();

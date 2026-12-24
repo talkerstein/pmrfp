@@ -131,12 +131,18 @@ describe("approval", () => {
     expect(updates()[0].patch).not.toHaveProperty("profile_status");
   });
 
-  it("anything else goes to review, never straight to approved", async () => {
-    for (const status of ["draft", "rejected", "suspended"]) {
+  it("a draft or a rejected one goes to review, never straight to approved", async () => {
+    for (const status of ["draft", "rejected"]) {
       setup({ profile_status: status });
       await save({ step: "insurance", value: "Fully insured" });
       expect(updates()[0].patch).toMatchObject({ profile_status: "pending_review" });
     }
+  });
+
+  it("one an admin suspended stays suspended", async () => {
+    setup({ profile_status: "suspended" });
+    await save({ step: "insurance", value: "Fully insured" });
+    expect(updates()[0].patch).not.toHaveProperty("profile_status");
   });
 });
 
