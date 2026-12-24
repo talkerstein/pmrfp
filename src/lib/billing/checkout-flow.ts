@@ -76,7 +76,7 @@ export function signedInSignUpRedirect(ask: CheckoutAsk | null, signedIn: boolea
 }
 
 /** Why a checkout could not be created, for the event and for the page that explains it. */
-export type CheckoutFailure = "not_configured" | "no_session" | "no_company" | "plan_unavailable" | "already_on_plan" | "stripe_error";
+export type CheckoutFailure = "not_configured" | "no_session" | "no_company" | "company_unavailable" | "plan_unavailable" | "already_on_plan" | "stripe_error";
 
 export function checkoutFailureMessage(reason: CheckoutFailure): { status: number; error: string } {
   switch (reason) {
@@ -86,6 +86,8 @@ export function checkoutFailureMessage(reason: CheckoutFailure): { status: numbe
       return { status: 401, error: "Sign in required" };
     case "no_company":
       return { status: 400, error: "Complete your company profile first." };
+    case "company_unavailable":
+      return { status: 409, error: "We can't start this plan for your company right now, so nothing was charged. Write to info@pmrfp.com and we'll sort it out." };
     case "plan_unavailable":
       return { status: 400, error: "That plan isn't available yet." };
     case "already_on_plan":

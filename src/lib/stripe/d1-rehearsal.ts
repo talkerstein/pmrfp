@@ -202,8 +202,7 @@ export async function deliverD1Billing(
       priceId: item.price.id, periodEnd: new Date(item.current_period_end * 1000).toISOString(),
       ...(!session && { observedEventTime: event.created, status: sub.status,
         ...(legacySeo && { unitAmount: item.price.unit_amount }),
-        cancelAtPeriodEnd: sub.cancel_at_period_end,
-        suspendOrganization: event.type === "customer.subscription.deleted" && sub.status === "canceled" }) },
+        cancelAtPeriodEnd: sub.cancel_at_period_end }) },
     env, fetcher, live ? async (receipt) => {
       if (!receipt.applied || receipt.duplicate) return;
       const { sendSubscriptionCheckoutUpdates, syncSubscriptionContact } = await import("./subscription-delivery");

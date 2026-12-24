@@ -69,6 +69,8 @@ export default async function TradeDashboardHome({
   const session = await requireRole(["trade", "supplier"]);
   const demo = isDemoMode();
   const org = session.organization;
+  // Its public page exists only while the company is approved and on the site.
+  const listed = org?.status === "active" && org.profile_status === "approved" && org.slug ? org : null;
   // Signed in before finishing sign-up: finish it, don't show an empty dashboard.
   if (!demo && !session.profile.onboarding_completed && !org) redirect(localizePath("/onboarding", getLang()));
   const sp = await searchParams;
@@ -82,7 +84,8 @@ export default async function TradeDashboardHome({
   // On the live site each read is a trip to the database, so they all start together; only a read
   // that needs another's answer waits for it (test/unit/member-pages-read-together.test.tsx).
   const trades = orgTradeSlugs(org?.id ?? null, demo);
-  const projectPhotos = projectsReady();
+  // A company that is off the site can't add photos (lib/projects/server).
+  const projectPhotos = org?.status === "suspended" ? Promise.resolve(false) : projectsReady();
   const memberMarket = demo ? Promise.resolve(null) : getMemberMarket(session, country).catch((e) => {
     console.warn("[leads] market unavailable", e instanceof Error ? e.message : e);
     return null;
@@ -126,7 +129,7 @@ export default async function TradeDashboardHome({
         sub={t.heroSub}
         // One next step: set the bid criteria first; once they are set, go read the tenders.
         cta={matches.state === "needs_profile" ? { href: PROFILE_SERVICES_HREF, label: t.criteriaCta } : { href: "/dashboard/rfps", label: t.seeTenders }}
-        secondary={org?.profile_status === "approved" && org.slug ? { href: `/directory/${org.slug}`, label: t.viewListing } : undefined}
+        secondary={listed ? { href: `/directory/${listed.slug}`, label: t.viewListing } : undefined}
         stats={[
           ...(tile ? [tile] : []),
           // Saved tenders and interests sent show once there are some: a new account does not open on two zeros.
@@ -140,7 +143,7 @@ export default async function TradeDashboardHome({
         ]}
       />
 
-      {!demo && <ListingStatusBanner status={org?.profile_status} name={org?.name} slug={org?.slug} welcome={sp?.welcome === "1"} />}
+      {!demo && <ListingStatusBanner org={org} welcome={sp?.welcome === "1"} />}
       {!demo && <JoinRequestsCard session={session} back="/dashboard" flash={sp?.join} />}
       <TrialFlash value={flash} />
       <TrialStatus trial={session.trial} paid={session.paid} country={country} />
@@ -260,12 +263,12 @@ export default async function TradeDashboardHome({
         </Link>
       )}
 
-      {org?.profile_status === "approved" && org.slug && (
-        <BadgeInstallCard org={{ id: org.id, slug: org.slug, name: org.name, website: org.website }} lang={lang} paid={Boolean(session.paid)} />
+      {listed && (
+        <BadgeInstallCard org={{ id: listed.id, slug: listed.slug, name: listed.name, website: listed.website }} lang={lang} paid={Boolean(session.paid)} />
       )}
 
-      {org?.profile_status === "approved" && org.slug && (
-        <WebsiteLinkCard org={org} lang={lang} paid={Boolean(session.paid)} />
+      {listed && (
+        <WebsiteLinkCard org={listed} lang={lang} paid={Boolean(session.paid)} />
       )}
 
       {!demo && <ReferralCard userId={session.userId} lang={lang} pageHref="/dashboard/refer" />}
