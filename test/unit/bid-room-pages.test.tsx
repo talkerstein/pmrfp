@@ -542,9 +542,26 @@ describe("My bids", () => {
       working: ["soon-tor-2", "later-tor-1", "no-date"], waiting: ["sent-tor-3"], finished: ["passed-tor-4", "lobby", "over-tor-5", "past-roof-0-tora-901000"],
     });
     const text = words(html);
-    for (const line of ["Closes tomorrow", "Toronto, Ontario · Roofing", "9 of 9 ready", "Passed", "Won"]) expect(text, line).toContain(line);
+    for (const line of ["Closes tomorrow", "Toronto, Ontario · Roofing", "Passed", "Won"]) expect(text, line).toContain(line);
     expect(html).not.toContain('data-gate="my-bids"');
     expect(waves()).toEqual([["member"], ["rooms", "saved"]]);
+  });
+
+  it("rushes nobody about a bid that is sent, or a job they passed on", async () => {
+    h.session = session(PRO);
+    const about = { done: 2, total: 9 };
+    h.saved = ["pricing-tor-1", "sent-tor-3", "passed-tor-4"].map((slug) => saved(slug, { deadline: day(1) }));
+    h.rooms = new Map([summary("pricing-tor-1", { stage: "pricing", ...about }), summary("sent-tor-3", { stage: "sent", ...about }), summary("passed-tor-4", { decision: "pass", ...about })]);
+    const html = await show();
+    const urgent = (slug: string) => html.split("<article").find((a) => a.includes(`data-bid="${slug}"`))?.match(/class="(pf-tile )?now"/g)?.length ?? 0;
+    // The date is said on all three. Red, and what's ready, only where there is still something to do.
+    for (const slug of ["pricing-tor-1", "sent-tor-3", "passed-tor-4"]) expect(card(html, slug), slug).toContain("Closes tomorrow");
+    expect(card(html, "pricing-tor-1")).toContain("2 of 9 ready");
+    expect(urgent("pricing-tor-1")).toBe(2);
+    for (const slug of ["sent-tor-3", "passed-tor-4"]) {
+      expect(card(html, slug), slug).not.toContain("ready");
+      expect(urgent(slug), slug).toBe(0);
+    }
   });
 
   it("links to rooms and to pages that exist, never to one that is gone", async () => {

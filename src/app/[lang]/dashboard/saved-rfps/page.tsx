@@ -105,21 +105,23 @@ export default async function MyBidsPage({ params }: { params: Promise<object> }
     const roomHref = `/dashboard/saved-rfps/${b.slug}`;
     // A free member's saved job still opens the tender itself, as it always has; notes from an ended trial open too.
     const href = !b.award && (!locked || b.room) ? roomHref : b.hasPage ? `/rfps/${b.slug}` : null;
+    // Only a bid that still has to go out is rushed by its date, or by what isn't ready yet.
+    const working = groupOf(b.room, b.closed) === "working";
     return (
       <article key={b.slug} className={`br-item${b.closed ? " over" : ""}`} data-bid={b.slug}>
         {/* A job can end before its closing date (filled, or withdrawn): then that date says nothing true. */}
-        <DeadlineTile deadline={b.closed && (b.days ?? 0) >= 0 ? null : b.deadline} closed={b.closed} />
+        <DeadlineTile deadline={b.closed && (b.days ?? 0) >= 0 ? null : b.deadline} closed={b.closed} calm={!working} />
         <div className="br-item-main">
           <h3 lang={b.titleLang}>{href ? <Link href={href} prefetch={false}>{b.title}</Link> : b.title}</h3>
           <p className="br-item-meta">
             {b.line && `${b.line} · `}
-            <strong className={b.closed ? "later" : deadlineTone(b.days)}>{whenLeft(b.days, b.closed)}</strong>
+            <strong className={working ? deadlineTone(b.days) : "later"}>{whenLeft(b.days, b.closed)}</strong>
           </p>
           {b.room && (
             <div className="br-item-tags">
               <span className={`pf-tag ${b.room.stage === "won" ? "green" : b.room.stage === "looking" ? "" : "navy"}`}>{t.stage.names[b.room.stage]}</span>
               {b.room.decision === "pass" && <span className="pf-tag">{t.list.passed}</span>}
-              {b.room.total > 0 && <span>{fmt(t.list.ready, { done: formatNumber(b.room.done, lang), total: formatNumber(b.room.total, lang) })}</span>}
+              {working && b.room.total > 0 && <span>{fmt(t.list.ready, { done: formatNumber(b.room.done, lang), total: formatNumber(b.room.total, lang) })}</span>}
             </div>
           )}
         </div>

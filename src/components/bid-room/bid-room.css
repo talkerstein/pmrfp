@@ -154,6 +154,8 @@
 .pf.dash .dash-main .br-item h3 a { color: var(--pf-indigo); text-decoration: none; overflow-wrap: anywhere; }
 .pf.dash .dash-main .br-item h3 a:hover { text-decoration: underline; }
 .br-item-meta { margin: 0; color: var(--pf-sub); }
+/* "9 days left" goes to the next line in one piece. */
+.br-item-meta strong { display: inline-block; }
 .br-item-meta strong.soon { color: var(--pf-amber); }
 .br-item-meta strong.now { color: var(--pf-red); }
 .br-item-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 14px; }
