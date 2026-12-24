@@ -13,7 +13,7 @@ import { normalizeWebsiteUrl, type LinkOrg } from "./policy";
  * missing company all give the safe answer.
  */
 
-export const LINK_COLUMNS = "slug,website,profile_status,status,approved_at,link_trusted,link_paid,link_badge,risk_flagged";
+export const LINK_COLUMNS = "slug,website,profile_status,status,approved_at,created_at,link_trusted,link_paid,link_badge,risk_flagged";
 
 export interface LinkRow {
   slug: string | null;
@@ -21,6 +21,7 @@ export interface LinkRow {
   profile_status: string | null;
   status: string | null;
   approved_at: string | null;
+  created_at: string | null;
   link_trusted: boolean | null;
   link_paid: boolean | null;
   link_badge: boolean | null;
@@ -34,7 +35,7 @@ export function linkOrgFromRow(r: Partial<LinkRow> | null | undefined): LinkOrg 
     website: r?.website ?? null,
     profileStatus: r?.profile_status ?? null,
     status: r?.status ?? null,
-    approvedAt: r?.approved_at ?? null,
+    approvedAt: r?.approved_at ?? r?.created_at ?? null,
     linkTrusted: Boolean(r?.link_trusted),
     paid: Boolean(r?.link_paid),
     badgeInstalled: Boolean(r?.link_badge),
