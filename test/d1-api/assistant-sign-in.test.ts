@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { D1Binding } from "@/lib/d1/contracts";
-import { binding, CHATGPT, CLAUDE, CLAUDE_CODE, FREE, MANAGER, newWorld, PRO, proof, RIVAL, TWO, type World } from "./assistant-world";
+import { binding, CHATGPT, CLAUDE, CLAUDE_CODE, FREE, MANAGER, newWorld, orgOf, PRO, proof, RIVAL, TWO, type World } from "./assistant-world";
 
 /**
  * Connecting Claude or ChatGPT to a member's account, from the outside: the
@@ -325,6 +325,12 @@ describe("the page that asks", () => {
     expect((await allowPage()).words).not.toContain(said);
     h.w.plan(PRO, null);
     expect((await allowPage()).words).toContain(said);
+    // The billing code suspends a company when its plan ends. It can still connect, for that half.
+    h.w.plan(PRO, "pro");
+    h.w.run("UPDATE organizations SET status='suspended' WHERE id=?", orgOf(PRO));
+    const page = await allowPage();
+    expect(page.words).toContain(said);
+    expect(page.html).toContain("/api/mcp/allow");
   });
 
   it("another request that came in meanwhile never takes this one's place", async () => {

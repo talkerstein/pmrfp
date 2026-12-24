@@ -575,6 +575,21 @@ describe("the plan, asked again on every call", () => {
     }
   });
 
+  it("nor one whose company the billing code suspended when its plan ended, not even with a paid plan or a trial. It hears why and keeps its own words", async () => {
+    await write(PRO, ROOF, { stage: "pricing", price: 4321, notes: "Call Dave back" });
+    h.w.plan(SUPPLIER, "pro");
+    h.w.trial(ENDED, 5);
+    for (const user of [PRO, SUPPLIER, ENDED]) {
+      expect(await (await assistant(user)).ask("get_bid_room", { job: ROOF }), user).toHaveProperty("to_hand_in");
+      h.w.run("UPDATE organizations SET status='suspended' WHERE id=?", orgOf(user));
+      await hasNothingPaid(user);
+    }
+    h.w.plan(PRO, "pro", "canceled");
+    h.w.run("DELETE FROM saved_rfps");
+    await hasNothingPaid(PRO);
+    expect(await (await assistant(PRO)).ask("get_bid_room", { job: ROOF })).toMatchObject({ stage: "pricing", your_price: { amount: 4321 }, your_notes: "Call Dave back" });
+  });
+
   it("a running trial, a paid plan and a paying supplier get everything", async () => {
     h.w.plan(SUPPLIER, "pro");
     for (const user of [TRIAL, PRO, SUPPLIER, GOOGLE]) {

@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { prerenderToNodeStream } from "react-dom/static";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { D1Binding } from "@/lib/d1/contracts";
-import { binding, CHATGPT, CLAUDE, FREE, MANAGER, newWorld, PRO, proof, RIVAL, type World } from "./assistant-world";
+import { binding, CHATGPT, CLAUDE, FREE, MANAGER, newWorld, orgOf, PRO, proof, RIVAL, type World } from "./assistant-world";
 
 /** What members see of the plugin on our own pages, and that nobody sees anything of it before it is open to them. */
 const h = vi.hoisted(() => ({
@@ -89,6 +89,9 @@ describe("Settings", () => {
     const said = "Past prices, and changes to your stage, price, checklist or notes, are part of Trade Pro.";
     expect(words(await settings())).not.toContain(said);
     h.w.plan(PRO, null);
+    expect(words(await settings())).toContain(said);
+    h.w.plan(PRO, "pro");
+    h.w.run("UPDATE organizations SET status='suspended' WHERE id=?", orgOf(PRO));
     expect(words(await settings())).toContain(said);
   });
 
