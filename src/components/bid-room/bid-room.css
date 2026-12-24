@@ -42,6 +42,8 @@
 .br-private svg { flex: none; width: 16px; height: 16px; margin-top: 2px; }
 .br-moved { margin: 0 0 16px; padding: 14px 16px; border: 1px solid #ecc977; border-radius: 14px; background: var(--pf-amber-bg); color: var(--pf-amber); font-size: 15px; }
 .br-moved b { display: block; }
+.br-moved p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; margin: 4px 0; white-space: pre-line; overflow-wrap: anywhere; }
+.pf.dash .dash-main .br-moved a.br-link { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* ------------------------------------------------------------ where are you with it */
 .br-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
@@ -131,6 +133,8 @@
 @media (max-width: 899px) { .br-trouble { bottom: calc(69px + var(--consent-h, 0px)); } }
 
 /* ------------------------------------------------------------ what a free account sees */
+/* In French and Spanish the trial button says more than a phone is wide: it wraps. */
+.br-cta { height: auto; min-height: 44px; max-width: 100%; flex-shrink: 1; padding-block: 8px; white-space: normal; text-align: center; }
 .br-locked { padding: 24px; background: var(--pf-mint-soft); border: 1px solid #a8e6cd; border-radius: 18px; }
 .pf.dash .dash-main .br-locked h2 { margin: 0; font-size: 22px; }
 .br-locked > p { margin: 6px 0 0; }
@@ -161,6 +165,7 @@
   .br-item-main { flex-basis: 180px; }
   .br-item-acts { width: 100%; }
   .br-item-acts > :first-child { flex: 1 1 auto; }
+  .br-more summary { min-height: 44px; }
   .br-choice { flex: 1 1 auto; justify-content: center; }
   .br-call-q { width: 100%; }
 }

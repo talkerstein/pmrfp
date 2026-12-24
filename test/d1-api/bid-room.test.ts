@@ -3,7 +3,8 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { D1Binding, D1Statement } from "@/lib/d1/contracts";
-import { emptyRoom, type Room } from "@/lib/bid-room/model";
+import { claimD1SavedAlerts, readD1SavedAlerts, releaseAlertReceipts } from "@/lib/d1/saved-alerts";
+import { emptyRoom, writeRoom, type Room } from "@/lib/bid-room/model";
 import { listRooms, loadRoom, saveRoom } from "@/lib/bid-room/store";
 
 /** The Bid Room's own SQL against the live database's schema. */
@@ -89,7 +90,9 @@ beforeEach(() => {
 afterEach(() => sqlite.close());
 
 const room = (over: Partial<Room> = {}): Room => ({ ...emptyRoom(), ...over });
-const save = (userId: string, over: Partial<Room>, rev = 0, slug = "roof") => saveRoom(db, { userId, slug, room: room(over), rev });
+/** Each call is another page, unless it says which. */
+let pages = 0;
+const save = (userId: string, over: Partial<Room>, rev = 0, slug = "roof", by = `page-${++pages}`, seq = 1) => saveRoom(db, { userId, slug, room: room(over), rev, by, seq });
 const open = (userId: string, orgId: string, slug = "roof") => loadRoom(db, { userId, orgId, slug });
 
 describe("saving a room", () => {
@@ -111,6 +114,45 @@ describe("saving a room", () => {
     expect(await save(PRO, { price: 200 }, 1)).toEqual({ status: "saved", rev: 2 });
     expect(count("SELECT count(*) AS n FROM notifications")).toBe(1);
     expect(count("SELECT count(*) AS n FROM saved_rfps")).toBe(1);
+  });
+
+  it("a page may write over its own last save when the answer never came", async () => {
+    expect(await save(PRO, { price: 100 }, 0, "roof", "office", 1)).toEqual({ status: "saved", rev: 1 });
+    // It never heard that, so it still builds on version 0. Another page may not do that; this one may.
+    expect(await save(PRO, { price: 200, notes: "It's 10%" }, 0, "roof", "phone", 2)).toMatchObject({ status: "changed", stored: { rev: 1, room: { price: 100 } } });
+    expect(await save(PRO, { price: 200, notes: "It's 10%" }, 0, "roof", "office", 2)).toEqual({ status: "saved", rev: 2 });
+    expect((await open(PRO, PRO_ORG))?.stored).toMatchObject({ rev: 2, room: { price: 200, notes: "It's 10%" } });
+    // The next one, now that it heard.
+    expect(await save(PRO, { price: 300 }, 2, "roof", "office", 3)).toEqual({ status: "saved", rev: 3 });
+  });
+
+  it("the newest of a page's saves stays, in whatever order they arrive", async () => {
+    await save(PRO, { notes: "Start" }, 0, "roof", "office", 1);
+    expect(await save(PRO, { notes: "Last words" }, 1, "roof", "office", 3)).toEqual({ status: "saved", rev: 2 });
+    // Sent before it, overtaken on the way.
+    expect(await save(PRO, { notes: "Last" }, 1, "roof", "office", 2)).toMatchObject({ status: "changed", stored: { rev: 2 } });
+    expect((await open(PRO, PRO_ORG))?.stored?.room.notes).toBe("Last words");
+  });
+
+  it("but never over what another page wrote in between", async () => {
+    await save(PRO, { price: 100 }, 0, "roof", "office", 1);
+    expect(await save(PRO, { price: 150 }, 1, "roof", "phone", 1)).toEqual({ status: "saved", rev: 2 });
+    expect(await save(PRO, { price: 200 }, 0, "roof", "office", 2)).toMatchObject({ status: "changed", stored: { rev: 2, room: { price: 150 } } });
+  });
+
+  it("puts the job on the saved list when they start on it, and leaves the list alone after that", async () => {
+    const listed = () => count("SELECT count(*) AS n FROM saved_rfps WHERE user_id=? AND rfp_id=?", PRO, ROOF) === 1;
+    // Only passing on it: that is no reason to follow it.
+    await save(PRO, { decision: "pass" });
+    expect(listed()).toBe(false);
+    // They changed their mind.
+    await save(PRO, { decision: "go" }, 1);
+    expect(listed()).toBe(true);
+    // Taken off by hand: the next note doesn't put it back.
+    run("DELETE FROM saved_rfps");
+    await save(PRO, { decision: "go", notes: "x" }, 2);
+    expect(listed()).toBe(false);
+    expect((await open(PRO, PRO_ORG))?.stored?.rev).toBe(3);
   });
 
   it("keeps two companies on the same job apart", async () => {
@@ -192,7 +234,7 @@ describe("which jobs", () => {
     run("INSERT INTO organization_regions(id,organization_id,region_id) VALUES('or',?,'toronto')", PRO_ORG);
     const page = await open(PRO, PRO_ORG);
     expect(page?.tender).toEqual({ title: "Title of roof", summary: "A summary", deadline: "2027-01-05", open: true, sourceType: "public_source", city: "Toronto", province: "Ontario", regionName: "Toronto", categories: ["Roofing"] });
-    expect(page?.company).toEqual({ categoryIds: ["roofing"], regionIds: ["toronto"], projects: 0, references: 0 });
+    expect(page?.company).toEqual({ categoryIds: ["roofing"], trades: ["Roofing"], regionIds: ["toronto"], projects: 0, references: 0 });
   });
 });
 
@@ -200,8 +242,20 @@ describe("My bids", () => {
   it("lists the stage and the count, and leaves the notes and the price where they are", async () => {
     await save(PRO, { stage: "sent", decision: "go", price: 777_001, notes: "SECRET NOTE", done: 3, total: 9 });
     const rooms = await listRooms(db, PRO);
-    expect([...rooms]).toEqual([["roof", { stage: "sent", decision: "go", done: 3, total: 9 }]]);
+    expect([...rooms]).toEqual([["roof", {
+      stage: "sent", decision: "go", done: 3, total: 9,
+      job: { rfpId: ROOF, slug: "roof", title: "Title of roof", status: "published", deadline: "2027-01-05", sourceType: "public_source", savedAt: expect.stringMatching(/^\d{4}-/) },
+    }]]);
     expect(JSON.stringify([...rooms])).not.toMatch(/SECRET|777/);
+  });
+
+  it("still has a job whose bookmark is gone, but never one that was taken back", async () => {
+    await save(PRO, { notes: "Measured it" });
+    run("DELETE FROM saved_rfps");
+    run("UPDATE rfp_posts SET status='expired' WHERE id=?", ROOF);
+    expect((await listRooms(db, PRO)).get("roof")?.job).toMatchObject({ slug: "roof", status: "expired" });
+    run("UPDATE rfp_posts SET status='draft' WHERE id=?", ROOF);
+    expect([...(await listRooms(db, PRO)).keys()]).toEqual([]);
   });
 
   it("survives a row it can't read", async () => {
@@ -213,6 +267,59 @@ describe("My bids", () => {
     run("INSERT INTO saved_rfps(id,user_id,rfp_id) VALUES('k1',?,?)", PRO, ENDED);
     expect((await open(PRO, PRO_ORG, "ended"))?.stored).toBeNull();
     expect((await save(PRO, { stage: "lost" }, 0, "ended")).status).toBe("saved");
+  });
+});
+
+describe("the emails about saved jobs", () => {
+  const now = () => new Date();
+  const inDays = (n: number) => from(n * day).slice(0, 10);
+  /** Which kinds of email each member would get now, read and then claimed (the claim checks again). */
+  const mail = async (userId: string) => {
+    const { digests } = await readD1SavedAlerts(db, now());
+    const digest = digests.find((d) => d.userId === userId);
+    if (!digest) return [];
+    const claimed = await claimD1SavedAlerts(db, digest, now());
+    await releaseAlertReceipts(db, userId, claimed.receiptIds);
+    return claimed.items.map((i) => i.kind);
+  };
+  const set = (over: Partial<Room>) => {
+    run("DELETE FROM notifications WHERE type='bid_room'");
+    run("INSERT INTO notifications(id,user_id,type,title,message) VALUES(?,?,'bid_room','x',?)", `bidroom:${PRO}:${ROOF}`, PRO, writeRoom(room(over), { rev: 1, by: "p", seq: 1 }));
+  };
+
+  beforeEach(() => {
+    run("INSERT INTO saved_rfps(id,user_id,rfp_id) VALUES('k1',?,?)", PRO, ROOF);
+    run("UPDATE rfp_posts SET deadline=? WHERE id=?", inDays(2), ROOF);
+  });
+
+  it("closing soon: yes while they work on it, no once they passed on it or sent it", async () => {
+    expect(await mail(PRO)).toEqual(["closing"]);
+    for (const over of [{ stage: "looking" }, { stage: "pricing", decision: "go" }] as const) {
+      set(over);
+      expect(await mail(PRO), JSON.stringify(over)).toEqual(["closing"]);
+    }
+    for (const over of [{ decision: "pass" }, { stage: "sent" }, { stage: "won" }, { stage: "lost" }, { stage: "pricing", decision: "pass" }] as const) {
+      set(over);
+      expect(await mail(PRO), JSON.stringify(over)).toEqual([]);
+    }
+  });
+
+  it("it ended: yes for a bid they sent, no for one they passed on, and another member's room changes nothing", async () => {
+    run("UPDATE rfp_posts SET status='awarded',closed_at=? WHERE id=?", from(-1000), ROOF);
+    set({ stage: "sent" });
+    expect(await mail(PRO)).toEqual(["status"]);
+    set({ decision: "pass" });
+    expect(await mail(PRO)).toEqual([]);
+    run("INSERT INTO saved_rfps(id,user_id,rfp_id) VALUES('k2',?,?)", RIVAL, ROOF);
+    expect(await mail(RIVAL)).toEqual(["status"]);
+  });
+
+  it("an email they were about to get is held back when they pass on the job first, and a broken room stops nothing", async () => {
+    const { digests } = await readD1SavedAlerts(db, now());
+    set({ decision: "pass" });
+    expect((await claimD1SavedAlerts(db, digests[0], now())).items).toEqual([]);
+    run("UPDATE notifications SET message='{broken' WHERE type='bid_room'");
+    expect(await mail(PRO)).toEqual(["closing"]);
   });
 });
 

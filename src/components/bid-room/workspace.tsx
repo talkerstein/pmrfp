@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { Check, Plus, RefreshCw, TriangleAlert, X } from "lucide-react";
 import Link from "@/i18n/link";
 import type { Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/dictionaries";
 import { fmt, formatNumber } from "@/i18n/format";
 import { LIMITS, STAGES, oneLine, pricePosition, progressOf, readPrice, type Decision, type OwnItem, type PricePosition, type StoredRoom } from "@/lib/bid-room/model";
-import { TYPE_MS, openSaver, sendRoom, type SaveState } from "@/lib/bid-room/saver";
+import { TYPE_MS, newId, openSaver, sendRoom, type SaveState, type Saver } from "@/lib/bid-room/saver";
 
 /** One line of "what to hand in", worded by the page. */
 export interface HandInItem {
@@ -64,7 +64,7 @@ export function BidWorkspace({
   lang: Locale;
   initial: StoredRoom | null;
   items: HandInItem[];
-  /** What the person who posted the job wrote that they need, in their own words. */
+  /** What the listing itself says the bidder needs, in its own words. */
   asks: string | null;
   band: PriceBand | null;
   copy: WorkspaceCopy;
@@ -81,6 +81,8 @@ export function BidWorkspace({
   const { room, state, theirs } = useSyncExternalStore(saver.subscribe, saver.view, saver.view);
   /** The part worked in last: "Saved" shows beside what was just changed, not somewhere else on the page. */
   const [part, setPart] = useState<Part | null>(null);
+  /** What stands in the price box isn't a number, so it isn't saved: nothing may say "Saved" beside it. */
+  const [badPrice, setBadPrice] = useState(false);
   const uid = useId();
 
   const idList = ids.join(",");
@@ -89,35 +91,23 @@ export function BidWorkspace({
     saver.offer(initial);
   }, [saver, initial, idList]);
 
-  useEffect(() => {
-    const hidden = () => {
-      if (document.visibilityState === "hidden") saver.flush();
-    };
-    const leaving = () => saver.flush();
-    const online = () => saver.retry();
-    const warn = (e: BeforeUnloadEvent) => {
-      saver.flush();
-      // Only when something would really be lost: a save in the air finishes by itself.
-      if (saver.unsaved() && ["failed", "signedOut", "plan", "changed"].includes(saver.view().state)) e.preventDefault();
-    };
-    document.addEventListener("visibilitychange", hidden);
-    window.addEventListener("pagehide", leaving);
-    window.addEventListener("online", online);
-    window.addEventListener("beforeunload", warn);
-    return () => {
-      document.removeEventListener("visibilitychange", hidden);
-      window.removeEventListener("pagehide", leaving);
-      window.removeEventListener("online", online);
-      window.removeEventListener("beforeunload", warn);
-      saver.flush();
-    };
-  }, [saver]);
+  // Another page of the site: the tab stays open, so the save finishes by itself. Closing the tab is the saver's own business.
+  useEffect(() => () => saver.flush(), [saver]);
 
   const edit = (where: Part, patch: Parameters<typeof saver.change>[0], wait?: number) => {
     setPart(where);
     saver.change(patch, wait);
   };
-  const mark = (where: Part) => (part === where ? <SaveMark state={state} copy={copy.save} /> : null);
+  /** Also runs on the way out of the page, so it reads the list as it is by then. */
+  const addOwn = useCallback((text: string) => {
+    const { own } = saver.view().room;
+    const line = oneLine(text).slice(0, LIMITS.ownText);
+    if (!line || own.length >= LIMITS.own) return;
+    setPart("handIn");
+    saver.change({ own: [...own, { id: newId(), text: line, done: false }] });
+  }, [saver]);
+  const quiet = part === "price" && badPrice;
+  const mark = (where: Part) => (part === where && !quiet ? <SaveMark state={state} copy={copy.save} /> : null);
 
   const { done, total } = progressOf(ids, room);
   const ticked = new Set(room.ticks);
@@ -181,7 +171,7 @@ export function BidWorkspace({
                 {list("usual").map((i) => <Row key={i.id} item={i} on={ticked.has(i.id)} onTick={tick} more={copy.handIn.more} />)}
               </Group>
             )}
-            <OwnList copy={copy.handIn} lang={lang} own={room.own} onChange={(own) => edit("handIn", { own })} />
+            <OwnList copy={copy.handIn} lang={lang} saver={saver} own={room.own} onAdd={addOwn} onChange={(own) => edit("handIn", { own })} />
           </section>
         </div>
 
@@ -189,7 +179,17 @@ export function BidWorkspace({
           {prices}
           <section className="br-card" aria-labelledby={`${uid}-price`}>
             <Head id={`${uid}-price`} title={copy.price.title} mark={mark("price")} />
-            <PriceField copy={copy.price} lang={lang} price={room.price} band={band} onPrice={(price) => edit("price", { price }, TYPE_MS)} onLeave={() => saver.flush()} />
+            <PriceField
+              copy={copy.price}
+              lang={lang}
+              price={room.price}
+              band={band}
+              onPrice={(price, bad) => {
+                setBadPrice(bad);
+                edit("price", { price }, TYPE_MS);
+              }}
+              onLeave={() => saver.flush()}
+            />
           </section>
           {earlier}
           <section className="br-card" aria-labelledby={`${uid}-notes`}>
@@ -213,7 +213,7 @@ export function BidWorkspace({
       </div>
 
       {/* For screen readers: one quiet word when a save lands. Trouble has its own bar below. */}
-      <p role="status" className="sr-only">{state === "saved" ? copy.save.saved : ""}</p>
+      <p role="status" className="sr-only">{state === "saved" && !quiet ? copy.save.saved : ""}</p>
       <Trouble
         state={state}
         copy={copy.save}
@@ -305,20 +305,33 @@ function Row({ item, on, onTick, more }: { item: HandInItem; on: boolean; onTick
   );
 }
 
-const newId = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `own-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`);
-
-function OwnList({ copy, lang, own, onChange }: { copy: WorkspaceCopy["handIn"]; lang: Locale; own: OwnItem[]; onChange: (own: OwnItem[]) => void }) {
+function OwnList({ copy, lang, saver, own, onAdd, onChange }: { copy: WorkspaceCopy["handIn"]; lang: Locale; saver: Saver; own: OwnItem[]; onAdd: (text: string) => void; onChange: (own: OwnItem[]) => void }) {
   const [text, setText] = useState("");
+  /** The same words, for the way out of the page: there is no next render then. */
+  const draft = useRef("");
   const input = useRef<HTMLInputElement>(null);
   const id = useId();
   const full = own.length >= LIMITS.own;
 
+  const take = useCallback(() => {
+    const line = draft.current;
+    draft.current = "";
+    setText("");
+    onAdd(line);
+  }, [onAdd]);
+
+  // A line they typed but didn't add is theirs all the same: it goes along when they leave.
+  useEffect(() => {
+    const undo = saver.beforeLeaving(take);
+    return () => {
+      undo();
+      take();
+    };
+  }, [saver, take]);
+
   function add(e: FormEvent) {
     e.preventDefault();
-    const line = oneLine(text).slice(0, LIMITS.ownText);
-    if (!line || full) return;
-    onChange([...own, { id: newId(), text: line, done: false }]);
-    setText("");
+    take();
     input.current?.focus();
   }
 
@@ -336,13 +349,14 @@ function OwnList({ copy, lang, own, onChange }: { copy: WorkspaceCopy["handIn"];
               <button
                 type="button"
                 className="br-x"
-                aria-label={`${copy.remove}: ${o.text}`}
                 onClick={() => {
                   onChange(own.filter((x) => x.id !== o.id));
                   input.current?.focus();
                 }}
               >
                 <X aria-hidden />
+                {/* Words, not an aria-label: a screen recording blanks out words, never labels (data-clarity-mask on the page). */}
+                <span className="sr-only">{copy.remove}: {o.text}</span>
               </button>
             </li>
           ))}
@@ -353,7 +367,25 @@ function OwnList({ copy, lang, own, onChange }: { copy: WorkspaceCopy["handIn"];
       ) : (
         <form className="br-add" onSubmit={add}>
           <label htmlFor={id} className="sr-only">{copy.addLabel}</label>
-          <input ref={input} id={id} type="text" value={text} maxLength={LIMITS.ownText} placeholder={copy.placeholder} autoComplete="off" enterKeyHint="done" onChange={(e) => setText(e.target.value)} />
+          <input
+            ref={input}
+            id={id}
+            type="text"
+            value={text}
+            maxLength={LIMITS.ownText}
+            placeholder={copy.placeholder}
+            autoComplete="off"
+            enterKeyHint="done"
+            onChange={(e) => {
+              draft.current = e.target.value;
+              setText(e.target.value);
+            }}
+            onBlur={(e) => {
+              // Looking something up in another window or app: they're still typing it. The Add button adds it by itself.
+              if (document.activeElement === e.currentTarget || e.currentTarget.form?.contains(e.relatedTarget)) return;
+              take();
+            }}
+          />
           <button type="submit" disabled={!oneLine(text)}><Plus aria-hidden />{copy.add}</button>
         </form>
       )}
@@ -361,13 +393,15 @@ function OwnList({ copy, lang, own, onChange }: { copy: WorkspaceCopy["handIn"];
   );
 }
 
-function PriceField({ copy, lang, price, band, onPrice, onLeave }: { copy: WorkspaceCopy["price"]; lang: Locale; price: number | null; band: PriceBand | null; onPrice: (price: number | null) => void; onLeave: () => void }) {
+function PriceField({ copy, lang, price, band, onPrice, onLeave }: { copy: WorkspaceCopy["price"]; lang: Locale; price: number | null; band: PriceBand | null; /** `bad`: what they typed isn't a number, and `price` is the one from before. */ onPrice: (price: number | null, bad: boolean) => void; onLeave: () => void }) {
   const show = (n: number | null) => (n === null ? "" : formatNumber(n, lang, Number.isInteger(n) ? undefined : { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
   const [typed, setTyped] = useState<string | null>(null);
+  /** Their price when they started typing. */
+  const before = useRef<number | null>(null);
   const id = useId();
   // While they type, the box holds exactly what they typed. Otherwise it shows the saved price.
   const text = typed ?? show(price);
-  const bad = typed !== null && typed.trim() !== "" && readPrice(typed, lang) === null;
+  const bad = typed !== null && typed.trim() !== "" && readPrice(typed) === null;
   const where = bad ? null : pricePosition(price, band);
 
   return (
@@ -385,9 +419,12 @@ function PriceField({ copy, lang, price, band, onPrice, onLeave }: { copy: Works
           aria-describedby={`${id}-say`}
           onChange={(e) => {
             const next = e.target.value;
+            if (typed === null) before.current = price;
             setTyped(next);
-            const n = readPrice(next, lang);
-            if (n !== null || !next.trim()) onPrice(n);
+            const n = readPrice(next);
+            // Not a number: the price from before stands, not whatever the first few digits happened to say.
+            const wrong = n === null && next.trim() !== "";
+            onPrice(wrong ? before.current : n, wrong);
           }}
           onBlur={() => {
             // A number is tidied up; something that isn't one stays, with the message, until they fix it.

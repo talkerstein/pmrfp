@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ITEM_IDS, checklistFor, signsFor, type SignInput } from "@/lib/bid-room/build";
+import { ITEM_IDS, checklistFor, onProfile, signsFor, type SignInput } from "@/lib/bid-room/build";
 import { closingCalendar } from "@/lib/bid-room/calendar";
 import {
   LIMITS, MAX_SAVE_BYTES, emptyRoom, groupOf, mergeRooms, parseRoom, pricePosition, progressOf, readPrice, readRoom, writeRoom,
@@ -54,13 +54,16 @@ describe("a room as the browser sends it", () => {
       ticks: [...ITEM_IDS], price: LIMITS.price, done: 80, total: 80,
     });
     expect(parseRoom(worst)).not.toBeNull();
-    const body = JSON.stringify({ slug: "a".repeat(201), rev: 1_000_000_000, room: worst });
+    const id = "00000000-0000-4000-8000-000000000000";
+    const body = JSON.stringify({ owner: id, slug: "a".repeat(201), rev: 1_000_000_000, by: id, seq: 1_000_000_000, room: worst });
     expect(new TextEncoder().encode(body).length).toBeLessThan(MAX_SAVE_BYTES);
   });
 
   it("comes back from the database as it went in, and a broken row is no room at all", () => {
-    expect(readRoom(writeRoom(full, 7))).toEqual({ room: full, rev: 7 });
-    for (const bad of [null, undefined, "", "not json", "[]", "{}", writeRoom(full, 0), JSON.stringify({ ...full, rev: 2, stage: "?" })]) expect(readRoom(bad)).toBeNull();
+    const stamp = { rev: 7, by: "page-1", seq: 3 };
+    expect(readRoom(writeRoom(full, stamp))).toEqual({ room: full, rev: 7 });
+    expect(JSON.parse(writeRoom(full, stamp))).toMatchObject({ v: 1, rev: 7, by: "page-1", seq: 3, stage: "pricing" });
+    for (const bad of [null, undefined, "", "not json", "[]", "{}", writeRoom(full, { ...stamp, rev: 0 }), JSON.stringify({ ...full, rev: 2, stage: "?" })]) expect(readRoom(bad)).toBeNull();
   });
 });
 
@@ -142,17 +145,29 @@ describe("where a bid sits, and how far along it is", () => {
 
 describe("a price", () => {
   it.each([
-    ["12500", 12500], ["$12,500.50", 12500.5], [" 12 500 ", 12500], ["12.5", 12.5], ["1,234,567 CAD", 1234567],
-    ["", null], ["abc", null], ["12k", null], ["0", null], ["-5", null], ["12.500", null], ["9999999999", null],
-  ])("typed in English: %j", (text, value) => {
-    expect(readPrice(text, "en")).toBe(value);
-    expect(readPrice(text, "es")).toBe(value);
+    ["12500", 12500], ["$12,500.50", 12500.5], [" 12 500 ", 12500], ["12.5", 12.5], ["1,234,567 CAD", 1234567], ["12,500", 12500], ["12500.50", 12500.5],
+  ])("typed the English way: %j", (text, value) => {
+    expect(readPrice(text)).toBe(value);
+  });
+
+  // The page's language says little about the keyboard: the same rule reads both.
+  it.each([
+    ["12 500,50 $", 12500.5], ["12\u202f500,5", 12500.5], ["12.500,75", 12500.75], ["12.500", 12500], ["12500,50", 12500.5], ["1 234 567", 1234567], ["1.234.567,89", 1234567.89], ["188 500", 188500],
+  ])("typed the French or Spanish way: %j", (text, value) => {
+    expect(readPrice(text)).toBe(value);
+  });
+
+  // While they are still typing: never a price a hundred times too big or too small.
+  it.each([
+    ["12500.", 12500], ["12,500.", 12500], ["12,500.5", 12500.5], ["12,5", 12.5], ["12,50", 12.5],
+  ])("half typed: %j", (text, value) => {
+    expect(readPrice(text)).toBe(value);
   });
 
   it.each([
-    ["12 500,50 $", 12500.5], ["12\u202f500,5", 12500.5], ["12,500", 12500], ["12.500,75", 12500.75], ["12.500", 12500], ["12500.50", 12500.5], ["1 234 567", 1234567], ["douze", null],
-  ])("typed in French: %j", (text, value) => {
-    expect(readPrice(text, "fr")).toBe(value);
+    "", "abc", "12k", "0", "-5", "9999999999", "douze", "1,250,50", "1.250.50", "12,5000", "12,,500", "1,2345,678", "1e6", "12 to 15", "0x10",
+  ])("isn't a price: %j", (text) => {
+    expect(readPrice(text)).toBeNull();
   });
 
   it("is held against the range, edges included", () => {
@@ -172,7 +187,7 @@ describe("what to hand in", () => {
     const list = checklistFor(check({
       siteVisit: { status: "mandatory", detail: " Jan 5, 10 am " }, insurance: { status: "required", detail: "$5M" }, bonding: { status: "required", detail: "" },
       licences: ["COR", "Working at Heights"], experience: "Three similar jobs",
-    }), ontario);
+    }), ontario, true);
     expect(list.filter((i) => i.from === "notice")).toEqual([
       { id: "siteVisit", from: "notice", stated: "Jan 5, 10 am" }, { id: "insurance", from: "notice", stated: "$5M" }, { id: "bonding", from: "notice" },
       { id: "licences", from: "notice", stated: "COR, Working at Heights" }, { id: "experience", from: "notice", stated: "Three similar jobs" },
@@ -183,21 +198,41 @@ describe("what to hand in", () => {
   });
 
   it("leaves out what the notice says isn't needed", () => {
-    expect(ids(checklistFor(null, ontario))).toContain("bonding");
-    expect(ids(checklistFor(check({ bonding: { status: "not_required", detail: "No bond" } }), ontario))).not.toContain("bonding");
+    expect(ids(checklistFor(null, ontario, true))).toContain("bonding");
+    expect(ids(checklistFor(check({ bonding: { status: "not_required", detail: "No bond" } }), ontario, true))).not.toContain("bonding");
   });
 
   it("asks for the Quebec licence once, whoever names it", () => {
-    expect(ids(checklistFor(check({ licences: ["ESA"] }), quebec))).toContain("rbq");
-    expect(ids(checklistFor(check({ licences: ["Licence RBQ 15.1"] }), quebec))).not.toContain("rbq");
-    expect(ids(checklistFor(null, ontario))).not.toContain("rbq");
+    expect(ids(checklistFor(check({ licences: ["ESA"] }), quebec, true))).toContain("rbq");
+    expect(ids(checklistFor(check({ licences: ["Licence RBQ 15.1"] }), quebec, true))).not.toContain("rbq");
+    expect(ids(checklistFor(null, ontario, true))).not.toContain("rbq");
   });
 
   it("is still a list when nobody has read the notice", () => {
-    const list = checklistFor(null, []);
+    const list = checklistFor(null, [], true);
     expect(ids(list)).toEqual(["experience", "addenda"]);
     expect(list.every((i) => i.from === "usual")).toBe(true);
-    expect(ids(checklistFor(check({ siteVisit: { status: "optional", detail: "Any day" }, setAside: "  " }), []))).toEqual(["experience", "addenda"]);
+    expect(ids(checklistFor(check({ siteVisit: { status: "optional", detail: "Any day" }, setAside: "  " }), [], true))).toEqual(["experience", "addenda"]);
+  });
+
+  it("sends nobody looking for addenda on a job that lives only on PMRFP", () => {
+    expect(ids(checklistFor(null, ontario, false))).not.toContain("addenda");
+    expect(ids(checklistFor(null, [], false))).toEqual(["experience"]);
+  });
+});
+
+describe("what they typed about insurance and workers' compensation", () => {
+  it.each([
+    "Active", "Insured", "Insured, up to $5M", "Yes", "WSIB 1234567", "No. 1234567", "no 445-221", "No #88", "Certificate on request", "Intact policy", "Couverture active", "Notre police est active", "Pasadena Mutual", "Sincerus", "Vigente", "2M liability",
+  ])("%j counts", (answer) => {
+    expect(onProfile(answer)).toBe(true);
+  });
+
+  it.each([
+    null, undefined, "", "   ", "No", "no", "None", "Nope", "N/A", "n/a yet", "NA", "Not yet", "not applicable", "Never", "Expired", "Expired in June", "Lapsed", "Inactive", "Pending", "Cancelled", "Canceled",
+    "Non", "Aucun", "Aucune assurance", "Pas encore", "Expirée", "Expiré", "Inactif", "En attente", "Ninguno", "Ninguna", "Sin seguro", "Vencido", "Vencida", "Expirado", "Pendiente",
+  ])("%j is a no", (answer) => {
+    expect(onProfile(answer)).toBe(false);
   });
 });
 

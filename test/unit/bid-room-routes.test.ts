@@ -38,7 +38,7 @@ const post = (body: unknown, headers: Record<string, string> = {}) =>
     method: "POST", body: typeof body === "string" ? body : JSON.stringify(body),
     headers: { origin: "https://pmrfp.com", "content-type": "application/json", ...headers },
   }));
-const good = { slug: "roof", rev: 0, room: room({ notes: "Hello" }) };
+const good = { owner: "u1", slug: "roof", rev: 0, by: "page-1", seq: 1, room: room({ notes: "Hello" }) };
 
 beforeEach(() => {
   Object.assign(h, { session: member, demo: false, db: {}, saved: [], result: { status: "saved", rev: 1 }, limited: null, tender: null, asked: [] });
@@ -48,16 +48,29 @@ describe("POST /api/bid-room", () => {
   it("saves the member's own room, and only ever theirs", async () => {
     const res = await post({ ...good, userId: "somebody-else" });
     expect([res.status, await res.json()]).toEqual([200, { ok: true, rev: 1 }]);
-    expect(h.saved).toEqual([{ userId: "u1", slug: "roof", rev: 0, room: good.room }]);
+    expect(h.saved).toEqual([{ userId: "u1", slug: "roof", rev: 0, by: "page-1", seq: 1, room: good.room }]);
     expect(res.headers.get("cache-control")).toBe("private, no-store");
+  });
+
+  it("a page left open on a shared computer never writes into the next person's account", async () => {
+    h.session = { ...member, userId: "u2" };
+    const res = await post(good);
+    expect([res.status, await res.json()]).toEqual([401, { error: "sign_in_required" }]);
+    // Whoever is signed in now, on any plan: the answer is about the page's own member, and nothing was written.
+    h.session = { ...member, userId: "u3", hasTradeAccess: false };
+    expect((await post(good)).status).toBe(401);
+    expect(h.saved).toEqual([]);
   });
 
   it.each([
     ["another site", good, { origin: "https://evil.example" }, 403], ["no origin", good, { origin: "" }, 403],
     ["a form", good, { "content-type": "text/plain" }, 415], ["broken JSON", "{", {}, 400], ["an empty body", "", {}, 400],
     ["far too much", { ...good, room: room({ notes: "x".repeat(60_000) }) }, {}, 413],
-    ["a bad address", { ...good, slug: "../etc" }, {}, 400], ["no room", { slug: "roof", rev: 0 }, {}, 400], ["a room it can't read", { ...good, room: { ...room(), stage: "?" } }, {}, 400],
+    ["a bad address", { ...good, slug: "../etc" }, {}, 400], ["no room", { ...good, room: undefined }, {}, 400], ["a room it can't read", { ...good, room: { ...room(), stage: "?" } }, {}, 400],
     ["a version that isn't one", { ...good, rev: -1 }, {}, 400], ["half a version", { ...good, rev: 1.5 }, {}, 400],
+    ["nobody's room", { ...good, owner: undefined }, {}, 400], ["an owner that isn't a name", { ...good, owner: 1 }, {}, 400],
+    ["a page with no name", { ...good, by: undefined }, {}, 400], ["a page with an odd name", { ...good, by: "a'b" }, {}, 400],
+    ["a save without its number", { ...good, seq: undefined }, {}, 400], ["save number nought", { ...good, seq: 0 }, {}, 400],
   ])("turns away %s without asking who it is", async (_, body, headers, status) => {
     const res = await post(body, headers);
     expect(res.status).toBe(status);
@@ -118,6 +131,17 @@ describe("GET /api/bid-room/calendar", () => {
     expect(h.asked).toEqual(["roof-tor-1"]);
     h.tender = { ...tender };
     expect((await (await get("bid=roof-tor-1&lang=xx")).text())).toContain("Bid closes: Roof repair");
+  });
+
+  it.each([["en", "official notice", "the job's page"], ["fr", "avis officiel", "la page de la demande"], ["es", "aviso oficial", "la página del trabajo"]])("speaks of an official notice only when there is one (%s)", async (lang, notice, own) => {
+    const text = async () => (await (await get(`bid=roof-tor-1&lang=${lang}`)).text()).replace(/\r\n /g, "");
+    h.tender = tender;
+    expect(await text()).toContain(notice);
+    for (const sourceType of ["property_manager_direct", "public_buyer_direct"]) {
+      h.tender = { ...tender, sourceType };
+      expect(await text()).not.toContain(notice);
+      expect(await text()).toContain(own);
+    }
   });
 
   it.each([

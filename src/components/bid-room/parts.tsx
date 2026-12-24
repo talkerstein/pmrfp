@@ -7,7 +7,7 @@ import { daysUntil } from "@/lib/data/fomo";
 import { deadlineTone } from "@/lib/platform/deadline";
 import { insuranceText } from "@/lib/organizations/insurance";
 import { money } from "@/lib/rfp-detail/format";
-import type { Sign, SignKey } from "@/lib/bid-room/build";
+import { onProfile, type Sign, type SignKey } from "@/lib/bid-room/build";
 import type { Room } from "@/lib/bid-room/model";
 import type { Organization } from "@/types/db";
 import { getLang, getT } from "@/i18n/server";
@@ -26,6 +26,19 @@ export function whenLeft(days: number | null, closed: boolean): string {
   return days === 1 ? t.tomorrow : plural(days, t.left, { n: formatNumber(days, getLang()) });
 }
 
+/**
+ * The buyer's own notice, on the buyer's own site: what a public tender has,
+ * and a town's post that only points at its official tender. Null for a job
+ * that was posted on PMRFP and is answered there.
+ */
+export interface Official {
+  /** Null when we hold no link to it. */
+  href: string | null;
+  label: string;
+  /** Who gets the bid. */
+  note: string;
+}
+
 /** The top of a room: what the job is, when it closes, and the way to the notice. The same for every member, free or paid. */
 export function RoomTop({
   title,
@@ -35,9 +48,8 @@ export function RoomTop({
   days,
   closed,
   calendarHref,
-  noticeHref,
+  official,
   tenderHref,
-  isPublic,
   children,
 }: {
   title: string;
@@ -48,11 +60,9 @@ export function RoomTop({
   days: number | null;
   closed: boolean;
   calendarHref: string | null;
-  /** The buyer's own notice, on its own site. */
-  noticeHref: string | null;
+  official: Official | null;
   /** Null once the job has left the public board. */
   tenderHref: string | null;
-  isPublic: boolean;
   children?: ReactNode;
 }) {
   const t = getT("bidRoom");
@@ -74,15 +84,15 @@ export function RoomTop({
         <div className="br-when">
           <div>
             <p className={`br-when-days ${closed ? "later" : deadlineTone(days)}`}>{whenLeft(days, closed)}</p>
-            {date && <p className="br-when-date">{closed ? fmt(t.when.closedOn, { date }) : `${fmt(t.when.closes, { date })}.${isPublic ? ` ${t.when.time}` : ""}`}</p>}
+            {date && <p className="br-when-date">{closed ? fmt(t.when.closedOn, { date }) : `${fmt(t.when.closes, { date })}.${official ? ` ${t.when.time}` : ""}`}</p>}
           </div>
           <div className="br-when-acts">
             {/* A plain <a>: the calendar file is an API answer, not a page. */}
             {calendarHref && <a href={calendarHref} className="br-when-link"><CalendarPlus aria-hidden />{t.when.add}</a>}
-            {isPublic && tenderHref && <Link href={tenderHref} prefetch={false} className="br-when-link">{t.room.tender}</Link>}
+            {official && tenderHref && <Link href={tenderHref} prefetch={false} className="br-when-link">{t.room.tender}</Link>}
             {children}
-            {isPublic
-              ? noticeHref && <a href={noticeHref} target="_blank" rel="noopener noreferrer" className="dash-hero-go">{t.room.notice}<ExternalLink className="size-4" aria-hidden /></a>
+            {official
+              ? official.href && <a href={official.href} target="_blank" rel="noopener noreferrer" className="dash-hero-go">{official.label}<ExternalLink className="size-4" aria-hidden /></a>
               : tenderHref && <Link href={tenderHref} prefetch={false} className="dash-hero-go">{t.send.reply}</Link>}
           </div>
         </div>
@@ -92,14 +102,21 @@ export function RoomTop({
 }
 
 /** The date moved, or the notice changed: said before anything else, because work already done may be out of date. */
-export function NoticeChanged({ moved, on }: { moved: { from: string; to: string } | null; on: string }) {
+export function NoticeChanged({ moved, on, addendum }: { moved: { from: string; to: string } | null; on: string; /** A town's own words for the change, and where all of them are listed. */ addendum?: { number: number; body: string; href: string | null } }) {
   const t = getT("bidRoom").room;
   const lang = getLang();
   const day = (d: string) => formatDate(d.slice(0, 10), lang, { month: "long", day: "numeric", year: "numeric" });
+  const words = getT("townJobs").listing.addenda;
   return (
     <div className="br-moved">
       {moved && <b>{fmt(t.moved, { from: day(moved.from), to: day(moved.to) })}</b>}
-      {fmt(t.recheck, { date: day(on) })}
+      {addendum ? (
+        <>
+          <b>{fmt(words.number, { n: addendum.number })}. {fmt(words.issued, { date: day(on) })}</b>
+          <p>{addendum.body}</p>
+          {addendum.href && <Link href={addendum.href} prefetch={false} className="br-link">{t.addenda}</Link>}
+        </>
+      ) : fmt(t.recheck, { date: day(on) })}
     </div>
   );
 }
@@ -113,7 +130,7 @@ const FIX: Partial<Record<SignKey, { href: string; key: "trades" | "areas" | "in
 };
 
 /** "Good signs" and "Check first". Facts side by side, never a score. */
-export function Signs({ good, check, trades, area, areaAny, unread }: { good: Sign[]; check: Sign[]; trades: string; area: string; areaAny: boolean; /** No one has read this notice's requirements yet. */ unread: boolean }) {
+export function Signs({ good, check, trades, yours, area, areaAny, unread }: { good: Sign[]; check: Sign[]; /** What the tender is filed under. */ trades: string; /** The part of that which is on their profile. */ yours: string; area: string; areaAny: boolean; /** No one has read this notice's requirements yet. */ unread: boolean }) {
   const t = getT("bidRoom");
   const lang = getLang();
   const words = (s: Sign): string => {
@@ -121,7 +138,7 @@ export function Signs({ good, check, trades, area, areaAny, unread }: { good: Si
       const n = s.n ?? 0;
       return s.key === "shortTime" && n === 0 ? t.counted.today : plural(n, t.counted[s.key], { n: formatNumber(n, lang) });
     }
-    return fmt(s.key === "area" && areaAny ? t.signs.areaAny : t.signs[s.key], { trades, area });
+    return fmt(s.key === "area" && areaAny ? t.signs.areaAny : t.signs[s.key], { trades: s.key === "trade" ? yours : trades, area });
   };
   const row = (s: Sign, i: number, Icon: typeof CircleCheck) => {
     const fix = FIX[s.key];
@@ -161,10 +178,11 @@ export function Signs({ good, check, trades, area, areaAny, unread }: { good: Si
 export function Paperwork({ org, country }: { org: Pick<Organization, "insurance_status" | "wsib_status">; country: "CA" | "US" }) {
   const t = getT("bidRoom").pack;
   const lang = getLang();
+  // What they typed is shown as typed. "No" or "Expired" is an answer too, but not one to hand over: the link stays.
   const line = (label: string, value: string | null | undefined, href: string) => (
     <div>
       <dt>{label}</dt>
-      <dd>{value ? value : <>{t.missing} <Link href={href} className="br-link">{t.add}</Link></>}</dd>
+      <dd>{value?.trim() || t.missing}{!onProfile(value) && <> <Link href={href} className="br-link">{t.add}</Link></>}</dd>
     </div>
   );
   return (
@@ -184,21 +202,20 @@ export function Paperwork({ org, country }: { org: Pick<Organization, "insurance
 }
 
 export interface SendInfo {
-  isPublic: boolean;
+  official: Official | null;
   tenderHref: string | null;
-  noticeHref: string | null;
   /** How to submit, as the notice says it (English, read by AI) or as the poster typed it. */
   stated: { text: string; lang?: string } | null;
   contact: { name: string | null; email: string | null; phone: string | null } | null;
 }
 
 /** Where the bid goes. For a public tender that is always the buyer, never PMRFP. */
-export function HowToSend({ isPublic, tenderHref, noticeHref, stated, contact }: SendInfo) {
+export function HowToSend({ official, tenderHref, stated, contact }: SendInfo) {
   const t = getT("bidRoom");
   return (
     <section className="br-card" data-part="send">
       <h2>{t.send.title}</h2>
-      <p className="br-text">{isPublic ? t.send.public : t.send.private}</p>
+      <p className="br-text">{official ? official.note : t.send.private}</p>
       {stated && (
         <dl className="br-facts">
           <div>
@@ -220,8 +237,8 @@ export function HowToSend({ isPublic, tenderHref, noticeHref, stated, contact }:
         </dl>
       )}
       <div className="br-acts">
-        {isPublic
-          ? noticeHref && <a href={noticeHref} target="_blank" rel="noopener noreferrer" className="br-link">{t.room.notice} ↗</a>
+        {official
+          ? official.href && <a href={official.href} target="_blank" rel="noopener noreferrer" className="br-link">{official.label} ↗</a>
           : tenderHref && <Link href={tenderHref} prefetch={false} className="br-link">{t.send.reply}</Link>}
       </div>
     </section>
@@ -268,7 +285,7 @@ export function KeptRoom({ room, currency, cta }: { room: Room; currency: "CAD" 
         <div><dt>{k.stage}</dt><dd>{t.stage.names[room.stage]}</dd></div>
         {room.decision && <div><dt>{t.decide.question}</dt><dd>{t.decide[room.decision]}</dd></div>}
         {room.total > 0 && <div><dt>{t.handIn.title}</dt><dd>{fmt(t.handIn.progress, { done: formatNumber(room.done, lang), total: formatNumber(room.total, lang) })}</dd></div>}
-        {room.price !== null && <div><dt>{k.price}</dt><dd>{money(room.price, currency, lang)}</dd></div>}
+        {room.price !== null && <div><dt>{k.price}</dt><dd>{money(room.price, currency, lang, { cents: true })}</dd></div>}
         {room.own.length > 0 && (
           <div>
             <dt>{k.list}</dt>

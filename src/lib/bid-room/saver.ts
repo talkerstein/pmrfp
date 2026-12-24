@@ -6,14 +6,18 @@
  * finds what they last wrote.
  *
  * What it promises:
- *  - one save at a time, each on top of the version the last one made;
- *  - what the member typed stays on the screen whatever the server answers;
- *  - a save that landed although its answer was lost (a phone with no
- *    signal) is recognised, and is never shown as somebody else's change;
+ *  - one save at a time, except on the way out of the page: then the last
+ *    words go at once, beside the save still in the air. The server keeps the
+ *    newer of the two in whatever order they arrive (model.ts SaveStamp);
+ *  - what the member typed stays on the screen whatever the server answers,
+ *    and closing the tab asks first when something would be lost;
+ *  - a save whose answer was lost (a phone with no signal) is sent again
+ *    until one is answered, and is never shown as somebody else's change;
  *  - a change from another tab or phone is kept too. The member is asked only
- *    when both changed the same thing.
+ *    when both changed the same thing;
+ *  - a room is only ever saved for the member it was opened by.
  */
-import { emptyRoom, mergeRooms, parseRoom, progressOf, sameRoom, type Room, type StoredRoom } from "./model";
+import { emptyRoom, mergeRooms, parseRoom, progressOf, sameRoom, type Room, type SaveStamp, type StoredRoom } from "./model";
 
 export type SaveState =
   /** Nothing changed since the page opened. */
@@ -45,7 +49,14 @@ export type SaveAnswer =
   /** The server won't take it as it is. */
   | { kind: "refused" };
 
-export type SendRoom = (save: { slug: string; rev: number; room: Room }) => Promise<SaveAnswer>;
+export interface RoomSave extends SaveStamp {
+  /** Whose room this is. The server refuses it when someone else is signed in by now. */
+  owner: string;
+  slug: string;
+  room: Room;
+}
+
+export type SendRoom = (save: RoomSave) => Promise<SaveAnswer>;
 
 /** Wait after a tap, and after a keystroke. */
 export const TAP_MS = 500;
@@ -60,8 +71,14 @@ export interface Saver {
   subscribe(listener: () => void): () => void;
   /** Change part of the room and save it soon. */
   change(patch: Partial<Room>, wait?: number): void;
-  /** Save now if anything is waiting (leaving the page, leaving a field). */
+  /** Save now if anything is waiting (leaving a field, moving to another page). */
   flush(): void;
+  /** There may be no later: send everything now. `closing`: the page itself goes, not only out of sight. */
+  leave(closing: boolean): void;
+  /** Something to do first when the page closes, like taking a half-typed line along. Returns the way to undo it. */
+  beforeLeaving(first: () => void): () => void;
+  /** Closing the tab right now would lose something. */
+  atRisk(): boolean;
   /** Try again now: the member asked, or the phone is back online. */
   retry(): void;
   /** Two versions of the same thing: take the other one's, or keep this one's. */
@@ -71,35 +88,45 @@ export interface Saver {
   offer(stored: StoredRoom | null): void;
   /** The ids on PMRFP's own list, for "3 of 8 ready". */
   setItems(ids: readonly string[]): void;
-  /** Something the member wrote is not on the server. */
+  /** The server may not have what is on the screen. */
   unsaved(): boolean;
 }
 
-export function createSaver(a: { slug: string; start: StoredRoom | null; items: readonly string[]; send: SendRoom; onSaved?: () => void }): Saver {
+/** A random id for a line or a page (model.ts OWN_ID). Older phones have no randomUUID. */
+export const newId = (): string =>
+  typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `x-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+
+export function createSaver(a: { owner: string; slug: string; start: StoredRoom | null; items: readonly string[]; send: SendRoom; onSaved?: () => void }): Saver {
+  const by = newId();
+  let seq = 0;
   let items = a.items;
   let rev = a.start?.rev ?? 0;
   /** What the server has, as far as we know. */
   let stored: Room = a.start?.room ?? emptyRoom();
+  /** A save went out and nobody answered. It may have landed all the same, so `stored` may be out of date. */
+  let unsure = false;
+  /** The newest save in the air. Only its answer counts. */
+  let flying: { room: Room } | null = null;
   let now: SaverView = { room: stored, state: "idle", theirs: null };
-  /** Rooms sent on top of `rev` whose answer never came, to know our own work when it comes back. */
-  let sent: Room[] = [];
   const listeners = new Set<() => void>();
+  const leavers = new Set<() => void>();
   let timer: ReturnType<typeof setTimeout> | undefined;
   let waitingSince: number | null = null;
-  let sending = false;
   let again = false;
-  /** Saves in a row that got no answer. */
+  /** Tries since the last save that got through, and how many of them the server called signed out. */
   let tries = 0;
+  let denied = 0;
 
   // Compared as the server keeps it: a stray control character in pasted notes must not look unsaved for ever.
   const clean = (room: Room): Room => parseRoom(room) ?? room;
-  const unsaved = () => !sameRoom(clean(now.room), stored);
-  /** The version the next save builds on. Nothing sent on top of an older one can land any more. */
+  const unsaved = () => unsure || !sameRoom(clean(now.room), stored);
+  /** The version the next save builds on. */
   const carryOn = (from: StoredRoom) => {
     rev = from.rev;
     stored = from.room;
-    sent = [];
+    unsure = false;
     tries = 0;
+    denied = 0;
   };
   const show = (next: Partial<SaverView>) => {
     now = { ...now, ...next };
@@ -115,27 +142,31 @@ export function createSaver(a: { slug: string; start: StoredRoom | null; items: 
     timer = setTimeout(() => void push(), ms);
   };
 
-  async function push(): Promise<void> {
+  async function push(leaving = false): Promise<void> {
     stop();
     if (asks()) return;
-    if (sending) {
+    const room = clean(now.room);
+    if (flying && !(leaving && !sameRoom(room, flying.room))) {
       again = true;
       return;
     }
-    if (!unsaved()) {
+    if (!flying && !unsaved()) {
       waitingSince = null;
       if (now.state === "saving" || now.state === "failed") show({ state: rev > 0 ? "saved" : "idle" });
       return;
     }
-    const room = clean(now.room);
+    // Nobody will wait for the answer of the one this overtakes.
+    if (flying) unsure = true;
     const out: Room = { ...room, ...progressOf(items, room) };
-    sending = true;
+    const mine = { room: out };
+    flying = mine;
     again = false;
     waitingSince = null;
-    sent = [...sent.slice(-4), out];
     if (now.state !== "failed") show({ state: "saving" });
-    const answer = await a.send({ slug: a.slug, rev, room: out }).catch((): SaveAnswer => ({ kind: "later" }));
-    sending = false;
+    const answer = await a.send({ owner: a.owner, slug: a.slug, rev, by, seq: ++seq, room: out }).catch((): SaveAnswer => ({ kind: "later" }));
+    // A newer save went out on the way out of the page: its answer settles this one too.
+    if (flying !== mine) return;
+    flying = null;
 
     if (answer.kind === "saved") {
       carryOn({ rev: answer.rev, room: out });
@@ -147,28 +178,32 @@ export function createSaver(a: { slug: string; start: StoredRoom | null; items: 
     }
     if (answer.kind === "changed") {
       const theirs = answer.stored;
-      const newer = theirs.rev > rev;
-      // Our own earlier save: it landed, only its answer was lost. Carry on from it.
-      const ours = sent.some((s) => sameRoom(s, theirs.room));
-      const merged = ours ? null : mergeRooms(stored, clean(now.room), theirs.room, "mine");
-      if (newer && !merged?.clash) {
-        // Saved from another screen, but nothing both touched: keep both, without asking.
-        carryOn(theirs);
-        if (merged) show({ room: merged.room });
-        void push();
+      const merged = mergeRooms(stored, clean(now.room), theirs.room, "mine");
+      if (merged.clash) {
+        show({ state: "changed", theirs });
         return;
       }
-      show({ state: "changed", theirs });
+      // Saved from another screen, but nothing both touched: keep both, without asking.
+      carryOn(theirs);
+      show({ room: merged.room });
+      void push();
       return;
     }
-    if (answer.kind === "signedOut" || answer.kind === "plan") {
-      show({ state: answer.kind });
+    if (answer.kind === "plan") {
+      show({ state: "plan" });
       return;
     }
+    // The server says "signed out" for a moment when its own database hiccups. Believe it the second time.
+    if (answer.kind === "signedOut" && ++denied > 1) {
+      show({ state: "signedOut" });
+      return;
+    }
+    if (answer.kind === "later") unsure = true;
     // One blip is quiet: say so only when the second try fails too.
     tries += 1;
     if (answer.kind === "refused" || tries > 1) show({ state: "failed" });
-    if (answer.kind === "later") soon(Math.max(RETRY_MS[Math.min(tries, RETRY_MS.length) - 1], (answer.after ?? 0) * 1000));
+    if (answer.kind === "refused") return;
+    soon(Math.max(RETRY_MS[Math.min(tries, RETRY_MS.length) - 1], (answer.kind === "later" ? (answer.after ?? 0) : 0) * 1000));
   }
 
   /** The member chose. Only what both sides changed follows the choice; the rest of either version is kept. */
@@ -200,6 +235,16 @@ export function createSaver(a: { slug: string; start: StoredRoom | null; items: 
     flush() {
       if (timer !== undefined || again) void push();
     },
+    leave(closing) {
+      if (closing) for (const first of [...leavers]) first();
+      if (unsaved()) void push(true);
+    },
+    beforeLeaving(first) {
+      leavers.add(first);
+      return () => leavers.delete(first);
+    },
+    // A save that just went out finishes by itself, even with the tab gone (sendRoom, keepalive).
+    atRisk: () => unsaved() && (asks() || now.state === "failed" || tries > 0),
     retry() {
       if (now.state === "changed") return;
       if (asks()) show({ state: "saving" });
@@ -208,7 +253,7 @@ export function createSaver(a: { slug: string; start: StoredRoom | null; items: 
     useTheirs: () => settle("theirs"),
     keepMine: () => settle("mine"),
     offer(fresh) {
-      if (!fresh || fresh.rev <= rev || sending || unsaved()) return;
+      if (!fresh || fresh.rev <= rev || flying || unsaved()) return;
       carryOn(fresh);
       show({ room: stored, state: "idle", theirs: null });
     },
@@ -222,7 +267,33 @@ export function createSaver(a: { slug: string; start: StoredRoom | null; items: 
 /* ------------------------------------------------------------ this tab's savers */
 
 const open = new Map<string, Saver>();
+const listWatchers = new Set<() => void>();
 let listIsOld = false;
+let watching = false;
+
+/**
+ * One set of listeners for the tab, for every room opened in it: a member can
+ * walk away from a room with something in it still not saved.
+ */
+function watchTab(): void {
+  if (watching) return;
+  watching = true;
+  const leave = (closing: boolean) => {
+    for (const s of open.values()) s.leave(closing);
+  };
+  // Out of sight: a phone may never bring this page back.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") leave(false);
+  });
+  window.addEventListener("pagehide", () => leave(true));
+  window.addEventListener("online", () => {
+    for (const s of open.values()) s.retry();
+  });
+  window.addEventListener("beforeunload", (e) => {
+    leave(true);
+    if ([...open.values()].some((s) => s.atRisk())) e.preventDefault();
+  });
+}
 
 /**
  * The saver for one member and tender. In the browser it is the same one for
@@ -230,7 +301,13 @@ let listIsOld = false;
  * never be shared between two people's requests.
  */
 export function openSaver(a: { owner: string; slug: string; start: StoredRoom | null; items: readonly string[]; send: SendRoom }): Saver {
-  const make = () => createSaver({ ...a, onSaved: () => { listIsOld = true; } });
+  const make = () => createSaver({
+    ...a,
+    onSaved: () => {
+      listIsOld = true;
+      for (const l of [...listWatchers]) l();
+    },
+  });
   if (typeof window === "undefined") return make();
   const key = `${a.owner}:${a.slug}`;
   const had = open.get(key);
@@ -239,21 +316,29 @@ export function openSaver(a: { owner: string; slug: string; start: StoredRoom | 
     had.offer(a.start);
     return had;
   }
+  watchTab();
   const saver = make();
   open.set(key, saver);
   return saver;
 }
 
-/** True once after a room was saved: "My bids" may be showing an older list (the browser's Back button). */
+/** True once after a room was saved: "My bids" may be showing an older list. */
 export function takeListIsOld(): boolean {
   const was = listIsOld;
   listIsOld = false;
   return was;
 }
 
+/** Told each time a room is saved, also after its page was left. */
+export function onRoomSaved(listener: () => void): () => void {
+  listWatchers.add(listener);
+  return () => listWatchers.delete(listener);
+}
+
 /** Tests only. */
 export function forgetSavers(): void {
   open.clear();
+  listWatchers.clear();
   listIsOld = false;
 }
 

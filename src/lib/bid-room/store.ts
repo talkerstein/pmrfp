@@ -12,10 +12,10 @@
  * when a trial ends the notes stay readable.
  */
 import { randomUUID } from "node:crypto";
-import { customerAppAuthority, type D1Binding } from "@/lib/d1/contracts";
+import { customerAppAuthority, type D1Binding, type SavedRfpItem } from "@/lib/d1/contracts";
 import { vpsAppDatabase } from "@/lib/d1/http-binding";
 import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
-import { STAGES, DECISIONS, readRoom, sameRoom, writeRoom, type Decision, type Room, type Stage, type StoredRoom } from "./model";
+import { STAGES, DECISIONS, readRoom, sameRoom, writeRoom, type Decision, type Room, type SaveStamp, type Stage, type StoredRoom } from "./model";
 
 /** The live database, or null where there is none (a local demo copy, the old Supabase copy). */
 export function bidRoomDb(): D1Binding | null {
@@ -33,12 +33,16 @@ const entitled = `EXISTS (SELECT 1 FROM organization_members m JOIN organization
 const roomId = "'bidroom:'||u.id||':'||r.id";
 const isSaved = "EXISTS (SELECT 1 FROM saved_rfps k WHERE k.user_id=u.id AND k.rfp_id=r.id)";
 const hasRoom = `EXISTS (SELECT 1 FROM notifications w WHERE w.id=${roomId} AND w.user_id=u.id AND w.type='bid_room')`;
-/** On the board, or already kept by this member and still public history (never a draft or a rejected post). */
-const reachable = `r.is_demo=0 AND r.status IN ('published','closed','awarded','expired','archived')
+/** On the board, or public history. Never a draft or a rejected post. */
+const KEPT_STATUSES = "'published','closed','awarded','expired','archived'";
+/** On the board, or already kept by this member and still public history. */
+const reachable = `r.is_demo=0 AND r.status IN (${KEPT_STATUSES})
   AND (r.status='published' OR ${isSaved} OR ${hasRoom})`;
 
 export interface RoomCompany {
   categoryIds: string[];
+  /** The same trades by name, to say which one a tender matches. */
+  trades: string[];
   regionIds: string[];
   /** Finished projects published on the profile. */
   projects: number;
@@ -88,6 +92,7 @@ export async function loadRoom(db: D1Binding, a: { userId: string; orgId: string
       WHERE u.id=? AND ${activeMember} AND ${reachable}`).bind(a.slug, a.userId),
     db.prepare(`SELECT
         (SELECT json_group_array(category_id) FROM organization_categories WHERE organization_id=o.id) AS categories,
+        (SELECT json_group_array(c.name) FROM organization_categories k JOIN trade_categories c ON c.id=k.category_id WHERE k.organization_id=o.id) AS trades,
         (SELECT json_group_array(region_id) FROM organization_regions WHERE organization_id=o.id) AS regions,
         (SELECT count(*) FROM case_studies c WHERE c.organization_id=o.id AND c.status='published') AS projects,
         (SELECT count(*) FROM vendor_reviews v WHERE v.organization_id=o.id AND v.status='published' AND v.reference_ok=1 AND v.case_study_id IS NOT NULL) AS refs
@@ -99,12 +104,12 @@ export async function loadRoom(db: D1Binding, a: { userId: string; orgId: string
     source_type: string; city: string | null; province: string | null; region: string | null; trades: string;
   } | undefined;
   if (!row) return null;
-  const c = companies.results[0] as { categories: string; regions: string; projects: number; refs: number } | undefined;
+  const c = companies.results[0] as { categories: string; trades: string; regions: string; projects: number; refs: number } | undefined;
   return {
     rfpId: row.rfp_id,
     saved: Number(row.saved) === 1,
     stored: readRoom(row.message),
-    company: c ? { categoryIds: ids(c.categories), regionIds: ids(c.regions), projects: Number(c.projects), references: Number(c.refs) } : null,
+    company: c ? { categoryIds: ids(c.categories), trades: ids(c.trades), regionIds: ids(c.regions), projects: Number(c.projects), references: Number(c.refs) } : null,
     tender: {
       title: row.title, summary: row.summary, deadline: row.deadline, open: Number(row.open) === 1, sourceType: row.source_type,
       city: row.city, province: row.province, regionName: row.region, categories: ids(row.trades),
@@ -119,37 +124,55 @@ export type SaveResult =
   | { status: "plan" }
   | { status: "missing" };
 
+/** One value out of the room that is there now. A row that isn't JSON counts as never saved. */
+const storedNow = (key: keyof SaveStamp, none: string) =>
+  `CASE WHEN json_valid(notifications.message) THEN coalesce(json_extract(notifications.message,'$.${key}'),${none}) ELSE ${none} END`;
+
 /**
- * Save a room, only on top of the version it was opened from. The first save
- * also puts the tender on the member's list. One trip, all or nothing.
+ * Save a room on top of the version it was opened from, or on top of the
+ * same page's own earlier save (its answer may have been lost, or it may
+ * still be on its way: the higher `seq` wins). Anything else was written by
+ * another tab or phone, and is sent back instead of written over.
+ *
+ * A job they start working on also goes on their saved list, and so does one
+ * they were passing on and now aren't. A bookmark they took off themselves
+ * stays off. One trip, all or nothing.
  */
-export async function saveRoom(db: D1Binding, a: { userId: string; slug: string; room: Room; rev: number }): Promise<SaveResult> {
-  const next = a.rev + 1;
-  const [write, , state] = await db.batch([
+export async function saveRoom(db: D1Binding, a: { userId: string; slug: string; room: Room } & SaveStamp): Promise<SaveResult> {
+  const { rev, by, seq } = a;
+  // First: it looks at the room as it was before this save.
+  const bookmark = a.room.decision === "pass" ? [] : [
+    db.prepare(`INSERT INTO saved_rfps(id,user_id,organization_id,rfp_id)
+      SELECT ?,u.id,(SELECT CASE WHEN count(*)=1 THEN max(organization_id) END FROM organization_members WHERE user_id=u.id),r.id
+      FROM users_profile u JOIN rfp_posts r ON r.slug=?
+      WHERE u.id=? AND ${activeMember} AND r.is_demo=0 AND r.status='published' AND ${entitled}
+        AND NOT EXISTS (SELECT 1 FROM notifications w WHERE w.id=${roomId} AND w.user_id=u.id AND w.type='bid_room'
+          AND CASE WHEN json_valid(w.message) THEN json_extract(w.message,'$.decision') IS NOT 'pass' ELSE 1 END)
+      ON CONFLICT(user_id,rfp_id) DO NOTHING`).bind(randomUUID(), a.slug, a.userId),
+  ];
+  const results = await db.batch([
+    ...bookmark,
     db.prepare(`INSERT INTO notifications(id,user_id,type,title,message,link_url,read_at,created_at)
       SELECT ${roomId},u.id,'bid_room',r.title,?,'/dashboard/saved-rfps/'||r.slug,${NOW},${NOW}
       FROM users_profile u JOIN rfp_posts r ON r.slug=?
       WHERE u.id=? AND ${activeMember} AND ${reachable} AND ${entitled}
-      ON CONFLICT(id) DO UPDATE SET title=excluded.title,message=excluded.message,link_url=excluded.link_url,read_at=excluded.read_at
+      ON CONFLICT(id) DO UPDATE SET title=excluded.title,message=json_set(excluded.message,'$.rev',${storedNow("rev", "0")}+1),link_url=excluded.link_url,read_at=excluded.read_at
         WHERE notifications.user_id=excluded.user_id AND notifications.type='bid_room'
-          AND CASE WHEN json_valid(notifications.message) THEN coalesce(json_extract(notifications.message,'$.rev'),0) ELSE 0 END=?
-      RETURNING id`).bind(writeRoom(a.room, next), a.slug, a.userId, a.rev),
-    db.prepare(`INSERT INTO saved_rfps(id,user_id,organization_id,rfp_id)
-      SELECT ?,u.id,(SELECT CASE WHEN count(*)=1 THEN max(organization_id) END FROM organization_members WHERE user_id=u.id),r.id
-      FROM users_profile u JOIN rfp_posts r ON r.slug=?
-      WHERE u.id=? AND ${activeMember} AND r.is_demo=0 AND r.status='published' AND ${entitled} AND ${hasRoom}
-      ON CONFLICT(user_id,rfp_id) DO NOTHING`).bind(randomUUID(), a.slug, a.userId),
+          AND (${storedNow("rev", "0")}=? OR (${storedNow("by", "''")}=? AND ${storedNow("seq", "0")}<?))
+      RETURNING json_extract(message,'$.rev') AS rev`).bind(writeRoom(a.room, { rev: rev + 1, by, seq }), a.slug, a.userId, rev, by, seq),
     db.prepare(`SELECT n.message AS message, ${entitled} AS pro FROM users_profile u JOIN rfp_posts r ON r.slug=?
       LEFT JOIN notifications n ON n.id=${roomId} AND n.user_id=u.id AND n.type='bid_room'
       WHERE u.id=? AND ${activeMember} AND ${reachable}`).bind(a.slug, a.userId),
   ]);
-  if (write.results.length) return { status: "saved", rev: next };
+  const [write, state] = results.slice(-2);
+  const written = write.results[0] as { rev: number } | undefined;
+  if (written) return { status: "saved", rev: Number(written.rev) };
   const now = state.results[0] as { message: string | null; pro: number } | undefined;
   if (!now) return { status: "missing" };
   if (Number(now.pro) !== 1) return { status: "plan" };
   const stored = readRoom(now.message);
   if (!stored) return { status: "missing" };
-  // An earlier save can land although its answer never came back: the same content is already there.
+  // The same request can arrive twice (a phone changing networks): the same content is already there.
   return sameRoom(stored.room, a.room) ? { status: "saved", rev: stored.rev } : { status: "changed", stored };
 }
 
@@ -159,26 +182,29 @@ export interface RoomSummary {
   decision: Decision | null;
   done: number;
   total: number;
+  /** The job itself, as the saved list gives it. My bids keeps a job with a room even when its bookmark is gone. */
+  job: SavedRfpItem;
 }
 
 /** The member's rooms by tender slug, for My bids. One read on the notifications (user_id) index. */
 export async function listRooms(db: D1Binding, userId: string): Promise<Map<string, RoomSummary>> {
-  const { results } = await db.prepare(`SELECT r.slug AS slug,
+  const { results } = await db.prepare(`SELECT r.id AS rfpId, r.slug, r.title, r.status, r.deadline, r.source_type AS sourceType, n.created_at AS savedAt,
       json_extract(n.message,'$.stage') AS stage, json_extract(n.message,'$.decision') AS decision,
       json_extract(n.message,'$.done') AS done, json_extract(n.message,'$.total') AS total
     FROM users_profile u JOIN notifications n ON n.user_id=u.id AND n.type='bid_room' AND json_valid(n.message)
-    JOIN rfp_posts r ON r.id=substr(n.id,length(n.user_id)+10)
+    JOIN rfp_posts r ON r.id=substr(n.id,length(n.user_id)+10) AND r.is_demo=0 AND r.status IN (${KEPT_STATUSES})
     WHERE u.id=? AND ${activeMember} LIMIT 1000`).bind(userId)
-    .all<{ slug: string; stage: unknown; decision: unknown; done: unknown; total: unknown }>();
+    .all<SavedRfpItem & { stage: unknown; decision: unknown; done: unknown; total: unknown }>();
   const out = new Map<string, RoomSummary>();
-  for (const r of results) {
-    if (!STAGES.includes(r.stage as Stage)) continue;
-    const total = Number(r.total) || 0;
-    out.set(r.slug, {
-      stage: r.stage as Stage,
-      decision: DECISIONS.includes(r.decision as Decision) ? (r.decision as Decision) : null,
-      done: Math.min(Number(r.done) || 0, total),
+  for (const { stage, decision, done, total: of, ...job } of results) {
+    if (!STAGES.includes(stage as Stage)) continue;
+    const total = Number(of) || 0;
+    out.set(job.slug, {
+      stage: stage as Stage,
+      decision: DECISIONS.includes(decision as Decision) ? (decision as Decision) : null,
+      done: Math.min(Number(done) || 0, total),
       total,
+      job,
     });
   }
   return out;

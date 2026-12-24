@@ -5,9 +5,9 @@ import type { Locale } from "@/i18n/config";
 
 const NBSP = String.fromCharCode(160); // non-breaking space
 
-/** "$97,625 CAD" (en/es), "97 625 $ CAD" (fr). One currency per country: never mixed. */
-export function money(n: number, currency: "CAD" | "USD", lang: Locale): string {
-  const v = formatNumber(Math.round(n), lang);
+/** "$97,625 CAD" (en/es), "97 625 $ CAD" (fr). One currency per country: never mixed. `cents`: show them when there are any. */
+export function money(n: number, currency: "CAD" | "USD", lang: Locale, { cents = false } = {}): string {
+  const v = cents && !Number.isInteger(n) ? formatNumber(n, lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : formatNumber(Math.round(n), lang);
   return lang === "fr" ? `${v}${NBSP}$${NBSP}${currency}` : `$${v}${NBSP}${currency}`;
 }
 

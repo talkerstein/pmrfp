@@ -26,13 +26,15 @@ export async function GET(request: Request) {
   if (!RFP_SLUG.test(slug)) return missing();
   const tender = await getRfpTeaser(slug).catch(() => null);
   if (!tender || isPastContract(tender)) return missing();
+  // Only a notice we read somewhere else has an "official notice" to check. A job posted here has its own page.
+  const { noteHere, ...copy } = getDictionary(lang).bidRoom.calendar;
   const file = closingCalendar({
     slug: tender.slug,
     title: cleanTenderTitle(tender.title),
     deadline: tender.deadline,
     url: `${SITE.url.replace(/\/$/, "")}${localizePath(`/rfps/${tender.slug}`, lang)}`,
     today: torontoToday(),
-    copy: getDictionary(lang).bidRoom.calendar,
+    copy: tender.sourceType === "public_source" ? copy : { ...copy, note: noteHere },
   });
   if (!file) return missing();
   return new Response(file, {

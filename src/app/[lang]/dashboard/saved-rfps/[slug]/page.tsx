@@ -9,11 +9,11 @@ import { RetenderCard } from "@/components/rfp-detail/retender";
 import { SimilarWorkCard } from "@/components/rfp-detail/similar-work";
 import { gateKit } from "@/components/trial/gate-kit";
 import { buttonVariants } from "@/components/ui/button";
-import { HowToSend, KeptRoom, LockedRoom, NoticeChanged, Paperwork, RoomTop, Signs } from "@/components/bid-room/parts";
+import { HowToSend, KeptRoom, LockedRoom, NoticeChanged, Paperwork, RoomTop, Signs, type Official } from "@/components/bid-room/parts";
 import { BidWorkspace, type HandInItem, type PriceBand, type WorkspaceCopy } from "@/components/bid-room/workspace";
 import { isDemoMode, requireRole } from "@/lib/access/access";
 import { getBidCheckBySlug } from "@/lib/bid-check/data";
-import { checklistFor, signsFor, type CheckItem } from "@/lib/bid-room/build";
+import { checklistFor, onProfile, signsFor, type CheckItem } from "@/lib/bid-room/build";
 import { fitFor, guideFor, listingFromRoom, pastPrices, tenderFacts } from "@/lib/bid-room/facts";
 import { bidRoomDb, loadRoom, type RoomPage } from "@/lib/bid-room/store";
 import { RFP_SLUG } from "@/lib/d1/contracts";
@@ -24,6 +24,7 @@ import { loadRfpChanges } from "@/lib/rfp-detail/changes";
 import { money } from "@/lib/rfp-detail/format";
 import { retenderView } from "@/lib/rfp-detail/retender";
 import { similarWorkView } from "@/lib/rfp-detail/similar-work";
+import { getTownListing } from "@/lib/town-jobs/public-data";
 import { isTownSource } from "@/lib/town-jobs/rules";
 import { hasLocale, localizePath } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -82,9 +83,17 @@ export default async function BidRoomPage({ params }: { params: Promise<{ lang: 
   const elsewhere = localizePath(tenderHref ?? "/dashboard/saved-rfps", lang);
   // An award notice is somebody else's finished contract: there is nothing to bid on.
   if (isPastContract(tender)) redirect(elsewhere);
-  const [loaded, full, facts] = await Promise.all([mine, fullRead, tenderFacts(tender, lang)]);
+  const [loaded, full, facts, town] = await Promise.all([
+    mine,
+    fullRead,
+    tenderFacts(tender, lang),
+    // A town's own post: its name, its addenda, and its official tender when the post only points at one.
+    isTownSource(tender.sourceType) ? getTownListing(slug) : null,
+  ]);
   const stored = loaded?.page?.stored ?? null;
-  const closed = tender.status !== "open";
+  // The board's copy counts its days in UTC, so it calls a job closed on the evening of its last day. Here the bidder's day decides.
+  const live = loaded?.page?.tender;
+  const closed = live ? !live.open || (daysUntil(tender.deadline) ?? 0) < 0 : tender.status !== "open";
   // A finished job with nothing written about it has no room for a free account, nor for anyone who never saved it.
   if (closed && loaded && !demo && !stored && !(pro && loaded.page?.saved)) redirect(elsewhere);
 
@@ -95,10 +104,24 @@ export default async function BidRoomPage({ params }: { params: Promise<{ lang: 
   const place = [tender.city, tender.province && regionName(tender.province, lang)].filter(Boolean).join(", ") || (tender.regionName ? regionName(tender.regionName, lang) : "");
   const national = !tender.city && !tender.province && (!tender.regionName || ["Canada", "United States"].includes(tender.regionName));
   const facets = getT("board").detail.facts;
-  const poster = isPublic || isTownSource(tender.sourceType) ? facts.buyer : isGcPackage(tender) ? facets.gc : facets.pm;
+  const poster = isPublic ? facts.buyer : facts.publicBuyer ? town?.post.buyer_name?.trim() : isGcPackage(tender) ? facets.gc : facets.pm;
   const noticeHref = isPublic ? (publicNotice ?? facts.permissionUrl) : null;
   const here = `/dashboard/saved-rfps/${tender.slug}`;
+  const townWords = getT("townJobs").listing;
+  const portal = town?.post.official_portal?.trim() || townWords.officialPortal;
+  const official: Official | null = isPublic
+    ? { href: noticeHref, label: t.room.notice, note: t.send.public }
+    : town?.post.post_kind === "tender_mirror"
+      ? { href: town.post.official_url, label: fmt(townWords.officialBtn, { portal }), note: fmt(townWords.mirror, { buyer: town.post.buyer_name ?? "", portal }) }
+      : null;
+  // What changed since it was posted: seen by the importer on a notice we read, or said by the town in an addendum.
   const moved = changes.find((c) => c.field === "closing_date");
+  const addendum = town?.addenda.at(-1);
+  const change = changes.length
+    ? { on: changes[0].at, moved: moved ? { from: moved.oldValue, to: moved.newValue } : null }
+    : addendum
+      ? { on: addendum.created_at, moved: town?.history.at(-1) ?? null, addendum: { number: addendum.number, body: addendum.body, href: tenderHref && `${tenderHref}#addenda` } }
+      : null;
 
   const top = (extra?: React.ReactNode) => (
     <>
@@ -110,13 +133,12 @@ export default async function BidRoomPage({ params }: { params: Promise<{ lang: 
         days={days}
         closed={closed}
         calendarHref={!closed && tender.deadline ? `/api/bid-room/calendar?bid=${tender.slug}&lang=${lang}` : null}
-        noticeHref={noticeHref}
+        official={official}
         tenderHref={tenderHref}
-        isPublic={isPublic}
       >
         {extra}
       </RoomTop>
-      {!closed && changes.length > 0 && <NoticeChanged moved={moved ? { from: moved.oldValue, to: moved.newValue } : null} on={changes[0].at} />}
+      {!closed && change && <NoticeChanged {...change} />}
       {closed && <p className="br-private">{t.room.closed}</p>}
     </>
   );
@@ -124,22 +146,24 @@ export default async function BidRoomPage({ params }: { params: Promise<{ lang: 
   if (!loaded) return <div>{top()}{failed}</div>;
   if (!db && !demo) return <div>{top()}<EmptyState title={t.room.offTitle} description={t.room.offBody} /></div>;
 
-  const checklist = checklistFor(check, facts.prepare);
+  const checklist = checklistFor(check, facts.prepare, official !== null);
   const past = await pastPrices(tender, facts);
 
+  // data-clarity-mask: Microsoft Clarity records pages (after cookie consent), and it must not record what a member writes here.
   if (!pro) {
     const gate = await gateKit(session, { returnPath: here, paidHref: "/dashboard/billing" });
+    const button = buttonVariants({ size: "lg", className: "br-cta" });
     return (
-      <div>
+      <div data-clarity-mask="True">
         {top(!closed && <SaveButton rfpSlug={tender.slug} rfpId={loaded.page?.rfpId} initialSaved={loaded.page?.saved ?? false} />)}
         {stored ? (
-          <KeptRoom room={stored.room} currency={currency} cta={gate.btn("bid_room", t.kept.cta, buttonVariants({ size: "lg" }))} />
+          <KeptRoom room={stored.room} currency={currency} cta={gate.btn("bid_room", t.kept.cta, button)} />
         ) : (
           <LockedRoom
             noticeItems={checklist.filter((i) => i.from === "notice").length}
             pastContracts={past.similar?.low != null ? past.similar.valued : 0}
             hasEarlier={past.earlier !== null}
-            cta={gate.btn("bid_room", t.locked.cta, buttonVariants({ size: "lg" }))}
+            cta={gate.btn("bid_room", t.locked.cta, button)}
           />
         )}
       </div>
@@ -152,14 +176,15 @@ export default async function BidRoomPage({ params }: { params: Promise<{ lang: 
     days,
     ...(await fitFor(tender, company)),
     check,
-    insurance: Boolean(org.insurance_status),
-    workersComp: country === "US" ? null : Boolean(org.wsib_status),
+    insurance: onProfile(org.insurance_status),
+    workersComp: country === "US" ? null : onProfile(org.wsib_status),
     projects: company?.projects ?? 0,
     references: company?.references ?? 0,
-    frenchDocuments: lang !== "fr" && facts.prepare.some((p) => p.key === "formsQuebec"),
+    frenchDocuments: lang !== "fr" && facts.inFrench,
   });
+  const yours = tender.categories.filter((c) => company?.trades.includes(c)).map((c) => tradeName(c, lang)).join(", ") || trades;
 
-  const items = checklist.map((i) => handInItem(i, isPublic, facts.workType === null || facts.workType === "construction"));
+  const items = checklist.map((i) => handInItem(i, facts.publicBuyer, facts.workType === null || facts.workType === "construction"));
   // A private job's site visit is a date on the job, not a line someone read out of a notice.
   const visit = full?.siteVisitDate;
   if (visit && !items.some((i) => i.id === "siteVisit")) {
@@ -181,24 +206,26 @@ export default async function BidRoomPage({ params }: { params: Promise<{ lang: 
     usualTitle: province ? fmt(t.handIn.usual, { place: regionName(province, lang) }) : t.handIn.usualAny,
   };
   const guide = closed ? null : guideFor(tender, facts, noticeHref);
-  const typed = full?.submissionInstructions?.trim();
+  // On a public tender this field is our importer's own line, not something the notice says.
+  const typed = isPublic ? null : full?.submissionInstructions?.trim();
   const stated = check?.submission.trim() ? { text: check.submission.trim(), lang: "en" } : typed ? { text: typed } : null;
 
   return (
-    <div>
+    <div data-clarity-mask="True">
       {top()}
       <p className="br-private"><Lock aria-hidden /><span>{demo ? t.room.demo : `${t.room.private} ${t.save.idle}.`}</span></p>
       <BidWorkspace
-        key={tender.slug}
+        // A new member or a new job is a new screen: nothing of the last one may stay on it.
+        key={`${session.userId}:${tender.slug}`}
         owner={session.userId}
         slug={tender.slug}
         lang={lang}
         initial={stored}
         items={items}
-        asks={isPublic ? null : full?.requirements?.trim() || null}
+        asks={facts.statesNeeds && !check ? full?.requirements?.trim() || null : null}
         band={band}
         copy={copy}
-        signs={signs && <Signs {...signs} trades={trades} area={place} areaAny={national} unread={isPublic && !check} />}
+        signs={signs && <Signs {...signs} trades={trades} yours={yours} area={place} areaAny={national} unread={isPublic && !check} />}
         prices={sim && <SimilarWorkCard view={similarWorkView(sim, true)} cta={null} />}
         earlier={past.earlier && <RetenderCard view={retenderView(past.earlier, true)} cta={null} />}
         side={
@@ -206,9 +233,8 @@ export default async function BidRoomPage({ params }: { params: Promise<{ lang: 
             <Paperwork org={org} country={country} />
             {!closed && (
               <HowToSend
-                isPublic={isPublic}
+                official={official}
                 tenderHref={tenderHref}
-                noticeHref={noticeHref}
                 stated={stated}
                 contact={full?.contactVisibility === "public_contact" ? { name: full.contactName, email: full.contactEmail, phone: full.contactPhone } : null}
               />

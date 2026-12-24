@@ -71,7 +71,8 @@ function bidOf(saved: SavedRfpItem, listed: RfpListItem | undefined, room: RoomS
     line: [place, listed?.categories[0] && tradeName(listed.categories[0], lang)].filter(Boolean).join(" · "),
     deadline,
     days,
-    closed: award || Boolean(saved.status && saved.status !== "published") || Boolean(listed && listed.status !== "open") || (days !== null && days < 0),
+    // The board's copy counts its days in UTC and calls a job closed on the evening of its last day: the database and the bidder's own day decide.
+    closed: award || (saved.status ? saved.status !== "published" : Boolean(listed && listed.status !== "open")) || (days !== null && days < 0),
     award,
     hasPage: Boolean(listed) || !saved.status || saved.status === "published" || (saved.status === "archived" && sourceType === "public_source"),
     room,
@@ -79,9 +80,9 @@ function bidOf(saved: SavedRfpItem, listed: RfpListItem | undefined, room: RoomS
 }
 
 /**
- * "My bids": every job the member saved, the soonest closing first, with
- * where they are on each one. Saving is free (lib/access/free-actions); the
- * Bid Room behind each job is Trade Pro.
+ * "My bids": every job the member saved or has a Bid Room for, the soonest
+ * closing first, with where they are on each one. Saving is free
+ * (lib/access/free-actions); the Bid Room behind each job is Trade Pro.
  */
 export default async function MyBidsPage({ params }: { params: Promise<object> }) {
   const lang = await setLangFrom(params);
@@ -94,8 +95,11 @@ export default async function MyBidsPage({ params }: { params: Promise<object> }
     demo && !staging ? [] : loadSavedRfps(session.userId).catch(() => null),
     db ? listRooms(db, session.userId).catch(() => null) : new Map<string, RoomSummary>(),
   ]);
-  const board = saved?.length ? new Map((await listRfps().catch(() => [])).map((r) => [r.slug, r])) : new Map<string, RfpListItem>();
-  const bids = (saved ?? []).map((s) => bidOf(s, board.get(s.slug), rooms?.get(s.slug) ?? null));
+  // A job with a Bid Room stays on the list when its bookmark is gone: what they wrote must never be out of reach.
+  const jobs = new Map((saved ?? []).map((s) => [s.slug, s]));
+  for (const [slug, room] of rooms ?? []) if (!jobs.has(slug)) jobs.set(slug, room.job);
+  const board = jobs.size ? new Map((await listRfps().catch(() => [])).map((r) => [r.slug, r])) : new Map<string, RfpListItem>();
+  const bids = [...jobs.values()].map((s) => bidOf(s, board.get(s.slug), rooms?.get(s.slug) ?? null));
   const locked = !session.hasTradeAccess && !demo;
   const gate = locked && bids.length ? await gateKit(session, { returnPath: "/dashboard/saved-rfps", paidHref: "/dashboard/billing" }) : null;
 
@@ -133,7 +137,8 @@ export default async function MyBidsPage({ params }: { params: Promise<object> }
               <CalendarPlus aria-hidden />
             </a>
           )}
-          <SaveButton rfpId={b.rfpId} rfpSlug={b.slug} initialSaved removeOnly className="h-11" />
+          {/* A job they wrote about isn't removed with one tap: "I'm passing" in its room puts it under Finished. */}
+          {!b.room && <SaveButton rfpId={b.rfpId} rfpSlug={b.slug} initialSaved removeOnly className="h-11" />}
         </div>
       </article>
     );
@@ -155,34 +160,31 @@ export default async function MyBidsPage({ params }: { params: Promise<object> }
       {gate && (
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-teal-300 bg-teal-50/60 p-4" data-gate="my-bids">
           <p className="max-w-2xl text-sm text-muted-foreground"><strong className="text-foreground">{t.list.upsellTitle}</strong> {t.list.upsellBody}</p>
-          {gate.btn("bid_room", t.list.upsellCta, buttonVariants(), { plansClassName: "text-sm text-muted-foreground underline" })}
+          {gate.btn("bid_room", t.list.upsellCta, buttonVariants({ className: "br-cta" }), { plansClassName: "text-sm text-muted-foreground underline" })}
         </div>
       )}
 
-      {saved === null ? (
-        <p role="status">{getT("platformDaily").saved.unavailable}</p>
-      ) : bids.length === 0 ? (
+      {/* One of the two couldn't be read: say so, and show what the other one knows. Never "No bids yet". */}
+      {(saved === null || rooms === null) && (
+        <p role="status" className="mb-4 text-sm text-muted-foreground">{saved === null ? getT("platformDaily").saved.unavailable : t.list.failed}</p>
+      )}
+      {saved !== null && rooms !== null && bids.length === 0 && (
         <EmptyState title={t.list.emptyTitle} description={t.list.emptyBody}>
           <Link href="/dashboard/rfps" className={buttonVariants()}>
             {t.list.browse}
           </Link>
         </EmptyState>
-      ) : (
-        <>
-          {/* The rooms couldn't be read: the list still stands, without where they are on each one. */}
-          {rooms === null && <p role="status" className="mb-4 text-sm text-muted-foreground">{t.room.failedTitle}. {t.room.failedBody}</p>}
-          {GROUPS.map((g) => {
-            const list = bids.filter((b) => groupOf(b.room, b.closed) === g).sort(byClosing);
-            if (g === "finished") list.reverse();
-            return list.length ? (
-              <section key={g} className="br-list-group" data-group={g}>
-                <h2>{t.list.groups[g]}</h2>
-                <div className="br-list">{list.map(card)}</div>
-              </section>
-            ) : null;
-          })}
-        </>
       )}
+      {GROUPS.map((g) => {
+        const list = bids.filter((b) => groupOf(b.room, b.closed) === g).sort(byClosing);
+        if (g === "finished") list.reverse();
+        return list.length ? (
+          <section key={g} className="br-list-group" data-group={g}>
+            <h2>{t.list.groups[g]}</h2>
+            <div className="br-list">{list.map(card)}</div>
+          </section>
+        ) : null;
+      })}
     </div>
   );
 }

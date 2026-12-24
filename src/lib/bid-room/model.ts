@@ -52,10 +52,20 @@ export interface StoredRoom {
   rev: number;
 }
 
+/** What a save says about itself: the version it was written on, and which page wrote it. */
+export interface SaveStamp {
+  rev: number;
+  /** A random id for one open page. A page may always write over its own last save, so a lost answer costs nothing. */
+  by: string;
+  /** 1, 2, 3… on that page. The highest wins, in whatever order the saves arrive. */
+  seq: number;
+}
+
 export const emptyRoom = (): Room => ({ stage: "looking", decision: null, ticks: [], own: [], price: null, notes: "", done: 0, total: 0 });
 
 const TICK_ID = /^[a-zA-Z]{1,32}$/;
-const OWN_ID = /^[a-z0-9-]{1,40}$/i;
+/** An id the browser made up: a line on the member's own list, or a page. */
+export const OWN_ID = /^[a-z0-9-]{1,40}$/i;
 // Control characters, except tab and line breaks (the notes keep those).
 const CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g;
 
@@ -108,8 +118,8 @@ export function parseRoom(v: unknown): Room | null {
 }
 
 /** The stored document, as text for the database. */
-export function writeRoom(room: Room, rev: number): string {
-  return JSON.stringify({ v: 1, rev, ...room });
+export function writeRoom(room: Room, stamp: SaveStamp): string {
+  return JSON.stringify({ v: 1, ...stamp, ...room });
 }
 
 /** A stored document back into a room. Null for a row that isn't one of ours (never throws). */
@@ -126,7 +136,7 @@ export function readRoom(text: string | null | undefined): StoredRoom | null {
   }
 }
 
-/** Same content? Used when a save may have landed although its answer never came back. */
+/** Same content? The counts for My bids don't matter, nor the order of the ticks. */
 export function sameRoom(a: Room, b: Room): boolean {
   const key = (r: Room) => JSON.stringify([r.stage, r.decision, [...r.ticks].sort(), r.own.map((o) => [o.id, o.text, o.done]), r.price, r.notes]);
   return key(a) === key(b);
@@ -220,14 +230,15 @@ export function pricePosition(price: number | null, band: { low: number; high: n
 }
 
 /**
- * What someone typed as a price: "12500", "$12,500.50", "12 500,50 $".
- * In French a comma is the decimal mark; in English and Spanish (U.S. and
- * Canadian habit) it separates thousands. Null when it isn't a number.
+ * What someone typed as a price: "12500", "$12,500.50", "12 500,50 $",
+ * "12.500". Read the same way in every language, because a Quebec contractor
+ * may well be on the English page: three digits after a comma or a dot are
+ * thousands, one or two at the end are cents. Null when it isn't a number.
  */
-export function readPrice(text: string, lang: "en" | "fr" | "es"): number | null {
+export function readPrice(text: string): number | null {
   const bare = text.replace(/[\s\u00a0\u202f$]|CAD|USD/gi, "");
-  if (!bare) return null;
-  // "12,500" typed on a French page is still twelve thousand five hundred: three digits after the comma are never cents.
-  const plain = lang === "fr" && !/,\d{3}(?:\D|$)/.test(bare) ? bare.replace(/\.(?=\d{3}(?:\D|$))/g, "").replace(",", ".") : bare.replace(/,/g, "");
-  return /^\d+(?:\.\d{1,2})?$/.test(plain) ? cleanPrice(Number(plain)) : null;
+  const m = /^(\d{1,3}([.,])\d{3}(?:\2\d{3})*|\d+)(?:([.,])(\d{0,2}))?$/.exec(bare);
+  // "12,500,50": thousands and cents can't share a mark.
+  if (!m || (m[4] && m[2] === m[3])) return null;
+  return cleanPrice(Number(`${m[1].replace(/[.,]/g, "")}.${m[4] || "0"}`));
 }

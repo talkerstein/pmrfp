@@ -28,6 +28,7 @@ import { prepareFor, type PrepareItem } from "@/lib/rfp-detail/prepare";
 import { findRetender, type RetenderResult } from "@/lib/rfp-detail/retender";
 import { similarWorkFor, type SimilarWork } from "@/lib/rfp-detail/similar-work";
 import { buyerFromSummary, cleanTenderTitle } from "@/lib/seo/rfp-meta";
+import { isTownSource } from "@/lib/town-jobs/rules";
 import { buyerDisplayName } from "@/lib/towns/claimable";
 import { publicTenderSource } from "@/lib/tenders/sources";
 import { displayText, displayTitle } from "@/lib/tenders/title";
@@ -41,6 +42,10 @@ export interface TenderFacts {
   /** Quebec notices are written in French. */
   titleLang: "fr" | undefined;
   isPublic: boolean;
+  /** A government or a town, whether we read its notice or it posted here itself. */
+  publicBuyer: boolean;
+  /** The listing's own "requirements" say what the bidder needs. Most public feeds put how the winner is picked there instead. */
+  statesNeeds: boolean;
   country: "CA" | "US";
   /** English province or state name, for the checklist and the matching rules. */
   province: string | null;
@@ -50,6 +55,8 @@ export interface TenderFacts {
   /** The buyer's name in English, for matching against past awards. */
   buyerKey: string | null;
   prepare: PrepareItem[];
+  /** The buyer works in French (a Quebec public body). A federal notice comes in both languages. */
+  inFrench: boolean;
   /** The buyer's own link when it is listed with its permission. */
   permissionUrl: string | null;
   buyerPage: BuyerPage | null;
@@ -82,24 +89,31 @@ export function listingFromRoom(slug: string, t: RoomTender): RfpListItem {
 export async function tenderFacts(tender: RfpListItem, lang: Locale): Promise<TenderFacts> {
   const isPublic = tender.sourceType === "public_source";
   const source = publicTenderSource(tender.slug);
+  const canadaBuys = source.key.startsWith("canadabuys");
   const country = rfpMarket(tender) === "US" ? "US" : "CA";
   // CanadaBuys is only the portal: it carries other governments' notices too, so it names no buyer.
-  const issuer = isPublic && !source.key.startsWith("canadabuys") ? specificIssuer(source.issuer) : null;
+  const issuer = isPublic && !canadaBuys ? specificIssuer(source.issuer) : null;
   const named = isPublic ? (buyerFromSummary(tender.summary) ?? awardBuyerFromSummary(tender.summary) ?? issuer) : null;
   const buyerPage = isPublic && country === "CA" ? await loadBuyers().then((b) => buyerPageForRfp(b.pages, tender, named)).catch(() => null) : null;
   const title = cleanTenderTitle(tender.title);
   const workType = workTypeOf(title);
   const province = canonicalProvince(tender.province) ?? canonicalProvince(tender.regionName) ?? buyerPage?.province ?? null;
+  const publicBuyer = isPublic || isTownSource(tender.sourceType);
+  const sam = isPublic && source.key === "sam";
+  const { items: prepare } = prepareFor({ province: province ?? tender.province, federal: sam, workType, publicBuyer });
   return {
     title,
     titleLang: isPublic && source.key === "seao" ? "fr" : undefined,
     isPublic,
+    publicBuyer,
+    statesNeeds: !isPublic || sam,
     country,
     province,
     workType,
     buyer: buyerPage ? buyerDisplayName(buyerPage, lang) : named,
     buyerKey: buyerPage?.buyer.name ?? named,
-    prepare: prepareFor({ province: province ?? tender.province, federal: isPublic && source.key === "sam", workType, publicBuyer: isPublic }).items,
+    prepare,
+    inFrench: !canadaBuys && prepare.some((p) => p.key === "formsQuebec"),
     permissionUrl: isPublic ? (source.permission?.officialUrl ?? null) : null,
     buyerPage,
   };

@@ -54,9 +54,11 @@ const USUAL: Partial<Record<PrepareKey, ItemId>> = {
 /**
  * The notice's own requirements first, then what is usual for the place.
  * A subject appears once. When the notice says something is NOT needed, the
- * general list doesn't bring it back.
+ * general list doesn't bring it back. `official`: the buyer has a notice of
+ * its own somewhere else, where addenda come out. A job that lives only on
+ * PMRFP has none.
  */
-export function checklistFor(check: BidCheck | null, prepare: readonly PrepareItem[]): CheckItem[] {
+export function checklistFor(check: BidCheck | null, prepare: readonly PrepareItem[], official: boolean): CheckItem[] {
   const notice: CheckItem[] = [];
   const notNeeded = new Set<ItemId>();
   if (check) {
@@ -87,8 +89,20 @@ export function checklistFor(check: BidCheck | null, prepare: readonly PrepareIt
     if (id) add({ id, from: "usual", prepare: p });
   }
   add({ id: "experience", from: "usual" });
-  add({ id: "addenda", from: "usual" });
+  if (official) add({ id: "addenda", from: "usual" });
   return [...notice, ...usual];
+}
+
+const SAYS_NO = /^(?:no|non|not|none|nope|never|n\/?a|pas|aucune?|ningun[oa]?|sin|expired|lapsed|expirée?|expirad[oa]|inacti\p{L}*|vencid[oa]|cancel\p{L}*|pending|en attente|pendiente)(?!\p{L})/iu;
+
+/**
+ * Insurance and workers' compensation are free text on a profile ("Active",
+ * "Insured", but also "No" or "Expired"). It speaks for the member only when
+ * it isn't a no. "No. 1234567" is an account number.
+ */
+export function onProfile(answer: string | null | undefined): boolean {
+  const text = answer?.trim() ?? "";
+  return text !== "" && (/^no\.?\s*[#:]?\s*\d/i.test(text) || !SAYS_NO.test(text));
 }
 
 /** How the member's profile lines up with one side (trade or area) of the tender. "unset": nothing on the profile yet. */

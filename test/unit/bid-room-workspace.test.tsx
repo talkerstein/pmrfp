@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { LIMITS, emptyRoom, type Room, type StoredRoom } from "@/lib/bid-room/model";
-import { forgetSavers } from "@/lib/bid-room/saver";
+import { forgetSavers, type RoomSave } from "@/lib/bid-room/saver";
 import bidRoom from "@/i18n/messages/bidRoom";
 
 vi.mock("next/navigation", () => ({ useParams: () => ({ lang: "en" }), useRouter: () => ({ refresh: () => {} }) }));
@@ -20,8 +20,8 @@ const items: HandInItem[] = [
 ];
 const band = { low: 154_000, high: 215_000, lines: { below: "BELOW", inside: "INSIDE", above: "ABOVE" } };
 
-let posts: { slug: string; rev: number; room: Room }[] = [];
-let reply: (post: { slug: string; rev: number; room: Room }) => Response;
+let posts: RoomSave[] = [];
+let reply: (post: RoomSave) => Response;
 const ok = (p: { rev: number }) => new Response(JSON.stringify({ ok: true, rev: p.rev + 1 }), { status: 200 });
 
 beforeEach(() => {
@@ -49,6 +49,10 @@ const wait = (ms = 3_000) => act(async () => { await vi.advanceTimersByTimeAsync
 const last = () => posts.at(-1)?.room;
 const type = (el: HTMLElement, value: string) => fireEvent.change(el, { target: { value } });
 const stored = (over: Partial<Room>, rev = 1): StoredRoom => ({ room: { ...emptyRoom(), ...over }, rev });
+const notesBox = () => screen.getByRole("textbox", { name: "Your notes" }) as HTMLTextAreaElement;
+/** What stands beside the headings, and what a screen reader is told. */
+const marks = () => [...document.querySelectorAll(".br-mark")].map((m) => m.getAttribute("data-save"));
+const spoken = () => screen.getByRole("status").textContent;
 
 describe("working on a bid", () => {
   it("saves where they are, their call, what is ready, their price and their notes, without a save button", async () => {
@@ -57,11 +61,12 @@ describe("working on a bid", () => {
     fireEvent.click(screen.getByRole("button", { name: "I'm bidding" }));
     fireEvent.click(screen.getByRole("checkbox", { name: /Liability insurance/ }));
     type(screen.getByLabelText("Your price, before tax"), "$188,500");
-    type(screen.getByRole("textbox", { name: "Your notes" }), "Called Dave.");
+    type(notesBox(), "Called Dave.");
+    expect(marks()).toEqual(["saving"]);
     await wait();
     expect(posts).toHaveLength(1);
-    expect(posts[0]).toMatchObject({ slug: "roof", rev: 0, room: { stage: "pricing", decision: "go", ticks: ["insurance"], price: 188_500, notes: "Called Dave.", done: 1, total: 2 } });
-    expect(screen.getByRole("status").textContent).toBe("Saved");
+    expect(posts[0]).toMatchObject({ owner: "u1", slug: "roof", rev: 0, seq: 1, room: { stage: "pricing", decision: "go", ticks: ["insurance"], price: 188_500, notes: "Called Dave.", done: 1, total: 2 } });
+    expect([marks(), spoken()]).toEqual([["saved"], "Saved"]);
     expect(screen.queryByRole("button", { name: /^save/i })).toBeNull();
     expect(screen.getByText("1 of 2 ready")).toBeTruthy();
   });
@@ -125,6 +130,32 @@ describe("the price box", () => {
     expect(last()?.price).toBeNull();
   });
 
+  it("a slip of the finger doesn't leave the first few digits as the price, nor say Saved beside it", async () => {
+    show({ initial: stored({ price: 500 }) });
+    // They stop for a moment after 188: that much is saved.
+    type(box(), "188");
+    await wait();
+    expect(last()?.price).toBe(188);
+    type(box(), "188k");
+    await wait();
+    expect(last()?.price).toBe(500);
+    expect([marks(), spoken()]).toEqual([[], ""]);
+    // Fixed: now it is saved, and says so.
+    type(box(), "188000");
+    fireEvent.blur(box());
+    await wait();
+    expect(last()?.price).toBe(188_000);
+    expect([box().value, marks(), spoken()]).toEqual(["188,000", ["saved"], "Saved"]);
+  });
+
+  it("still says Saved beside the notes while the price is wrong", async () => {
+    show();
+    type(box(), "abc");
+    type(notesBox(), "Hello");
+    await wait();
+    expect([marks(), spoken()]).toEqual([["saved"], "Saved"]);
+  });
+
   it("without past prices it says so instead of comparing", () => {
     show({ band: null, initial: stored({ price: 500 }) });
     expect(said().textContent).toContain("We don't have enough past prices");
@@ -139,22 +170,79 @@ describe("the price box", () => {
 });
 
 describe("their own list", () => {
+  const line = () => screen.getByLabelText("Add a line to your list") as HTMLInputElement;
   const add = (text: string) => {
-    type(screen.getByLabelText("Add a line to your list"), text);
-    fireEvent.submit(screen.getByLabelText("Add a line to your list").closest("form")!);
+    type(line(), text);
+    fireEvent.submit(line().closest("form")!);
   };
+  const own = () => last()?.own.map((o) => o.text);
+  const nowhere = { name: "Your notes" };
 
   it("adds, ticks and removes a line", async () => {
     show();
     add("  Call   the supplier ");
     add("   ");
+    expect(line().value).toBe("");
     expect(screen.getByText("0 of 3 ready")).toBeTruthy();
     fireEvent.click(screen.getByRole("checkbox", { name: "Call the supplier" }));
     await wait();
     expect(last()).toMatchObject({ own: [{ text: "Call the supplier", done: true }], done: 1, total: 3 });
+    // Labels are not blanked out of a screen recording, words are: what they wrote may only stand in words.
+    expect(document.querySelector('[aria-label*="supplier"], [title*="supplier"]')).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Remove: Call the supplier" }));
     await wait();
     expect(last()?.own).toEqual([]);
+  });
+
+  it("takes a line they typed and forgot to add, when they go on with something else", async () => {
+    show();
+    act(() => line().focus());
+    type(line(), "Measure the roof");
+    act(() => screen.getByRole("textbox", nowhere).focus());
+    expect(line().value).toBe("");
+    await wait();
+    expect(own()).toEqual(["Measure the roof"]);
+  });
+
+  it("leaves it alone while they look something up in another window, or reach for the Add button", async () => {
+    show();
+    act(() => line().focus());
+    type(line(), "Call Dave at");
+    // Another window or app: the box loses the keyboard, but stays the one they are in.
+    fireEvent.blur(line());
+    expect(line().value).toBe("Call Dave at");
+    page("hidden");
+    page("visible");
+    expect(line().value).toBe("Call Dave at");
+    type(line(), "Call Dave at 416");
+    const button = screen.getByRole("button", { name: "Add" });
+    act(() => button.focus());
+    expect(line().value).toBe("Call Dave at 416");
+    fireEvent.click(button);
+    await wait();
+    expect(own()).toEqual(["Call Dave at 416"]);
+  });
+
+  it("takes it along when the tab closes, once", async () => {
+    show();
+    type(line(), "Ask about parking");
+    act(() => { window.dispatchEvent(new Event("beforeunload", { cancelable: true })); });
+    act(() => { window.dispatchEvent(new Event("pagehide")); });
+    // At once: there may be no later.
+    expect(own()).toEqual(["Ask about parking"]);
+    await wait();
+    expect(posts).toHaveLength(1);
+  });
+
+  it("takes it along to another page of the site, and gives it back there", async () => {
+    const { unmount } = show();
+    type(line(), "Book the lift");
+    unmount();
+    await wait();
+    expect(own()).toEqual(["Book the lift"]);
+    show();
+    expect(screen.getByRole("checkbox", { name: "Book the lift" })).toBeTruthy();
+    expect(line().value).toBe("");
   });
 
   it("stops at the most it can hold", () => {
@@ -164,18 +252,30 @@ describe("their own list", () => {
   });
 });
 
+/** The tab goes out of sight, or comes back. */
+function page(state: "hidden" | "visible") {
+  Object.defineProperty(document, "visibilityState", { configurable: true, get: () => state });
+  act(() => { document.dispatchEvent(new Event("visibilitychange")); });
+}
+
 describe("when it can't be saved", () => {
   const bar = () => within(screen.getByRole("alert"));
+  /** The second try comes three seconds after the first. */
+  const twoTries = () => wait(6_000);
 
   it("signed out: a sign-in link beside the page, not instead of it, then it saves", async () => {
     show();
     reply = () => new Response("{}", { status: 401 });
-    type(screen.getByRole("textbox", { name: "Your notes" }), "Don't lose this");
-    await wait();
-    expect(screen.getByRole("status").textContent).toBe("");
+    type(notesBox(), "Don't lose this");
+    await wait(2_000);
+    // The server can say so by mistake. One time is not worth a warning.
+    expect(posts).toHaveLength(1);
+    expect(screen.queryByRole("alert")).toBeNull();
+    await twoTries();
+    expect(spoken()).toBe("");
     const signIn = bar().getByRole("link", { name: "Sign in" });
     expect([signIn.getAttribute("href"), signIn.getAttribute("target")]).toEqual(["/sign-in", "_blank"]);
-    expect((screen.getByRole("textbox", { name: "Your notes" }) as HTMLTextAreaElement).value).toBe("Don't lose this");
+    expect(notesBox().value).toBe("Don't lose this");
     reply = ok;
     await act(async () => { fireEvent.click(bar().getByRole("button", { name: "Save again" })); });
     await wait(500);
@@ -201,7 +301,7 @@ describe("when it can't be saved", () => {
     await act(async () => { fireEvent.click(bar().getByRole("button", { name: "Keep this one" })); });
     await wait(500);
     expect(posts.at(-1)).toMatchObject({ rev: 2, room: { price: 300, notes: "From the roof" } });
-    expect((screen.getByRole("textbox", { name: "Your notes" }) as HTMLTextAreaElement).value).toBe("From the roof");
+    expect(notesBox().value).toBe("From the roof");
   });
 
   it("warns before the tab closes only when something would really be lost", async () => {
@@ -219,13 +319,18 @@ describe("when it can't be saved", () => {
     expect(posts).toHaveLength(1);
     reply = () => new Response("{}", { status: 401 });
     fireEvent.click(screen.getByRole("radio", { name: "Won" }));
-    await wait();
+    await twoTries();
     expect(closing()).toBe(true);
   });
 
-  it("saves what is waiting when the page is left", async () => {
+  it("saves what is waiting when the page is left, or goes out of sight", async () => {
     const { unmount } = show();
-    type(screen.getByRole("textbox", { name: "Your notes" }), "Left in a hurry");
+    type(notesBox(), "Another app");
+    page("hidden");
+    expect(last()?.notes).toBe("Another app");
+    page("visible");
+    await wait();
+    type(notesBox(), "Left in a hurry");
     unmount();
     await wait(10);
     expect(last()?.notes).toBe("Left in a hurry");
