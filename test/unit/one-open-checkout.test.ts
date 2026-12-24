@@ -60,7 +60,7 @@ import { INTEL_PRODUCT } from "@/lib/intel/pricing";
 
 const session = () => ({
   userId: "u1",
-  organization: { id: "org-1", organization_type: h.type, country: "Canada" },
+  organization: { id: "org-1", organization_type: h.type, status: "active", country: "Canada" },
   profile: { primary_role: "trade", email: "checkout@example.invalid" },
 }) as unknown as SessionContext;
 const press = (plan: "pro" | "featured" = "pro") => createTradeCheckout(session(), { plan, interval: "annual" }, "api");

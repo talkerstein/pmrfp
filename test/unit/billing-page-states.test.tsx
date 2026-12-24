@@ -121,6 +121,12 @@ describe.each(["en", "fr", "es"] as const)("the Billing page (%s)", (lang) => {
     expect(screen.queryByRole("button", { name: t.receipts })).toBeNull();
   });
 
+  it("a plan bought in the evening ends that day, not a day later", async () => {
+    // 9 PM on January 24 in Toronto is already January 25 in UTC.
+    const { t, text } = await show({ ...paying, cancel_at_period_end: true, current_period_end: "2027-01-25T02:00:00.000Z" });
+    expect(text).toContain(`${t.ends} ${formatDate("2027-01-24", lang, LONG)}`);
+  });
+
   it("after the plan ended: the free plan, the plans on sale, and the old receipts", async () => {
     const { t, text } = await show({ ...paying, status: "canceled" });
     expect(text).toContain(t.freeBody);
@@ -137,4 +143,17 @@ describe.each(["en", "fr", "es"] as const)("the Billing page (%s)", (lang) => {
     await show({ ...paying, status: "canceled", stripe_customer_id: null, stripe_subscription_id: null });
     expect(screen.queryByRole("button", { name: t.receipts })).toBeNull();
   });
+});
+
+// "En vedette est désactivé" and "Conserva Destacado" don't read as a plan's name.
+it.each([
+  ["fr", "Le forfait En vedette est désactivé jusqu'au paiement.", "Vous gardez le forfait En vedette jusque-là."],
+  ["es", "El plan Destacado está desactivado hasta que se pague.", "Usted conserva el plan Destacado hasta entonces."],
+] as const)("calls Featured a plan in a sentence (%s)", async (lang, off, kept) => {
+  h.lang = lang;
+  vi.stubEnv("STRIPE_PRICE_FEATURED_MONTHLY", "price_fixture_featured");
+  const featured = { ...paying, stripe_price_id: "price_fixture_featured" };
+  expect((await show({ ...featured, status: "past_due" })).text).toContain(off);
+  cleanup();
+  expect((await show({ ...featured, cancel_at_period_end: true })).text).toContain(kept);
 });

@@ -24,7 +24,10 @@ export function PaymentFailed({ name }: { name: string }) {
   );
 }
 
-/** The day the plan renews, or the day it ends for someone who asked to cancel. */
+/**
+ * The day the plan renews, or the day it ends for someone who asked to cancel. Stripe counts to the
+ * minute it was bought, so the day is Toronto's: in UTC an evening purchase would end a day later.
+ */
 export function PlanDate({ sub, name }: { sub: MemberSubscription; name: string }) {
   if (!sub.current_period_end) return null;
   const t = getT("dash").billing;
@@ -33,7 +36,7 @@ export function PlanDate({ sub, name }: { sub: MemberSubscription; name: string 
       <p className="mt-4 text-sm text-muted-foreground">
         {sub.cancel_at_period_end ? t.ends : t.renews}{" "}
         <strong className="text-foreground">
-          {formatDate(sub.current_period_end, getLang(), { month: "long", day: "numeric", year: "numeric" })}
+          {formatDate(sub.current_period_end, getLang(), { month: "long", day: "numeric", year: "numeric", timeZone: "America/Toronto" })}
         </strong>
       </p>
       {sub.cancel_at_period_end && (
