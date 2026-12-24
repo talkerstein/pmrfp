@@ -11,9 +11,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  */
 
 /** `plan` is the status of the subscription the page started, once it was paid. */
-type Page = { id: string; status: string; mode: string; metadata: Record<string, string>; url: string; created: number; expires_at: number; plan?: string };
+type Page = { id: string; status: string; mode: string; metadata: Record<string, string>; url: string; created: number; expires_at: number; plan?: string; payment_status?: string };
 const h = vi.hoisted(() => ({
-  pages: [] as { id: string; status: string; mode: string; metadata: Record<string, string>; url: string; created: number; expires_at: number; plan?: string }[],
+  pages: [] as Page[],
   listFails: false,
   live: false,
   user: "u1",
@@ -74,6 +74,7 @@ import type { SessionContext } from "@/lib/access/access";
 import { POST } from "@/app/api/stripe/checkout/route";
 import { POST as intelPost } from "@/app/api/stripe/intel-checkout/route";
 import { createTradeCheckout } from "@/lib/billing/checkout";
+import { FOUNDING_PRODUCT } from "@/lib/founding/config";
 import { INTEL_PRODUCT } from "@/lib/intel/pricing";
 
 const session = () => ({
@@ -154,7 +155,7 @@ describe("two payment pages for one company", () => {
     h.pages = [
       page("cs_other", { organization_id: "org-2", plan: "pro" }),
       page("cs_intel", { organization_id: "org-1", product: INTEL_PRODUCT }),
-      page("cs_founding", { organization_id: "org-1", product: "founding_500" }, "payment"),
+      page("cs_founding", { organization_id: "org-1", product: FOUNDING_PRODUCT }, "payment"),
       page("cs_ad", { product: "supplier_ad", advertiser_id: "a1" }),
     ];
     await press();
@@ -190,6 +191,15 @@ describe("someone who has just paid and presses again", () => {
     });
     expect(await press("featured")).toEqual({ ok: true, url: "/dashboard/billing?checkout=paid" });
     expect(sessions.create).toHaveBeenCalledTimes(1);
+  });
+
+  it("nor for Trade Pro after Founding 500, which is Trade Pro for life", async () => {
+    const lifetime = page("cs_1", { organization_id: "org-1", product: FOUNDING_PRODUCT }, "payment");
+    h.pages = [Object.assign(lifetime, { status: "complete", payment_status: "paid" })];
+    for (const plan of ["pro", "featured"] as const) expect(await press(plan)).toEqual({ ok: true, url: "/dashboard/billing?checkout=paid" });
+    expect(await pressIntel()).toBe(at("cs_2")); // Award Intelligence isn't part of it
+    lifetime.payment_status = "unpaid";
+    expect(await press()).toEqual({ ok: true, url: at("cs_3") });
   });
 
   it.each([

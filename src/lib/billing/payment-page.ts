@@ -1,4 +1,5 @@
 import type Stripe from "stripe";
+import { FOUNDING_PRODUCT } from "@/lib/founding/config";
 
 /**
  * The address of Stripe's payment page for one plan, or `paid` for someone who doesn't need one any more.
@@ -24,6 +25,9 @@ export async function paymentPageUrl(
   const metadata: Record<string, string> = { ...ask.metadata, price: ask.line_items?.[0]?.price ?? "" };
   const theirs = (page: Stripe.Checkout.Session) =>
     page.mode === "subscription" && page.metadata?.organization_id === metadata.organization_id && page.metadata.product === metadata.product;
+  // Trade Pro, Featured and Realtor Pro have no product name. Founding 500 is Trade Pro for life, paid once.
+  const forLife = (page: Stripe.Checkout.Session) =>
+    !metadata.product && page.metadata?.product === FOUNDING_PRODUCT && page.metadata.organization_id === metadata.organization_id && page.payment_status !== "unpaid";
 
   let open: Stripe.Checkout.Session[] = [];
   try {
@@ -32,7 +36,7 @@ export async function paymentPageUrl(
       // Stripe repeats a message for three days when it doesn't get through, and a page lives for one.
       sessions.list({ status: "complete", created: { gte: now - 4 * 86_400 }, limit: 100, expand: ["data.subscription"] }),
     ]);
-    if (done.data.some((page) => theirs(page) && goesOn(page.subscription))) return paid;
+    if (done.data.some((page) => forLife(page) || (theirs(page) && goesOn(page.subscription)))) return paid;
     open = unpaid.data.filter(theirs);
   } catch (e) {
     console.error("[checkout] open pages", e instanceof Error ? e.message : e);
