@@ -7,7 +7,7 @@ import { CA_PROVINCES, US_STATE_NAMES } from "@/lib/geo";
 import { provinceFromSlug, provinceSlug } from "@/lib/data/price-benchmarks";
 import { BENCHMARKS_PATH, benchmarkPath, loadBenchmarkData, shortPrice } from "@/lib/data/price-benchmarks-load";
 import { getSession } from "@/lib/access/access";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { accountsLive } from "@/lib/access/accounts-live";
 import { getVisitorCountry } from "@/lib/visitor-geo.server";
 import { parseCountryParam, provinceFirst } from "@/lib/visitor-geo";
 import { getT, setLangFrom } from "@/i18n/server";
@@ -53,7 +53,7 @@ export default async function BenchmarksIndex({ params, searchParams }: { params
   const ti = t.index;
   const home = getT("v3Pages").simple.home;
   const n = (x: number) => formatNumber(x, lang);
-  const configured = isSupabaseConfigured();
+  const configured = accountsLive();
   const session = configured ? await getSession() : null;
   const pro = configured ? Boolean(session?.hasTradeAccess) : sp.view !== "locked";
   // Country-first: one country's benchmarks (?country= views the other), the visitor's province first.
