@@ -357,6 +357,21 @@ describe("when it can't be saved", () => {
     expect(notesBox().value).toBe("From the roof");
   });
 
+  it("lines from another phone come in while they type: the cursor stays where it was", async () => {
+    const elsewhere = (notes: string) => () => new Response(JSON.stringify({ error: "changed", rev: 2, room: { ...emptyRoom(), notes } }), { status: 409 });
+    show({ initial: stored({ notes: "Roof" }) });
+    const box = notesBox();
+    box.focus();
+    type(box, "Roof is soft");
+    box.setSelectionRange(4, 7);
+    reply = (p) => (posts.length === 1 ? elsewhere("Call Dave\nRoof\nGate code 12")() : ok(p));
+    await wait();
+    expect(box.value).toBe("Call Dave\nRoof is soft\nGate code 12");
+    expect(box.value.slice(box.selectionStart, box.selectionEnd)).toBe(" is");
+    expect(last()?.notes).toBe(box.value);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("warns before the tab closes only when something would really be lost", async () => {
     const closing = () => {
       const e = new Event("beforeunload", { cancelable: true });

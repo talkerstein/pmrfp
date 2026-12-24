@@ -13,8 +13,9 @@
  *    and closing the tab asks first when something would be lost;
  *  - a save whose answer was lost (a phone with no signal) is sent again
  *    until one is answered, and is never shown as somebody else's change;
- *  - a change from another tab or phone is kept too. The member is asked only
- *    when both changed the same thing;
+ *  - a change from another tab or phone is kept too, and their notes are put
+ *    together (notes.ts). The member is asked only when both changed the same
+ *    stage, answer or price;
  *  - a room is only ever saved for the member it was opened by.
  */
 import { emptyRoom, mergeRooms, parseRoom, progressOf, sameRoom, type Room, type SaveStamp, type StoredRoom } from "./model";
@@ -179,8 +180,8 @@ export function createSaver(a: { owner: string; slug: string; start: StoredRoom 
     }
     if (answer.kind === "changed") {
       const theirs = answer.stored;
-      // An unanswered save of ours did land, and the other screen built on it: compare with that one.
-      stored = lost.get(answer.seen) ?? stored;
+      // A save of ours did land, and the other screen built on it: compare with that one. It can be this very save, when the network sent it twice.
+      stored = (answer.seen === mine.seq ? out : lost.get(answer.seen)) ?? stored;
       const merged = mergeRooms(stored, clean(now.room), theirs.room, "mine");
       if (merged.clash) {
         show({ state: "changed", theirs });

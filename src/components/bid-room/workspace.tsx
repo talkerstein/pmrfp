@@ -8,6 +8,7 @@ import type { Messages } from "@/i18n/dictionaries";
 import { fmt, formatNumber } from "@/i18n/format";
 import { LIMITS, STAGES, oneLine, pricePosition, progressOf, readPrice, sameRoom, type Decision, type OwnItem, type PricePosition, type Room, type Stage, type StoredRoom } from "@/lib/bid-room/model";
 import { TYPE_MS, newId, openSaver, sendRoom, type SaveState, type Saver } from "@/lib/bid-room/saver";
+import { NotesBox } from "./notes-box";
 
 /** One line of "what to hand in", worded by the page. */
 export interface HandInItem {
@@ -234,7 +235,7 @@ export function BidWorkspace({
             <Head id={`${uid}-notes`} title={copy.notes.title} mark={mark("notes")} />
             {/* The form is only there for its autoComplete: Chrome doesn't look for it on a textarea. */}
             <form autoComplete="off">
-              <textarea
+              <NotesBox
                 id={`${uid}-text`}
                 className="br-notes"
                 aria-labelledby={`${uid}-notes`}

@@ -11,8 +11,8 @@ import {
  * never arrives, two phones, signed out, a trial that ends mid-sentence.
  */
 type Save = Parameters<SendRoom>[0];
-/** ok · kept, but the answer is lost · never arrives · arrives long after the page gave up on it · the server's other answers */
-type Mood = "ok" | "lost" | "down" | "late" | "signedOut" | "plan" | "refused";
+/** ok · kept, but the answer is lost · never arrives · arrives long after the page gave up on it · arrives twice, and only the second time is answered · the server's other answers */
+type Mood = "ok" | "lost" | "down" | "late" | "twice" | "signedOut" | "plan" | "refused";
 
 /** Keeps one room by the rules of the real store (lib/bid-room/store saveRoom, tested against the database in test/d1-api). */
 function server(start: StoredRoom | null = null) {
@@ -42,6 +42,10 @@ function server(start: StoredRoom | null = null) {
       await new Promise((r) => setTimeout(r, s.delays.shift() ?? s.delay));
       air--;
       if (mood === "late") setTimeout(() => keep(save), 4_000);
+      if (mood === "twice") {
+        keep(save);
+        await new Promise((r) => setTimeout(r, 4_000));
+      }
       if (mood === "down" || mood === "late") return { kind: "later" };
       if (mood === "signedOut" || mood === "plan" || mood === "refused") return { kind: mood };
       const answer = keep(save);
@@ -425,6 +429,36 @@ describe("another phone saved too", () => {
     expect(saver.view().state).toBe("saved");
   });
 
+  it("their notes grow on both screens in turn, whatever a line ends in, and nobody is asked", async () => {
+    for (const ending of ["", " ", "\n", "\n\n"]) {
+      const srv = server(at({ notes: "Roof" }));
+      const [office, phone] = [open(srv), open(srv)];
+      const add = async (screen: typeof office, line: string) => {
+        screen.saver.change({ notes: `${screen.saver.view().room.notes}\n${line}` });
+        await wait(5_000);
+      };
+      await add(office, `Call Ace${ending}`);
+      await add(phone, "Gate code 12");
+      await add(office, "Call Bob");
+      expect(srv.stored?.room.notes.split("\n").map((l) => l.trim()).filter(Boolean), JSON.stringify(ending)).toEqual(["Roof", "Call Ace", "Gate code 12", "Call Bob"]);
+      for (const { seen } of [office, phone]) expect(seen).not.toContain("changed");
+    }
+  });
+
+  it("knows its own save when the network sent it twice and the other phone saved in between", async () => {
+    const srv = server(at({ notes: "Roof", price: 100 }));
+    srv.mood = ["twice"];
+    const { saver, seen } = open(srv);
+    saver.change({ notes: "Roof\nCall Bob", price: 300 });
+    await wait(TAP_MS + 100);
+    expect(srv.stored?.room.price).toBe(300);
+    srv.elsewhere({ notes: "Roof\nCall Bob\nGate code 12", price: 200 });
+    await wait(10_000);
+    expect(srv.stored?.room).toMatchObject({ notes: "Roof\nCall Bob\nGate code 12", price: 200 });
+    expect(saver.view()).toMatchObject({ state: "saved", room: { notes: "Roof\nCall Bob\nGate code 12", price: 200 } });
+    expect(seen).not.toContain("changed");
+  });
+
   it("asks when both changed the same thing, keeps what is typed meanwhile, and sends nothing until they choose", async () => {
     const srv = server(at({ price: 100 }));
     const { saver } = open(srv);
@@ -554,7 +588,7 @@ describe("another phone saved too", () => {
 describe("whatever the day brings", () => {
   /** The same made-up days on every run. */
   const dice = (seed: number) => (max: number) => (seed = (seed * 48271) % 2147483647) % max;
-  const moods: Mood[] = ["ok", "ok", "ok", "ok", "lost", "lost", "down", "late", "signedOut", "plan", "refused"];
+  const moods: Mood[] = ["ok", "ok", "ok", "ok", "lost", "lost", "down", "late", "twice", "signedOut", "plan", "refused"];
 
   /** Some screens of one member on one room: saves crawl, get lost on either way or arrive late, pages are put away mid-save. */
   async function day(seed: number, screens: number, badLine: boolean, edit: (screen: number, room: Room, n: (max: number) => number) => Partial<Room>) {
@@ -607,26 +641,28 @@ describe("whatever the day brings", () => {
       }
     });
 
-  it("three screens writing in the same notes: no line is ever cut, doubled or lost, unless they are asked", async () => {
-    let kept = 0;
-    for (let seed = 1; seed <= 250; seed++) {
-      const typed: string[] = [];
-      const lines = new Set<string>();
-      const { srv, pages } = await day(seed, 3, true, (_, r, n) => {
-        const word = `word${typed.length}.`;
-        typed.push(word);
-        const notes = `${r.notes}${r.notes && ["\n", "\n", " "][n(3)]}${word}`;
-        for (const l of notes.split("\n")) lines.add(l.trim());
-        return { notes };
-      });
-      const notes = srv.stored?.room.notes ?? "";
-      expect(notes.split("\n").filter((l) => l.trim() && !lines.has(l.trim())), `day ${seed}`).toEqual([]);
-      if (pages.some((p) => p.seen.includes("changed"))) continue;
-      kept++;
-      expect(typed.map((w) => notes.split(w).length - 1), `day ${seed}`).toEqual(typed.map(() => 1));
-    }
-    expect(kept).toBeGreaterThan(150);
-  });
+  it.each([["always on a new line", false], ["also carrying on the line they are on", true]])(
+    "three screens writing in the same notes, %s: no word is lost, no line is cut or doubled, and nobody is asked", async (_, carryOn) => {
+      for (let seed = 1; seed <= 250; seed++) {
+        const typed: string[] = [];
+        const lines = new Set<string>();
+        const { srv, pages } = await day(seed, 3, true, (_i, r, n) => {
+          const word = `word${typed.length}.`;
+          typed.push(word);
+          const notes = `${r.notes}${r.notes && ["\n", " \n", carryOn ? " " : "\n\n"][n(3)]}${word}`;
+          for (const l of notes.split("\n")) lines.add(l.trim());
+          return { notes };
+        });
+        const notes = srv.stored?.room.notes ?? "";
+        const got = notes.split("\n").map((l) => l.trim()).filter(Boolean);
+        expect(got.filter((l) => !lines.has(l)), `day ${seed}`).toEqual([]);
+        expect(new Set(got).size, `day ${seed}`).toBe(got.length);
+        // On a line two screens carried on, the start is there twice: once in each version.
+        const times = typed.map((w) => notes.split(w).length - 1);
+        expect(carryOn ? times.filter((t) => t < 1) : times.filter((t) => t !== 1), `day ${seed}`).toEqual([]);
+        for (const p of pages) expect(p.seen, `day ${seed}`).not.toContain("changed");
+      }
+    });
 });
 
 describe("the server says no", () => {

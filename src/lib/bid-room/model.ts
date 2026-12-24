@@ -4,6 +4,7 @@
  * browser form, the save route, the store and the tests. No server imports:
  * the browser loads this file.
  */
+import { joinNotes } from "./notes";
 
 /** Where the member is with this bid. */
 export const STAGES = ["looking", "pricing", "sent", "won", "lost"] as const;
@@ -155,36 +156,12 @@ export function sameRoom(a: Room, b: Room): boolean {
   return key(a) === key(b);
 }
 
-/** Where the last line of a text begins. */
-const lastLine = (text: string): number => text.lastIndexOf("\n") + 1;
-/** `to` is `from` with new lines under it, not its last line carried on. */
-const addsLines = (from: string, to: string): boolean =>
-  to.startsWith(from) && (!from.slice(lastLine(from)).trim() || /^\s*\n/.test(to.slice(from.length)));
-
-/**
- * Notes that both sides added to. Both keep their new lines, and what the
- * member wrote here comes last, because that is where they are typing. No
- * line is ever cut, or put together from two halves ("$500" and "$5000").
- * Null, so the member chooses, when either side rewrote what was there or
- * both carried on the same line.
- */
-function joinNotes(base: string, mine: string, theirs: string): string | null {
-  if (!mine.startsWith(base) || !theirs.startsWith(base)) return null;
-  const [m, t] = [mine.slice(base.length), theirs.slice(base.length)];
-  if (m === t || !t.trim() || addsLines(theirs, mine)) return mine;
-  const at = lastLine(base);
-  const joined = addsLines(base, mine)
-    ? `${theirs.trimEnd()}\n${m.trimStart()}`
-    // They carried on the last line, so the other side's new lines go above it.
-    : addsLines(base, theirs) ? `${base.slice(0, at)}${t.trim()}\n${mine.slice(at)}` : null;
-  return joined !== null && joined.length <= LIMITS.notes ? joined : null;
-}
-
 /**
  * Two versions that grew from the same one: the page open at the office, the
- * phone on the roof. Whatever only one side touched is kept from that side.
- * `clash`: both changed the same thing, and the room holds `prefer`'s answer
- * for it; the member should choose.
+ * phone on the roof. Whatever only one side touched is kept from that side,
+ * and notes are put together line by line (notes.ts). `clash`: both changed
+ * the same stage, answer or price, or the two together don't fit. The room
+ * then holds `prefer`'s answer for it, and the member should choose.
  */
 export function mergeRooms(base: Room, mine: Room, theirs: Room, prefer: "mine" | "theirs"): { room: Room; clash: boolean } {
   let clash = false;
@@ -214,7 +191,7 @@ export function mergeRooms(base: Room, mine: Room, theirs: Room, prefer: "mine" 
     own = prefer === "mine" ? mine.own : theirs.own;
   }
 
-  const notes = mine.notes !== base.notes && theirs.notes !== base.notes ? joinNotes(base.notes, mine.notes, theirs.notes) : null;
+  const notes = joinNotes(base.notes, mine.notes, theirs.notes);
   const room: Room = {
     ...mine,
     stage: pick(base.stage, mine.stage, theirs.stage),
@@ -222,7 +199,7 @@ export function mergeRooms(base: Room, mine: Room, theirs: Room, prefer: "mine" 
     ticks,
     own,
     price: pick(base.price, mine.price, theirs.price),
-    notes: notes ?? pick(base.notes, mine.notes, theirs.notes),
+    notes: notes.length <= LIMITS.notes ? notes : pick(base.notes, mine.notes, theirs.notes),
   };
   return { room, clash };
 }

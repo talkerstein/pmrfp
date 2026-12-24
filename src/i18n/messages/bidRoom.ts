@@ -435,7 +435,7 @@ const fr: typeof en = {
     handInUsual: "Ce qu'il faut remettre\u00a0: une liste de ce qui est habituel pour ce genre de travaux",
     price: { one: "Ce que des travaux semblables ont coûté\u00a0: la fourchette tirée de {n} contrat passé", other: "Ce que des travaux semblables ont coûté\u00a0: la fourchette tirée de {n} contrats passés" },
     previous: "Le contrat précédent qui ressemble à celui-ci\u00a0: qui l'a obtenu, et pour quel montant",
-    previousWinner: "Le contrat précédent qui ressemble à celui-ci, et qui l'a obtenu",
+    previousWinner: "Le contrat précédent qui ressemble à celui-ci\u00a0: qui l'a obtenu",
     own: "Votre prix, vos notes et votre propre liste, réservés à votre compte",
     cta: "L'ouvrir avec Trade Pro",
   },
