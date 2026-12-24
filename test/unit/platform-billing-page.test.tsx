@@ -25,8 +25,8 @@ vi.mock("next/navigation", async (original) => ({
 }));
 vi.mock("@/lib/access/access", () => ({
   getSession: async () => {
-    // "Paid" is Trade Pro access. Realtor Pro never sets it.
-    const paid = h.role === "trade" && h.row?.status === "active";
+    // "Paid" is Trade Pro access, also while Stripe retries a failed card. Realtor Pro never sets it.
+    const paid = h.role === "trade" && (h.row?.status === "active" || h.row?.status === "past_due");
     return { userId: "u1", paid, hasTradeAccess: paid, profile: { primary_role: h.role }, organization: { id: "org-1", organization_type: h.company } };
   },
 }));

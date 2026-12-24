@@ -19,14 +19,20 @@ vi.mock("server-only", () => ({}));
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 vi.mock("@/lib/access/access", () => ({
   isDemoMode: () => false,
-  requireRole: async () => ({ userId: "u1", profile: { primary_role: "real_estate_agent" }, organization: { id: "org-1", organization_type: h.type } }),
+  requireRole: async () => ({
+    userId: "u1", paymentFailed: ["past_due", "unpaid"].includes(String(h.row?.status)),
+    profile: { primary_role: "real_estate_agent", onboarding_completed: true }, organization: { id: "org-1", organization_type: h.type },
+  }),
 }));
+vi.mock("@/lib/d1/staging-config", async (original) => ({ ...(await original<typeof import("@/lib/d1/staging-config")>()), isVpsLiveCustomerAuth: () => true }));
+vi.mock("@/lib/d1/http-binding", () => ({ vpsAppDatabase: () => ({ prepare: () => ({ bind: () => ({ first: async () => null }) }) }) }));
+vi.mock("@/lib/properties/store", () => ({ propertiesAvailable: async () => false, hasAnyProperty: async () => false }));
 vi.mock("@/lib/billing/current-subscription", () => ({ currentSubscription: async () => h.row }));
 vi.mock("@/lib/stripe/server", () => ({ realtorPriceId: async () => "price_realtor" }));
 vi.mock("@/lib/trusted/data", () => ({
   getMyTrustedList: async () => ({ ready: true, list: null, trades: [], savedIds: [] }),
   getMyTrustedIntros: async () => [],
-  isRealtorPro: async () => h.row?.status === "active" || h.row?.status === "comped",
+  isRealtorPro: async () => planIsOn(h.row),
 }));
 vi.mock("@/components/trusted/trusted-editor", () => ({ ServiceLinks: () => null, ShareLink: () => null, TrustedPageForm: () => null, TrustedTradeList: () => null }));
 vi.mock("@/i18n/server", async () => {
@@ -38,14 +44,18 @@ vi.mock("@/i18n/server", async () => {
   };
 });
 
+import PmDashboardHome from "@/app/[lang]/pm-dashboard/page";
 import TrustedTradesPage from "@/app/[lang]/pm-dashboard/saved-vendors/page";
+import { PaymentFailedNotice } from "@/components/dashboard/plan-status";
 import { I18nProvider } from "@/i18n/provider";
 import { clientMessages, getDictionary } from "@/i18n/dictionaries";
 import { fmt, formatDate } from "@/i18n/format";
+import { planIsOn } from "@/lib/entitlement/plan-on";
 import { PRICING } from "@/lib/site";
 
+const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
 const paying = {
-  status: "active", current_period_end: "2027-01-24T15:00:00.000Z", cancel_at_period_end: false,
+  status: "active", current_period_end: "2027-01-24T15:00:00.000Z", cancel_at_period_end: false, updated_at: daysAgo(3),
   stripe_customer_id: "cus_fixture", stripe_subscription_id: "sub_fixture", stripe_price_id: "price_realtor",
 };
 const day = () => formatDate(paying.current_period_end, h.lang, { month: "long", day: "numeric", year: "numeric" });
@@ -91,18 +101,32 @@ describe.each(["en", "fr", "es"] as const)("Realtor Pro on the trusted trades pa
     expect(text).not.toContain(t.renews);
   });
 
-  it.each(["past_due", "unpaid"])("a failed payment (%s) is said plainly, with the one button that fixes it and no second sale", async (status) => {
-    const { t, text } = await show({ ...paying, status });
-    expect(screen.getByRole("alert").textContent).toBe(`${t.failedHead} ${fmt(t.failedBody, { name: "Realtor Pro" })}`);
+  it.each([
+    ["past_due", 3, "failedStillOn"], ["past_due", 40, "failedBody"], ["unpaid", 3, "failedBody"],
+  ] as const)("a failed payment (%s for %i days) is said plainly, with the one button that fixes it and no second sale", async (status, days, body) => {
+    const { t, text } = await show({ ...paying, status, updated_at: daysAgo(days) });
+    expect(screen.getByRole("alert").textContent).toBe(`${t.failedHead} ${fmt(t[body], { name: "Realtor Pro" })}`);
     expect(buttons()).toEqual([t.fixPayment]);
     expect(text).not.toContain(getDictionary(lang).pm.trusted.pro.title);
     await opensStripe(t.fixPayment);
   });
 
-  it("a failed payment on a plan they cancelled: also the day it ends", async () => {
+  it("a failed payment on a plan they cancelled: that it won't renew, and no date nobody has paid up to", async () => {
     const { t, text } = await show({ ...paying, status: "past_due", cancel_at_period_end: true });
-    expect(text).toContain(`${t.ends} ${day()}`);
+    expect(text).toContain(t.failedCanceled);
+    expect(text).not.toContain(day());
     expect(buttons()).toEqual([t.fixPayment]);
+  });
+
+  it("their dashboard says the payment failed too, but not about the plan of a trade company they belong to", async () => {
+    const said = async (type: string, status: string) => {
+      Object.assign(h, { type, row: { ...paying, status } });
+      const page = await PmDashboardHome({ params: Promise.resolve({ lang }) });
+      return [page.props.children].flat(3).filter((c: { type?: unknown } | null) => c?.type === PaymentFailedNotice).map((c: { props: unknown }) => c.props);
+    };
+    for (const status of ["past_due", "unpaid"]) expect(await said("property_manager", status)).toEqual([{ href: "/pm-dashboard/saved-vendors" }]);
+    expect(await said("property_manager", "active")).toEqual([]);
+    for (const type of ["trade_company", "supplier"]) expect(await said(type, "past_due")).toEqual([]);
   });
 
   // A manager can belong to a trade company, whose plan is Trade Pro and is managed on Billing.
@@ -140,8 +164,10 @@ describe.each(["en", "fr", "es"] as const)("Realtor Pro on the trusted trades pa
     const later = await show(paying, { upgraded: "1" });
     expect(later.text).toContain(on);
     expect(later.text).not.toContain(t.checkoutPaid);
-    // The same address from their history, long after the plan ended.
+    // The same address from their history, long after the plan ended, and while the next payment is failing.
     cleanup();
     expect((await show({ ...paying, status: "canceled" }, { upgraded: "1" })).text).not.toContain(t.checkoutPaid);
+    cleanup();
+    expect((await show({ ...paying, status: "past_due" }, { upgraded: "1" })).text).not.toContain(on);
   });
 });

@@ -19,9 +19,10 @@ import type { Organization } from "@/types/db";
  * organization). The status shown is what the public pages print today (the
  * columns kept by the daily sync); if a plan bought since the last sync
  * already meets the rule, it says the link switches over at the next daily
- * update.
+ * update. A plan whose last payment failed doesn't, even while it is on
+ * (lib/entitlement/plan-on), and nobody is sold the plan they have.
  */
-export async function WebsiteLinkCard({ org, lang, paid }: { org: Organization; lang: Locale; paid: boolean }) {
+export async function WebsiteLinkCard({ org, lang, paid, paymentFailed = false }: { org: Organization; lang: Locale; paid: boolean; paymentFailed?: boolean }) {
   const t = getT("dash").linkCard;
   const clicks = await getOrgClickStats(org.id);
   const domain = websiteDomain(org.website);
@@ -36,7 +37,7 @@ export async function WebsiteLinkCard({ org, lang, paid }: { org: Organization; 
   };
   const now = new Date();
   const shown = linkStatus(published, now);
-  const live = linkStatus({ ...published, paid: paid || org.link_paid }, now);
+  const live = linkStatus({ ...published, paid: (paid && !paymentFailed) || org.link_paid }, now);
   const pending = !shown.earned && live.earned;
   const days = daysLive(published, now);
 
@@ -111,7 +112,7 @@ export async function WebsiteLinkCard({ org, lang, paid }: { org: Organization; 
           ) : (
             <p className="text-muted-foreground">{t.clicksNone}</p>
           )}
-          {!paid && (
+          {!paid && !paymentFailed && (
             <p className="mt-1 text-muted-foreground">
               {t.upgrade}{" "}
               <Link href="/pricing" className="font-medium text-teal-700 hover:underline">

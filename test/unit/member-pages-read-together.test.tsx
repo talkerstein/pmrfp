@@ -1,7 +1,9 @@
 import { isValidElement } from "react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { BadgeInstallCard } from "@/components/dashboard/badge-install-card";
+import { ActivateButton } from "@/components/dashboard/billing-actions";
 import { DashHero } from "@/components/dashboard/dash-hero";
+import { PaymentFailedNotice } from "@/components/dashboard/plan-status";
 import { WebsiteLinkCard } from "@/components/dashboard/website-link-card";
 import { TrialStartForm } from "@/components/leads/trial";
 import type { RfpListItem } from "@/lib/data/types";
@@ -21,7 +23,7 @@ const h = vi.hoisted(() => {
     return value;
   };
   const session = {
-    userId: "u1", paid: false, hasTradeAccess: false, hasIntelAccess: false,
+    userId: "u1", paid: false, paymentFailed: false, hasTradeAccess: false, hasIntelAccess: false,
     trial: { status: "none", startedAt: null, endsAt: null, daysLeft: 0 },
     profile: { primary_role: "trade", onboarding_completed: true, status: "active" },
     organization: { id: "o1", name: "Fixture Pest", slug: "fixture-pest", organization_type: "trade_company", status: "active", profile_status: "approved", province: "Quebec", country: "Canada" },
@@ -142,6 +144,20 @@ function links(node: unknown): string[] {
   const { href, children } = node.props as { href?: string; children?: unknown };
   return [...(href ? [href] : []), ...links(children)];
 }
+
+it("the member home says when the last payment failed, and doesn't sell the plan again next to it", async () => {
+  const shown = async () => {
+    const page = await DashboardPage({ params: Promise.resolve({ lang: "en" }) });
+    return [PaymentFailedNotice, ActivateButton].map((part) => contains(page, part));
+  };
+  expect(await shown()).toEqual([false, true]);
+  h.session.paymentFailed = true;
+  try {
+    expect(await shown()).toEqual([true, false]);
+  } finally {
+    h.session.paymentFailed = false;
+  }
+});
 
 it("the member home of a company that is off the site offers nothing that cannot work", async () => {
   const offers = async () => {

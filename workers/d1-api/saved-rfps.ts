@@ -1,4 +1,5 @@
 import { D1ApiError, type D1Binding, type D1Result, type SaveRfpInput, type SavedRfpItem } from "../../src/lib/d1/contracts";
+import { planIsOnSql } from "../../src/lib/entitlement/plan-on";
 
 // Matches the app's free-saving rule and the current paid/trial entitlement.
 // Profile, organization and subscription decisions come from D1, never headers or JWT metadata.
@@ -9,7 +10,7 @@ const ELIGIBLE = `EXISTS (
       WHERE m.user_id=p.id AND o.status <> 'suspended' AND (
         (o.organization_type IN ('trade_company','supplier') AND EXISTS (
           SELECT 1 FROM subscriptions s WHERE s.organization_id=o.id
-          AND s.status IN ('active','comped') AND s.tier IN ('pro','featured')
+          AND ${planIsOnSql} AND s.tier IN ('pro','featured')
         )) OR (o.organization_type='trade_company' AND EXISTS (
           SELECT 1 FROM trade_trials t WHERE t.organization_id=o.id AND julianday(t.ends_at)>julianday(?)
         ))

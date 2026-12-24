@@ -45,7 +45,7 @@ it("aggregates live badge evidence and grants a reward and trial in a single gua
       CREATE TABLE organizations(id TEXT PRIMARY KEY,slug TEXT,website TEXT,organization_type TEXT,status TEXT,is_demo INTEGER,profile_status TEXT);
       CREATE TABLE users_profile(id TEXT PRIMARY KEY,email TEXT,primary_role TEXT);
       CREATE TABLE organization_members(organization_id TEXT,user_id TEXT);
-      CREATE TABLE subscriptions(organization_id TEXT,status TEXT,tier TEXT,stripe_subscription_id TEXT);
+      CREATE TABLE subscriptions(organization_id TEXT,status TEXT,tier TEXT,stripe_subscription_id TEXT,updated_at TEXT);
       CREATE TABLE badge_hits(day TEXT,kind TEXT,slug TEXT,referrer TEXT,hits INTEGER,PRIMARY KEY(day,kind,slug,referrer));
       CREATE TABLE badge_rewards(organization_id TEXT PRIMARY KEY,granted_at TEXT,kind TEXT,days INTEGER,domain TEXT,
         distinct_days INTEGER,detected_on TEXT,trial_started_before TEXT,trial_ends_before TEXT,trial_started_after TEXT,trial_ends_after TEXT);
@@ -68,6 +68,12 @@ it("aggregates live badge evidence and grants a reward and trial in a single gua
     sqlite.exec("UPDATE users_profile SET primary_role='admin'");
     await expect(grant()).rejects.toThrow();
     sqlite.exec("UPDATE users_profile SET primary_role='trade'");
+    // The 14 days come once ever, so they wait while a plan is on: paying, or Stripe still retrying the card.
+    for (const status of ["active", "past_due"]) {
+      sqlite.prepare("INSERT INTO subscriptions VALUES ('company',?,'pro','sub_fixture',?)").run(status, new Date().toISOString());
+      await expect(grant(), status).rejects.toThrow();
+      sqlite.exec("DELETE FROM subscriptions");
+    }
     sqlite.exec("CREATE TRIGGER block_trial BEFORE INSERT ON trade_trials BEGIN SELECT RAISE(ABORT,'fixture failure'); END");
     await expect(grant()).rejects.toThrow();
     expect(sqlite.prepare("SELECT count(*) AS n FROM badge_rewards").get()).toEqual({ n: 0 });

@@ -4,6 +4,7 @@ import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
 import { createServiceClient } from "@/lib/supabase/service";
 import { customerAppAuthority } from "../../../workers/d1-api/customer-signup";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { planIsOnSql } from "@/lib/entitlement/plan-on";
 import { isMissingTableError } from "@/lib/entitlement/trial";
 import { followLimit, followUsage, type FollowStatus, type FollowUsage } from "./rules";
 
@@ -28,7 +29,7 @@ export function followsDb(): Db {
 const activeAccount = `u.status='active' AND ${customerAppAuthority}`;
 const entitled = `EXISTS (SELECT 1 FROM organization_members m JOIN organizations o ON o.id=m.organization_id
   WHERE m.user_id=u.id AND o.status='active' AND o.is_demo=0
-    AND (EXISTS (SELECT 1 FROM subscriptions s WHERE s.organization_id=o.id AND s.status IN ('active','comped') AND s.tier IN ('pro','featured'))
+    AND (EXISTS (SELECT 1 FROM subscriptions s WHERE s.organization_id=o.id AND ${planIsOnSql} AND s.tier IN ('pro','featured'))
       OR EXISTS (SELECT 1 FROM trade_trials t WHERE t.organization_id=o.id AND o.organization_type='trade_company'
         AND julianday(t.started_at)<=julianday('now') AND julianday(t.ends_at)>julianday('now'))))`;
 

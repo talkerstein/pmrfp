@@ -10,6 +10,7 @@ import { getSponsorSnapshot } from "@/lib/sponsors/data";
 import { countImpression, flushImpressions } from "@/lib/sponsors/impressions";
 import { dominantPlace } from "@/lib/sponsors/model";
 import { freeDigestMatches, orgCountries, regionCountryMap } from "@/lib/alerts/country";
+import { planIsOn, planIsOnSql } from "@/lib/entitlement/plan-on";
 import { activeTrialOrgIds } from "@/lib/entitlement/server";
 import { computeMissedBids, type MissedRfp } from "@/lib/entitlement/missed-bids";
 import { missedBidsEmailEnabled, missedBidsEmailHtml, missedBidsTrialUrl } from "@/lib/entitlement/missed-bids-email";
@@ -42,7 +43,7 @@ export const maxDuration = 60;
  *  - Once per user per 6 days, recorded as a 'tender_digest' notification
  *    (also shows in-app) — safe even if the route is triggered repeatedly.
  *  - Skips anyone with notification_preferences new_rfps='off' or email off,
- *    and every org with an active/comped subscription.
+ *    and every company whose plan is on (lib/entitlement/plan-on).
  *  - Caps recipients per run.
  *  - Country-first: a company only hears about tenders in the country it
  *    works in (lib/alerts/country), never the other side of the border.
@@ -86,6 +87,7 @@ export async function GET(request: Request) {
 
   type Org = { id: string; name: string; province: string | null; country: string | null };
   type Region = { id: string; slug: string; parent_id: string | null; country: string | null };
+  type Plan = { organization_id: string; status: string; updated_at?: string };
   const [rawRfps, orgs, subs, regions] = await Promise.all([
     read<RfpRow | (Omit<RfpRow, "rfp_categories"> & { rfp_categories: string })>(
       `SELECT r.id,r.title,r.slug,r.deadline,r.region_id,r.province,r.published_at,r.source_type,
@@ -109,7 +111,7 @@ export async function GET(request: Request) {
       .eq("is_demo", false)
       .eq("status", "active")
       .eq("profile_status", "approved")),
-    read<{ organization_id: string; status: string }>("SELECT organization_id,status FROM subscriptions WHERE status IN ('active','comped')",
+    read<Plan>(`SELECT s.organization_id,s.status,s.updated_at FROM subscriptions s WHERE ${planIsOnSql}`,
       [], supabase => supabase.from("subscriptions").select("organization_id,status")),
     read<Region>("SELECT id,slug,parent_id,country FROM regions", [], supabase => supabase.from("regions").select("id,slug,parent_id,country")),
   ]);
@@ -122,11 +124,7 @@ export async function GET(request: Request) {
     .map((r) => ({ ...r, title: displayTitle(r.title, r.source_type).title }));
   if (!openRfps.length) return NextResponse.json({ dry, sent: 0, reason: "no new open tenders this week" });
 
-  const paid = new Set(
-    ((subs ?? []) as { organization_id: string; status: string }[])
-      .filter((s) => s.status === "active" || s.status === "comped")
-      .map((s) => s.organization_id),
-  );
+  const paid = new Set(subs.filter((s) => planIsOn(s)).map((s) => s.organization_id));
   // Companies on a running 14-day trial get the Trade Pro alerts instead.
   const trials = d1
     ? (await readD1<{ organization_id: string }>(d1, `SELECT organization_id FROM trade_trials
@@ -262,7 +260,7 @@ export async function GET(request: Request) {
             AND coalesce(pref.channel_email,1)=1 AND coalesce(pref.new_rfps,'daily')<>'off'
             AND EXISTS (SELECT 1 FROM organization_members m JOIN organizations o ON o.id=m.organization_id
               WHERE m.user_id=u.id AND m.organization_id=? AND o.status='active' AND o.profile_status='approved' AND o.is_demo=0
-              AND NOT EXISTS (SELECT 1 FROM subscriptions s WHERE s.organization_id=o.id AND s.status IN ('active','comped'))
+              AND NOT EXISTS (SELECT 1 FROM subscriptions s WHERE s.organization_id=o.id AND ${planIsOnSql})
               AND NOT EXISTS (SELECT 1 FROM trade_trials t WHERE t.organization_id=o.id AND julianday(t.started_at)<=julianday('now') AND julianday(t.ends_at)>julianday('now')))
             AND NOT EXISTS (SELECT 1 FROM notifications n WHERE n.user_id=u.id AND n.type='tender_digest' AND julianday(n.created_at)>=julianday(?))
           RETURNING id`).bind(crypto.randomUUID(), notice.title, notice.message, notice.link_url, userId, email, org.id, sixDaysAgo).first();

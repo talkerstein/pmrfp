@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { customerAppAuthority } from "../../../workers/d1-api/customer-signup";
+import { planIsOnSql } from "../entitlement/plan-on";
 import { D1ApiError, UUID, type D1Binding } from "./contracts";
 import { vpsAppDatabase } from "./http-binding";
 
@@ -64,7 +65,7 @@ export async function uploadCompanyMedia(session: Identity, kind: "logo" | "port
     AND (?='logo' OR ((SELECT count(*) FROM _company_media p WHERE p.organization_id=o.id AND p.kind='portfolio'
       AND (p.ready=1 OR p.created_at>?))+(SELECT count(*) FROM _company_legacy_portfolio h WHERE h.organization_id=o.id AND h.deleted_at IS NULL))
       < CASE WHEN EXISTS(SELECT 1 FROM subscriptions s
-        WHERE s.organization_id=o.id AND s.status IN ('active','comped')) THEN 12 ELSE 1 END)`)
+        WHERE s.organization_id=o.id AND ${planIsOnSql}) THEN 12 ELSE 1 END)`)
     .bind(id, kind, digest, data.length, now, org, session.userId, kind, session.userId, kind, now - pendingLifetime).run();
   if (!reserved.success || reserved.meta.changes !== 1) throw new D1ApiError(409, "company_media_unavailable");
   const uploaded = await storage(id, "PUT", fetcher, data);

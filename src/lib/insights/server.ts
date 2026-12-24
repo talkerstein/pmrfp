@@ -9,6 +9,7 @@ import { isServiceConfigured } from "@/lib/supabase/config";
 import { getTaxonomyRows } from "@/lib/data/taxonomy";
 import { getMajorProjects, projectIsPublic, type MajorProject } from "@/lib/major-projects/data";
 import { hubWins, type HubWin } from "@/lib/gc/hub";
+import { planIsOnSql } from "@/lib/entitlement/plan-on";
 import { activeTrialOrgIds } from "@/lib/entitlement/server";
 import { isMissingTableError } from "@/lib/entitlement/trial";
 import { isIntelRowActive } from "@/lib/entitlement/intel";
@@ -329,7 +330,7 @@ export async function runInsightsBrief(opts: { dry: boolean; now?: Date; max?: n
             AND coalesce(p.channel_email,1)=1 AND coalesce(p.new_rfps,'daily')<>'off'
             AND EXISTS (SELECT 1 FROM organization_members m JOIN organizations o ON o.id=m.organization_id
               WHERE m.user_id=u.id AND o.id=? AND o.status='active' AND o.is_demo=0 AND o.organization_type='trade_company'
-                AND (EXISTS (SELECT 1 FROM subscriptions s WHERE s.organization_id=o.id AND s.tier IN ('pro','featured') AND s.status IN ('active','comped'))
+                AND (EXISTS (SELECT 1 FROM subscriptions s WHERE s.organization_id=o.id AND s.tier IN ('pro','featured') AND ${planIsOnSql})
                   OR EXISTS (SELECT 1 FROM trade_trials t WHERE t.organization_id=o.id AND julianday(t.started_at)<=julianday('now') AND julianday(t.ends_at)>julianday('now'))))
             AND NOT EXISTS (SELECT 1 FROM lead_alert_log l WHERE l.user_id=u.id AND l.lead_key ${inList})
           ON CONFLICT(user_id,week) DO NOTHING RETURNING user_id`)
@@ -492,10 +493,10 @@ async function logRejections(db: Db | D1Binding, rows: Rejection[], userId: stri
   if (error && !isMissingTableError(error)) console.warn("[insights] rejection log failed", error.message);
 }
 
-/** Active / comped Pro or Featured subscriptions. */
+/** Companies whose Pro or Featured plan is on. */
 async function proOrgIds(db: BriefDb): Promise<Set<string>> {
-  if (isD1(db)) return new Set((await readD1<Pair>(db, `SELECT DISTINCT organization_id FROM subscriptions
-    WHERE status IN ('active','comped') AND tier IN ('pro','featured')`)).map(row => row.organization_id));
+  if (isD1(db)) return new Set((await readD1<Pair>(db, `SELECT s.organization_id FROM subscriptions s
+    WHERE ${planIsOnSql} AND s.tier IN ('pro','featured')`)).map(row => row.organization_id));
   const { data, error } = await db.from("subscriptions").select("organization_id,status,tier").in("status", ["active", "comped"]);
   if (error) return new Set();
   return new Set(((data ?? []) as { organization_id: string; tier: string | null }[]).filter((s) => s.tier === "pro" || s.tier === "featured").map((s) => s.organization_id));

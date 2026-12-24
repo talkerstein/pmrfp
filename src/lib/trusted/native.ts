@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import type { SessionContext } from "@/lib/access/access";
 import type { D1Binding } from "@/lib/d1/contracts";
 import { vpsAppDatabase } from "@/lib/d1/http-binding";
+import { planIsOnSql } from "@/lib/entitlement/plan-on";
 import { customerAppAuthority } from "../../../workers/d1-api/customer-signup";
 import { FREE_LIMIT, applyOrder, handleFromName } from "./rules";
 
@@ -10,7 +11,7 @@ const ownerRole = "u.status='active' AND u.primary_role IN ('real_estate_agent',
 const ownerScope = `EXISTS(SELECT 1 FROM users_profile u WHERE u.id=? AND ${ownerRole}) AND ${customerAppAuthority}`;
 export const approvedTrustedTrade = "o.status='active' AND o.profile_status='approved' AND o.is_demo=0 AND o.organization_type IN ('trade_company','supplier')";
 export const paidTrustedList = `EXISTS(SELECT 1 FROM subscriptions s JOIN organization_members m ON m.organization_id=s.organization_id
-  WHERE m.user_id=l.owner_id AND m.organization_id=l.organization_id AND s.tier='realtor' AND s.status IN ('active','comped'))`;
+  WHERE m.user_id=l.owner_id AND m.organization_id=l.organization_id AND s.tier='realtor' AND ${planIsOnSql})`;
 export const visibleTrustedTrade = `(${paidTrustedList} OR (SELECT count(*) FROM trusted_list_items j
   JOIN organizations t ON t.id=j.organization_id
   WHERE j.owner_id=l.owner_id AND t.status='active' AND t.profile_status='approved' AND t.is_demo=0

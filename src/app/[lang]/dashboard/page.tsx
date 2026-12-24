@@ -17,6 +17,7 @@ import { MatchesUpgradeCard } from "@/components/dashboard/matches-upgrade-card"
 import { loadCompanyMatches } from "@/lib/alerts/match-server";
 import { ActivateButton } from "@/components/dashboard/billing-actions";
 import { ListingStatusBanner } from "@/components/dashboard/listing-status-banner";
+import { PaymentFailedNotice } from "@/components/dashboard/plan-status";
 import { ProfileCompletionCard } from "@/components/dashboard/profile-completion-card";
 import { ReputationCard } from "@/components/karma/reputation-card";
 import { RecentUpdates, TRADE_NOTICE_TYPES } from "@/components/pm-jobs/recent-updates";
@@ -144,6 +145,7 @@ export default async function TradeDashboardHome({
       />
 
       {!demo && <ListingStatusBanner org={org} welcome={sp?.welcome === "1"} />}
+      {session.paymentFailed && <PaymentFailedNotice href="/dashboard/billing" />}
       {!demo && <JoinRequestsCard session={session} back="/dashboard" flash={sp?.join} />}
       <TrialFlash value={flash} />
       <TrialStatus trial={session.trial} paid={session.paid} country={country} />
@@ -268,12 +270,12 @@ export default async function TradeDashboardHome({
       )}
 
       {listed && (
-        <WebsiteLinkCard org={listed} lang={lang} paid={Boolean(session.paid)} />
+        <WebsiteLinkCard org={listed} lang={lang} paid={Boolean(session.paid)} paymentFailed={session.paymentFailed} />
       )}
 
       {!demo && <ReferralCard userId={session.userId} lang={lang} pageHref="/dashboard/refer" />}
 
-      {!session.hasTradeAccess && (
+      {!session.hasTradeAccess && !session.paymentFailed && (
         <div className="mt-6 rounded-lg border border-teal-300 bg-teal-50/60 p-6">
           <h2 className="text-base font-semibold">{t.upsellTitle}</h2>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{t.upsellBody}</p>

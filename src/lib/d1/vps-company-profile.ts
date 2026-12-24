@@ -1,6 +1,7 @@
 import type { SessionContext } from "../access/access";
 import { websiteDomain } from "../dedupe/company";
 import { escapeLike } from "../dedupe/email";
+import { planIsOnSql } from "../entitlement/plan-on";
 import { isUsState } from "../geo";
 import { isInternalEmail } from "../lifecycle/rescue";
 import { INSURED } from "../organizations/insurance";
@@ -41,7 +42,7 @@ export async function readVpsCompanySelections(session: Identity, db: D1Binding 
     ...taxonomies.map(({ table, join, column }) => db.prepare(`SELECT t.slug FROM ${join} j
       JOIN ${table} t ON t.id=j.${column} JOIN organizations o ON o.id=j.organization_id
       WHERE o.id=? AND ${eligible} AND ${customerAppAuthority}`).bind(id, session.userId)),
-    db.prepare(`SELECT EXISTS (SELECT 1 FROM subscriptions s WHERE s.organization_id=o.id AND s.status IN ('active','comped')) AS paid,
+    db.prepare(`SELECT EXISTS (SELECT 1 FROM subscriptions s WHERE s.organization_id=o.id AND ${planIsOnSql}) AS paid,
       (SELECT policy_number FROM _organization_insurance_policies WHERE organization_id=o.id) AS policy_number
       FROM organizations o WHERE o.id=? AND ${eligible} AND ${customerAppAuthority}`).bind(id, session.userId),
   ]);

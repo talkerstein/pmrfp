@@ -8,6 +8,7 @@ import { regionName, tradeName } from "@/i18n/terms";
 import { listingCountry, orgCountries, regionCountryMap } from "@/lib/alerts/country";
 import { sendPmJobAlert } from "@/lib/email/send";
 import { unsubscribeUrl } from "@/lib/email/unsubscribe";
+import { planIsOnSql } from "@/lib/entitlement/plan-on";
 import { isMissingTableError } from "@/lib/entitlement/trial";
 import { isSchemaMissing } from "@/lib/projects/compat";
 import type { CountryCode } from "@/lib/visitor-geo";
@@ -96,12 +97,12 @@ export async function freeResponsesUsed(db: Db, orgId: string, now: Date = new D
   return count ?? 0;
 }
 
-/** Companies with Trade Pro now: an active/comped Pro or Featured subscription, or a running trial. */
+/** Companies with Trade Pro now: a Pro or Featured plan that is on, or a running trial. */
 export async function proOrgIds(db: AlertDb, now: Date = new Date()): Promise<Set<string>> {
   const out = new Set<string>();
   if (isD1(db)) {
     const rows = await readD1<{ organization_id: string }>(db,
-      `SELECT organization_id FROM subscriptions WHERE status IN ('active','comped') AND tier IN ('pro','featured')
+      `SELECT s.organization_id FROM subscriptions s WHERE ${planIsOnSql} AND s.tier IN ('pro','featured')
       UNION SELECT organization_id FROM trade_trials WHERE julianday(started_at)<=julianday(?) AND julianday(ends_at)>julianday(?)`,
       now.toISOString(), now.toISOString());
     return new Set(rows.map(row => row.organization_id));
