@@ -82,9 +82,9 @@ describe("starting the free trial on the live server", () => {
   it("the database has the last word when a page is out of date", async () => {
     // Each of these changed after the page read the session, so the session still says yes.
     const stale = await session();
-    const refused = async (change: string, undo: string) => {
+    const refused = async (change: string, undo: string, reason = "unavailable") => {
       app.exec(change);
-      expect(await startOrgTrial(stale, "gate", NOW)).toEqual({ ok: false, reason: "unavailable" });
+      expect(await startOrgTrial(stale, "gate", NOW)).toEqual({ ok: false, reason });
       app.exec(undo);
     };
     await refused("UPDATE organizations SET status='suspended'", "UPDATE organizations SET status='active'");
@@ -93,6 +93,10 @@ describe("starting the free trial on the live server", () => {
     await refused("UPDATE organizations SET organization_type='supplier'", "UPDATE organizations SET organization_type='trade_company'");
     await refused(`UPDATE users_profile SET status='suspended' WHERE id='${user}'`, `UPDATE users_profile SET status='active' WHERE id='${user}'`);
     await refused(`INSERT INTO subscriptions(id,organization_id,status,tier) VALUES('s1','${org}','active','pro')`, "DELETE FROM subscriptions");
+    // A plan whose last payment failed is still a plan: the way back is the payment, not a free trial.
+    for (const status of ["past_due", "unpaid"]) {
+      await refused(`INSERT INTO subscriptions(id,organization_id,status,tier) VALUES('s1','${org}','${status}','pro')`, "DELETE FROM subscriptions", "unpaid");
+    }
     await refused("DELETE FROM _customer_app_authority", "INSERT INTO _customer_app_authority VALUES(1,'native-v1')");
     // Someone who isn't in the company.
     expect(await startOrgTrial({ ...stale, userId: stranger }, "gate", NOW)).toEqual({ ok: false, reason: "unavailable" });

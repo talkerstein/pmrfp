@@ -4,6 +4,7 @@ import { isVpsLiveCustomerAuth, matchesCustomerOrigin } from "@/lib/d1/staging-c
 import { getSession } from "@/lib/access/access";
 import { createClient } from "@/lib/supabase/server";
 import { getStripe, isStripeConfigured, SITE_URL } from "@/lib/stripe/server";
+import { billingPortalUrl } from "@/lib/billing/portal";
 import { isLifetimeSubscriptionId } from "@/lib/founding/config";
 
 export async function POST(request: Request) {
@@ -34,10 +35,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "No billing account yet. Activate Trade Pro first." }, { status: 400 });
   }
 
-  const stripe = getStripe();
-  const portal = await stripe.billingPortal.sessions.create({
+  // Back to the page the button is on: a buyer's plan (Realtor Pro) is on their trusted trades page.
+  const sells = ["trade_company", "supplier"].includes(session.organization.organization_type);
+  const url = await billingPortalUrl(getStripe(), {
     customer: sub.stripe_customer_id,
-    return_url: `${SITE_URL}/dashboard/billing`,
+    return_url: `${SITE_URL}${sells ? "/dashboard/billing" : "/pm-dashboard/saved-vendors"}`,
   });
-  return NextResponse.json({ url: portal.url });
+  return NextResponse.json({ url });
 }

@@ -43,5 +43,5 @@ export default async function CheckoutPage({
     // Say so on the billing page instead of dropping them on a blank error.
     redirect(localizePath(`/dashboard/billing?plan=${ask!.plan}&interval=${ask!.interval}&checkout=failed`, lang));
   }
-  redirect(made.url);
+  redirect(localizePath(made.url, lang));
 }

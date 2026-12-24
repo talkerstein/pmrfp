@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import Link from "@/i18n/link";
 import { CancelPanel, PortalButton } from "@/components/platform/money-widgets";
 import { TrackedLink } from "@/components/platform/tracked-link";
 import { getSession } from "@/lib/access/access";
 import { checkoutPath } from "@/lib/billing/checkout-flow";
+import { currentSubscription } from "@/lib/billing/current-subscription";
 import { roleKind } from "@/lib/platform/nav";
 import { getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -37,6 +39,9 @@ export default async function PlatformBillingPage({ params }: { params: Promise<
   const sells = roleKind(session.profile.primary_role) === "work";
   const paid = !!session.paid;
   const trial = session.hasTradeAccess && !paid;
+  // This page only knows paid or not. A plan that is off because its payment failed, or because it
+  // ended, still has a card and receipts at Stripe: the full Billing page shows both.
+  if (sells && !paid && (await currentSubscription(session))?.stripe_customer_id) redirect(localizePath("/dashboard/billing", lang));
   return (
     <div className="pf-cols" style={{ alignItems: "flex-start", maxWidth: 1160 }}>
       <div className="pf-main" style={{ flex: "999 1 560px", gap: 20 }}>

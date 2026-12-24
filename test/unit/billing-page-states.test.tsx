@@ -1,0 +1,140 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+
+/**
+ * What the Billing page tells a member when their plan is not simply "on".
+ * Until Dec 24, 2026 a member whose card failed read "Free", was offered the
+ * plan they already had (and even the free trial) and had no button to fix the
+ * card; one who had asked to cancel still read "Renews"; and one whose plan had
+ * ended could not reach their old receipts. Synthetic data only.
+ */
+
+type Row = Record<string, unknown> | null;
+const h = vi.hoisted(() => ({
+  lang: "en" as "en" | "fr" | "es",
+  row: null as Record<string, unknown> | null,
+  trial: "none" as "none" | "active" | "expired",
+}));
+
+vi.mock("server-only", () => ({}));
+vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
+vi.mock("@/lib/access/access", () => ({
+  isDemoMode: () => false,
+  requireRole: async () => ({
+    userId: "u1",
+    paid: h.row?.status === "active" || h.row?.status === "comped",
+    trial: { status: h.trial, startedAt: null, endsAt: null, daysLeft: 0 },
+    profile: { primary_role: "trade" },
+    organization: { id: "org-1", organization_type: "trade_company", status: "active", profile_status: "approved", country: "Canada" },
+  }),
+}));
+vi.mock("@/lib/d1/staging-config", () => ({ isVpsLiveCustomerAuth: () => true }));
+vi.mock("@/lib/d1/vps-billing-account", () => ({ readVpsBillingAccount: async () => h.row }));
+vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
+vi.mock("@/lib/entitlement/actions", () => ({ startTrialAction: vi.fn() }));
+vi.mock("@/i18n/server", async () => {
+  const { getDictionary } = await import("@/i18n/dictionaries");
+  return {
+    getLang: () => h.lang,
+    getT: (ns: string) => (getDictionary(h.lang) as unknown as Record<string, unknown>)[ns],
+    setLangFrom: async () => h.lang,
+  };
+});
+
+import BillingPage from "@/app/[lang]/dashboard/billing/page";
+import { I18nProvider } from "@/i18n/provider";
+import { clientMessages, getDictionary } from "@/i18n/dictionaries";
+import { fmt, formatDate } from "@/i18n/format";
+
+const MONTHLY = "price_fixture_monthly";
+const paying = {
+  status: "active", current_period_end: "2027-01-24T15:00:00.000Z", amount: 29, currency: "CAD",
+  stripe_price_id: MONTHLY, stripe_customer_id: "cus_fixture", stripe_subscription_id: "sub_fixture", cancel_at_period_end: false,
+};
+const LONG = { month: "long", day: "numeric", year: "numeric" } as const;
+
+async function show(row: Row, query: Record<string, string> = {}) {
+  h.row = row;
+  const page = await BillingPage({ params: Promise.resolve({ lang: h.lang }), searchParams: Promise.resolve(query) });
+  render(<I18nProvider lang={h.lang} messages={clientMessages(h.lang)}>{page}</I18nProvider>);
+  const words = getDictionary(h.lang);
+  return { t: words.dash.billing, client: words.dashClient.billing, trial: words.trialFirst.cta.start, text: document.body.textContent ?? "" };
+}
+/** The button opens Stripe's own page (card, receipts, cancel), never a new checkout. */
+async function opensStripe(name: string) {
+  const fetched = vi.fn(async () => new Response(JSON.stringify({}), { status: 400 }));
+  vi.stubGlobal("fetch", fetched);
+  fireEvent.click(screen.getByRole("button", { name }));
+  await waitFor(() => expect(fetched).toHaveBeenCalledExactlyOnceWith("/api/stripe/portal", expect.objectContaining({ method: "POST" })));
+}
+const buttons = () => screen.getAllByRole("button").map((b) => b.textContent);
+
+beforeEach(() => {
+  vi.stubEnv("STRIPE_PRICE_TRADE_PRO_MONTHLY", MONTHLY);
+  h.trial = "none";
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+describe.each(["en", "fr", "es"] as const)("the Billing page (%s)", (lang) => {
+  beforeEach(() => void (h.lang = lang));
+
+  it.each(["past_due", "unpaid"])("a failed card (%s): their plan by name, what happened, and one button to fix it", async (status) => {
+    const { t, text } = await show({ ...paying, status });
+    expect(text).toContain(t.plans.proMonthly);
+    expect(screen.getByRole("alert").textContent).toBe(`${t.failedHead} ${fmt(t.failedBody, { name: t.plans.pro })}`);
+    expect(buttons()).toEqual([t.fixPayment]);
+    await opensStripe(t.fixPayment);
+  });
+
+  it("a failed card is never sold the plan again, offered the trial, or told it renews", async () => {
+    const { t, text, trial } = await show({ ...paying, status: "past_due" }, { plan: "pro", interval: "annual", checkout: "failed" });
+    expect(buttons()).toEqual([t.fixPayment]);
+    for (const wrong of [t.free, t.freeBody, t.renews, t.activateAnnual, t.startMonthly, t.trialHead, trial, t.checkoutFailed]) {
+      expect(text, wrong).not.toContain(wrong);
+    }
+  });
+
+  it("someone who asked to cancel reads when the plan ends, not that it renews", async () => {
+    const { t, client, text } = await show({ ...paying, cancel_at_period_end: true });
+    const date = formatDate(paying.current_period_end, lang, LONG);
+    expect(text).toContain(`${t.ends} ${date}`);
+    expect(text).toContain(fmt(t.endsNote, { name: t.plans.pro, manage: client.manage }));
+    expect(text).not.toContain(`${t.renews} ${date}`);
+    // Not sold a bigger plan or a yearly one on the way out: Stripe would still end it that day.
+    expect(buttons()).toEqual([client.manage]);
+    expect(text).not.toContain(t.featuredNote);
+    expect(text).not.toContain(t.switchAnnual.split("{n}")[0]);
+    await opensStripe(client.manage);
+  });
+
+  it("a plan that goes on still says when it renews", async () => {
+    const { t, client, text } = await show(paying);
+    expect(text).toContain(`${t.renews} ${formatDate(paying.current_period_end, lang, LONG)}`);
+    expect(text).not.toContain(t.ends);
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByRole("button", { name: client.manage })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: t.receipts })).toBeNull();
+  });
+
+  it("after the plan ended: the free plan, the plans on sale, and the old receipts", async () => {
+    const { t, text } = await show({ ...paying, status: "canceled" });
+    expect(text).toContain(t.freeBody);
+    expect(screen.getByRole("button", { name: t.activateAnnual })).toBeTruthy();
+    await opensStripe(t.receipts);
+  });
+
+  it("someone who never paid is not pointed at receipts", async () => {
+    const { t } = await show(null);
+    expect(screen.getByRole("button", { name: t.activateAnnual })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: t.receipts })).toBeNull();
+    cleanup();
+    // A row without a Stripe customer (access given by hand, now ended).
+    await show({ ...paying, status: "canceled", stripe_customer_id: null, stripe_subscription_id: null });
+    expect(screen.queryByRole("button", { name: t.receipts })).toBeNull();
+  });
+});

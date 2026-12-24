@@ -5,6 +5,7 @@ import { EVENT, trackEvent } from "@/lib/analytics";
 import { checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
 import { createTradeCheckout } from "@/lib/billing/checkout";
 import { checkoutFailureMessage } from "@/lib/billing/checkout-flow";
+import { closeOpenCheckouts } from "@/lib/billing/open-checkouts";
 
 export async function POST(request: Request) {
   const limited = await checkRateLimit(request, "checkout");
@@ -61,6 +62,7 @@ export async function POST(request: Request) {
   };
 
   const stripe = getStripe();
+  await closeOpenCheckouts(stripe, metadata);
   const checkout = await stripe.checkout.sessions.create({
     mode: "subscription",
     line_items: [{ price, quantity: 1 }],

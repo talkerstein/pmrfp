@@ -18,6 +18,19 @@ export interface MemberSubscription {
   stripe_customer_id: string | null;
   stripe_subscription_id: string | null;
   stripe_price_id?: string | null;
+  current_period_end?: string | null;
+  /** They asked to cancel: the plan runs until current_period_end, then ends. */
+  cancel_at_period_end?: boolean | null;
+  amount?: number | null;
+  currency?: string | null;
+}
+
+/**
+ * Stripe could not take this plan's last payment: it is still retrying the card (past_due) or has
+ * stopped (unpaid). It is still their plan, so what they need is the card page, not a new plan.
+ */
+export function paymentFailed(sub: { status: string } | null | undefined): boolean {
+  return sub?.status === "past_due" || sub?.status === "unpaid";
 }
 
 /** Marks the portal settings this file owns, so "Manage billing" keeps Stripe's default ones. */

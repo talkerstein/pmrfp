@@ -101,6 +101,12 @@ describe("the one-click trial action", () => {
     expect(await run({ source: "gate", return: "/rfps/a", lang: "en" })).toBe("/rfps/a");
     expect(state.events).toEqual([]);
   });
+  it("a member whose last payment failed goes to Billing, where they can fix it", async () => {
+    state.startResult = { ok: false, reason: "unpaid" };
+    expect(await run({ source: "gate", return: "/rfps/a", lang: "en" })).toBe("/dashboard/billing");
+    expect(await run({ source: "dashboard", lang: "fr" })).toBe("/fr/dashboard/billing");
+    expect(state.events).toEqual([]);
+  });
   it("ineligible (property manager, held, no company): the dashboard says why", async () => {
     state.startResult = { ok: false, reason: "role" };
     expect(await run({ source: "gate", return: "/rfps/a", lang: "en" })).toBe("/dashboard?trial=role");

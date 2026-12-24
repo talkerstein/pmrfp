@@ -430,4 +430,12 @@ describe("/checkout (the upgrade link) in the visitor's language", () => {
     expect(await page({ plan: "platinum" })).toBe("/dashboard/billing");
     expect(h.stripeCreate).not.toHaveBeenCalled();
   });
+
+  it("a member whose card failed lands on the Billing page, which fixes it, in their language", async () => {
+    h.session = ready;
+    h.currentSub = { status: "past_due", stripe_customer_id: "cus_1", stripe_subscription_id: "sub_1", stripe_price_id: "price_annual" };
+    expect(await page({ plan: "pro", interval: "annual" }, "fr")).toBe("/fr/dashboard/billing");
+    expect(await page({ plan: "pro", interval: "annual" })).toBe("/dashboard/billing");
+    expect([h.stripeCreate, h.portalCreate].flatMap((made) => made.mock.calls)).toEqual([]);
+  });
 });

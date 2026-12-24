@@ -5,6 +5,7 @@ import { getVisitorCountry } from "@/lib/visitor-geo.server";
 import { INTEL_PRODUCT, intelCheckoutEnabled, intelStripePrice, parseIntelInterval } from "@/lib/intel/pricing";
 import { EVENT, trackEvent } from "@/lib/analytics";
 import { checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
+import { closeOpenCheckouts } from "@/lib/billing/open-checkouts";
 import { DEFAULT_LOCALE, isEnabledLocale, localizePath, type Locale } from "@/i18n/config";
 
 /**
@@ -50,6 +51,7 @@ export async function POST(request: Request) {
     country,
   };
   try {
+    await closeOpenCheckouts(getStripe(), metadata);
     const checkout = await getStripe().checkout.sessions.create({
       mode: "subscription",
       line_items: [{ price, quantity: 1 }],

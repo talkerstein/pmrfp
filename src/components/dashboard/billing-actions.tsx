@@ -64,12 +64,23 @@ export function ActivateButton({
   );
 }
 
-export function ManageBillingButton() {
+/** Opens Stripe's own page for this company: the card, the receipts, the cancel button. */
+export function ManageBillingButton({
+  label,
+  variant = "outline",
+  size,
+  className,
+}: {
+  label?: string;
+  variant?: "outline" | "accent" | "link";
+  size?: "lg";
+  className?: string;
+}) {
   const t = useT("dashClient").billing;
   const [busy, setBusy] = useState(false);
   return (
-    <Button variant="outline" disabled={busy} onClick={() => go("/api/stripe/portal", setBusy, t)}>
-      {busy ? t.opening : t.manage}
+    <Button variant={variant} size={size} className={className} disabled={busy} onClick={() => go("/api/stripe/portal", setBusy, t)}>
+      {busy ? t.opening : (label ?? t.manage)}
     </Button>
   );
 }

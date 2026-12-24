@@ -4,6 +4,7 @@ import { isVpsLiveCustomerAuth, matchesCustomerOrigin } from "@/lib/d1/staging-c
 import { getSession } from "@/lib/access/access";
 import { createClient } from "@/lib/supabase/server";
 import { getStripe, SITE_URL } from "@/lib/stripe/server";
+import { billingPortalUrl } from "@/lib/billing/portal";
 import { DEFAULT_LOCALE, isEnabledLocale, localizePath, type Locale } from "@/i18n/config";
 
 /**
@@ -27,11 +28,11 @@ export async function POST(request: Request) {
         .eq("organization_id", session.organization.id).maybeSingle<{ stripe_customer_id: string | null }>()).data;
   if (!data?.stripe_customer_id) return back("portal");
   try {
-    const portal = await getStripe().billingPortal.sessions.create({
+    const url = await billingPortalUrl(getStripe(), {
       customer: data.stripe_customer_id,
       return_url: `${SITE_URL}${localizePath("/intel", lang)}`,
     });
-    return NextResponse.redirect(portal.url, 303);
+    return NextResponse.redirect(url, 303);
   } catch (err) {
     console.error("[intel portal] failed", err instanceof Error ? err.message : err);
     return back("portal");
