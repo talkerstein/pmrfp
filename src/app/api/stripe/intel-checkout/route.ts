@@ -68,7 +68,7 @@ export async function POST(request: Request) {
       success_url: `${SITE_URL}${localizePath("/intel?checkout=success", lang)}`,
       cancel_url: `${SITE_URL}${localizePath(next, lang)}`,
       allow_promotion_codes: true,
-      metadata,
+      metadata: { ...metadata, lang }, // an open page in another language would bring them back in that one
       subscription_data: { metadata },
     });
     await trackEvent(EVENT.CHECKOUT_STARTED, { plan: "intel", interval });

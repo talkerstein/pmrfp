@@ -53,13 +53,24 @@ describe("after a pay button was pressed", () => {
     expect(fetched).toHaveBeenCalledTimes(1);
   });
 
-  it("the buttons work again for someone who comes back from Stripe", async () => {
+  it("the buttons work again for someone who comes back from Stripe, and the next press counts in full", async () => {
     show();
     await press("Yearly");
     await act(async () => void window.dispatchEvent(new Event("pageshow")));
     expect(labels()).toEqual(["Yearly", "Monthly"]);
+    await seconds(8);
     await press("Monthly");
     expect(fetched).toHaveBeenCalledTimes(2);
+    await seconds(8);
+    await press("Yearly");
+    expect(fetched).toHaveBeenCalledTimes(2);
+  });
+
+  it("a slow connection doesn't free them while Stripe is still loading", async () => {
+    show();
+    await press("Yearly");
+    await seconds(8);
+    expect(labels()).toEqual([waiting, "Monthly"]);
   });
 
   it("and for someone who stopped the page before Stripe came up", async () => {

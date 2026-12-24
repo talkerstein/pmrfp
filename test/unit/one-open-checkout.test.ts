@@ -9,9 +9,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  * open, another plan closes it first. Synthetic data only.
  */
 
-type Page = { id: string; status: string; mode: string; metadata: Record<string, string>; url: string };
+type Page = { id: string; status: string; mode: string; metadata: Record<string, string>; url: string; expires_at: number };
 const h = vi.hoisted(() => ({
-  pages: [] as { id: string; status: string; mode: string; metadata: Record<string, string>; url: string }[],
+  pages: [] as { id: string; status: string; mode: string; metadata: Record<string, string>; url: string; expires_at: number }[],
   listFails: false,
   live: false,
   user: "u1",
@@ -23,7 +23,7 @@ const h = vi.hoisted(() => ({
 const sessions = vi.hoisted(() => ({
   create: vi.fn(async (made: { mode: string; metadata: Record<string, string> }) => {
     const id = `cs_${h.pages.length + 1}`;
-    const page = { id, status: "open", mode: made.mode, metadata: made.metadata, url: `https://checkout.stripe.com/c/pay/${id}` };
+    const page = { id, status: "open", mode: made.mode, metadata: made.metadata, url: `https://checkout.stripe.com/c/pay/${id}`, expires_at: Date.now() / 1000 + 86_400 };
     h.pages.push(page);
     return page;
   }),
@@ -80,10 +80,10 @@ const pressRealtor = async () => {
   h.type = "property_manager";
   return (await (await POST(new Request("https://pmrfp.com/api/stripe/checkout", { method: "POST", body: JSON.stringify({ plan: "realtor" }) }))).json()).url;
 };
-const pressIntel = async () => (await intelPost(new Request("https://pmrfp.com/api/stripe/intel-checkout", { method: "POST", body: new URLSearchParams({ interval: "monthly" }) }))).headers.get("location");
+const pressIntel = async (lang = "en") => (await intelPost(new Request("https://pmrfp.com/api/stripe/intel-checkout", { method: "POST", body: new URLSearchParams({ interval: "monthly", lang }) }))).headers.get("location");
 const at = (id: string) => `https://checkout.stripe.com/c/pay/${id}`;
 const open = () => h.pages.filter((p) => p.status === "open").map((p) => p.id);
-const page = (id: string, metadata: Record<string, string>, mode = "subscription"): Page => ({ id, status: "open", mode, metadata, url: at(id) });
+const page = (id: string, metadata: Record<string, string>, mode = "subscription"): Page => ({ id, status: "open", mode, metadata, url: at(id), expires_at: Date.now() / 1000 + 86_400 });
 
 beforeEach(() => {
   Object.assign(h, { pages: [], listFails: false, live: false, user: "u1", type: "trade_company", plan: null });
@@ -102,7 +102,7 @@ describe("two payment pages for one company", () => {
   it.each([
     ["Trade Pro", async () => { const made = await press(); return made.ok && made.url; }],
     ["Realtor Pro", pressRealtor],
-    ["Award Intelligence", pressIntel],
+    ["Award Intelligence", () => pressIntel()],
   ])("%s pressed again gives back the page that is already open", async (_, buy) => {
     expect(await buy()).toBe(at("cs_1"));
     expect(await buy()).toBe(at("cs_1"));
@@ -115,9 +115,16 @@ describe("two payment pages for one company", () => {
     ["to pay by the month instead", () => press("pro", "monthly")],
     ["after the price changed", () => { vi.stubEnv("STRIPE_PRICE_TRADE_PRO_ANNUAL", "price_new"); return press(); }],
     ["by a colleague, who gets their own receipt", () => { h.user = "u2"; return press(); }],
+    ["a day later, minutes before the first runs out", () => { h.pages[0].expires_at = Date.now() / 1000 + 300; return press(); }],
   ])("the first page closes when the next one is %s", async (_, next) => {
     await press();
     expect(await next()).toEqual({ ok: true, url: at("cs_2") });
+    expect(open()).toEqual(["cs_2"]);
+  });
+
+  it("Award Intelligence in another language gets a page of its own: the way back is part of it", async () => {
+    await pressIntel("fr");
+    expect(await pressIntel("en")).toBe(at("cs_2"));
     expect(open()).toEqual(["cs_2"]);
   });
 

@@ -6,7 +6,7 @@ import type Stripe from "stripe";
  * Such a page stays open for up to a day, and each one that gets paid starts a plan of its own: two
  * tabs could both be paid. So a company has one open page for each product. Asking for the same plan
  * again gives back the page that is already open, because someone who presses twice may be looking at
- * it. Asking for another plan closes it first.
+ * it. Asking for another plan, or when it is about to run out, closes it first.
  *
  * When Stripe won't list the open pages we go on: not knowing is no reason to refuse a sale.
  */
@@ -25,7 +25,9 @@ export async function paymentPageUrl(
   }
   const theirs = open.filter((page) =>
     page.mode === "subscription" && page.metadata?.organization_id === metadata.organization_id && page.metadata.product === metadata.product);
-  const same = theirs.find((page) => page.url && Object.entries(metadata).every(([key, value]) => page.metadata?.[key] === value));
+  const inAnHour = Date.now() / 1000 + 3600;
+  const same = theirs.find((page) =>
+    page.url && page.expires_at > inAnHour && Object.entries(metadata).every(([key, value]) => page.metadata?.[key] === value));
   await Promise.all(theirs.filter((page) => page !== same).map(async ({ id }) => {
     try {
       await sessions.expire(id);

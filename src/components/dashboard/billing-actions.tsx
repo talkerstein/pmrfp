@@ -33,8 +33,8 @@ async function go(
       window.location.href = localizePath(json.url, lang);
       // Stripe takes a moment to load, and the button says so until then. It works again for someone
       // who comes back (pageshow) or stops the page (the timer).
-      window.addEventListener("pageshow", free, { once: true });
-      setTimeout(free, 5000);
+      const stopped = setTimeout(free, 10_000);
+      window.addEventListener("pageshow", () => { clearTimeout(stopped); free(); }, { once: true });
       return;
     }
     toast.error(json.error ?? msgs.unavailable);
