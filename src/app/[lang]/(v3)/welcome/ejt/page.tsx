@@ -41,7 +41,7 @@ const WORK = [
   "A free weekly email of open bids in your trade, if you want it",
 ];
 
-/** The Trade Pro line. The trial is only offered while it can be started (off on the live server since Nov 27, 2026). */
+/** The Trade Pro line. The trial is only offered while it can be started (lib/entitlement/server trialsOpen). */
 const proLine = (trial: boolean) =>
   `Want full tender details and an email the morning a match posts? Trade Pro, ${trial ? `free for ${TRIAL_DAYS} days, no card` : `$${PRICING.proMonthly} a month or $${PRICING.proAnnual} a year`}`;
 

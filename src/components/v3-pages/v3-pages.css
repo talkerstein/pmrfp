@@ -250,6 +250,8 @@
 .vp-dfacts dd.ref { font-family: var(--fm); font-size: 16px; }
 .vp-dctas { margin-top: 30px; display: flex; align-items: flex-end; flex-wrap: wrap; gap: 10px; flex-grow: 1; }
 .vp-dnote { font-size: 14px; color: #C9CCE6; padding: 0 0 15px 8px; }
+/* Links here sit on navy: without this the shell's ".pf a" indigo makes them unreadable. */
+.vp-dctas a.vp-dnote, .vp-dctas .vp-dnote a, .vp-pay-trial a[data-gate-cta="plans"] { color: #C9CCE6; text-decoration: underline; text-underline-offset: 2px; }
 .vp-tw-btn { display: inline-flex; }
 .vp-dcard { grid-column: span 5; position: relative; min-height: 380px; border-radius: 24px; overflow: hidden; background: var(--navy); }
 .vp-dcard .vp-hero-img { opacity: .6; }
