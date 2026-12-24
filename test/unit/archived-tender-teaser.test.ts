@@ -69,7 +69,7 @@ describe("getRfpTeaser and archived imported tenders", () => {
 });
 
 describe("who asks for archived tenders", () => {
-  it("only the public tender page and its share image", async () => {
+  it("only the public tender page, its share image, and a member's own Bid Room", async () => {
     const { readFileSync, readdirSync, statSync } = await import("node:fs");
     const { join } = await import("node:path");
     const files: string[] = [];
@@ -85,6 +85,7 @@ describe("who asks for archived tenders", () => {
     expect(askers).toEqual([
       "src/app/[lang]/(v3)/rfps/[slug]/opengraph-image.tsx",
       "src/app/[lang]/(v3)/rfps/[slug]/page.tsx",
+      "src/app/[lang]/dashboard/saved-rfps/[slug]/page.tsx",
     ]);
   });
 });

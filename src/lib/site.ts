@@ -92,7 +92,8 @@ export const TRADE_NAV = [
   { href: "/dashboard", label: "Home" },
   { href: "/dashboard/company", label: "Company Profile" },
   { href: "/dashboard/rfps", label: "RFP Feed" },
-  { href: "/dashboard/saved-rfps", label: "Saved RFPs" },
+  // Saved tenders, each with its Bid Room (/dashboard/saved-rfps/[slug]).
+  { href: "/dashboard/saved-rfps", label: "My bids" },
   // Buyers and towns the company follows (PMRFP for Towns, Part B1).
   { href: "/dashboard/following", label: "Following" },
   { href: "/dashboard/interests", label: "My Interests" },

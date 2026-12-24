@@ -1,0 +1,170 @@
+/*
+ * The Bid Room and My bids (dashboard/saved-rfps). Inside the dashboard frame,
+ * so the colours and type are the platform's own (platform.css). Unlayered like
+ * dashboard-v3.css: these rules sit above Tailwind's utilities.
+ */
+
+/* ------------------------------------------------------------ frame */
+.br { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.br-col { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+@media (min-width: 1180px) { .br { grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr); } }
+.br-card { padding: 20px; background: #fff; border: 1px solid var(--pf-line); border-radius: 18px; box-shadow: 0 1px 2px rgba(22, 24, 52, 0.04), 0 8px 24px rgba(22, 24, 52, 0.04); }
+.pf.dash .dash-main .br-card h2 { margin: 0; font-size: 19px; line-height: 1.25; }
+.pf.dash .dash-main .br-card h3 { margin: 0; font-size: 15px; line-height: 1.35; }
+.br-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.br-note { margin: 4px 0 0; font-size: 13px; line-height: 1.45; color: var(--pf-meta); }
+.pf.dash .dash-main a.br-link { color: var(--pf-indigo); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.pf.dash .dash-main a.br-link:hover { color: var(--pf-navy); }
+
+/* "Saved", beside the part that was just changed. */
+.br-mark { flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 24px; font-size: 13px; font-weight: 700; color: var(--pf-meta); }
+.br-mark svg { width: 15px; height: 15px; }
+.br-mark.saved { color: var(--pf-green); }
+.br-mark.saving svg { animation: br-turn 1s linear infinite; }
+@keyframes br-turn { to { transform: rotate(360deg); } }
+
+/* ------------------------------------------------------------ the top of a room */
+.br-back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 700; text-decoration: none; }
+.pf.dash .dash-main a.br-back { color: var(--pf-card); }
+.pf.dash .dash-main a.br-back:hover { text-decoration: underline; }
+.br-back svg { width: 16px; height: 16px; }
+.pf.dash .dash-main .br-top { margin-bottom: 16px; }
+.pf.dash .dash-main .br-top h1 { font-size: 27px; line-height: 1.18; letter-spacing: -0.6px; overflow-wrap: anywhere; }
+.br-when { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--pf-rule-navy); }
+.br-when-days { margin: 0; font-family: var(--pf-fp); font-weight: 700; font-size: 26px; line-height: 1.1; letter-spacing: -0.5px; color: var(--pf-mint); }
+.br-when-days.soon { color: #ffd889; }
+.br-when-days.now { color: #ffb4a8; }
+.br-when-date { margin: 4px 0 0; font-size: 14px; color: var(--pf-lav); }
+.br-when-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-left: auto; }
+.pf.dash .dash-main a.br-when-link { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.br-when-link svg { width: 17px; height: 17px; }
+.br-private { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 16px; font-size: 14px; color: var(--pf-meta); }
+.br-private svg { flex: none; width: 16px; height: 16px; margin-top: 2px; }
+.br-moved { margin: 0 0 16px; padding: 14px 16px; border: 1px solid #ecc977; border-radius: 14px; background: var(--pf-amber-bg); color: var(--pf-amber); font-size: 15px; }
+.br-moved b { display: block; }
+
+/* ------------------------------------------------------------ where are you with it */
+.br-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.br-pill { position: relative; }
+.br-pill input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.br-pill span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--pf-field); border-radius: 999px; background: #fff; font-weight: 700; }
+.br-pill input:hover + span { border-color: var(--pf-card); }
+.br-pill input:checked + span { border-color: var(--pf-card); background: var(--pf-card); color: #fff; }
+.br-pill input:focus-visible + span { outline: 3px solid #5fd3ac; outline-offset: 2px; }
+.br-won { margin: 14px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--pf-mint-soft); color: var(--pf-green-ink); }
+
+/* ------------------------------------------------------------ should you bid */
+.br-signs { display: grid; gap: 16px 28px; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); margin-top: 14px; }
+.br-signs ul { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.br-signs li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; font-size: 15px; line-height: 1.4; }
+.br-signs li > svg { width: 18px; height: 18px; margin-top: 2px; color: var(--pf-green); }
+.br-signs .check li > svg { color: #9a5b00; }
+.br-signs li small { display: block; margin-top: 2px; font-size: 14px; color: var(--pf-meta); overflow-wrap: anywhere; }
+.br-unread { margin: 14px 0 0; font-size: 14px; color: var(--pf-meta); }
+.br-call { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--pf-line-soft); }
+.br-call-q { margin-right: 4px; font-weight: 700; }
+.br-choice { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; border: 1.5px solid var(--pf-card); border-radius: 999px; background: #fff; color: var(--pf-card); font: inherit; font-weight: 700; cursor: pointer; }
+.br-choice svg { width: 17px; height: 17px; }
+.br-choice[aria-pressed="true"] { background: var(--pf-card); color: #fff; }
+.br-choice.go[aria-pressed="true"] { border-color: var(--pf-green); background: var(--pf-green); }
+
+/* ------------------------------------------------------------ what to hand in */
+.br-progress { display: flex; align-items: center; gap: 12px; margin: 14px 0 0; font-size: 14px; }
+.br-progress b { flex: none; }
+.br-bar { flex: 1 1 auto; max-width: 320px; height: 8px; border-radius: 4px; background: var(--pf-line-soft); overflow: hidden; }
+.br-bar i { display: block; height: 100%; border-radius: 4px; background: var(--pf-green); transition: width 0.25s ease; }
+.br-group { margin-top: 20px; }
+.br-group ul { margin: 8px 0 0; padding: 0; list-style: none; }
+.br-group li { border-top: 1px solid var(--pf-line-soft); padding: 2px 0; }
+.br-group li:first-child { border-top: 0; }
+.br-row { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; align-items: start; min-height: 44px; padding: 10px 0; cursor: pointer; }
+.br-row input { width: 22px; height: 22px; margin: 0; accent-color: var(--pf-green); cursor: pointer; }
+.br-row b { font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
+.br-row input:checked + span b { font-weight: 400; color: var(--pf-meta); }
+.br-stated { display: block; margin-top: 2px; font-size: 14px; line-height: 1.45; color: var(--pf-meta); overflow-wrap: anywhere; }
+.br-more { margin: -4px 0 6px 34px; font-size: 14px; color: var(--pf-meta); }
+.br-more summary { display: inline-flex; align-items: center; min-height: 32px; font-weight: 700; color: var(--pf-indigo); cursor: pointer; list-style: none; text-decoration: underline; text-underline-offset: 3px; }
+.br-more summary::-webkit-details-marker { display: none; }
+.br-more p { margin: 2px 0 6px; max-width: 68ch; line-height: 1.5; }
+.br-own { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: start; }
+.br-x { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--pf-meta); cursor: pointer; }
+.br-x:hover { background: var(--pf-chip); color: var(--pf-card); }
+.br-x svg { width: 18px; height: 18px; }
+.br-add { display: flex; gap: 8px; margin-top: 10px; }
+.br-add input, .br-money input, .pf.dash .dash-main .br-notes { width: 100%; min-width: 0; border: 1.5px solid var(--pf-field); border-radius: 12px; background: #fff; color: var(--pf-card); font: inherit; font-size: 16px; }
+.br-add input { min-height: 48px; padding: 0 14px; }
+.br-add button { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--pf-card); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.br-add button svg { width: 17px; height: 17px; }
+.br-add button:disabled { background: var(--pf-line-soft); color: var(--pf-meta); cursor: default; }
+.br-add input:focus-visible, .br-money input:focus-visible, .pf.dash .dash-main .br-notes:focus-visible { outline: 3px solid var(--pf-mint); outline-offset: 1px; border-color: var(--pf-card); }
+
+/* ------------------------------------------------------------ your price, your notes */
+.br-price { margin-top: 12px; }
+.br-price label { display: block; font-weight: 700; }
+.br-money { position: relative; max-width: 260px; margin-top: 6px; }
+.br-money span { position: absolute; left: 14px; top: 0; height: 100%; display: flex; align-items: center; font-weight: 700; color: var(--pf-meta); pointer-events: none; }
+.br-money input { min-height: 52px; padding: 0 14px 0 32px; font-family: var(--pf-fp); font-weight: 700; font-size: 20px; }
+.br-money.after span { left: auto; right: 14px; }
+.br-money.after input { padding: 0 32px 0 14px; }
+.br-money input[aria-invalid="true"] { border-color: var(--pf-red); }
+.br-say { margin: 10px 0 0; font-size: 15px; line-height: 1.45; color: var(--pf-meta); }
+.br-say.inside { color: var(--pf-green-ink); font-weight: 700; }
+.br-say.below, .br-say.above { color: var(--pf-amber); font-weight: 700; }
+.br-say.bad { color: var(--pf-red); font-weight: 700; }
+.pf.dash .dash-main .br-notes { display: block; margin-top: 12px; padding: 12px 14px; min-height: 190px; line-height: 1.5; resize: vertical; }
+.pf.dash .dash-main .br-notes::placeholder, .br-add input::placeholder { color: #5f6b82; }
+
+/* ------------------------------------------------------------ paperwork, how to send it */
+.br-facts { margin: 14px 0 0; display: grid; gap: 12px; }
+.br-facts dt { font-size: 13px; color: var(--pf-meta); }
+.br-facts dd { margin: 2px 0 0; font-weight: 700; overflow-wrap: anywhere; }
+.br-text { margin: 12px 0 0; font-size: 15px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+.br-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 16px; }
+
+/* ------------------------------------------------------------ not saved: stays in sight, above the phone's tab bar */
+.br-trouble { position: sticky; bottom: calc(16px + var(--consent-h, 0px)); z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 16px; padding: 14px 16px; border-radius: 16px; background: var(--pf-amber-bg); border: 1.5px solid #d9a93f; color: var(--pf-amber); box-shadow: 0 12px 32px rgba(22, 24, 52, 0.18); }
+.br-trouble > svg { flex: none; width: 20px; height: 20px; }
+.br-trouble p { flex: 1 1 260px; margin: 0; font-weight: 700; }
+.br-trouble div { display: flex; flex-wrap: wrap; gap: 8px; }
+.pf.dash .dash-main .br-trouble :is(button, a) { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--pf-card); border-radius: 999px; background: #fff; color: var(--pf-card); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.pf.dash .dash-main .br-trouble button.strong { background: var(--pf-card); color: #fff; }
+@media (max-width: 899px) { .br-trouble { bottom: calc(69px + var(--consent-h, 0px)); } }
+
+/* ------------------------------------------------------------ what a free account sees */
+.br-locked { padding: 24px; background: var(--pf-mint-soft); border: 1px solid #a8e6cd; border-radius: 18px; }
+.pf.dash .dash-main .br-locked h2 { margin: 0; font-size: 22px; }
+.br-locked > p { margin: 6px 0 0; }
+.br-locked ul { margin: 16px 0 20px; padding: 0; list-style: none; display: grid; gap: 10px; }
+.br-locked li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; }
+.br-locked li svg { width: 17px; height: 17px; margin-top: 3px; color: var(--pf-green); }
+
+/* ------------------------------------------------------------ My bids */
+.br-list { display: grid; gap: 12px; }
+.br-list-group { margin-top: 28px; }
+.br-list-group:first-child { margin-top: 0; }
+.pf.dash .dash-main .br-list-group > h2 { margin: 0 0 12px; font-size: 20px; }
+.br-item { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; background: #fff; border: 1px solid var(--pf-line); border-radius: 18px; }
+.br-item.over { background: var(--pf-ground); }
+.br-item-main { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.pf.dash .dash-main .br-item h3 { margin: 0; font-size: 18px; line-height: 1.28; }
+.pf.dash .dash-main .br-item h3 a { color: var(--pf-indigo); text-decoration: none; overflow-wrap: anywhere; }
+.pf.dash .dash-main .br-item h3 a:hover { text-decoration: underline; }
+.br-item-meta { margin: 0; color: var(--pf-sub); }
+.br-item-meta strong.soon { color: var(--pf-amber); }
+.br-item-meta strong.now { color: var(--pf-red); }
+.br-item-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 14px; }
+.br-item-acts { display: flex; flex-wrap: wrap; align-items: center; align-self: center; gap: 8px; }
+@media (max-width: 640px) {
+  .br-card { padding: 16px; }
+  .pf.dash .dash-main .br-top h1 { font-size: 22px; letter-spacing: -0.4px; }
+  .br-when-acts { margin-left: 0; width: 100%; }
+  .br-item-main { flex-basis: 180px; }
+  .br-item-acts { width: 100%; }
+  .br-item-acts > :first-child { flex: 1 1 auto; }
+  .br-choice { flex: 1 1 auto; justify-content: center; }
+  .br-call-q { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .br-mark.saving svg { animation: none; }
+  .br-bar i { transition: none; }
+}

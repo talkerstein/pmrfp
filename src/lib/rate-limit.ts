@@ -31,7 +31,7 @@ type BucketName =
   | "default" | "contact" | "referral" | "rfp-email" | "form-recipient" | "rfp-interest" | "checkout" | "save-rfp" | "auth" | "ai"
   | "photo-upload" | "project-draft" | "project-publish" | "review" | "public-read"
   | "forum-post" | "forum-vote" | "forum-search" | "correction" | "buyer-source" | "beacon" | "out-click" | "cert-upload"
-  | "project-ask";
+  | "project-ask" | "bid-room";
 
 const BUCKETS: Record<BucketName, { tokens: number; window: `${number} s` | `${number} m` }> = {
   default: { tokens: 30, window: "60 s" },
@@ -44,6 +44,8 @@ const BUCKETS: Record<BucketName, { tokens: number; window: `${number} s` | `${n
   "rfp-interest": { tokens: 10, window: "60 s" },
   checkout: { tokens: 10, window: "60 s" },
   "save-rfp": { tokens: 30, window: "60 s" },
+  // The Bid Room saves as the member types, at most about one call a second. Its own budget, so it never blocks the Save button.
+  "bid-room": { tokens: 60, window: "60 s" },
   auth: { tokens: 10, window: "60 s" },
   // RFP Writer: each call can spend model tokens — keep it human-paced.
   ai: { tokens: 5, window: "10 m" },

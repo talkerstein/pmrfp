@@ -123,10 +123,10 @@ describe("install card helpers", () => {
 describe("mobile tab bar", () => {
   const hrefs = (items: { href: string }[]) => items.map((i) => i.href);
 
-  it("gives trades Home, Feed, Saved and Interests", () => {
+  it("gives trades Home, Feed, My bids and Interests", () => {
     const tabs = pickTabs(TRADE_NAV);
     expect(hrefs(tabs)).toEqual(["/dashboard", "/dashboard/rfps", "/dashboard/saved-rfps", "/dashboard/interests"]);
-    expect(tabs.map(tabLabel)).toEqual(["Home", "Feed", "Saved", "Interests"]);
+    expect(tabs.map(tabLabel)).toEqual(["Home", "Feed", "My bids", "Interests"]);
   });
 
   it("gives PMs Home, My RFPs, Post and Trades", () => {

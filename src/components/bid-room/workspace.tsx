@@ -1,0 +1,405 @@
+"use client";
+
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
+import { Check, Plus, RefreshCw, TriangleAlert, X } from "lucide-react";
+import Link from "@/i18n/link";
+import type { Locale } from "@/i18n/config";
+import type { Messages } from "@/i18n/dictionaries";
+import { fmt, formatNumber } from "@/i18n/format";
+import { LIMITS, STAGES, oneLine, pricePosition, progressOf, readPrice, type Decision, type OwnItem, type PricePosition, type StoredRoom } from "@/lib/bid-room/model";
+import { TYPE_MS, openSaver, sendRoom, type SaveState } from "@/lib/bid-room/saver";
+
+/** One line of "what to hand in", worded by the page. */
+export interface HandInItem {
+  id: string;
+  from: "notice" | "usual";
+  label: string;
+  /** What the notice says about it, and the language it is in when that isn't the page's. */
+  stated?: string;
+  statedLang?: string;
+  /** The longer explanation behind "What this is". */
+  explain?: string;
+}
+
+/** The range of similar past contracts the member's price is held against. */
+export interface PriceBand {
+  low: number;
+  high: number;
+  /** The finished sentence for each side of the range. */
+  lines: Record<PricePosition, string>;
+}
+
+export type WorkspaceCopy = Pick<Messages["bidRoom"], "stage" | "decide" | "handIn" | "price" | "notes" | "save"> & {
+  /** "This notice asks for", and where the lines under it come from. */
+  noticeTitle: string;
+  noticeNote: string | null;
+  /** "Usually asked for in Ontario" */
+  usualTitle: string;
+};
+
+type Part = "stage" | "decide" | "handIn" | "price" | "notes";
+
+/**
+ * The part of a Bid Room the member works in: where they are with it, their
+ * own call, the list to hand in, their price and their notes. It saves by
+ * itself (lib/bid-room/saver). The parts that only show facts come in ready
+ * made from the page: `signs`, `prices`, `earlier` and `side`.
+ */
+export function BidWorkspace({
+  owner,
+  slug,
+  lang,
+  initial,
+  items,
+  asks,
+  band,
+  copy,
+  signs,
+  prices,
+  earlier,
+  side,
+}: {
+  owner: string;
+  slug: string;
+  lang: Locale;
+  initial: StoredRoom | null;
+  items: HandInItem[];
+  /** What the person who posted the job wrote that they need, in their own words. */
+  asks: string | null;
+  band: PriceBand | null;
+  copy: WorkspaceCopy;
+  /** What speaks for and against bidding. Null once the job is over: there is nothing left to decide. */
+  signs: ReactNode;
+  /** What similar work sold for, right above their own price. */
+  prices: ReactNode;
+  /** An earlier contract that looks like this one. */
+  earlier: ReactNode;
+  side: ReactNode;
+}) {
+  const ids = items.map((i) => i.id);
+  const [saver] = useState(() => openSaver({ owner, slug, start: initial, items: ids, send: sendRoom }));
+  const { room, state, theirs } = useSyncExternalStore(saver.subscribe, saver.view, saver.view);
+  /** The part worked in last: "Saved" shows beside what was just changed, not somewhere else on the page. */
+  const [part, setPart] = useState<Part | null>(null);
+  const uid = useId();
+
+  const idList = ids.join(",");
+  useEffect(() => {
+    saver.setItems(idList ? idList.split(",") : []);
+    saver.offer(initial);
+  }, [saver, initial, idList]);
+
+  useEffect(() => {
+    const hidden = () => {
+      if (document.visibilityState === "hidden") saver.flush();
+    };
+    const leaving = () => saver.flush();
+    const online = () => saver.retry();
+    const warn = (e: BeforeUnloadEvent) => {
+      saver.flush();
+      // Only when something would really be lost: a save in the air finishes by itself.
+      if (saver.unsaved() && ["failed", "signedOut", "plan", "changed"].includes(saver.view().state)) e.preventDefault();
+    };
+    document.addEventListener("visibilitychange", hidden);
+    window.addEventListener("pagehide", leaving);
+    window.addEventListener("online", online);
+    window.addEventListener("beforeunload", warn);
+    return () => {
+      document.removeEventListener("visibilitychange", hidden);
+      window.removeEventListener("pagehide", leaving);
+      window.removeEventListener("online", online);
+      window.removeEventListener("beforeunload", warn);
+      saver.flush();
+    };
+  }, [saver]);
+
+  const edit = (where: Part, patch: Parameters<typeof saver.change>[0], wait?: number) => {
+    setPart(where);
+    saver.change(patch, wait);
+  };
+  const mark = (where: Part) => (part === where ? <SaveMark state={state} copy={copy.save} /> : null);
+
+  const { done, total } = progressOf(ids, room);
+  const ticked = new Set(room.ticks);
+  const tick = (id: string, on: boolean) => edit("handIn", { ticks: on ? [...room.ticks.filter((t) => t !== id), id] : room.ticks.filter((t) => t !== id) });
+  const list = (from: HandInItem["from"]) => items.filter((i) => i.from === from);
+  const decide = (d: Decision) => edit("decide", { decision: room.decision === d ? null : d });
+
+  return (
+    <>
+      <div className="br">
+        <div className="br-col">
+          <section className="br-card" aria-labelledby={`${uid}-stage`}>
+            <Head id={`${uid}-stage`} title={copy.stage.title} mark={mark("stage")} />
+            <div role="radiogroup" aria-labelledby={`${uid}-stage`} className="br-pills">
+              {STAGES.map((s) => (
+                <label key={s} className="br-pill">
+                  <input type="radio" name={`${uid}-stage`} value={s} checked={room.stage === s} onChange={() => edit("stage", { stage: s })} />
+                  <span>{copy.stage.names[s]}</span>
+                </label>
+              ))}
+            </div>
+            {room.stage === "won" && (
+              <p className="br-won">
+                {copy.stage.wonBody}{" "}
+                <Link href="/dashboard/projects/new" className="br-link">{copy.stage.wonCta}</Link>
+              </p>
+            )}
+          </section>
+
+          {signs && (
+            <section className="br-card" aria-labelledby={`${uid}-decide`}>
+              <Head id={`${uid}-decide`} title={copy.decide.title} sub={copy.decide.sub} mark={mark("decide")} />
+              {signs}
+              <div role="group" aria-label={copy.decide.question} className="br-call">
+                <span className="br-call-q" aria-hidden>{copy.decide.question}</span>
+                <button type="button" className="br-choice go" aria-pressed={room.decision === "go"} onClick={() => decide("go")}>
+                  {room.decision === "go" && <Check aria-hidden />}
+                  {copy.decide.go}
+                </button>
+                <button type="button" className="br-choice" aria-pressed={room.decision === "pass"} onClick={() => decide("pass")}>
+                  {room.decision === "pass" && <Check aria-hidden />}
+                  {copy.decide.pass}
+                </button>
+              </div>
+            </section>
+          )}
+
+          <section className="br-card" aria-labelledby={`${uid}-list`}>
+            <Head id={`${uid}-list`} title={copy.handIn.title} mark={mark("handIn")} />
+            <p className="br-progress">
+              <span className="br-bar" aria-hidden><i style={{ width: `${total ? Math.round((done / total) * 100) : 0}%` }} /></span>
+              <b>{fmt(copy.handIn.progress, { done: formatNumber(done, lang), total: formatNumber(total, lang) })}</b>
+            </p>
+            {(list("notice").length > 0 || asks) && (
+              <Group title={copy.noticeTitle} note={copy.noticeNote} text={asks}>
+                {list("notice").map((i) => <Row key={i.id} item={i} on={ticked.has(i.id)} onTick={tick} more={copy.handIn.more} />)}
+              </Group>
+            )}
+            {list("usual").length > 0 && (
+              <Group title={copy.usualTitle} note={copy.handIn.usualNote}>
+                {list("usual").map((i) => <Row key={i.id} item={i} on={ticked.has(i.id)} onTick={tick} more={copy.handIn.more} />)}
+              </Group>
+            )}
+            <OwnList copy={copy.handIn} lang={lang} own={room.own} onChange={(own) => edit("handIn", { own })} />
+          </section>
+        </div>
+
+        <div className="br-col">
+          {prices}
+          <section className="br-card" aria-labelledby={`${uid}-price`}>
+            <Head id={`${uid}-price`} title={copy.price.title} mark={mark("price")} />
+            <PriceField copy={copy.price} lang={lang} price={room.price} band={band} onPrice={(price) => edit("price", { price }, TYPE_MS)} onLeave={() => saver.flush()} />
+          </section>
+          {earlier}
+          <section className="br-card" aria-labelledby={`${uid}-notes`}>
+            <Head id={`${uid}-notes`} title={copy.notes.title} mark={mark("notes")} />
+            <textarea
+              className="br-notes"
+              aria-labelledby={`${uid}-notes`}
+              placeholder={copy.notes.placeholder}
+              maxLength={LIMITS.notes}
+              rows={8}
+              value={room.notes}
+              onChange={(e) => edit("notes", { notes: e.target.value }, TYPE_MS)}
+              onBlur={() => saver.flush()}
+            />
+            {LIMITS.notes - room.notes.length < 500 && (
+              <p className="br-note">{fmt(copy.notes.left, { n: formatNumber(LIMITS.notes - room.notes.length, lang) })}</p>
+            )}
+          </section>
+          {side}
+        </div>
+      </div>
+
+      {/* For screen readers: one quiet word when a save lands. Trouble has its own bar below. */}
+      <p role="status" className="sr-only">{state === "saved" ? copy.save.saved : ""}</p>
+      <Trouble
+        state={state}
+        copy={copy.save}
+        hasTheirs={Boolean(theirs)}
+        onRetry={() => saver.retry()}
+        onTheirs={() => saver.useTheirs()}
+        onMine={() => saver.keepMine()}
+      />
+    </>
+  );
+}
+
+function Head({ id, title, sub, mark }: { id: string; title: string; sub?: string; mark: ReactNode }) {
+  return (
+    <div className="br-head">
+      <div>
+        <h2 id={id}>{title}</h2>
+        {sub && <p className="br-note">{sub}</p>}
+      </div>
+      {mark}
+    </div>
+  );
+}
+
+function SaveMark({ state, copy }: { state: SaveState; copy: WorkspaceCopy["save"] }) {
+  if (state !== "saving" && state !== "saved") return null;
+  return (
+    <span className={`br-mark ${state}`} aria-hidden data-save={state}>
+      {state === "saved" ? <Check /> : <RefreshCw />}
+      {state === "saved" ? copy.saved : copy.saving}
+    </span>
+  );
+}
+
+/** Stays in sight until it is dealt with: what they wrote is not on the server. */
+function Trouble({ state, copy, hasTheirs, onRetry, onTheirs, onMine }: { state: SaveState; copy: WorkspaceCopy["save"]; hasTheirs: boolean; onRetry: () => void; onTheirs: () => void; onMine: () => void }) {
+  if (state !== "failed" && state !== "signedOut" && state !== "plan" && state !== "changed") return null;
+  return (
+    <div className="br-trouble" role="alert" data-save={state}>
+      <TriangleAlert aria-hidden />
+      <p>{copy[state]}</p>
+      <div>
+        {state === "changed" && hasTheirs ? (
+          <>
+            <button type="button" onClick={onTheirs}>{copy.theirs}</button>
+            <button type="button" className="strong" onClick={onMine}>{copy.mine}</button>
+          </>
+        ) : (
+          <>
+            {/* In a new tab: this one still holds what isn't saved. */}
+            {state === "signedOut" && <Link href="/sign-in" target="_blank" rel="noopener">{copy.signIn}</Link>}
+            {state === "plan" && <Link href="/dashboard/billing" target="_blank" rel="noopener">{copy.plans}</Link>}
+            <button type="button" className="strong" onClick={onRetry}>{copy.retry}</button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Group({ title, note, text, children }: { title: string; note?: string | null; text?: string | null; children: ReactNode[] }) {
+  return (
+    <div className="br-group">
+      <h3>{title}</h3>
+      {note && <p className="br-note">{note}</p>}
+      {text && <p className="br-text">{text}</p>}
+      {children.length > 0 && <ul>{children}</ul>}
+    </div>
+  );
+}
+
+function Row({ item, on, onTick, more }: { item: HandInItem; on: boolean; onTick: (id: string, on: boolean) => void; more: string }) {
+  return (
+    <li data-item={item.id}>
+      <label className="br-row">
+        <input type="checkbox" checked={on} onChange={(e) => onTick(item.id, e.target.checked)} />
+        <span>
+          <b>{item.label}</b>
+          {item.stated && <span className="br-stated" lang={item.statedLang}>{item.stated}</span>}
+        </span>
+      </label>
+      {item.explain && (
+        <details className="br-more">
+          <summary>{more}<span className="sr-only">: {item.label}</span></summary>
+          <p>{item.explain}</p>
+        </details>
+      )}
+    </li>
+  );
+}
+
+const newId = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `own-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`);
+
+function OwnList({ copy, lang, own, onChange }: { copy: WorkspaceCopy["handIn"]; lang: Locale; own: OwnItem[]; onChange: (own: OwnItem[]) => void }) {
+  const [text, setText] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  const id = useId();
+  const full = own.length >= LIMITS.own;
+
+  function add(e: FormEvent) {
+    e.preventDefault();
+    const line = oneLine(text).slice(0, LIMITS.ownText);
+    if (!line || full) return;
+    onChange([...own, { id: newId(), text: line, done: false }]);
+    setText("");
+    input.current?.focus();
+  }
+
+  return (
+    <div className="br-group">
+      <h3>{copy.own}</h3>
+      {own.length > 0 && (
+        <ul>
+          {own.map((o) => (
+            <li key={o.id} className="br-own">
+              <label className="br-row">
+                <input type="checkbox" checked={o.done} onChange={(e) => onChange(own.map((x) => (x.id === o.id ? { ...x, done: e.target.checked } : x)))} />
+                <span><b>{o.text}</b></span>
+              </label>
+              <button
+                type="button"
+                className="br-x"
+                aria-label={`${copy.remove}: ${o.text}`}
+                onClick={() => {
+                  onChange(own.filter((x) => x.id !== o.id));
+                  input.current?.focus();
+                }}
+              >
+                <X aria-hidden />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {full ? (
+        <p className="br-note">{fmt(copy.full, { n: formatNumber(LIMITS.own, lang) })}</p>
+      ) : (
+        <form className="br-add" onSubmit={add}>
+          <label htmlFor={id} className="sr-only">{copy.addLabel}</label>
+          <input ref={input} id={id} type="text" value={text} maxLength={LIMITS.ownText} placeholder={copy.placeholder} autoComplete="off" enterKeyHint="done" onChange={(e) => setText(e.target.value)} />
+          <button type="submit" disabled={!oneLine(text)}><Plus aria-hidden />{copy.add}</button>
+        </form>
+      )}
+    </div>
+  );
+}
+
+function PriceField({ copy, lang, price, band, onPrice, onLeave }: { copy: WorkspaceCopy["price"]; lang: Locale; price: number | null; band: PriceBand | null; onPrice: (price: number | null) => void; onLeave: () => void }) {
+  const show = (n: number | null) => (n === null ? "" : formatNumber(n, lang, Number.isInteger(n) ? undefined : { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+  const [typed, setTyped] = useState<string | null>(null);
+  const id = useId();
+  // While they type, the box holds exactly what they typed. Otherwise it shows the saved price.
+  const text = typed ?? show(price);
+  const bad = typed !== null && typed.trim() !== "" && readPrice(typed, lang) === null;
+  const where = bad ? null : pricePosition(price, band);
+
+  return (
+    <div className="br-price">
+      <label htmlFor={id}>{copy.label}</label>
+      <div className={`br-money${lang === "fr" ? " after" : ""}`}>
+        <span aria-hidden>$</span>
+        <input
+          id={id}
+          type="text"
+          inputMode="decimal"
+          autoComplete="off"
+          value={text}
+          aria-invalid={bad || undefined}
+          aria-describedby={`${id}-say`}
+          onChange={(e) => {
+            const next = e.target.value;
+            setTyped(next);
+            const n = readPrice(next, lang);
+            if (n !== null || !next.trim()) onPrice(n);
+          }}
+          onBlur={() => {
+            // A number is tidied up; something that isn't one stays, with the message, until they fix it.
+            if (!bad) setTyped(null);
+            onLeave();
+          }}
+        />
+      </div>
+      <p id={`${id}-say`} className={`br-say${bad ? " bad" : where ? ` ${where}` : ""}`} data-price={bad ? "bad" : (where ?? "none")}>
+        {bad ? copy.bad : where && band ? band.lines[where] : band ? copy.hint : `${copy.none} ${copy.hint}`}
+      </p>
+      {where && <p className="br-note">{copy.note}</p>}
+    </div>
+  );
+}
