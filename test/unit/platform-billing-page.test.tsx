@@ -66,6 +66,11 @@ describe("the billing page behind the Account link", () => {
     expect(await visit()).toBe("REDIRECT /fr/dashboard/billing");
   });
 
+  it("sends a member who asked to cancel to the page that says when it ends, not to another cancel button", async () => {
+    h.row = { ...plan("active"), cancel_at_period_end: true };
+    expect(await visit()).toBe("REDIRECT /dashboard/billing");
+  });
+
   it("stays as it was for a paying member and for a company that never paid", async () => {
     const t = getDictionary("en").platformMoney.billing;
     h.row = plan("active");

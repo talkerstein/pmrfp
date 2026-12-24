@@ -8,6 +8,9 @@ import { useLang, useT } from "@/i18n/provider";
 
 type Msgs = { unavailable: string; failed: string };
 
+/** From a press until the browser has left. A press on another plan would close the payment page it is on its way to. */
+let pressed = false;
+
 async function go(
   endpoint: string,
   lang: Locale,
@@ -15,6 +18,9 @@ async function go(
   msgs: Msgs,
   body?: Record<string, unknown>,
 ) {
+  if (pressed) return;
+  const free = () => { pressed = false; setBusy(false); };
+  pressed = true;
   setBusy(true);
   try {
     const res = await fetch(endpoint, {
@@ -25,14 +31,17 @@ async function go(
     const json = await res.json().catch(() => ({}));
     if (json.url) {
       window.location.href = localizePath(json.url, lang);
+      // Stripe takes a moment to load, and the button says so until then. It works again for someone
+      // who comes back (pageshow) or stops the page (the timer).
+      window.addEventListener("pageshow", free, { once: true });
+      setTimeout(free, 5000);
       return;
     }
     toast.error(json.error ?? msgs.unavailable);
   } catch {
     toast.error(msgs.failed);
-  } finally {
-    setBusy(false);
   }
+  free();
 }
 
 export function ActivateButton({

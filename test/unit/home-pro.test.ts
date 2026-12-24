@@ -46,7 +46,8 @@ describe("Trade Pro on the home: who is offered what", () => {
       expect([q.get("role"), q.get("plan"), q.get("interval")]).toEqual(["trade", "pro", interval]);
       expect(decideCheckout(parseCheckoutAsk("pro", interval), { ...who, role: "trade" })).toEqual({ go: "stripe" });
     }
-    expect(decideCheckout(parseCheckoutAsk("pro", "annual"), { ...who, role: "supplier" })).toMatchObject({ why: "wrong_role" });
+    // Suppliers hold Trade Pro too, and Billing is where they buy it or fix its payment.
+    expect(decideCheckout(parseCheckoutAsk("pro", "annual"), { ...who, role: "supplier" })).toEqual({ go: "redirect", to: "/dashboard/billing?plan=pro&interval=annual", why: "wrong_role" });
   });
 });
 

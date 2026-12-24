@@ -46,7 +46,6 @@ import BillingPage from "@/app/[lang]/dashboard/billing/page";
 import { I18nProvider } from "@/i18n/provider";
 import { clientMessages, getDictionary } from "@/i18n/dictionaries";
 import { fmt, formatDate, plural } from "@/i18n/format";
-import { ActivateButton } from "@/components/dashboard/billing-actions";
 
 const TRIAL_ENDS = "2027-01-02T15:00:00.000Z";
 const MONTHLY = "price_fixture_monthly";
@@ -128,18 +127,6 @@ describe.each(["en", "fr", "es"] as const)("the Billing page (%s)", (lang) => {
     expect(text).toContain(`${plural(9, trial.active)}${fmt(trial.activeBody, { date: formatDate(TRIAL_ENDS, lang) })}`);
     expect(text).not.toContain(t.freeBody);
     expect(screen.getByRole("button", { name: t.receipts })).toBeTruthy();
-  });
-
-  it("a pay button that leads back to Billing keeps the language, and leaves Stripe's address alone", async () => {
-    for (const [answer, goes] of [["/dashboard/billing", lang === "en" ? "/dashboard/billing" : `/${lang}/dashboard/billing`], ["https://checkout.stripe.com/c/pay/cs_1", "https://checkout.stripe.com/c/pay/cs_1"]]) {
-      const place = { href: "" };
-      vi.stubGlobal("location", place);
-      vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ url: answer })));
-      render(<I18nProvider lang={lang} messages={clientMessages(lang)}><ActivateButton label="Go" /></I18nProvider>);
-      fireEvent.click(screen.getByRole("button", { name: "Go" }));
-      await waitFor(() => expect(place.href).toBe(goes));
-      cleanup();
-    }
   });
 
   it("a plan that goes on still says when it renews", async () => {

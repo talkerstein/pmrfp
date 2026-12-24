@@ -45,10 +45,11 @@ export default async function PlatformBillingPage({ params }: { params: Promise<
   const sells = roleKind(session.profile.primary_role) === "work";
   const paid = !!session.paid;
   const trial = session.hasTradeAccess && !paid;
-  // This page only knows Trade Pro, on or off. A plan whose payment failed or that ended still has a card
-  // and receipts at Stripe, and Realtor Pro is a plan too: each has a page that shows them.
+  // This page only knows Trade Pro, on or off. A plan that is ending, that ended or whose payment failed
+  // has more to say, and Realtor Pro is a plan too: each has a page that shows it, with its receipts.
   const planPage = PLAN_PAGE[session.profile.primary_role];
-  if (planPage && !paid && (await currentSubscription(session))?.stripe_customer_id) redirect(localizePath(planPage, lang));
+  const sub = planPage ? await currentSubscription(session) : null;
+  if (planPage && sub?.stripe_customer_id && (!paid || sub.cancel_at_period_end)) redirect(localizePath(planPage, lang));
   return (
     <div className="pf-cols" style={{ alignItems: "flex-start", maxWidth: 1160 }}>
       <div className="pf-main" style={{ flex: "999 1 560px", gap: 20 }}>
