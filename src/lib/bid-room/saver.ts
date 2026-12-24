@@ -41,7 +41,8 @@ export interface SaverView {
 /** What the server said, or that it said nothing. */
 export type SaveAnswer =
   | { kind: "saved"; rev: number }
-  | { kind: "changed"; stored: StoredRoom }
+  /** `seen`: the last save of this page that is in the other version, 0 for none. */
+  | { kind: "changed"; stored: StoredRoom; seen: number }
   | { kind: "signedOut" }
   | { kind: "plan" }
   /** No answer, too many saves, or the server is having trouble. `after`: seconds it asked us to wait. */
@@ -103,10 +104,10 @@ export function createSaver(a: { owner: string; slug: string; start: StoredRoom 
   let rev = a.start?.rev ?? 0;
   /** What the server has, as far as we know. */
   let stored: Room = a.start?.room ?? emptyRoom();
-  /** A save went out and nobody answered. It may have landed all the same, so `stored` may be out of date. */
-  let unsure = false;
+  /** Saves that went out and nobody answered, by number. Each may have landed all the same, so `stored` may be out of date. */
+  const lost = new Map<number, Room>();
   /** The newest save in the air. Only its answer counts. */
-  let flying: { room: Room } | null = null;
+  let flying: { seq: number; room: Room } | null = null;
   let now: SaverView = { room: stored, state: "idle", theirs: null };
   const listeners = new Set<() => void>();
   const leavers = new Set<() => void>();
@@ -119,12 +120,12 @@ export function createSaver(a: { owner: string; slug: string; start: StoredRoom 
 
   // Compared as the server keeps it: a stray control character in pasted notes must not look unsaved for ever.
   const clean = (room: Room): Room => parseRoom(room) ?? room;
-  const unsaved = () => unsure || !sameRoom(clean(now.room), stored);
+  const unsaved = () => lost.size > 0 || !sameRoom(clean(now.room), stored);
   /** The version the next save builds on. */
   const carryOn = (from: StoredRoom) => {
     rev = from.rev;
     stored = from.room;
-    unsure = false;
+    lost.clear();
     tries = 0;
     denied = 0;
   };
@@ -156,14 +157,14 @@ export function createSaver(a: { owner: string; slug: string; start: StoredRoom 
       return;
     }
     // Nobody will wait for the answer of the one this overtakes.
-    if (flying) unsure = true;
+    if (flying) lost.set(flying.seq, flying.room);
     const out: Room = { ...room, ...progressOf(items, room) };
-    const mine = { room: out };
+    const mine = { seq: ++seq, room: out };
     flying = mine;
     again = false;
     waitingSince = null;
     if (now.state !== "failed") show({ state: "saving" });
-    const answer = await a.send({ owner: a.owner, slug: a.slug, rev, by, seq: ++seq, room: out }).catch((): SaveAnswer => ({ kind: "later" }));
+    const answer = await a.send({ owner: a.owner, slug: a.slug, rev, by, ...mine }).catch((): SaveAnswer => ({ kind: "later" }));
     // A newer save went out on the way out of the page: its answer settles this one too.
     if (flying !== mine) return;
     flying = null;
@@ -178,6 +179,8 @@ export function createSaver(a: { owner: string; slug: string; start: StoredRoom 
     }
     if (answer.kind === "changed") {
       const theirs = answer.stored;
+      // An unanswered save of ours did land, and the other screen built on it: compare with that one.
+      stored = lost.get(answer.seen) ?? stored;
       const merged = mergeRooms(stored, clean(now.room), theirs.room, "mine");
       if (merged.clash) {
         show({ state: "changed", theirs });
@@ -198,7 +201,7 @@ export function createSaver(a: { owner: string; slug: string; start: StoredRoom 
       show({ state: "signedOut" });
       return;
     }
-    if (answer.kind === "later") unsure = true;
+    if (answer.kind === "later") lost.set(mine.seq, out);
     // One blip is quiet: say so only when the second try fails too.
     tries += 1;
     if (answer.kind === "refused" || tries > 1) show({ state: "failed" });
@@ -360,12 +363,12 @@ export const sendRoom: SendRoom = async (save) => {
   } catch {
     return { kind: "later" };
   }
-  const body = (await res.json().catch(() => null)) as { rev?: unknown; room?: unknown; error?: unknown } | null;
+  const body = (await res.json().catch(() => null)) as { rev?: unknown; room?: unknown; seen?: unknown; error?: unknown } | null;
   const rev = typeof body?.rev === "number" ? body.rev : null;
   if (res.ok && rev !== null) return { kind: "saved", rev };
   if (res.status === 409 && rev !== null) {
     const room = parseRoom(body?.room);
-    if (room) return { kind: "changed", stored: { room, rev } };
+    if (room) return { kind: "changed", stored: { room, rev }, seen: typeof body?.seen === "number" ? body.seen : 0 };
   }
   if (res.status === 401) return { kind: "signedOut" };
   if (res.status === 403 && body?.error === "plan_required") return { kind: "plan" };

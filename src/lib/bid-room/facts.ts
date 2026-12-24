@@ -34,6 +34,7 @@ import { publicTenderSource } from "@/lib/tenders/sources";
 import { displayText, displayTitle } from "@/lib/tenders/title";
 import { rfpMarket } from "@/lib/visitor-geo";
 import type { Locale } from "@/i18n/config";
+import { getDictionary } from "@/i18n/dictionaries";
 import type { Fit } from "./build";
 import type { RoomCompany, RoomTender } from "./store";
 
@@ -92,8 +93,11 @@ export async function tenderFacts(tender: RfpListItem, lang: Locale): Promise<Te
   const canadaBuys = source.key.startsWith("canadabuys");
   const country = rfpMarket(tender) === "US" ? "US" : "CA";
   // CanadaBuys is only the portal: it carries other governments' notices too, so it names no buyer.
-  const issuer = isPublic && !canadaBuys ? specificIssuer(source.issuer) : null;
-  const named = isPublic ? (buyerFromSummary(tender.summary) ?? awardBuyerFromSummary(tender.summary) ?? issuer) : null;
+  const oneIssuer = isPublic && !canadaBuys;
+  const inNotice = isPublic ? (buyerFromSummary(tender.summary) ?? awardBuyerFromSummary(tender.summary)) : null;
+  const named = inNotice ?? (oneIssuer ? specificIssuer(source.issuer) : null);
+  // The name to show is in the page's language, like on the tender page; the English one is for matching.
+  const shown = inNotice ?? (oneIssuer ? specificIssuer(getDictionary(lang).board.detail.sources[source.key]?.issuer ?? source.issuer) : null);
   const buyerPage = isPublic && country === "CA" ? await loadBuyers().then((b) => buyerPageForRfp(b.pages, tender, named)).catch(() => null) : null;
   const title = cleanTenderTitle(tender.title);
   const workType = workTypeOf(title);
@@ -110,7 +114,7 @@ export async function tenderFacts(tender: RfpListItem, lang: Locale): Promise<Te
     country,
     province,
     workType,
-    buyer: buyerPage ? buyerDisplayName(buyerPage, lang) : named,
+    buyer: buyerPage ? buyerDisplayName(buyerPage, lang) : shown,
     buyerKey: buyerPage?.buyer.name ?? named,
     prepare,
     inFrench: !canadaBuys && prepare.some((p) => p.key === "formsQuebec"),

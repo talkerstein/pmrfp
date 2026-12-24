@@ -13,7 +13,7 @@ import { whenLeft } from "@/components/bid-room/parts";
 import { RefreshAfterRoom } from "@/components/bid-room/refresh-list";
 import { isDemoMode, requireRole } from "@/lib/access/access";
 import { groupOf, type BidGroup } from "@/lib/bid-room/model";
-import { bidRoomDb, listRooms, type RoomSummary } from "@/lib/bid-room/store";
+import { bidJobs, bidRoomDb, listRooms, type RoomSummary } from "@/lib/bid-room/store";
 import type { SavedRfpItem } from "@/lib/d1/contracts";
 import { loadSavedRfps } from "@/lib/d1/saved-page";
 import { daysUntil, isPastContract } from "@/lib/data/fomo";
@@ -95,9 +95,7 @@ export default async function MyBidsPage({ params }: { params: Promise<object> }
     demo && !staging ? [] : loadSavedRfps(session.userId).catch(() => null),
     db ? listRooms(db, session.userId).catch(() => null) : new Map<string, RoomSummary>(),
   ]);
-  // A job with a Bid Room stays on the list when its bookmark is gone: what they wrote must never be out of reach.
-  const jobs = new Map((saved ?? []).map((s) => [s.slug, s]));
-  for (const [slug, room] of rooms ?? []) if (!jobs.has(slug)) jobs.set(slug, room.job);
+  const jobs = bidJobs(saved ?? [], rooms ?? new Map());
   const board = jobs.size ? new Map((await listRfps().catch(() => [])).map((r) => [r.slug, r])) : new Map<string, RfpListItem>();
   const bids = [...jobs.values()].map((s) => bidOf(s, board.get(s.slug), rooms?.get(s.slug) ?? null));
   const locked = !session.hasTradeAccess && !demo;

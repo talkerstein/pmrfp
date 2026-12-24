@@ -9,13 +9,15 @@ import { insuranceText } from "@/lib/organizations/insurance";
 import { money } from "@/lib/rfp-detail/format";
 import { onProfile, type Sign, type SignKey } from "@/lib/bid-room/build";
 import type { Room } from "@/lib/bid-room/model";
-import type { Organization } from "@/types/db";
+import { finishHref, stepsFor, type ListingFields } from "@/lib/organizations/listing-steps";
 import { getLang, getT } from "@/i18n/server";
 import { fmt, formatDate, formatNumber, plural } from "@/i18n/format";
 
-/** Where a gap on the profile is filled in (one question at a time). */
-export const INSURANCE_HREF = "/dashboard/company/finish?step=insurance";
-export const WORKERS_COMP_HREF = "/dashboard/company/finish?step=wsib";
+/** Where a gap on the profile is filled in, one question at a time. That never asks a U.S. company about workers' compensation: the full form does. */
+const profileLinks = (org: ListingFields) => ({
+  insurance: finishHref("insurance"),
+  workersComp: stepsFor(org).includes("wsib") ? finishHref("wsib") : "/dashboard/company",
+});
 
 /** "6 days left" / "Closes tomorrow" / "Closed", from the closing date only. */
 export function whenLeft(days: number | null, closed: boolean): string {
@@ -121,18 +123,18 @@ export function NoticeChanged({ moved, on, addendum }: { moved: { from: string; 
   );
 }
 
-const FIX: Partial<Record<SignKey, { href: string; key: "trades" | "areas" | "insurance" | "workersComp" | "projects" }>> = {
-  noTrades: { href: PROFILE_SERVICES_HREF, key: "trades" },
-  noAreas: { href: PROFILE_SERVICES_HREF, key: "areas" },
-  noInsurance: { href: INSURANCE_HREF, key: "insurance" },
-  noWorkersComp: { href: WORKERS_COMP_HREF, key: "workersComp" },
-  noProjects: { href: "/dashboard/projects/new", key: "projects" },
-};
-
 /** "Good signs" and "Check first". Facts side by side, never a score. */
-export function Signs({ good, check, trades, yours, area, areaAny, unread }: { good: Sign[]; check: Sign[]; /** What the tender is filed under. */ trades: string; /** The part of that which is on their profile. */ yours: string; area: string; areaAny: boolean; /** No one has read this notice's requirements yet. */ unread: boolean }) {
+export function Signs({ good, check, org, trades, yours, area, areaAny, unread }: { good: Sign[]; check: Sign[]; org: ListingFields; /** What the tender is filed under. */ trades: string; /** The part of that which is on their profile. */ yours: string; area: string; areaAny: boolean; /** No one has read this notice's requirements yet. */ unread: boolean }) {
   const t = getT("bidRoom");
   const lang = getLang();
+  const links = profileLinks(org);
+  const fixes: Partial<Record<SignKey, { href: string; key: "trades" | "areas" | "insurance" | "workersComp" | "projects" }>> = {
+    noTrades: { href: PROFILE_SERVICES_HREF, key: "trades" },
+    noAreas: { href: PROFILE_SERVICES_HREF, key: "areas" },
+    noInsurance: { href: links.insurance, key: "insurance" },
+    noWorkersComp: { href: links.workersComp, key: "workersComp" },
+    noProjects: { href: "/dashboard/projects/new", key: "projects" },
+  };
   const words = (s: Sign): string => {
     if (s.key === "time" || s.key === "shortTime" || s.key === "projects" || s.key === "references") {
       const n = s.n ?? 0;
@@ -141,7 +143,7 @@ export function Signs({ good, check, trades, yours, area, areaAny, unread }: { g
     return fmt(s.key === "area" && areaAny ? t.signs.areaAny : t.signs[s.key], { trades: s.key === "trade" ? yours : trades, area });
   };
   const row = (s: Sign, i: number, Icon: typeof CircleCheck) => {
-    const fix = FIX[s.key];
+    const fix = fixes[s.key];
     return (
       <li key={`${s.key}-${i}`} data-sign={s.key}>
         <Icon aria-hidden />
@@ -175,9 +177,10 @@ export function Signs({ good, check, trades, yours, area, areaAny, unread }: { g
 }
 
 /** What the member can hand over from their own profile. It is what they typed, and it says so. */
-export function Paperwork({ org, country }: { org: Pick<Organization, "insurance_status" | "wsib_status">; country: "CA" | "US" }) {
+export function Paperwork({ org, country }: { org: ListingFields; country: "CA" | "US" }) {
   const t = getT("bidRoom").pack;
   const lang = getLang();
+  const links = profileLinks(org);
   // What they typed is shown as typed. "No" or "Expired" is an answer too, but not one to hand over: the link stays.
   const line = (label: string, value: string | null | undefined, href: string) => (
     <div>
@@ -189,8 +192,8 @@ export function Paperwork({ org, country }: { org: Pick<Organization, "insurance
     <section className="br-card" data-part="paperwork">
       <h2>{t.title}</h2>
       <dl className="br-facts">
-        {line(t.insurance, insuranceText(org.insurance_status, lang), INSURANCE_HREF)}
-        {country === "CA" && line(t.workersComp, org.wsib_status, WORKERS_COMP_HREF)}
+        {line(t.insurance, insuranceText(org.insurance_status, lang), links.insurance)}
+        {country === "CA" && line(t.workersComp, org.wsib_status, links.workersComp)}
       </dl>
       <p className="br-note">{t.note}</p>
       <div className="br-acts">
@@ -247,16 +250,17 @@ export function HowToSend({ official, tenderHref, stated, contact }: SendInfo) {
 
 /**
  * What a member without Trade Pro sees: what is in the room, in counts. The
- * component is handed numbers only, so no price, winner or requirement can
- * reach the page.
+ * component is handed only how many, and how much is known, so no price,
+ * winner or requirement can reach the page. It never offers more than the
+ * room will show.
  */
-export function LockedRoom({ noticeItems, pastContracts, hasEarlier, cta }: { noticeItems: number; pastContracts: number; hasEarlier: boolean; cta: ReactNode }) {
+export function LockedRoom({ noticeItems, pastContracts, earlier, cta }: { noticeItems: number; pastContracts: number; /** What we know about the earlier contract: who won it and the price, only who won it, or not even that. */ earlier: "priced" | "won" | null; cta: ReactNode }) {
   const t = getT("bidRoom").locked;
   const lang = getLang();
   const lines = [
     noticeItems > 0 ? plural(noticeItems, t.handIn, { n: formatNumber(noticeItems, lang) }) : t.handInUsual,
     ...(pastContracts > 0 ? [plural(pastContracts, t.price, { n: formatNumber(pastContracts, lang) })] : []),
-    ...(hasEarlier ? [t.previous] : []),
+    ...(earlier ? [earlier === "priced" ? t.previous : t.previousWinner] : []),
     t.own,
   ];
   return (

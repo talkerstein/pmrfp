@@ -48,7 +48,7 @@ vi.mock("next/navigation", async (original) => ({ ...(await original<typeof impo
 vi.mock("@/lib/access/access", async (original) => ({ ...(await original<typeof import("@/lib/access/access")>()), requireRole: () => read("member", () => h.session)(), isDemoMode: () => h.demo }));
 vi.mock("@/lib/entitlement/server", async (original) => ({ ...(await original<typeof import("@/lib/entitlement/server")>()), trialsOpen: async () => true }));
 vi.mock("@/lib/d1/staging-config", async (original) => ({ ...(await original<typeof import("@/lib/d1/staging-config")>()), isVpsLiveCustomerAuth: () => true }));
-vi.mock("@/lib/bid-room/store", () => ({ bidRoomDb: () => h.db, loadRoom: () => read("room", () => h.room)(), listRooms: () => read("rooms", () => h.rooms)() }));
+vi.mock("@/lib/bid-room/store", async (original) => ({ ...(await original<typeof import("@/lib/bid-room/store")>()), bidRoomDb: () => h.db, loadRoom: () => read("room", () => h.room)(), listRooms: () => read("rooms", () => h.rooms)() }));
 vi.mock("@/lib/data/rfps", async (original) => ({
   ...(await original<typeof import("@/lib/data/rfps")>()),
   getRfpTeaser: () => read("tender", () => h.listed)(), getFullRfp: () => read("full tender", () => h.full)(),
@@ -255,6 +255,36 @@ describe("the Bid Room, for a member on Trade Pro", () => {
     expect(paperwork(html)).not.toContain("Add it");
   });
 
+  it("every gap has a link to where it can be filled in, for a U.S. company too", async () => {
+    const add = async (country: string, province: string) => {
+      h.session = session({ ...PRO, organization: { ...org, country, province } });
+      return [...draw(await openRoom()).matchAll(/href="(\/dashboard\/company[^"]*)"/g)].map((m) => m[1]).sort();
+    };
+    // On the sign and in the paperwork.
+    expect(await add("Canada", "Ontario")).toEqual(["insurance", "insurance", "wsib", "wsib"].map((step) => `/dashboard/company/finish?step=${step}`));
+    // The one-question page never asks a U.S. company about workers' compensation: that link would open something else.
+    expect(await add("United States", "Texas")).toEqual(["/dashboard/company", "/dashboard/company", "/dashboard/company/finish?step=insurance", "/dashboard/company/finish?step=insurance"]);
+  });
+
+  it("names the buyer in the page's language, as the tender page does", async () => {
+    const top = async (slug: string, lang: string) => words(draw(await openRoom(slug, lang))).slice(0, 400);
+    const past = h.earlier[0] as object;
+    for (const [slug, summary, en, fr, es] of [
+      ["roof-repair-nyc-20261201", "New York, NY. Roof repair.", "City of New York", "Ville de New York", "Ciudad de Nueva York"],
+      ["roof-repair-afo-7000123", "Austin, TX. Roof repair.", "City of Austin", "Ville d'Austin", "Ciudad de Austin"],
+      [SLUG, "Public tender from Hydro One. Replace the roof.", "Hydro One", "Hydro One", "Hydro One"],
+    ]) {
+      const us = slug !== SLUG;
+      h.listed = tender({ slug, summary, ...(us && { city: null, province: "Texas", regionName: "Texas" }) });
+      expect(await top(slug, "en"), slug).toContain(`${en} ·`);
+      expect(await top(slug, "fr"), slug).toContain(`${fr} ·`);
+      expect(await top(slug, "es"), slug).toContain(`${es} ·`);
+      // Past awards name the buyer in English: the French page still finds them.
+      h.earlier = [{ ...past, buyer: en, ...(us && { country: "US", currency: "USD", province: "Texas", city: null }) }];
+      expect(words(draw(await openRoom(slug, "fr"))), slug).toContain("Epsilon Roofing Ltd.");
+    }
+  });
+
   it("what our own importer wrote is never shown as the notice's words", async () => {
     h.check = null;
     h.full = { submissionInstructions: "See the official notice for how to submit.", requirements: "Lowest price", siteVisitDate: null } as unknown as RfpDetail;
@@ -398,6 +428,23 @@ describe("the Bid Room, for a free member", () => {
     const text = words(draw(await openRoom()));
     expect(text).toContain("a list of what's usual for this kind of job");
     expect(text).not.toMatch(/past contract|earlier contract/);
+  });
+
+  it("offers the earlier contract's winner and price only when the room will show them", async () => {
+    const past = h.earlier[0] as object;
+    const line = async (over: object) => {
+      h.session = session();
+      h.earlier = [{ ...past, ...over }];
+      const offer = words(draw(await openRoom())).match(/The earlier contract that looks like this one[^.]*?(?= Your price)/)?.[0].trim() ?? null;
+      h.session = session(PRO);
+      const shown = words(draw(await openRoom())).match(/Awarded [^.]*(?:\.[^.]*)?\./)?.[0];
+      return [offer, shown];
+    };
+    expect(await line({})).toEqual(["The earlier contract that looks like this one: who won it, and for how much", expect.stringMatching(/Epsilon Roofing Ltd\. on .*/)]);
+    // Most Toronto notices name the winner and not the price, and a winner who looks like a person is never named.
+    expect((await line({ amount: null }))[0]).toBe("The earlier contract that looks like this one, and who won it");
+    expect((await line({ winner: null }))[0]).toBeNull();
+    expect((await line({ winner: null, amount: null }))[0]).toBeNull();
   });
 
   it("after a trial, still reads what they wrote, and nothing of the paid parts", async () => {

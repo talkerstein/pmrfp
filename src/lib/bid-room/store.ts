@@ -15,7 +15,7 @@ import { randomUUID } from "node:crypto";
 import { customerAppAuthority, type D1Binding, type SavedRfpItem } from "@/lib/d1/contracts";
 import { vpsAppDatabase } from "@/lib/d1/http-binding";
 import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
-import { STAGES, DECISIONS, readRoom, sameRoom, writeRoom, type Decision, type Room, type SaveStamp, type Stage, type StoredRoom } from "./model";
+import { STAGES, DECISIONS, lastSaveIn, readRoom, sameRoom, writeRoom, type Decision, type Room, type SaveStamp, type Stage, type StoredRoom } from "./model";
 
 /** The live database, or null where there is none (a local demo copy, the old Supabase copy). */
 export function bidRoomDb(): D1Binding | null {
@@ -119,14 +119,16 @@ export async function loadRoom(db: D1Binding, a: { userId: string; orgId: string
 
 export type SaveResult =
   | { status: "saved"; rev: number }
-  /** Someone (another tab or phone) saved since this copy was opened. Their copy, so nothing is lost. */
-  | { status: "changed"; stored: StoredRoom }
+  /** Someone (another tab or phone) saved since this copy was opened. Their copy, so nothing is lost, and the last save of the asking page that is in it (0: none). */
+  | { status: "changed"; stored: StoredRoom; seen: number }
   | { status: "plan" }
   | { status: "missing" };
 
 /** One value out of the room that is there now. A row that isn't JSON counts as never saved. */
-const storedNow = (key: keyof SaveStamp, none: string) =>
+const storedNow = (key: keyof SaveStamp | "seen", none: string) =>
   `CASE WHEN json_valid(notifications.message) THEN coalesce(json_extract(notifications.message,'$.${key}'),${none}) ELSE ${none} END`;
+/** The pages already in the room, with this one added. After some fifty pages it starts over: only a page with an unanswered save ever asks. */
+const seenNow = `json(json_patch(CASE WHEN length(${storedNow("seen", "'{}'")})>2000 THEN '{}' ELSE ${storedNow("seen", "'{}'")} END,json_extract(excluded.message,'$.seen')))`;
 
 /**
  * Save a room on top of the version it was opened from, or on top of the
@@ -156,7 +158,7 @@ export async function saveRoom(db: D1Binding, a: { userId: string; slug: string;
       SELECT ${roomId},u.id,'bid_room',r.title,?,'/dashboard/saved-rfps/'||r.slug,${NOW},${NOW}
       FROM users_profile u JOIN rfp_posts r ON r.slug=?
       WHERE u.id=? AND ${activeMember} AND ${reachable} AND ${entitled}
-      ON CONFLICT(id) DO UPDATE SET title=excluded.title,message=json_set(excluded.message,'$.rev',${storedNow("rev", "0")}+1),link_url=excluded.link_url,read_at=excluded.read_at
+      ON CONFLICT(id) DO UPDATE SET title=excluded.title,message=json_set(excluded.message,'$.rev',${storedNow("rev", "0")}+1,'$.seen',${seenNow}),link_url=excluded.link_url,read_at=excluded.read_at
         WHERE notifications.user_id=excluded.user_id AND notifications.type='bid_room'
           AND (${storedNow("rev", "0")}=? OR (${storedNow("by", "''")}=? AND ${storedNow("seq", "0")}<?))
       RETURNING json_extract(message,'$.rev') AS rev`).bind(writeRoom(a.room, { rev: rev + 1, by, seq }), a.slug, a.userId, rev, by, seq),
@@ -173,7 +175,7 @@ export async function saveRoom(db: D1Binding, a: { userId: string; slug: string;
   const stored = readRoom(now.message);
   if (!stored) return { status: "missing" };
   // The same request can arrive twice (a phone changing networks): the same content is already there.
-  return sameRoom(stored.room, a.room) ? { status: "saved", rev: stored.rev } : { status: "changed", stored };
+  return sameRoom(stored.room, a.room) ? { status: "saved", rev: stored.rev } : { status: "changed", stored, seen: lastSaveIn(now.message, by) };
 }
 
 /** What My bids shows of a room. The notes and the price stay in the database until the room itself is opened. */
@@ -184,6 +186,17 @@ export interface RoomSummary {
   total: number;
   /** The job itself, as the saved list gives it. My bids keeps a job with a room even when its bookmark is gone. */
   job: SavedRfpItem;
+}
+
+/**
+ * Every job on My bids, by tender slug: the saved ones, and any other the
+ * member has a Bid Room for. What they wrote must never be out of reach
+ * because a bookmark is gone.
+ */
+export function bidJobs(saved: readonly SavedRfpItem[], rooms: ReadonlyMap<string, RoomSummary>): Map<string, SavedRfpItem> {
+  const jobs = new Map(saved.map((s) => [s.slug, s]));
+  for (const [slug, room] of rooms) if (!jobs.has(slug)) jobs.set(slug, room.job);
+  return jobs;
 }
 
 /** The member's rooms by tender slug, for My bids. One read on the notifications (user_id) index. */

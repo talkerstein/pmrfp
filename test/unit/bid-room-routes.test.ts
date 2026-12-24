@@ -91,7 +91,7 @@ describe("POST /api/bid-room", () => {
   });
 
   it.each([
-    [{ status: "changed", stored: { rev: 7, room: room({ notes: "Theirs" }) } }, 409, { error: "changed", rev: 7, room: room({ notes: "Theirs" }) }],
+    [{ status: "changed", stored: { rev: 7, room: room({ notes: "Theirs" }) }, seen: 2 }, 409, { error: "changed", rev: 7, room: room({ notes: "Theirs" }), seen: 2 }],
     [{ status: "plan" }, 403, { error: "plan_required" }], [{ status: "missing" }, 404, { error: "not_found" }], [new Error("down"), 503, { error: "try_again" }],
   ])("passes on what the database said: %j", async (result, status, body) => {
     h.result = result;

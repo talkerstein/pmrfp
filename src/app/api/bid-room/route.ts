@@ -12,8 +12,9 @@ import { bidRoomDb, saveRoom } from "@/lib/bid-room/store";
  * POST {owner, slug, rev, by, seq, room}: save the signed-in member's own Bid
  * Room (lib/bid-room/saver sends it).
  *
- * 200 {ok, rev} saved · 409 {error:"changed", rev, room} saved from another
- * tab or phone since this copy was opened · 401 not signed in, or signed in
+ * 200 {ok, rev} saved · 409 {error:"changed", rev, room, seen} saved from
+ * another tab or phone since this copy was opened (`seen`: the last save of
+ * this page that is in it) · 401 not signed in, or signed in
  * as someone else than the member the page was opened for · 403 not a Trade
  * Pro member now · 404 no such tender for this member.
  * The page's data is never cached and never leaves this member's account.
@@ -58,7 +59,7 @@ export async function POST(request: Request) {
     const { slug, room, rev, by, seq } = input;
     const result = await saveRoom(db, { userId: session.userId, slug, room, rev, by, seq });
     if (result.status === "saved") return json({ ok: true, rev: result.rev });
-    if (result.status === "changed") return json({ error: "changed", rev: result.stored.rev, room: result.stored.room }, 409);
+    if (result.status === "changed") return json({ error: "changed", rev: result.stored.rev, room: result.stored.room, seen: result.seen }, 409);
     return result.status === "plan" ? json({ error: "plan_required" }, 403) : json({ error: "not_found" }, 404);
   } catch {
     return json({ error: "try_again" }, 503);

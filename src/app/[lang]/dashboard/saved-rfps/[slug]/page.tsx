@@ -162,7 +162,7 @@ export default async function BidRoomPage({ params }: { params: Promise<{ lang: 
           <LockedRoom
             noticeItems={checklist.filter((i) => i.from === "notice").length}
             pastContracts={past.similar?.low != null ? past.similar.valued : 0}
-            hasEarlier={past.earlier !== null}
+            earlier={past.earlier?.best.winner ? (past.earlier.best.amount !== null ? "priced" : "won") : null}
             cta={gate.btn("bid_room", t.locked.cta, button)}
           />
         )}
@@ -225,7 +225,7 @@ export default async function BidRoomPage({ params }: { params: Promise<{ lang: 
         asks={facts.statesNeeds && !check ? full?.requirements?.trim() || null : null}
         band={band}
         copy={copy}
-        signs={signs && <Signs {...signs} trades={trades} yours={yours} area={place} areaAny={national} unread={isPublic && !check} />}
+        signs={signs && <Signs {...signs} org={org} trades={trades} yours={yours} area={place} areaAny={national} unread={isPublic && !check} />}
         prices={sim && <SimilarWorkCard view={similarWorkView(sim, true)} cta={null} />}
         earlier={past.earlier && <RetenderCard view={retenderView(past.earlier, true)} cta={null} />}
         side={

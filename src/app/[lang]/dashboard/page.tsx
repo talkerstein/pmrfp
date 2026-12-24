@@ -24,6 +24,7 @@ import { createClient } from "@/lib/supabase/server";
 import { vpsAppDatabase } from "@/lib/d1/http-binding";
 import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
 import { loadSavedRfps } from "@/lib/d1/saved-page";
+import { bidJobs, listRooms } from "@/lib/bid-room/store";
 import { countVpsTradeInterests } from "@/lib/d1/vps-rfp-interest";
 import type { Metadata } from "next";
 import { getLang, getT, setLangFrom } from "@/i18n/server";
@@ -97,7 +98,8 @@ export default async function TradeDashboardHome({
     demo ? null : loadMissedBids(session),
     !demo && session.hasTradeAccess ? loadTrialUsage(session.userId, org?.id ?? null, ledgerSince) : null,
     demo ? { saved: 0, interests: 0 } : isVpsLiveCustomerAuth() ? Promise.all([
-      loadSavedRfps(session.userId).then(rows => rows.length).catch(() => null),
+      // As many as My bids lists.
+      Promise.all([loadSavedRfps(session.userId), listRooms(vpsAppDatabase(), session.userId)]).then(([rows, rooms]) => bidJobs(rows, rooms).size).catch(() => null),
       countVpsTradeInterests(session).catch(() => null),
     ]).then(([saved, interests]) => ({ saved, interests })) : activityCounts(session.userId, org?.id ?? null),
     Promise.all([listRfps({ country }), trades]).then(([rfps, slugs]) => gcWinsForTrades(rfps, slugs)),

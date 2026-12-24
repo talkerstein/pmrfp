@@ -117,9 +117,22 @@ export function parseRoom(v: unknown): Room | null {
   };
 }
 
-/** The stored document, as text for the database. */
+/**
+ * The stored document, as text for the database. `seen` is every page whose
+ * work is in the room, with its last save (the store carries it along).
+ */
 export function writeRoom(room: Room, stamp: SaveStamp): string {
-  return JSON.stringify({ v: 1, ...stamp, ...room });
+  return JSON.stringify({ v: 1, ...stamp, seen: { [stamp.by]: stamp.seq }, ...room });
+}
+
+/** The last save of this page that is in a stored document: 0 when none of them landed. */
+export function lastSaveIn(text: string | null, by: string): number {
+  try {
+    const { seen } = JSON.parse(text ?? "{}") as { seen?: Record<string, unknown> };
+    return count(seen?.[by], Number.MAX_SAFE_INTEGER);
+  } catch {
+    return 0;
+  }
 }
 
 /** A stored document back into a room. Null for a row that isn't one of ours (never throws). */
@@ -142,13 +155,29 @@ export function sameRoom(a: Room, b: Room): boolean {
   return key(a) === key(b);
 }
 
-/** Notes that both sides added to: the other side's lines, then ours. Null when either one rewrote what was there. */
+/** Where the last line of a text begins. */
+const lastLine = (text: string): number => text.lastIndexOf("\n") + 1;
+/** `to` is `from` with new lines under it, not its last line carried on. */
+const addsLines = (from: string, to: string): boolean =>
+  to.startsWith(from) && (!from.slice(lastLine(from)).trim() || /^\s*\n/.test(to.slice(from.length)));
+
+/**
+ * Notes that both sides added to. Both keep their new lines, and what the
+ * member wrote here comes last, because that is where they are typing. No
+ * line is ever cut, or put together from two halves ("$500" and "$5000").
+ * Null, so the member chooses, when either side rewrote what was there or
+ * both carried on the same line.
+ */
 function joinNotes(base: string, mine: string, theirs: string): string | null {
   if (!mine.startsWith(base) || !theirs.startsWith(base)) return null;
-  if (theirs.startsWith(mine)) return theirs;
-  if (mine.startsWith(theirs)) return mine;
-  const joined = `${theirs.trimEnd()}\n${mine.slice(base.length).trimStart()}`;
-  return joined.length <= LIMITS.notes ? joined : null;
+  const [m, t] = [mine.slice(base.length), theirs.slice(base.length)];
+  if (m === t || !t.trim() || addsLines(theirs, mine)) return mine;
+  const at = lastLine(base);
+  const joined = addsLines(base, mine)
+    ? `${theirs.trimEnd()}\n${m.trimStart()}`
+    // They carried on the last line, so the other side's new lines go above it.
+    : addsLines(base, theirs) ? `${base.slice(0, at)}${t.trim()}\n${mine.slice(at)}` : null;
+  return joined !== null && joined.length <= LIMITS.notes ? joined : null;
 }
 
 /**

@@ -140,6 +140,30 @@ describe("saving a room", () => {
     expect(await save(PRO, { price: 200 }, 0, "roof", "office", 2)).toMatchObject({ status: "changed", stored: { rev: 2, room: { price: 150 } } });
   });
 
+  it("tells a page which of its saves the other one built on", async () => {
+    await save(PRO, { price: 100 }, 0, "roof", "office", 1);
+    await save(PRO, { price: 110 }, 1, "roof", "office", 2);
+    await save(PRO, { price: 150 }, 2, "roof", "phone", 1);
+    await save(PRO, { price: 160 }, 3, "roof", "tablet", 7);
+    // The office never heard about its second save. It is in there; what the laptop sent never arrived.
+    expect(await save(PRO, { price: 200 }, 1, "roof", "office", 3)).toMatchObject({ status: "changed", stored: { rev: 4, room: { price: 160 } }, seen: 2 });
+    expect(await save(PRO, { price: 200 }, 0, "roof", "laptop", 5)).toMatchObject({ status: "changed", stored: { rev: 4 }, seen: 0 });
+    // A page that was turned away isn't in it, and its next save, on top of this one, is.
+    expect(await save(PRO, { price: 200 }, 4, "roof", "laptop", 6)).toEqual({ status: "saved", rev: 5 });
+    expect(await save(PRO, { price: 210 }, 0, "roof", "laptop-2", 1)).toMatchObject({ status: "changed", seen: 0 });
+    expect(JSON.parse((sqlite.prepare("SELECT message FROM notifications").get() as { message: string }).message).seen).toEqual({ office: 2, phone: 1, tablet: 7, laptop: 6 });
+  });
+
+  it("doesn't keep the list of pages for ever", async () => {
+    await save(PRO, { price: 1 }, 0, "roof", "office", 1);
+    for (let i = 1; i <= 120; i++) expect(await save(PRO, { price: i + 1 }, i, "roof", `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`, 1)).toEqual({ status: "saved", rev: i + 1 });
+    const { message } = sqlite.prepare("SELECT message FROM notifications").get() as { message: string };
+    expect(message.length).toBeLessThan(2_500);
+    // The last ones are always there.
+    expect(await save(PRO, { price: 5 }, 100, "roof", "00000000-0000-4000-8000-000000000120", 2)).toEqual({ status: "saved", rev: 122 });
+    expect(await save(PRO, { price: 6 }, 100, "roof", "00000000-0000-4000-8000-000000000119", 2)).toMatchObject({ status: "changed", seen: 1 });
+  });
+
   it("puts the job on the saved list when they start on it, and leaves the list alone after that", async () => {
     const listed = () => count("SELECT count(*) AS n FROM saved_rfps WHERE user_id=? AND rfp_id=?", PRO, ROOF) === 1;
     // Only passing on it: that is no reason to follow it.

@@ -11,8 +11,8 @@ import {
  * never arrives, two phones, signed out, a trial that ends mid-sentence.
  */
 type Save = Parameters<SendRoom>[0];
-/** ok · kept, but the answer is lost · never arrives · the server's other answers */
-type Mood = "ok" | "lost" | "down" | "signedOut" | "plan" | "refused";
+/** ok · kept, but the answer is lost · never arrives · arrives long after the page gave up on it · the server's other answers */
+type Mood = "ok" | "lost" | "down" | "late" | "signedOut" | "plan" | "refused";
 
 /** Keeps one room by the rules of the real store (lib/bid-room/store saveRoom, tested against the database in test/d1-api). */
 function server(start: StoredRoom | null = null) {
@@ -21,6 +21,8 @@ function server(start: StoredRoom | null = null) {
     /** The page that wrote it last, and which of its saves that was. */
     by: "",
     seq: 0,
+    /** Every page whose work is in it, with its last save. */
+    seen: {} as Record<string, number>,
     mood: [] as Mood[],
     got: [] as Save[],
     delay: 10,
@@ -39,7 +41,8 @@ function server(start: StoredRoom | null = null) {
       const mood = s.mood.shift() ?? "ok";
       await new Promise((r) => setTimeout(r, s.delays.shift() ?? s.delay));
       air--;
-      if (mood === "down") return { kind: "later" };
+      if (mood === "late") setTimeout(() => keep(save), 4_000);
+      if (mood === "down" || mood === "late") return { kind: "later" };
       if (mood === "signedOut" || mood === "plan" || mood === "refused") return { kind: mood };
       const answer = keep(save);
       return mood === "lost" ? { kind: "later" } : answer;
@@ -51,11 +54,11 @@ function server(start: StoredRoom | null = null) {
     if (save.rev === rev || (s.by === save.by && s.seq < save.seq)) {
       s.stored = { room: save.room, rev: rev + 1 };
       s.by = save.by;
-      s.seq = save.seq;
+      s.seq = s.seen[save.by] = save.seq;
       return { kind: "saved", rev: rev + 1 };
     }
     if (!s.stored) return { kind: "refused" };
-    return sameRoom(s.stored.room, save.room) ? { kind: "saved", rev } : { kind: "changed", stored: structuredClone(s.stored) };
+    return sameRoom(s.stored.room, save.room) ? { kind: "saved", rev } : { kind: "changed", stored: structuredClone(s.stored), seen: s.seen[save.by] ?? 0 };
   };
   return s;
 }
@@ -443,17 +446,84 @@ describe("another phone saved too", () => {
     expect(saver.view()).toMatchObject({ state: "saved", theirs: null });
   });
 
-  it("asks also when the other phone wrote between a lost answer and the next try", async () => {
-    const srv = server(at({ price: 100 }));
-    srv.mood = ["lost"];
-    const { saver } = open(srv);
-    saver.change({ price: 300 });
+  it("after a lost answer, takes what the other phone made of it, and asks only when it went on from it here too", async () => {
+    for (const again of [false, true]) {
+      const srv = server(at({ price: 100 }));
+      srv.mood = ["lost"];
+      const { saver, seen } = open(srv);
+      saver.change({ price: 300 });
+      await wait(TAP_MS + 20);
+      expect(srv.stored?.room.price).toBe(300);
+      // The other phone saw the 300 and made it 200.
+      srv.elsewhere({ price: 200 });
+      if (again) saver.change({ price: 400 });
+      await wait(5_000);
+      expect(srv.stored?.room.price).toBe(200);
+      if (again) expect(saver.view()).toMatchObject({ state: "changed", room: { price: 400 }, theirs: { room: { price: 200 } } });
+      else expect([seen.includes("changed"), saver.view()]).toMatchObject([false, { state: "saved", room: { price: 200 } }]);
+    }
+  });
+
+  // What they did on the roof with the answer lost, what they made of it since, and what the laptop did in between.
+  const line = { id: "a", text: "Call Dave", done: false };
+  const cases: [string, Partial<Room>, Partial<Room>, Partial<Room>][] = [
+    ["the stage", { stage: "sent" }, { stage: "looking" }, { price: 900 }],
+    ["the answer", { decision: "pass" }, { decision: null }, { price: 900 }],
+    ["a price", { price: 100 }, { price: null }, { stage: "pricing" }],
+    ["a price, into another", { price: 100 }, { price: 300 }, { stage: "pricing" }],
+    ["a tick", { ticks: ["bonding"] }, { ticks: [] }, { price: 900 }],
+    ["a line of their own", { own: [line] }, { own: [] }, { price: 900 }],
+    ["the notes", { notes: "Do not send" }, { notes: "" }, { price: 900 }],
+    ["the notes, a line typed on", { notes: "Ace: $5" }, { notes: "Ace: $500" }, { price: 900 }],
+  ];
+
+  it.each(cases)("what they took back stays taken back when another screen built on the lost save: %s", async (_, first, then, other) => {
+    const srv = server();
+    srv.mood = ["lost", "down"];
+    const { saver, seen } = open(srv);
+    saver.change(first);
     await wait(TAP_MS + 20);
-    expect(srv.stored?.room.price).toBe(300);
-    srv.elsewhere({ price: 200 });
-    await wait(5_000);
-    expect(saver.view()).toMatchObject({ state: "changed", room: { price: 300 }, theirs: { room: { price: 200 } } });
-    expect(srv.stored?.room.price).toBe(200);
+    expect(srv.stored?.room).toMatchObject(first);
+    saver.change(then);
+    await wait(TAP_MS + 20);
+    srv.elsewhere(other);
+    await wait(120_000);
+    expect(seen).not.toContain("changed");
+    expect(srv.stored?.room).toMatchObject({ ...then, ...other });
+    expect(saver.view()).toMatchObject({ state: "saved", room: { ...then, ...other } });
+  });
+
+  it.each(cases)("and when the save never arrived, the other screen's own choice stands: %s", async (_, first) => {
+    const srv = server();
+    srv.mood = ["down", "down"];
+    const { saver, seen } = open(srv);
+    // A slip on the phone, taken back. Then the same thing, meant, on the laptop.
+    saver.change(first);
+    await wait(TAP_MS + 20);
+    saver.change(emptyRoom());
+    await wait(TAP_MS + 20);
+    expect(srv.stored).toBeNull();
+    srv.elsewhere(first);
+    await wait(120_000);
+    expect(seen).not.toContain("changed");
+    expect(srv.stored?.room).toMatchObject(first);
+    expect(saver.view()).toMatchObject({ state: "saved", room: first });
+  });
+
+  it("the same when the page went out of sight with a save on its way, and the laptop got in between", async () => {
+    const srv = server();
+    srv.delays = [300, 6_000];
+    const { saver, seen } = open(srv);
+    saver.change({ stage: "sent" });
+    await wait(TAP_MS + 10);
+    saver.change({ stage: "looking", decision: "go" });
+    saver.leave(false);
+    await wait(400);
+    expect(srv.stored?.room.stage).toBe("sent");
+    srv.elsewhere({ price: 900 });
+    await wait(60_000);
+    expect(seen).not.toContain("changed");
+    expect(srv.stored?.room).toMatchObject({ stage: "looking", decision: "go", price: 900 });
   });
 
   it("shows the other one when asked, and still keeps the rest of this one", async () => {
@@ -478,6 +548,84 @@ describe("another phone saved too", () => {
     saver.change({ price: 5 });
     saver.offer(at({ stage: "lost" }, 9));
     expect(saver.view().room).toMatchObject({ stage: "sent", price: 5 });
+  });
+});
+
+describe("whatever the day brings", () => {
+  /** The same made-up days on every run. */
+  const dice = (seed: number) => (max: number) => (seed = (seed * 48271) % 2147483647) % max;
+  const moods: Mood[] = ["ok", "ok", "ok", "ok", "lost", "lost", "down", "late", "signedOut", "plan", "refused"];
+
+  /** Some screens of one member on one room: saves crawl, get lost on either way or arrive late, pages are put away mid-save. */
+  async function day(seed: number, screens: number, badLine: boolean, edit: (screen: number, room: Room, n: (max: number) => number) => Partial<Room>) {
+    const n = dice(seed * 7919);
+    for (let i = 0; i < 5; i++) n(1);
+    const srv = server();
+    srv.mood = Array.from({ length: 60 }, () => (badLine ? moods[n(moods.length)] : "ok"));
+    srv.delays = Array.from({ length: 60 }, () => n(5_000));
+    const pages: ReturnType<typeof open>[] = [];
+    for (let step = 0; step < 12; step++) {
+      if (pages.length < screens && (step === 0 || n(3) === 0)) pages.push(open(srv));
+      const i = n(pages.length);
+      const { saver } = pages[i];
+      const roll = n(10);
+      if (roll < 7) saver.change(edit(i, saver.view().room, n));
+      else if (roll < 9) saver.leave(n(2) === 0);
+      else saver.retry();
+      if (n(3)) await wait(n(2_500));
+    }
+    // The line is back, and they look at every screen once more.
+    srv.mood = [];
+    srv.delays = [];
+    await wait(120_000);
+    for (let round = 0; round < 3; round++) {
+      for (const { saver } of pages) {
+        saver.retry();
+        await wait(5_000);
+      }
+    }
+    return { srv, pages };
+  }
+
+  it.each([["one screen", 1, true], ["three screens on a slow line", 3, false], ["three screens on a bad line", 3, true]])(
+    "%s, each on its own part of the room: the last word on every part is kept, and nobody is asked", async (_, screens, badLine) => {
+      for (let seed = 1; seed <= 250; seed++) {
+        const last: Partial<Room> = {};
+        const { srv, pages } = await day(seed, screens, badLine, (i, r, n) => {
+          const patch: Partial<Room> = [
+            () => ({ stage: (["looking", "pricing", "sent"] as const)[n(3)] }),
+            () => (n(2) ? { price: [null, 100, 200][n(3)] } : { decision: ([null, "go", "pass"] as const)[n(3)] }),
+            () => ({ notes: n(3) ? `${r.notes}${["\n", " "][n(2)]}word${n(1_000)}` : r.notes.split("\n").slice(0, -1).join("\n") }),
+          ][screens === 1 ? n(3) : i]();
+          return Object.assign(last, patch) && patch;
+        });
+        expect(srv.stored?.room ?? emptyRoom(), `day ${seed}`).toMatchObject(last);
+        for (const { saver, seen } of pages) {
+          expect(seen, `day ${seed}`).not.toContain("changed");
+          expect([["saved", "idle"].includes(saver.view().state), saver.unsaved()], `day ${seed}`).toEqual([true, false]);
+        }
+      }
+    });
+
+  it("three screens writing in the same notes: no line is ever cut, doubled or lost, unless they are asked", async () => {
+    let kept = 0;
+    for (let seed = 1; seed <= 250; seed++) {
+      const typed: string[] = [];
+      const lines = new Set<string>();
+      const { srv, pages } = await day(seed, 3, true, (_, r, n) => {
+        const word = `word${typed.length}.`;
+        typed.push(word);
+        const notes = `${r.notes}${r.notes && ["\n", "\n", " "][n(3)]}${word}`;
+        for (const l of notes.split("\n")) lines.add(l.trim());
+        return { notes };
+      });
+      const notes = srv.stored?.room.notes ?? "";
+      expect(notes.split("\n").filter((l) => l.trim() && !lines.has(l.trim())), `day ${seed}`).toEqual([]);
+      if (pages.some((p) => p.seen.includes("changed"))) continue;
+      kept++;
+      expect(typed.map((w) => notes.split(w).length - 1), `day ${seed}`).toEqual(typed.map(() => 1));
+    }
+    expect(kept).toBeGreaterThan(150);
   });
 });
 
@@ -650,7 +798,8 @@ describe("the request", () => {
   });
 
   it.each([
-    [409, { error: "changed", rev: 9, room: { ...emptyRoom(), stage: "sent" } }, { kind: "changed", stored: { rev: 9, room: { ...emptyRoom(), stage: "sent" } } }],
+    [409, { error: "changed", rev: 9, room: { ...emptyRoom(), stage: "sent" }, seen: 3 }, { kind: "changed", stored: { rev: 9, room: { ...emptyRoom(), stage: "sent" } }, seen: 3 }],
+    [409, { error: "changed", rev: 9, room: emptyRoom() }, { kind: "changed", stored: { rev: 9, room: emptyRoom() }, seen: 0 }],
     [409, { error: "changed", rev: 9, room: "?" }, { kind: "later", after: undefined }],
     [401, { error: "sign_in_required" }, { kind: "signedOut" }], [403, { error: "plan_required" }, { kind: "plan" }], [403, { error: "forbidden" }, { kind: "refused" }],
     [400, {}, { kind: "refused" }], [404, {}, { kind: "refused" }], [413, {}, { kind: "refused" }],

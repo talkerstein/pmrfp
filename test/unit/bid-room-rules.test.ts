@@ -94,9 +94,52 @@ describe("two screens, one bid", () => {
     const { room: r, clash } = both({ notes: "Monday: called.\nMine." }, { notes: "Monday: called.\nTheirs." });
     expect(clash).toBe(false);
     expect(r.notes).toBe("Monday: called.\nTheirs.\nMine.");
-    // One went on from what the other had already saved: nothing is written twice.
-    expect(both({ notes: "Monday: called. Dave" }, { notes: "Monday: called. Dave, roofer" }).room.notes).toBe("Monday: called. Dave, roofer");
-    expect(both({ notes: "Monday: called. Dave, roofer" }, { notes: "Monday: called. Dave" }).room.notes).toBe("Monday: called. Dave, roofer");
+  });
+
+  it.each([
+    ["a line carried on here, a new line there", "Ace: $500", "Ace: $5000, no tax", "Ace: $500\nCall Bob", "Call Bob\nAce: $5000, no tax"],
+    ["the same, further down", "Roof\nAce: $500", "Roof\nAce: $5000", "Roof\nAce: $500\n\nCall Bob\n", "Roof\nCall Bob\nAce: $5000"],
+    ["a new line here, a line carried on there", "Ace: $500", "Ace: $500\nCall Bob", "Ace: $5000", "Ace: $5000\nCall Bob"],
+    ["both from nothing", "", "Mine", "Theirs", "Theirs\nMine"],
+    ["both on an empty line", "Roof\n", "Roof\nMine", "Roof\nTheirs", "Roof\nTheirs\nMine"],
+    ["a fresh line just begun here", "Roof", "Roof\n", "Roof\nCall Bob", "Roof\nCall Bob\n"],
+    ["only a space there", "Ace", "Ace: $500", "Ace ", "Ace: $500"],
+    ["theirs, and then more", "Roof", "Roof\nCall Bob\nMine", "Roof\nCall Bob", "Roof\nCall Bob\nMine"],
+    ["the same on both", "Roof", "Roof\nCall Bob", "Roof\nCall Bob", "Roof\nCall Bob"],
+  ])("never cuts a line of the notes in two: %s", (_, was, mine, theirs, want) => {
+    const { room: r, clash } = mergeRooms(room({ notes: was }), room({ notes: mine }), room({ notes: theirs }), "mine");
+    expect([clash, r.notes]).toEqual([false, want]);
+  });
+
+  it("asks when both carried on the same line", () => {
+    for (const [mine, theirs] of [["Ace: $500", "Ace: $550"], ["Ace: $50", "Ace: $500"], ["Ace: $500", "Ace: $50"], ["Ace: $5 ", "Ace: $50"]]) {
+      expect(mergeRooms(room({ notes: "Ace: $5" }), room({ notes: mine }), room({ notes: theirs }), "mine").clash).toBe(true);
+    }
+  });
+
+  it("whatever both add, every line is somebody's whole line and none is missing", () => {
+    // The same made-up notes on every run.
+    let seed = 7;
+    const n = (max: number) => (seed = (seed * 48271) % 2147483647) % max;
+    let word = 0;
+    const some = () => ["", " ", "\n", `w${++word}`, `\nw${++word}`, `\n\nw${++word} x\nw${++word}`, ` w${++word}\nw${++word}\n`][n(7)];
+    const lines = (s: string) => s.split("\n").map((l) => l.trim()).filter(Boolean);
+    let joined = 0;
+    for (let i = 0; i < 5_000; i++) {
+      const was = some() + some();
+      const [mine, theirs] = [was + some() + some(), was + some() + some()];
+      const { room: r, clash } = mergeRooms(room({ notes: was }), room({ notes: mine }), room({ notes: theirs }), "mine");
+      if (clash) continue;
+      const [got, m, t] = [lines(r.notes), lines(mine), lines(theirs)];
+      if (mine !== was && theirs !== was) joined++;
+      // The line the old notes end in may have been carried on: then only the longer one stays.
+      const carriedOn = lines(was).at(-1);
+      expect(got.filter((l) => !m.includes(l) && !t.includes(l)), JSON.stringify([was, mine, theirs, r.notes])).toEqual([]);
+      expect([...m, ...t].filter((l) => l !== carriedOn && !got.includes(l)), JSON.stringify([was, mine, theirs, r.notes])).toEqual([]);
+      // And what they type next goes on their own last line.
+      if (m.length && mine !== was) expect(r.notes.slice(r.notes.lastIndexOf("\n") + 1).trim(), JSON.stringify([was, mine, theirs, r.notes])).toBe(mine.slice(mine.lastIndexOf("\n") + 1).trim());
+    }
+    expect(joined).toBeGreaterThan(1_000);
   });
 
   it("asks when both changed the same thing, and then only that thing follows the answer", () => {
@@ -117,9 +160,9 @@ describe("two screens, one bid", () => {
   });
 
   it("asks when the two together don't fit", () => {
-    const half = "x".repeat(LIMITS.notes / 2);
-    expect(both({ notes: `${base.notes}${half}` }, { notes: `${base.notes}${half}y` }).clash).toBe(false); // the same, one letter longer
-    expect(both({ notes: `${base.notes}a${half}` }, { notes: `${base.notes}b${half}` }).clash).toBe(true);
+    const half = (c: string, less = 0) => `${base.notes}\n${c.repeat(LIMITS.notes / 2 - less)}`;
+    expect(both({ notes: half("a", 10) }, { notes: half("b", 10) })).toMatchObject({ clash: false, room: { notes: `${half("b", 10)}\n${"a".repeat(LIMITS.notes / 2 - 10)}` } });
+    expect(both({ notes: half("a") }, { notes: half("b") }).clash).toBe(true);
     const many = (p: string) => [own("a"), own("b"), ...Array.from({ length: LIMITS.own - 3 }, (_, i) => own(`${p}${i}`))];
     const full = both({ own: many("m") }, { own: many("t") });
     expect(full.clash).toBe(true);
