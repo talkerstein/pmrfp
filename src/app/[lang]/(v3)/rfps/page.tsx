@@ -15,7 +15,7 @@ import { getOpenRfpCounts } from "@/lib/data/rfp-counts";
 import { getCategories, getPropertyTypes, getRegions } from "@/lib/data/taxonomy";
 import { listAllRfpsCached } from "@/lib/data/trade-city";
 import { hasActiveTradeAccess } from "@/lib/access/access";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { accountsLive } from "@/lib/access/accounts-live";
 import { compactDollars, daysUntil, isPastContract, parseAward } from "@/lib/data/fomo";
 import { awardsOnRecord, boardStats, isOpenListing, isPmListing } from "@/lib/data/site-counters";
 import { matchesSource, sourceLinkTarget, type BoardSource } from "@/lib/data/board-source";
@@ -140,7 +140,7 @@ export default async function RfpsPage({
 
   // Every number here is counted from the listings with the site-wide rules in
   // lib/data/site-counters (open now, closing in 7 days, award notices on record).
-  const locked = isSupabaseConfigured() ? !access : false;
+  const locked = accountsLive() && !access;
   const stats = boardStats(rfps);
   // Every award notice on record in this country (lib/data/site-counters). Only
   // the explicit "Canada and the U.S." view adds the two, like its open count.

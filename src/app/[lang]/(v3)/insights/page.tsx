@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { JsonLd, breadcrumbSchema } from "@/lib/seo/jsonld";
 import { getSession } from "@/lib/access/access";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { accountsLive } from "@/lib/access/accounts-live";
 import { getVisitorCountry } from "@/lib/visitor-geo.server";
 import { provinceFirst } from "@/lib/visitor-geo";
 import { loadMarketIndex } from "@/lib/insights/load";
@@ -38,7 +38,7 @@ export default async function InsightsIndex({ params, searchParams }: { params: 
   const t = insightsUi(lang).market;
   const home = getT("v3Pages").simple.home;
   const L = (p: string) => localizePath(p, lang);
-  const session = isSupabaseConfigured() ? await getSession() : null;
+  const session = accountsLive() ? await getSession() : null;
   const visitor = await getVisitorCountry({ param: sp.country, session });
   const country = visitor.country;
   const entries = provinceFirst(await loadMarketIndex(country), visitor.province ?? null, (e) => e.province);

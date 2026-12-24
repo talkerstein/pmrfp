@@ -12,7 +12,7 @@ import { AWARD_LICENCES } from "@/lib/gc/official";
 import { MIN_USABLE_AMOUNT, benchmarkView, type BenchmarkAward, type BenchmarkRow, type CityCount, type Currency } from "@/lib/data/price-benchmarks";
 import { BENCHMARKS_PATH, benchmarkPath, loadBenchmark, loadBenchmarkData, loadCityBenchmark, priceLabel, shortPrice } from "@/lib/data/price-benchmarks-load";
 import { getSession } from "@/lib/access/access";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { accountsLive } from "@/lib/access/accounts-live";
 import { signUpHrefForPlan } from "@/lib/billing/plan-intent";
 import { upgradeInterval } from "@/lib/billing/checkout-flow";
 import { getT, setLangFrom } from "@/i18n/server";
@@ -76,8 +76,8 @@ export default async function BenchmarkPage({ params, searchParams }: { params: 
   const province = regionName(r.province, lang);
   const countryName = t.country[b.country];
 
-  // Trade Pro sees the numbers. Demo mode (no Supabase) shows them unless ?view=locked / ?view=signed-out.
-  const configured = isSupabaseConfigured();
+  // Trade Pro sees the numbers. Demo mode (no accounts) shows them unless ?view=locked / ?view=signed-out.
+  const configured = accountsLive();
   const session = configured ? await getSession() : null;
   const pro = configured ? Boolean(session?.hasTradeAccess) : sp.view !== "locked" && sp.view !== "signed-out";
   // Free-account gate: signed out (crawlers too) = summary only; the gated lists are not in the data.

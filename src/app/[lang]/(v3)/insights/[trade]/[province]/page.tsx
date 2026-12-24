@@ -4,7 +4,7 @@ import { JsonLd, breadcrumbSchema } from "@/lib/seo/jsonld";
 import { SITE } from "@/lib/site";
 import { getSession } from "@/lib/access/access";
 import { BidAlertBox } from "@/components/growth/bid-alert-box";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { accountsLive } from "@/lib/access/accounts-live";
 import { signUpHrefForPlan } from "@/lib/billing/plan-intent";
 import { provinceSlug } from "@/lib/data/price-benchmarks";
 import { loadMarketIndex, loadMarketMonth } from "@/lib/insights/load";
@@ -88,8 +88,8 @@ export default async function InsightsMarketPage({ params, searchParams }: { par
   const place = regionName(m.province, lang);
   const month = monthLabel(m.month, lang);
 
-  // Gating: central entitlement flags; demo mode (no Supabase) shows everything unless ?view=locked.
-  const configured = isSupabaseConfigured();
+  // Gating: central entitlement flags; demo mode (no accounts) shows everything unless ?view=locked.
+  const configured = accountsLive();
   const session = configured ? await getSession() : null;
   const ent: Entitlements = configured ? entitlementsOf(session) : sp.view === "locked" ? { pro: false, intel: false } : { pro: true, intel: true };
   // The public summary is free for everyone (no weekly quota on this page).
