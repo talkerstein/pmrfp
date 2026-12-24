@@ -175,10 +175,19 @@ describe.each(["en", "fr", "es"] as const)("the Billing page (%s)", (lang) => {
   });
 
   it("someone who paid and pressed again before it was on reads that it is switching on", async () => {
-    const { t } = await show(null, { checkout: "paid" });
+    const { t, text } = await show(null, { checkout: "paid" });
     expect(screen.getByRole("status").textContent).toBe(t.checkoutPaid);
+    expect(text, "no \"Not ready to pay?\" right after paying").not.toContain(t.trialHead);
     cleanup();
     expect((await show(paying, { checkout: "paid" })).text).not.toContain(t.checkoutPaid);
+  });
+
+  it("back from paying for Founding 500: that it is switching on, instead of \"Free\" and a plan to buy", async () => {
+    const { t } = await show(null, { founding: "1" });
+    expect(screen.getByRole("status").textContent).toBe(t.checkoutPaid);
+    cleanup();
+    // The same address from their history, long after a plan ended.
+    expect((await show({ ...paying, status: "canceled" }, { founding: "1" })).text).not.toContain(t.checkoutPaid);
   });
 });
 

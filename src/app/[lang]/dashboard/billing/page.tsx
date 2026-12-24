@@ -34,7 +34,7 @@ function intentPrice(intent: PlanIntent, price: CheckoutPricing, perMonth: strin
 
 export default async function BillingPage({
   searchParams, params }: {
-  searchParams: Promise<{ plan?: string; interval?: string; checkout?: string }>;
+  searchParams: Promise<{ plan?: string; interval?: string; checkout?: string; founding?: string }>;
 } & { params: Promise<object> }) {
   await setLangFrom(params);
   const lang = getLang();
@@ -47,6 +47,8 @@ export default async function BillingPage({
   // A plan whose last payment failed is still their plan: they fix the payment, nothing sells it to them again.
   const failed = paymentFailed(sub);
   const isActive = sub?.status === "active" || sub?.status === "comped" || failed;
+  // Founding 500 buyers come back with ?founding=1. With a plan on record that may be an old address from their history.
+  const justPaid = !isActive && (sp.checkout === "paid" || (sp.founding === "1" && !sub));
   // Worth offering more to: not someone on the way out, whose plan Stripe would still end that day.
   const renewing = sub?.status === "active" && !sub.cancel_at_period_end;
   const isLifetime = isLifetimeSubscriptionId(sub?.stripe_subscription_id);
@@ -88,10 +90,10 @@ export default async function BillingPage({
         </div>
       )}
 
-      {sp.checkout === "paid" && !isActive && <JustPaid />}
+      {justPaid && <JustPaid />}
 
       {/* No card, one click: the way in for a company that isn't ready to pay (14 days, once per company). */}
-      {!isActive && canStartTrial({ paid: session.paid, trial: session.trial, organizationType: session.organization?.organization_type, organizationStatus: session.organization?.status, organizationProfileStatus: session.organization?.profile_status, riskFlagged: session.organization?.risk_flagged }) && (
+      {!isActive && !justPaid && canStartTrial({ paid: session.paid, trial: session.trial, organizationType: session.organization?.organization_type, organizationStatus: session.organization?.status, organizationProfileStatus: session.organization?.profile_status, riskFlagged: session.organization?.risk_flagged }) && (
         <div className="mb-4 rounded-lg border border-border bg-card p-5">
           <p className="font-semibold text-foreground">{t.trialHead}</p>
           <p className="mt-1 text-sm text-muted-foreground">{t.trialBody}</p>
