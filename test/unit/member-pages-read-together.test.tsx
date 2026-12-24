@@ -51,6 +51,10 @@ vi.mock("@/lib/insights/dashboard", () => ({ dashboardInsights: h.read("insights
 vi.mock("@/lib/entitlement/missed-bids-server", () => ({ loadMissedBids: h.read("missed bids", null) }));
 vi.mock("@/lib/entitlement/usage-server", () => ({ loadTrialUsage: h.read("usage", null) }));
 vi.mock("@/lib/d1/saved-page", () => ({ loadSavedRfps: h.read("saved", [{ slug: "fixture-pest-control-qc-aop2026-1" }]) }));
+vi.mock("@/lib/bid-room/store", async (original) => ({
+  ...(await original<typeof import("@/lib/bid-room/store")>()),
+  listRooms: h.read("bid rooms", new Map([["fixture-pest-control-qc-aop2026-1", { job: {} }], ["fixture-not-saved", { job: {} }]])),
+}));
 vi.mock("@/lib/d1/vps-rfp-interest", () => ({ countVpsTradeInterests: h.read("interests", 0), readVpsRfpRespondState: h.read("respond", null) }));
 vi.mock("@/lib/data/price-benchmarks-load", async (original) => ({
   ...(await original<typeof import("@/lib/data/price-benchmarks-load")>()),
@@ -97,11 +101,14 @@ const openTender = () => TenderPage({ params: Promise.resolve({ lang: "en", slug
 
 describe("a member's pages ask for everything at once", () => {
   it("dashboard: only the reads that need another's answer wait for it", async () => {
-    await DashboardPage({ params: Promise.resolve({ lang: "en" }) });
+    const page = await DashboardPage({ params: Promise.resolve({ lang: "en" }) });
     const [first, ...rest] = waves();
-    expect(first).toEqual(["board", "company trades", "interests", "market", "matches", "missed bids", "photos ready", "saved"]);
+    expect(first).toEqual(["bid rooms", "board", "company trades", "interests", "market", "matches", "missed bids", "photos ready", "saved"]);
     // Trades name the benchmarks, the market feeds the insights, and projects are asked for once photos are on.
     expect(rest.flat().sort()).toEqual(["benchmarks", "insights", "my projects"]);
+    // One job is saved and has a room, one has a room and no bookmark: My bids lists two, and so says the tile.
+    const hero = (page.props.children as { props?: { stats?: object[] } }[]).find((c) => c?.props?.stats);
+    expect(hero?.props?.stats).toContainEqual({ label: "My bids", value: "2", href: "/dashboard/saved-rfps" });
   });
 
   it("tender page: the tender with the member, then the rest of the page together", async () => {

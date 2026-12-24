@@ -50,7 +50,7 @@ import { opportunityContext } from "@/lib/ads/context";
 import { getSponsorSnapshot } from "@/lib/sponsors/data";
 import { ListingMatches } from "@/components/public/listing-matches";
 import { BidAlertBox } from "@/components/growth/bid-alert-box";
-import { canOpenOfficialLink, canSaveRfps, viewerOf } from "@/lib/access/free-actions";
+import { canOpenOfficialLink, canSaveRfps, FREE_SAVE_ROLES, viewerOf } from "@/lib/access/free-actions";
 import { relatedOpenListings } from "@/lib/data/related-listings";
 import { PaywallPlans } from "@/components/v3-pages/paywall-plans";
 import { PriceLine } from "@/components/v3-pages/price";
@@ -270,6 +270,8 @@ export default async function RfpDetailPage({
   // Free with an account (lib/access/free-actions): save, and a public tender's official notice.
   const viewer = viewerOf(session);
   const canSave = configured && canSaveRfps(viewer);
+  // Their Bid Room for this job (/dashboard/saved-rfps/[slug]): trade and supplier accounts only, and only while there is something to bid on.
+  const roomHref = configured && !isAward && !isClosed && viewer && (FREE_SAVE_ROLES as readonly string[]).includes(viewer.primaryRole) ? L(`/dashboard/saved-rfps/${teaser.slug}`) : null;
   const [bidCheck, changes, savedHere, freeNoticeHref] = await Promise.all([
     !isAward && !isClosed ? getBidCheckBySlug(teaser.slug) : null,
     // Change log: what the importer saw change on notices we read.
@@ -590,6 +592,7 @@ export default async function RfpDetailPage({
     ) : (
       <a href={L(session ? upgradeHref : freeSignupHref)} className={cls}><Bookmark stroke={stroke} />{v.save}</a>
     );
+  const roomLink = roomHref && <a href={roomHref} className="vp-ghost light vp-ic" data-cta="bid-room">{getT("bidRoom").work}</a>;
 
   return (
     <>
@@ -647,7 +650,10 @@ export default async function RfpDetailPage({
               </dl>
               <div className="vp-dctas">
                 {town ? (
-                  <TownHeroCtas listing={town} respond={respond} viewer={townViewer} slug={teaser.slug} manageHref={townManageHref} />
+                  <>
+                    <TownHeroCtas listing={town} respond={respond} viewer={townViewer} slug={teaser.slug} manageHref={townManageHref} />
+                    {roomLink}
+                  </>
                 ) : isAward ? (
                   awardUrl ? <a href={awardUrl} target="_blank" rel="noopener noreferrer" className="v3-pill mint vp-big">{t.award.official} ↗</a> : <a href={L(annualHref)} className="v3-pill mint vp-big">{t.award.cta}</a>
                 ) : closedNotice ? (
@@ -670,6 +676,7 @@ export default async function RfpDetailPage({
                   <>
                     {respondButton("v3-tw vp-tw-btn", "v3-pill mint vp-big")}
                     {saveLink("vp-ghost light vp-ic")}
+                    {roomLink}
                     <span className="vp-dnote" data-respond="free">
                       {respondNote}{" "}
                       {!respond?.already && respond?.refusal !== "not_approved" && <a href={L(upgradeHref)}>{tr.upgrade}</a>}
@@ -683,6 +690,7 @@ export default async function RfpDetailPage({
                       gateBtn("gate", v.unlock, "v3-pill mint vp-big vp-ic", { plansClassName: "vp-dnote" })
                     )}
                     {saveLink("vp-ghost light vp-ic")}
+                    {roomLink}
                     {bidHref && gateBtn("gate", v.unlock, "vp-ghost light vp-ic", { plansClassName: "vp-dnote" })}
                   </>
                 ) : (
@@ -697,6 +705,7 @@ export default async function RfpDetailPage({
                       )
                     ) : null}
                     {full && <span className="v3-tw vp-tw-btn"><SaveButton rfpId={full.id} rfpSlug={teaser.slug} initialSaved={savedHere} /></span>}
+                    {roomLink}
                   </>
                 )}
               </div>

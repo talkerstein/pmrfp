@@ -25,6 +25,7 @@ export const TRIAL_SOURCES = [
   "projects",
   "checklist",
   "missed_bids",
+  "bid_room",
   "banner",
   "digest",
 ] as const;
