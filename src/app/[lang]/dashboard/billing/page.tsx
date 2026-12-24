@@ -47,11 +47,11 @@ export default async function BillingPage({
   // A plan whose last payment failed is still their plan: they fix the payment, nothing sells it to them again.
   const failed = paymentFailed(sub);
   const isActive = sub?.status === "active" || sub?.status === "comped" || failed;
-  // Founding 500 buyers come back with ?founding=1. With a plan on record that may be an old address from their history.
-  const justPaid = !isActive && (sp.checkout === "paid" || (sp.founding === "1" && !sub));
+  const isLifetime = isLifetimeSubscriptionId(sub?.stripe_subscription_id);
+  // Founding 500 buyers come back with ?founding=1. Once it is on record that is an old address from their history.
+  const justPaid = !isActive && (sp.checkout === "paid" || (sp.founding === "1" && !isLifetime));
   // Worth offering more to: not someone on the way out, whose plan Stripe would still end that day.
   const renewing = sub?.status === "active" && !sub.cancel_at_period_end;
-  const isLifetime = isLifetimeSubscriptionId(sub?.stripe_subscription_id);
   const tf = getT("founding");
   // A company sees the prices its own checkout charges (USD for a U.S. company once that is on).
   const PRICING = checkoutPricing(session.organization?.country);
