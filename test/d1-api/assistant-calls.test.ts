@@ -568,7 +568,7 @@ describe("the plan, asked again on every call", () => {
   });
 
   it("nor one whose plan was cancelled, wasn't paid, or is another product", async () => {
-    for (const [tier, status] of [["pro", "canceled"], ["pro", "past_due"], ["seo", "active"], ["realtor", "active"]]) {
+    for (const [tier, status] of [["pro", "canceled"], ["pro", "unpaid"], ["seo", "active"], ["realtor", "active"]]) {
       h.w.plan(PRO, tier, status);
       h.w.run("DELETE FROM saved_rfps");
       await hasNothingPaid(PRO);
