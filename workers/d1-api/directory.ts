@@ -21,7 +21,7 @@ export async function listPublicDirectory(db: D1Binding, url: URL, native = fals
     CASE WHEN o.public_contact_visibility='show_contact' THEN o.website ELSE NULL END AS website,
     CASE WHEN o.public_contact_visibility='show_contact' THEN o.email ELSE NULL END AS email,
     CASE WHEN o.public_contact_visibility='show_contact' THEN o.phone ELSE NULL END AS phone,
-    ${native ? "o.profile_status,o.status,o.approved_at,o.link_trusted,o.link_paid,o.link_badge,o.risk_flagged," : ""}
+    ${native ? "o.profile_status,o.status,o.approved_at,o.created_at,o.link_trusted,o.link_paid,o.link_badge,o.risk_flagged," : ""}
     (SELECT json_group_array(json_object('trade_categories',json_object('name',t.name,'slug',t.slug))) FROM organization_categories c JOIN trade_categories t ON t.id=c.category_id WHERE c.organization_id=o.id) AS organization_categories,
     (SELECT json_group_array(json_object('regions',json_object('name',r.name,'slug',r.slug,'country',r.country))) FROM organization_regions c JOIN regions r ON r.id=c.region_id WHERE c.organization_id=o.id) AS organization_regions,
     (SELECT json_group_array(json_object('property_types',json_object('name',p.name,'slug',p.slug))) FROM organization_property_types c JOIN property_types p ON p.id=c.property_type_id WHERE c.organization_id=o.id) AS organization_property_types

@@ -31,7 +31,7 @@ export async function WebsiteLinkCard({ org, lang, paid, paymentFailed = false }
   const published: LinkOrg = {
     profileStatus: org.profile_status,
     status: org.status,
-    approvedAt: org.approved_at,
+    approvedAt: org.approved_at ?? org.created_at,
     linkTrusted: org.link_trusted,
     paid: org.link_paid,
     riskFlagged: org.risk_flagged,
