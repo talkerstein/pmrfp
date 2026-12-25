@@ -21,8 +21,8 @@ import { ListingStatusBanner } from "@/components/dashboard/listing-status-banne
 import { ProfileCompletionCard } from "@/components/dashboard/profile-completion-card";
 import type { Organization, ProfileStatus } from "@/types/db";
 
-const banner = (status: ProfileStatus, welcome = false) =>
-  renderToStaticMarkup(<ListingStatusBanner status={status} name="Acme Roofing" slug="acme" welcome={welcome} />);
+const banner = (profile_status: ProfileStatus, welcome = false, status: Organization["status"] = "active") =>
+  renderToStaticMarkup(<ListingStatusBanner org={{ status, profile_status, name: "Acme Roofing", slug: "acme" }} welcome={welcome} />);
 
 beforeEach(() => {
   LANG = "en";
@@ -51,6 +51,15 @@ describe("listing status banner", () => {
   it("gives a turned-down or suspended company an address to write to", () => {
     expect(banner("rejected")).toContain("info@pmrfp.com");
     expect(banner("suspended")).toContain("info@pmrfp.com");
+  });
+
+  it("tells a company that is off the site, however good its review: it can't be live", () => {
+    for (const review of ["approved", "pending_review", "draft"] as const) {
+      const html = banner(review, true, "suspended");
+      expect(html).toContain("Acme Roofing isn&#x27;t showing in the directory right now.");
+      expect(html).toContain("info@pmrfp.com");
+      expect(html).not.toContain("is live");
+    }
   });
 
   it("never mentions spam checks", () => {

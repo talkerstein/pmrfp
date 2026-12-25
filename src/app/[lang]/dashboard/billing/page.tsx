@@ -94,9 +94,9 @@ export default async function BillingPage({
     <div>
       <PageHeader title={t.title} description={t.description} />
 
-      {(sp.checkout === "failed" || sp.checkout === "unavailable") && !isActive && (
+      {(sp.checkout === "failed" || sp.checkout === "company" || sp.checkout === "unavailable") && !isActive && (
         <div role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-          {sp.checkout === "failed" ? t.checkoutFailed : t.checkoutUnavailable}
+          {sp.checkout === "failed" ? t.checkoutFailed : sp.checkout === "company" ? getT("dashClient").billing.company : t.checkoutUnavailable}
         </div>
       )}
 
