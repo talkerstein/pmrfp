@@ -262,6 +262,55 @@ describe("a member who cancels", () => {
   });
 });
 
+describe("a member whose card fails", () => {
+  let messages = 0;
+  const stripeSays = async (status: string) => {
+    messages++;
+    expect((await (await subscriptionState({ eventId: `evt_message${messages}`, observedEventTime: 100 + messages, status })).json()).applied).toBe(true);
+  };
+  const hasPro = async () => (await readCustomerSession(binding, userId)).hasTradeAccess;
+  /** Moves the clock: the row was last changed this many days ago. */
+  const daysPass = (days: number) => db.prepare("UPDATE subscriptions SET updated_at=?").run(new Date(Date.now() - days * 86400000).toISOString());
+  beforeEach(async () => {
+    activateAuthority();
+    db.exec(readFileSync("deploy/vps/stripe-subscription-state.sql", "utf8"));
+    await checkout();
+  });
+
+  it("keeps Pro while Stripe tries it again, until Stripe gives up", async () => {
+    for (const end of ["unpaid", "canceled"]) {
+      await stripeSays("past_due");
+      expect(await hasPro()).toBe(true);
+      await stripeSays(end);
+      expect(await hasPro()).toBe(false);
+      if (end === "unpaid") await stripeSays("active");
+    }
+  });
+
+  it("keeps it for a month at most, counted from the first failed try", async () => {
+    await stripeSays("past_due");
+    daysPass(20);
+    await stripeSays("past_due"); // the next try fails too
+    const since = db.prepare("SELECT julianday('now')-julianday(updated_at) AS days FROM subscriptions").get()?.days;
+    expect(Math.round(Number(since))).toBe(20);
+    expect(await hasPro()).toBe(true);
+    daysPass(32); // Stripe can be set to leave a plan past due for good
+    await stripeSays("past_due");
+    expect(await hasPro()).toBe(false);
+  });
+
+  it("gets a new month if a card fails again after they paid", async () => {
+    await stripeSays("past_due");
+    daysPass(32);
+    expect(await hasPro()).toBe(false);
+    await stripeSays("active");
+    expect(await hasPro()).toBe(true);
+    daysPass(300);
+    await stripeSays("past_due");
+    expect(await hasPro()).toBe(true);
+  });
+});
+
 /**
  * Stripe takes the money first and the write comes after. So the checkout asks the writer's own
  * question before it opens (lib/billing/checkout): a card is never charged for a plan that cannot start.
@@ -467,7 +516,8 @@ it("handles signed recurring events inside the VPS process and writes authoritat
   subscriptionStatus = "past_due";
   const invoice = { parent: { subscription_details: { subscription: "sub_fixture1" } } };
   expect((await send("invoice.payment_failed", invoice, true, "evt_failedPayment")).applied).toBe(true);
-  expect((await readCustomerSession(binding, userId)).hasTradeAccess).toBe(false);
+  expect(db.prepare("SELECT status FROM subscriptions").get()?.status).toBe("past_due");
+  expect((await readCustomerSession(binding, userId)).hasTradeAccess).toBe(true); // Stripe is still trying the card
   subscriptionStatus = "active";
   expect((await send("invoice.paid", invoice, true, "evt_recoveredPayment")).applied).toBe(true);
   expect((await readCustomerSession(binding, userId)).hasTradeAccess).toBe(true);
@@ -490,6 +540,14 @@ it("handles signed recurring events inside the VPS process and writes authoritat
   expect(syncSubscriptionContact).toHaveBeenCalledTimes(1);
   expect(syncSubscriptionContact).toHaveBeenCalledWith(organizationId, "active", expect.objectContaining({ email: "billing@example.invalid" }));
   expect(db.prepare("SELECT tier,currency FROM subscriptions").get()).toEqual({ tier: "featured", currency: "CAD" });
+  expect(db.prepare("SELECT featured FROM organizations").get()?.featured).toBe(1);
+  // A failed payment takes the spot at once, though Trade Pro stays on. Billing tells the member so.
+  subscriptionStatus = "past_due";
+  await send("invoice.payment_failed", invoice, true, "evt_featuredFailed");
+  expect(db.prepare("SELECT featured FROM organizations").get()?.featured).toBe(0);
+  expect((await readCustomerSession(binding, userId)).hasTradeAccess).toBe(true);
+  subscriptionStatus = "active";
+  await send("invoice.paid", invoice, true, "evt_featuredRecovered");
   expect(db.prepare("SELECT featured FROM organizations").get()?.featured).toBe(1);
   subscriptionStatus = "canceled";
   expect((await send("customer.subscription.deleted", { id: "sub_fixture1" }, true, "evt_featuredCancelled")).applied)

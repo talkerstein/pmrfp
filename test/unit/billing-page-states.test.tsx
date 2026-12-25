@@ -19,11 +19,12 @@ const h = vi.hoisted(() => ({
 
 vi.mock("server-only", () => ({}));
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
+vi.mock("next/navigation", async (original) => ({ ...(await original<typeof import("next/navigation")>()), useParams: () => ({ lang: h.lang }) }));
 vi.mock("@/lib/access/access", () => ({
   isDemoMode: () => false,
   requireRole: async () => ({
     userId: "u1",
-    paid: h.row?.status === "active" || h.row?.status === "comped",
+    paid: planIsOn(h.row),
     trial: h.trial === "active" ? { status: "active", startedAt: null, endsAt: TRIAL_ENDS, daysLeft: 9 } : { status: h.trial, startedAt: null, endsAt: null, daysLeft: 0 },
     profile: { primary_role: "trade" },
     organization: { id: "org-1", organization_type: "trade_company", status: "active", profile_status: "approved", country: "Canada" },
@@ -45,7 +46,9 @@ vi.mock("@/i18n/server", async () => {
 
 import BillingPage from "@/app/[lang]/dashboard/billing/page";
 import { BadgeInstallCard } from "@/components/dashboard/badge-install-card";
+import { PaymentFailedNotice } from "@/components/dashboard/plan-status";
 import { TrialStatus } from "@/components/leads/trial";
+import { planIsOn } from "@/lib/entitlement/plan-on";
 import { I18nProvider } from "@/i18n/provider";
 import { clientMessages, getDictionary } from "@/i18n/dictionaries";
 import { fmt, formatDate, plural } from "@/i18n/format";
@@ -53,8 +56,9 @@ import { fmt, formatDate, plural } from "@/i18n/format";
 const TRIAL_ENDS = "2027-01-08T01:30:00.000Z"; // begun in the evening: 8:30 PM on January 7 in Toronto
 const TRIAL_LAST_DAY = { en: "Jan 7, 2027", fr: "7 janv. 2027", es: "7 ene 2027" };
 const MONTHLY = "price_fixture_monthly";
+const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
 const paying = {
-  status: "active", current_period_end: "2027-01-24T15:00:00.000Z", amount: 29, currency: "CAD",
+  status: "active", current_period_end: "2027-01-24T15:00:00.000Z", amount: 29, currency: "CAD", updated_at: daysAgo(3),
   stripe_price_id: MONTHLY, stripe_customer_id: "cus_fixture", stripe_subscription_id: "sub_fixture", cancel_at_period_end: false,
 };
 const LONG = { month: "long", day: "numeric", year: "numeric" } as const;
@@ -88,18 +92,28 @@ afterEach(() => {
 describe.each(["en", "fr", "es"] as const)("the Billing page (%s)", (lang) => {
   beforeEach(() => void (h.lang = lang));
 
-  it.each(["past_due", "unpaid"])("a failed card (%s): their plan by name, what happened, and one button to fix it", async (status) => {
-    const { t, text } = await show({ ...paying, status });
+  it.each([
+    ["past_due", 3, "failedStillOn"], ["past_due", 40, "failedBody"], ["unpaid", 3, "failedBody"],
+  ] as const)("a failed card (%s for %i days): their plan by name, whether it is still on, and one button to fix it", async (status, days, body) => {
+    const { t, text } = await show({ ...paying, status, updated_at: daysAgo(days) });
     expect(text).toContain(t.plans.proMonthly);
-    expect(screen.getByRole("alert").textContent).toBe(`${t.failedHead} ${fmt(t.failedBody, { name: t.plans.pro })}`);
+    expect(screen.getByRole("alert").textContent).toBe(`${t.failedHead} ${fmt(t[body], { name: t.plans.pro })}`);
     expect(buttons()).toEqual([t.fixPayment]);
     await opensStripe(t.fixPayment);
+  });
+
+  it("the dashboard says it too, with a way to Billing", () => {
+    render(<I18nProvider lang={lang} messages={clientMessages(lang)}>{PaymentFailedNotice({ href: "/dashboard/billing" })}</I18nProvider>);
+    const t = getDictionary(lang).dash.billing;
+    expect(screen.getByRole("status").textContent).toBe(`${t.failedHead} ${t.fixPayment}`);
+    expect(screen.getByRole("link", { name: t.fixPayment }).getAttribute("href")).toBe(`${lang === "en" ? "" : `/${lang}`}/dashboard/billing`);
   });
 
   it("a failed card is never sold the plan again, offered the trial, or told it renews", async () => {
     const { t, text, trial } = await show({ ...paying, status: "past_due" }, { plan: "pro", interval: "annual", checkout: "failed" });
     expect(buttons()).toEqual([t.fixPayment]);
-    for (const wrong of [t.free, t.freeBody, t.renews, t.activateAnnual, t.startMonthly, t.trialHead, trial, t.checkoutFailed]) {
+    // The last one says access runs to the end of the billing period, which nobody has paid for.
+    for (const wrong of [t.free, t.freeBody, t.renews, t.activateAnnual, t.startMonthly, t.trialHead, trial, t.checkoutFailed, t.guaranteeNote]) {
       expect(text, wrong).not.toContain(wrong);
     }
   });
@@ -117,10 +131,10 @@ describe.each(["en", "fr", "es"] as const)("the Billing page (%s)", (lang) => {
     await opensStripe(client.manage);
   });
 
-  it("a failed card on a plan they cancelled: also the day it ends", async () => {
+  it("a failed card on a plan they cancelled: that it won't renew, and no date nobody has paid up to", async () => {
     const { t, text } = await show({ ...paying, status: "past_due", cancel_at_period_end: true });
-    expect(text).toContain(`${t.ends} ${formatDate(paying.current_period_end, lang, LONG)}`);
-    expect(text, "the plan is off, so they don't keep it until then").not.toContain(t.endsNote.split("{name}")[1].split(".")[0]);
+    expect(screen.getByRole("alert").textContent).toBe(`${t.failedHead} ${fmt(t.failedStillOn, { name: t.plans.pro })} ${t.failedCanceled}`);
+    expect(text).not.toContain(formatDate(paying.current_period_end, lang, LONG));
     expect(buttons()).toEqual([t.fixPayment]);
   });
 
@@ -203,7 +217,29 @@ it.each([
   h.lang = lang;
   vi.stubEnv("STRIPE_PRICE_FEATURED_MONTHLY", "price_fixture_featured");
   const featured = { ...paying, stripe_price_id: "price_fixture_featured" };
-  expect((await show({ ...featured, status: "past_due" })).text).toContain(off);
+  expect((await show({ ...featured, status: "unpaid" })).text).toContain(off);
   cleanup();
   expect((await show({ ...featured, cancel_at_period_end: true })).text).toContain(kept);
+});
+
+// The spot is only for a plan that is paid (workers/d1-api/stripe-subscription.ts), so it doesn't wait for the card.
+it.each([
+  ["en", "Trade Pro is still on for now.", "Your Featured spot is off until it's paid."],
+  ["fr", "Le forfait Trade Pro est encore actif pour le moment.", "Votre place en vedette est désactivée jusqu'au paiement."],
+  ["es", "El plan Trade Pro sigue activo por ahora.", "Su ubicación destacada está desactivada hasta que se pague."],
+] as const)("a failed card on Featured (%s): Trade Pro stays on, the Featured spot doesn't", async (lang, on, spot) => {
+  h.lang = lang;
+  vi.stubEnv("STRIPE_PRICE_FEATURED_MONTHLY", "price_fixture_featured");
+  const featured = { ...paying, status: "past_due", stripe_price_id: "price_fixture_featured" };
+  const alert = async (row: Row) => {
+    await show(row);
+    const said = screen.getByRole("alert").textContent ?? "";
+    cleanup();
+    return said;
+  };
+  expect(await alert(featured)).toContain(on);
+  expect((await alert(featured)).endsWith(` ${spot}`)).toBe(true);
+  // A plan without a spot says nothing about one, and neither does a Featured plan that is off altogether.
+  expect(await alert({ ...featured, stripe_price_id: MONTHLY })).not.toContain(spot);
+  expect(await alert({ ...featured, status: "unpaid" })).not.toContain(spot);
 });

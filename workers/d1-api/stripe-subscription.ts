@@ -141,13 +141,16 @@ export async function applyRecurringSubscriptionState(request: Request, env: Bil
         WHERE excluded.event_created >= _billing_subscription_state.event_created`)
       .bind(subscriptionId, eventId, observedEventTime, eventId, organizationId, userId,
         subscriptionId, customerId, plan.tier, plan.tier, stripeStatuses[status]),
+    // While a failed card is being retried, updated_at stays at the first failed try: lib/entitlement/plan-on
+    // counts the month it allows from there.
     db.prepare(`UPDATE subscriptions SET status=?, current_period_end=?, cancel_at_period_end=?,
-      stripe_price_id=?, amount=?, currency=?, tier=?, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
+      stripe_price_id=?, amount=?, currency=?, tier=?,
+      updated_at=CASE WHEN status='past_due' AND ?='past_due' THEN updated_at ELSE strftime('%Y-%m-%dT%H:%M:%fZ','now') END
       WHERE organization_id=? AND stripe_subscription_id=?
       AND EXISTS (SELECT 1 FROM _billing_subscription_state WHERE subscription_id=? AND event_id=?)
       AND NOT EXISTS (SELECT 1 FROM stripe_webhook_events WHERE id=?)`)
       .bind(stripeStatuses[status], new Date(periodEnd).toISOString(), Number(cancelAtPeriodEnd),
-        priceId, plan.amount, plan.currency, plan.tier, organizationId, subscriptionId, subscriptionId, eventId, eventId),
+        priceId, plan.amount, plan.currency, plan.tier, status, organizationId, subscriptionId, subscriptionId, eventId, eventId),
     // Only a live Featured plan holds the Featured spot. The end of any plan ends its extras: that spot and
     // the followed website link (lib/links/policy), without waiting for the daily link job.
     db.prepare(`UPDATE organizations SET featured=?,link_paid=CASE WHEN ?='canceled' THEN 0 ELSE link_paid END

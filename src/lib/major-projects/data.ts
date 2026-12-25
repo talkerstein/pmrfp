@@ -9,6 +9,7 @@ import { vpsAppDatabase } from "@/lib/d1/http-binding";
 import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
 import type { D1Binding } from "@/lib/d1/contracts";
 import { getSession } from "@/lib/access/access";
+import { planIsOnSql } from "@/lib/entitlement/plan-on";
 import { customerAppAuthority } from "../../../workers/d1-api/customer-signup";
 import { readD1 } from "@/lib/lifecycle/d1";
 import type { MajorProjectCategory, MajorProjectStatus, ProjectSourceLink } from "./model";
@@ -242,7 +243,7 @@ export interface ProjectProFields {
 export async function readNativeProjectProFields(actor: string, ids: string[], db: D1Binding = vpsAppDatabase()): Promise<Map<string,ProjectProFields>> {
   if (!ids.length) return new Map();
   const paid = `EXISTS(SELECT 1 FROM subscriptions s WHERE s.organization_id=o.id
-    AND s.status IN ('active','comped') AND s.tier IN ('pro','featured'))`;
+    AND ${planIsOnSql} AND s.tier IN ('pro','featured'))`;
   const trial = `o.organization_type='trade_company' AND EXISTS(SELECT 1 FROM trade_trials t
     WHERE t.organization_id=o.id AND julianday(t.started_at)<=julianday('now') AND julianday(t.ends_at)>julianday('now'))`;
   const member = `EXISTS(SELECT 1 FROM organization_members m JOIN organizations o ON o.id=m.organization_id

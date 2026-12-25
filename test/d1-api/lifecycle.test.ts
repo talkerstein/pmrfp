@@ -46,7 +46,7 @@ it("gates D1 mail claims, suppresses rejected addresses and keeps lifecycle opt-
         channel_email INTEGER DEFAULT 1,lifecycle_emails INTEGER DEFAULT 1,updated_at TEXT);
       CREATE TABLE organizations(id TEXT PRIMARY KEY,organization_type TEXT,status TEXT,is_demo INTEGER,profile_status TEXT);
       CREATE TABLE organization_members(user_id TEXT,organization_id TEXT);
-      CREATE TABLE subscriptions(organization_id TEXT,status TEXT,tier TEXT,stripe_subscription_id TEXT);
+      CREATE TABLE subscriptions(organization_id TEXT,status TEXT,tier TEXT,stripe_subscription_id TEXT,updated_at TEXT);
       CREATE TABLE digest_subscribers(email_key TEXT PRIMARY KEY,status TEXT,last_sent_at TEXT,updated_at TEXT);
       CREATE TABLE email_suppressions(email_key TEXT PRIMARY KEY,reason TEXT,detail TEXT);
       CREATE TABLE lifecycle_sends(id TEXT PRIMARY KEY,user_id TEXT,organization_id TEXT,step TEXT,status TEXT,lang TEXT,
@@ -76,7 +76,7 @@ it("gates D1 mail claims, suppresses rejected addresses and keeps lifecycle opt-
     expect(await claimD1Lifecycle(db, { ...rescue, step: "rescue_1d" }, { ...window, maxPerDay: 10 })).toBeNull();
 
     const wideWindow = { ...window, maxPerDay: 10 };
-    sqlite.exec("INSERT INTO subscriptions VALUES ('company','active','pro','sub_fixture')");
+    sqlite.exec("INSERT INTO subscriptions VALUES ('company','active','pro','sub_fixture',NULL)");
     expect(await claimD1Lifecycle(db, welcome, wideWindow)).toBeNull();
     sqlite.exec("DELETE FROM subscriptions");
     sqlite.prepare("INSERT INTO _legacy_lifecycle_unsubscribe VALUES (?,?)").run(other, "a".repeat(64));

@@ -129,7 +129,7 @@ export default async function BillingPage({
               <StatusBadge status={sub.status} />
             </div>
             {failed ? (
-              <PaymentFailed sub={sub} name={shortName} />
+              <PaymentFailed sub={sub} name={shortName} featured={isFeatured} />
             ) : isLifetime ? (
               <p className="mt-4 text-sm text-muted-foreground">{tf.billingBody}</p>
             ) : (<>
@@ -237,7 +237,8 @@ export default async function BillingPage({
         )}
       </div>
 
-      <p className="mt-4 text-xs text-muted-foreground">{t.guaranteeNote}</p>
+      {/* "Your access runs to the end of your billing period": not of one whose payment failed. */}
+      {!failed && <p className="mt-4 text-xs text-muted-foreground">{t.guaranteeNote}</p>}
     </div>
   );
 }

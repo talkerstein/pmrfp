@@ -22,10 +22,13 @@ vi.mock("@/lib/karma/data", () => ({ getOrgReputation: async () => REP.value }))
 import { renderToStaticMarkup } from "react-dom/server";
 import { BROAD_TRADES, BidCriteriaCard, activityTiles } from "@/components/dashboard/bid-criteria-card";
 import { ReputationCard, reputationSteps } from "@/components/karma/reputation-card";
+import { MarketPanel } from "@/components/leads/market-panel";
 import { marketTiles } from "@/lib/leads/market-sub";
 import { levelProgress } from "@/lib/karma/rules";
 import leadsMessages from "@/i18n/messages/leads";
+import type { SessionContext } from "@/lib/access/access";
 import type { CompanyMatches } from "@/lib/alerts/match-server";
+import type { MemberMarket } from "@/lib/leads/load";
 import type { MarketCounts } from "@/lib/leads/match";
 
 /**
@@ -78,6 +81,23 @@ describe("market count tiles", () => {
   });
   it("projects and permits are Canada only", () => {
     expect(marketTiles(leadsMessages.en, counts({ openBids: 5, projects: 9 }), "US").map((x) => x.label)).toEqual(["Open bids"]);
+  });
+
+  it("the leads a free member doesn't see: a free trial, or Billing for a plan that is off until it's paid", () => {
+    const market = {
+      profile: {}, counts: counts({ openBids: 40, total: 40 }), leads: [], tradeNames: ["Roofing"],
+      scope: { place: "Ontario", provinces: 1 }, missing: { trades: false, areas: false },
+    } as unknown as MemberMarket;
+    const teaser = (paymentFailed: boolean) => {
+      const session = {
+        paid: false, paymentFailed, hasTradeAccess: false, trial: { status: "none" },
+        organization: { organization_type: "trade_company", status: "active", profile_status: "approved" },
+      } as unknown as SessionContext;
+      const html = renderToStaticMarkup(<MarketPanel market={market} session={session} country="CA" />);
+      return { trial: html.includes('data-action="start-trial"'), billing: html.includes('href="/dashboard/billing') };
+    };
+    expect(teaser(false)).toEqual({ trial: true, billing: false });
+    expect(teaser(true)).toEqual({ trial: false, billing: true });
   });
 });
 

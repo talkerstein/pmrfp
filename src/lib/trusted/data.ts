@@ -8,6 +8,7 @@ import { visibleTrades } from "./rules";
 import { getSession } from "@/lib/access/access";
 import { vpsAppDatabase } from "@/lib/d1/http-binding";
 import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
+import { planIsOnSql } from "@/lib/entitlement/plan-on";
 import { customerAppAuthority } from "../../../workers/d1-api/customer-signup";
 import { approvedTrustedTrade, listVpsTrustedIntros, paidTrustedList, visibleTrustedTrade } from "./native";
 
@@ -74,13 +75,13 @@ async function tradesFor(items: ItemRow[]): Promise<TrustedTrade[]> {
 }
 
 /**
- * Is this organization on an active Realtor Pro subscription? Uses the service
+ * Is this organization's Realtor Pro plan on (lib/entitlement/plan-on)? Uses the service
  * client because the public page must know it for a visitor who can't read
  * subscriptions. False on any error (e.g. the tier column not migrated yet).
  */
 export async function isRealtorPro(organizationId: string | null): Promise<boolean> {
-  if (isVpsLiveCustomerAuth() && organizationId) return Boolean(await vpsAppDatabase().prepare(`SELECT 1 FROM subscriptions
-    WHERE organization_id=? AND status IN ('active','comped') AND tier='realtor' AND ${customerAppAuthority}`)
+  if (isVpsLiveCustomerAuth() && organizationId) return Boolean(await vpsAppDatabase().prepare(`SELECT 1 FROM subscriptions s
+    WHERE s.organization_id=? AND ${planIsOnSql} AND s.tier='realtor' AND ${customerAppAuthority}`)
     .bind(organizationId).first());
   if (!organizationId || !isServiceConfigured()) return false;
   const { data, error } = await createServiceClient()

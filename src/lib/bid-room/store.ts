@@ -15,6 +15,7 @@ import { randomUUID } from "node:crypto";
 import { customerAppAuthority, type D1Binding, type SavedRfpItem } from "@/lib/d1/contracts";
 import { vpsAppDatabase } from "@/lib/d1/http-binding";
 import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
+import { planIsOnSql } from "@/lib/entitlement/plan-on";
 import { STAGES, DECISIONS, lastSaveIn, readRoom, sameRoom, writeRoom, type Decision, type Room, type SaveStamp, type Stage, type StoredRoom } from "./model";
 
 /** The live database, or null where there is none (a local demo copy, the old Supabase copy). */
@@ -27,7 +28,7 @@ const activeMember = `u.status='active' AND ${customerAppAuthority}`;
 /** The same rule as the tender page's full details (lib/d1/vps-rfp-detail): a paid plan, or a trial that is running. */
 const entitled = `EXISTS (SELECT 1 FROM organization_members m JOIN organizations o ON o.id=m.organization_id
   WHERE m.user_id=u.id AND o.status='active' AND o.is_demo=0
-    AND (EXISTS (SELECT 1 FROM subscriptions s WHERE s.organization_id=o.id AND s.status IN ('active','comped') AND s.tier IN ('pro','featured'))
+    AND (EXISTS (SELECT 1 FROM subscriptions s WHERE s.organization_id=o.id AND ${planIsOnSql} AND s.tier IN ('pro','featured'))
       OR EXISTS (SELECT 1 FROM trade_trials t WHERE t.organization_id=o.id AND o.organization_type='trade_company'
         AND julianday(t.started_at)<=julianday('now') AND julianday(t.ends_at)>julianday('now'))))`;
 const roomId = "'bidroom:'||u.id||':'||r.id";

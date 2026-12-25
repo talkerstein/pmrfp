@@ -5,6 +5,7 @@ import { isServiceConfigured, isSupabaseConfigured } from "@/lib/supabase/config
 import { getSession } from "@/lib/access/access";
 import { vpsAppDatabase } from "@/lib/d1/http-binding";
 import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
+import { planIsOnSql } from "@/lib/entitlement/plan-on";
 import { customerAppAuthority } from "../../../workers/d1-api/customer-signup";
 import type { EmploymentType, PayUnit } from "./rules";
 
@@ -105,7 +106,7 @@ const nativeColumns = `j.*, CASE WHEN c.id IS NOT NULL THEN json_object('name',c
   CASE WHEN r.id IS NOT NULL THEN json_object('name',r.name,'slug',r.slug,'province',r.province,'country',r.country) END AS area,
   json_object('id',o.id,'name',o.name,'slug',o.slug,'logo_url',o.logo_url,'website',o.website,
     'organization_type',o.organization_type,'profile_status',o.profile_status,'status',o.status) AS company,
-  EXISTS(SELECT 1 FROM subscriptions s WHERE s.organization_id=o.id AND s.status IN ('active','comped')
+  EXISTS(SELECT 1 FROM subscriptions s WHERE s.organization_id=o.id AND ${planIsOnSql}
     AND coalesce(s.tier,'pro') NOT IN ('realtor','seo')) AS pro`;
 const nativeFrom = `FROM job_posts j JOIN organizations o ON o.id=j.organization_id
   LEFT JOIN trade_categories c ON c.id=j.category_id LEFT JOIN regions r ON r.id=j.region_id`;

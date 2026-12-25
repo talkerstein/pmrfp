@@ -47,9 +47,9 @@ const org = (over: Record<string, unknown> = {}) =>
     ...over,
   }) as unknown as Organization;
 
-const render = async (o: Organization, paid: boolean, lang: "en" | "fr" | "es" = "en") => {
+const render = async (o: Organization, paid: boolean, lang: "en" | "fr" | "es" = "en", paymentFailed = false) => {
   h.lang = lang;
-  return renderToStaticMarkup(await WebsiteLinkCard({ org: o, lang, paid }));
+  return renderToStaticMarkup(await WebsiteLinkCard({ org: o, lang, paid, paymentFailed }));
 };
 const status = (html: string) => html.match(/data-status="([^"]+)"/)?.[1];
 
@@ -72,6 +72,20 @@ describe("the dashboard 'Your website link' card", () => {
     const html = await render(org({ link_paid: false }), true);
     expect(status(html)).toBe("nofollow");
     expect(html).toContain("met the conditions. The link switches to followed at our next daily update.");
+  });
+
+  it("the last payment failed, plan still on or off: no promise that the link is about to switch, and no plan to buy", async () => {
+    // The daily sync follows a link only for a plan that is paid (lib/links/sync).
+    for (const paid of [true, false]) {
+      const html = await render(org({ link_paid: false }), paid, "en", true);
+      expect(status(html)).toBe("nofollow");
+      expect(html).not.toContain("met the conditions");
+      expect(html).not.toContain('href="/pricing"');
+      // While the plan is on, "you need an active paid plan" alone would puzzle them: the card says what is missing.
+      expect(html.includes("so the link is on hold until it does.")).toBe(paid);
+    }
+    expect(await render(org(), true, "fr", true)).toContain("le lien est en pause");
+    expect(await render(org(), true, "es", true)).toContain("el enlace queda en pausa");
   });
 
   it("our badge alone, 40 days live: nofollow, and the card points to a paid plan, never the badge", async () => {

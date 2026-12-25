@@ -23,6 +23,8 @@ export interface MemberSubscription {
   cancel_at_period_end?: boolean | null;
   amount?: number | null;
   currency?: string | null;
+  /** While a failed card is being retried: the day it first failed (lib/entitlement/plan-on). */
+  updated_at?: string | null;
 }
 
 /**

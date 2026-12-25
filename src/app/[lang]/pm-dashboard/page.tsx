@@ -8,6 +8,7 @@ import { vpsAppDatabase } from "@/lib/d1/http-binding";
 import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
 import { DemoBanner } from "@/components/dashboard/stat-card";
 import { DashHero } from "@/components/dashboard/dash-hero";
+import { PaymentFailedNotice } from "@/components/dashboard/plan-status";
 import { buttonVariants } from "@/components/ui/button";
 import { gcFormPath } from "@/lib/gc/packages";
 import { getMyTrustedList } from "@/lib/trusted/data";
@@ -121,6 +122,11 @@ export default async function PmDashboardHome({
           { label: t.stats.trusted, value: trusted?.trades.length ?? 0, href: "/pm-dashboard/saved-vendors" },
         ]}
       />
+
+      {/* Realtor Pro. A manager can belong to a trade company, whose plan is not theirs. */}
+      {session.paymentFailed && !["trade_company", "supplier"].includes(session.organization?.organization_type ?? "") && (
+        <PaymentFailedNotice href="/pm-dashboard/saved-vendors" />
+      )}
 
       {!demo && sp?.welcome === "1" && (
         <div role="status" className="mb-4 rounded-md bg-teal-50 px-4 py-3 text-sm text-teal-900">

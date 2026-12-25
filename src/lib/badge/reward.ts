@@ -6,8 +6,8 @@
  * Off unless BADGE_REWARD_ENABLED is "1" or "true". Even then:
  *  - once per company, ever: badge_rewards.organization_id is its primary key,
  *    so a racing second run can't grant twice;
- *  - never for a company that already pays (an active / comped Pro or
- *    Featured plan, or lifetime);
+ *  - never for a company that already has a plan (Pro, Featured or lifetime:
+ *    paying, comped, or on while Stripe retries a failed card);
  *  - only for a real, live company: trade company, active, not a demo,
  *    profile approved, not run by staff or a test address;
  *  - the evidence is the install rule itself (the badge loading from the
@@ -27,14 +27,23 @@
  *                       one row; the old dates are kept in badge_rewards)
  * The table's check (ends_at <= started_at + 31 days) is never exceeded.
  */
+import { planIsOn } from "@/lib/entitlement/plan-on";
 import { isLifetimeSubscriptionId } from "@/lib/founding/config";
 import { isOwnOrTestDomain, type BadgeInstall } from "./install";
 
 export const REWARD_DAYS = 14;
 
-/** A subscription row that makes the company Trade Pro without a trial: active / comped Pro or Featured, or lifetime. Same rule as the lifecycle's "paid". */
-export function isPayingSubscription(s: { status: string; tier: string | null; stripe_subscription_id: string | null }): boolean {
-  return (s.status === "active" || s.status === "comped") && (s.tier === "pro" || s.tier === "featured" || isLifetimeSubscriptionId(s.stripe_subscription_id));
+interface PlanRow { status: string; tier: string | null; stripe_subscription_id: string | null; updated_at?: string | null }
+const isTradePro = (s: PlanRow) => s.tier === "pro" || s.tier === "featured" || isLifetimeSubscriptionId(s.stripe_subscription_id);
+
+/** A subscription that makes the company Trade Pro without a trial, and is paid: active / comped Pro or Featured, or lifetime. */
+export function isPayingSubscription(s: PlanRow): boolean {
+  return (s.status === "active" || s.status === "comped") && isTradePro(s);
+}
+
+/** The same, or still on while Stripe retries a failed card (lib/entitlement/plan-on): a company with nothing to be given or sold. */
+export function hasTradeProPlan(s: PlanRow): boolean {
+  return planIsOn(s) && isTradePro(s);
 }
 export const REWARD_SOURCE = "badge";
 const DAY_MS = 86_400_000;
@@ -50,7 +59,7 @@ export interface RewardCompany {
   status: string;
   isDemo: boolean;
   profileApproved: boolean;
-  /** Pays for Trade Pro / Featured, or lifetime. */
+  /** Has a Trade Pro / Featured plan that is on, or lifetime. */
   paid: boolean;
   /** Already has a badge_rewards row. */
   alreadyRewarded: boolean;

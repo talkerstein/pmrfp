@@ -6,6 +6,7 @@ import { TrackedLink } from "@/components/platform/tracked-link";
 import { getSession } from "@/lib/access/access";
 import { checkoutPath } from "@/lib/billing/checkout-flow";
 import { currentSubscription } from "@/lib/billing/current-subscription";
+import { paymentFailed } from "@/lib/billing/plan-change";
 import { roleKind } from "@/lib/platform/nav";
 import { getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -51,7 +52,7 @@ export default async function PlatformBillingPage({ params }: { params: Promise<
   const theirs = sells || !["trade_company", "supplier"].includes(session.organization?.organization_type ?? "");
   const planPage = theirs ? PLAN_PAGE[session.profile.primary_role] : undefined;
   const sub = planPage ? await currentSubscription(session) : null;
-  if (planPage && sub?.stripe_customer_id && (!paid || sub.cancel_at_period_end)) redirect(localizePath(planPage, lang));
+  if (planPage && sub?.stripe_customer_id && (!paid || sub.cancel_at_period_end || paymentFailed(sub))) redirect(localizePath(planPage, lang));
   return (
     <div className="pf-cols" style={{ alignItems: "flex-start", maxWidth: 1160 }}>
       <div className="pf-main" style={{ flex: "999 1 560px", gap: 20 }}>

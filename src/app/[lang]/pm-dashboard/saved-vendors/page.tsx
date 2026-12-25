@@ -58,7 +58,7 @@ export default async function TrustedTradesPage({ searchParams, params }: { sear
         description={t.description}
       />
 
-      {upgraded && pro && (
+      {upgraded && pro && !failed && (
         <p className="flex items-center gap-2 rounded-lg border border-teal-300 bg-teal-50/60 p-4 text-sm font-medium">
           <Check className="size-4 text-teal-700" /> {t.upgraded}
         </p>

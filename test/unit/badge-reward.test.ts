@@ -246,9 +246,9 @@ describe("badge reward: the cron pass", () => {
     expect(db.tables.badge_rewards[0]).toMatchObject({ kind: "reopen", trial_started_before: startedAt, trial_ends_before: endsAt });
   });
 
-  it("never for a company that already pays", async () => {
+  it.each(["active", "past_due"])("never for a company whose plan is on (%s): paying, or Stripe still retrying the card", async (status) => {
     process.env.BADGE_REWARD_ENABLED = "1";
-    const db = seed({ subscriptions: [{ organization_id: "o1", status: "active", tier: "pro", stripe_subscription_id: "sub_1" }] });
+    const db = seed({ subscriptions: [{ organization_id: "o1", status, tier: "pro", stripe_subscription_id: "sub_1", updated_at: new Date().toISOString() }] });
     state.db = db;
     const { runBadgeRewards } = await import("@/lib/badge/server");
     const r = await runBadgeRewards({ dry: false, now: NOW });
