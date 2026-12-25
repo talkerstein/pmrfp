@@ -10,6 +10,7 @@ const en = {
     opening: "Opening…",
     manage: "Manage billing",
     unavailable: "Billing is not available right now.",
+    company: "We can't start this plan for your company right now, so nothing was charged. Write to info@pmrfp.com and we'll sort it out.",
     failed: "Something went wrong. Please try again.",
   },
   finish: {
@@ -261,6 +262,7 @@ const fr: typeof en = {
     opening: "Ouverture…",
     manage: "Gérer la facturation",
     unavailable: "La facturation n'est pas disponible pour le moment.",
+    company: "Nous ne pouvons pas activer ce forfait pour votre entreprise pour le moment. Rien n'a été facturé. Écrivez à info@pmrfp.com et nous réglerons la situation.",
     failed: "Une erreur s'est produite. Veuillez réessayer.",
   },
   finish: {
@@ -516,6 +518,7 @@ const es: typeof en = {
     opening: "Abriendo…",
     manage: "Administrar la facturación",
     unavailable: "La facturación no está disponible en este momento.",
+    company: "No podemos activar este plan para su empresa en este momento. No se cobró nada. Escriba a info@pmrfp.com y lo resolvemos.",
     failed: "Algo salió mal. Vuelva a intentarlo.",
   },
   finish: {

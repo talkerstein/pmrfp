@@ -510,7 +510,7 @@ it("keeps company edits, taxonomy, moderation and audit records in the same D1 t
     await expect(updateVpsCompanyProfile({ ...session, organization: { ...session.organization!, id: "other" } },
       profile, null, 75, d1(db))).rejects.toThrow();
     await expect(updateVpsCompanyProfile(session, profile, "https://unrelated.example.test/image.jpg", 75, d1(db))).rejects.toThrow();
-    expect(await updateVpsCompanyProfile(session, profile, null, 75, d1(db))).toEqual({ stayedLive: true, rejected: null });
+    expect(await updateVpsCompanyProfile(session, profile, null, 75, d1(db))).toEqual({ status: "approved", rejected: null });
     expect(await readVpsCompanySelections(identity, d1(db))).toEqual({
       categories: ["roofing"], regions: ["toronto"], propertyTypes: ["commercial"], paid: true,
       insurancePolicyNumber: "FIXTURE-PRIVATE",
@@ -532,7 +532,7 @@ it("keeps company edits, taxonomy, moderation and audit records in the same D1 t
     const revision = db.prepare("SELECT updated_at FROM organizations WHERE id=?").get(org)?.updated_at as string;
     const guided = { ...session, organization: { ...session.organization!, updated_at: revision } };
     const phone = { ...profile, phone: "416 555 0100", name: "Ignored edit", regions: [], insurancePolicyNumber: "IGNORED" };
-    expect(await updateVpsCompanyProfile(guided, phone, null, 75, d1(db), "phone")).toEqual({ stayedLive: true, rejected: null });
+    expect(await updateVpsCompanyProfile(guided, phone, null, 75, d1(db), "phone")).toEqual({ status: "approved", rejected: null });
     expect(db.prepare("SELECT name,phone FROM organizations WHERE id=?").get(org)).toMatchObject({ name: "New name", phone: "416 555 0100" });
     expect(await readVpsCompanySelections(identity, d1(db))).toMatchObject({ regions: ["toronto"], insurancePolicyNumber: "FIXTURE-PRIVATE" });
     await expect(updateVpsCompanyProfile(guided, { ...phone, phone: "416 555 0200" }, null, 75, d1(db), "phone")).rejects.toThrow("company_profile_changed");
@@ -545,6 +545,19 @@ it("keeps company edits, taxonomy, moderation and audit records in the same D1 t
     expect(JSON.parse(String(read()?.review_changes))).not.toHaveProperty("name");
     expect(db.prepare("SELECT blocked,source FROM organization_risk WHERE organization_id=?").get(org))
       .toMatchObject({ blocked: 1, source: "profile_edit" });
+
+    // Only an admin lifts a ban. Sent back to review by a save, the next payment would approve it (stripe-subscription).
+    db.exec("UPDATE organizations SET profile_status='suspended',risk_flagged=0,review_changes=NULL,review_flagged_at=NULL WHERE id='org-local'");
+    expect(await updateVpsCompanyProfile(session, { ...profile, name: "Cleaned up" }, null, 75, d1(db))).toEqual({ status: "suspended", rejected: null });
+    expect(read()).toMatchObject({ name: "Cleaned up", profile_status: "suspended" });
+    // What it changed waits under "Edited since approval" for whoever reinstates it.
+    expect(JSON.parse(String(read()?.review_changes))).toMatchObject({ name: { from: "Original", to: "Cleaned up" } });
+    // Nor by a save the spam check turns down: "rejected" could go back to review with the save after it.
+    expect(await updateVpsCompanyProfile(session, { ...profile, website: "https://blocked.example.net" }, null, 75, d1(db))).toEqual({ status: "suspended", rejected: null });
+    expect(read()).toMatchObject({ profile_status: "suspended", risk_flagged: 1 });
+    // The log says it was held. It says rejected once, for the save above that really was.
+    const logged = (action: string) => db.prepare("SELECT count(*) AS n FROM audit_logs WHERE action=?").get(action)?.n;
+    expect([logged("organization.spam_rejected"), logged("organization.spam_held")]).toEqual([1, 1]);
   } finally {
     db.close();
   }

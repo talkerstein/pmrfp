@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { localizePath, type Locale } from "@/i18n/config";
 import { useLang, useT } from "@/i18n/provider";
 
-type Msgs = { unavailable: string; failed: string };
+type Msgs = { unavailable: string; company: string; failed: string };
 
 /** From a press until the browser has left. A press on another plan would close the payment page it is on its way to. */
 let pressed = false;
@@ -39,7 +39,7 @@ async function go(
       window.addEventListener("pageshow", back);
       return;
     }
-    toast.error(json.error ?? msgs.unavailable);
+    toast.error(json.reason === "company_unavailable" ? msgs.company : (json.error ?? msgs.unavailable));
   } catch {
     toast.error(msgs.failed);
   }

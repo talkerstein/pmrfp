@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
 import { createServiceClient } from "@/lib/supabase/service";
 import { isServiceConfigured } from "@/lib/supabase/config";
 import { isLifetimeSubscriptionId } from "@/lib/founding/config";
@@ -109,9 +110,9 @@ export function isFeaturedPriceId(priceId: string | null | undefined): boolean {
 }
 
 /**
- * Realtor Pro can be switched on from Stripe alone: create the $249/yr price
- * with this lookup key and checkout finds it, no env var or redeploy needed.
- * STRIPE_PRICE_REALTOR_ANNUAL still wins when it's set.
+ * The Realtor Pro price's lookup key in Stripe. On the live server the key is
+ * not enough: the billing writer only knows the prices in d1-prices, so to sell
+ * Realtor Pro there, set STRIPE_PRICE_REALTOR_ANNUAL.
  */
 export const REALTOR_LOOKUP_KEY = "pmrfp_realtor_pro_annual";
 
@@ -124,11 +125,15 @@ export function isRealtorPriceId(priceId: string | null | undefined, lookupKey?:
 
 let realtorPriceCache: { at: number; id: string | null } | null = null;
 
-/** The Realtor Pro price id: env var first, then the Stripe lookup key (cached 5 minutes). */
+/**
+ * The Realtor Pro price id: env var first, then (off the live server) the Stripe
+ * lookup key, cached 5 minutes. Null means it is not for sale: a price the live
+ * billing writer doesn't know would be charged and never switched on.
+ */
 export async function realtorPriceId(): Promise<string | null> {
   const fromEnv = process.env.STRIPE_PRICE_REALTOR_ANNUAL;
   if (fromEnv) return fromEnv;
-  if (!process.env.STRIPE_SECRET_KEY) return null;
+  if (isVpsLiveCustomerAuth() || !process.env.STRIPE_SECRET_KEY) return null;
   if (realtorPriceCache && Date.now() - realtorPriceCache.at < 5 * 60_000) return realtorPriceCache.id;
   try {
     const { data } = await getStripe().prices.list({ lookup_keys: [REALTOR_LOOKUP_KEY], active: true, limit: 1 });
