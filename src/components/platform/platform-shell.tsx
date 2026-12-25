@@ -12,6 +12,8 @@ import { fmt, formatDate } from "@/i18n/format";
 import { regionName, tradeName } from "@/i18n/terms";
 import { PlatformHeader, PlatformSideNav, PlatformTabBar } from "./platform-chrome";
 import { shellChrome } from "./platform-shell-cached";
+import { homeV2Enabled } from "@/lib/home-v2/config";
+import { canUpgrade, proViewer } from "@/lib/home-v2/pro";
 
 /** Open tenders in the visitor's country, soonest closing first. Empty when the board can't be read. */
 export async function closingSoon(limit: number): Promise<RfpListItem[]> {
@@ -53,13 +55,13 @@ function Ticker({ items, lang, closesOn }: { items: RfpListItem[]; lang: Locale;
  * role-based side menu, phone tab bar and menu around one <main>.
  * `bare` drops the side menu for full-width pages (landings, checkout).
  */
-export async function PlatformShell({ lang, bare = false, children }: { lang: Locale; bare?: boolean; children: ReactNode }) {
+export async function PlatformShell({ lang, bare = false, footer, children }: { lang: Locale; bare?: boolean; /** Below <main>, for a page whose layout does not add the site footer. */ footer?: ReactNode; children: ReactNode }) {
   const [session, ticker] = await Promise.all([getSession().catch(() => null), closingSoon(6)]);
   const { t, g, side, tabs, menu, join } = shellChrome(lang, roleKind(session?.profile?.primary_role ?? null), !!session);
   return (
     <div className="pf">
       <div className="pf-top">
-        <PlatformHeader t={t.shell} lang={lang} menu={menu} signedIn={!!session} accountLabel={t.menu.account} />
+        <PlatformHeader t={t.shell} lang={lang} menu={menu} signedIn={!!session} accountLabel={t.menu.account} tradePro={homeV2Enabled() && canUpgrade(proViewer(session))} />
       </div>
       <Ticker items={ticker} lang={lang} closesOn={t.shell.closesOn} />
       {bare ? (
@@ -70,6 +72,7 @@ export async function PlatformShell({ lang, bare = false, children }: { lang: Lo
           <main className="pf-main">{children}</main>
         </div>
       )}
+      {footer}
       <PlatformTabBar label={t.shell.mainNav} items={tabs} lang={lang} />
     </div>
   );

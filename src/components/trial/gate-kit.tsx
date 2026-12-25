@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import type { SessionContext } from "@/lib/access/access";
 import { gateOffer, whoFromSession, type GateOffer } from "@/lib/entitlement/gate";
@@ -21,7 +22,7 @@ export async function gateKit(
   offer: (source: TrialSource) => GateOffer;
   btn: (source: TrialSource, paidLabel: string, className?: string, extra?: { showPlans?: boolean; plansClassName?: string; stacked?: boolean }) => ReactNode;
 }> {
-  const open = isSupabaseConfigured() ? await trialsOpen().catch(() => false) : false;
+  const open = isVpsLiveCustomerAuth() || isSupabaseConfigured() ? await trialsOpen().catch(() => false) : false;
   const who = whoFromSession(session, open);
   const offer = (source: TrialSource) => gateOffer(who, { source, returnPath: opts.returnPath, paidHref: opts.paidHref, plansHref: opts.plansHref });
   return {

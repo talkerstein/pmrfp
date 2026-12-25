@@ -27,7 +27,7 @@ export const PREFERRED_TABS: readonly string[] = [
 const TAB_LABELS: Record<string, string> = {
   "/dashboard": "Home",
   "/dashboard/rfps": "Feed",
-  "/dashboard/saved-rfps": "Saved",
+  "/dashboard/saved-rfps": "My bids",
   "/dashboard/interests": "Interests",
   "/pm-dashboard": "Home",
   "/pm-dashboard/rfps": "My RFPs",

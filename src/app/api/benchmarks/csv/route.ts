@@ -1,7 +1,7 @@
 import { benchmarkCsv } from "@/lib/data/price-benchmarks";
 import { loadBenchmark } from "@/lib/data/price-benchmarks-load";
 import { hasActiveTradeAccess } from "@/lib/access/access";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { accountsLive } from "@/lib/access/accounts-live";
 import { SITE } from "@/lib/site";
 
 /**
@@ -15,7 +15,7 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const trade = url.searchParams.get("trade") ?? "";
   const province = url.searchParams.get("province") ?? "";
-  if (isSupabaseConfigured() && !(await hasActiveTradeAccess())) return text("Trade Pro required\n", 403);
+  if (accountsLive() && !(await hasActiveTradeAccess())) return text("Trade Pro required\n", 403);
   const r = await loadBenchmark(trade, province);
   if (!r) return text("Not found\n", 404);
   return new Response(benchmarkCsv(r.benchmark, SITE.url.replace(/\/$/, "")), {

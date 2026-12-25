@@ -1,0 +1,51 @@
+/* The site footer. Its own colours and fonts, so it looks the same on the v3 pages and the platform pages. */
+.gfoot {
+  --gf-soft: #c9cce6; --gf-mint: #91f2cf; --gf-line: #2e3160;
+  background: #12132d; color: #fff; font-family: var(--font-lato), Lato, system-ui, sans-serif; font-size: 16px; line-height: 1.5;
+}
+.gfoot-in { max-width: 1408px; margin: 0 auto; padding: 72px 24px 40px; }
+.gfoot p { margin: 0; color: var(--gf-soft); }
+.gfoot h2 { margin: 0; font-family: var(--font-poppins), Poppins, sans-serif; font-weight: 600; font-size: 16px; line-height: 1.4; letter-spacing: 0; color: #fff; }
+.gfoot ul { list-style: none; margin: 10px 0 0; padding: 0; }
+.gfoot .gfoot-in a { color: var(--gf-soft); text-decoration: none; }
+.gfoot .gfoot-in a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.gfoot .gfoot-in a:focus-visible, .gfoot button:focus-visible { outline: 2px solid var(--gf-mint); outline-offset: 3px; border-radius: 4px; }
+
+.gfoot-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 64px; align-items: start; padding-bottom: 48px; }
+.gfoot .gfoot-in a.gfoot-logo { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-family: var(--font-poppins), Poppins, sans-serif; font-weight: 700; font-size: 24px; letter-spacing: -0.02em; color: #fff; text-decoration: none; }
+.gfoot-brand p { max-width: 34em; }
+.gfoot .gfoot-tag { margin: 12px 0 4px; font-family: var(--font-poppins), Poppins, sans-serif; font-weight: 600; font-size: 20px; color: var(--gf-mint); }
+.gfoot-mail { justify-self: end; max-width: 460px; }
+.gfoot-mail h2 { font-size: 20px; }
+.gfoot-mail p { margin-top: 6px; }
+.gfoot .gfoot-in a.gfoot-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 16px; padding: 0 24px; border-radius: 999px; border: 1.5px solid var(--gf-mint); color: var(--gf-mint); font-weight: 700; text-decoration: none; transition: background 0.2s, color 0.2s; }
+.gfoot .gfoot-in a.gfoot-btn:hover { background: var(--gf-mint); color: #12132d; text-decoration: none; }
+
+.gfoot-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 40px 28px; padding: 44px 0; border-top: 1px solid var(--gf-line); }
+.gfoot-col li + li { margin-top: 2px; }
+.gfoot-col a { display: inline-block; padding: 4px 0; font-size: 15px; }
+
+.gfoot-sets { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 40px; padding: 18px 0; border-top: 1px solid var(--gf-line); }
+.gfoot-set { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; font-size: 15px; }
+.gfoot-set .k { font-weight: 700; }
+.gfoot-set button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--gf-soft); font: inherit; cursor: pointer; }
+.gfoot-set button:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.gfoot-set a { display: inline-flex; align-items: center; min-height: 44px; }
+.gfoot-set button[aria-pressed="true"], .gfoot .gfoot-in .gfoot-set a[aria-current="true"] { color: var(--gf-mint); font-weight: 700; }
+
+.gfoot-legal { padding-top: 22px; border-top: 1px solid var(--gf-line); font-size: 14px; }
+.gfoot-legal > p:first-child { max-width: 76em; }
+.gfoot-contact { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; }
+.gfoot .gfoot-contact { margin-top: 14px; }
+
+@media (max-width: 1100px) { .gfoot-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .gfoot-in { padding: 48px 18px 28px; }
+  .gfoot-top { grid-template-columns: minmax(0, 1fr); padding-bottom: 32px; }
+  .gfoot-mail { justify-self: stretch; max-width: none; }
+  .gfoot .gfoot-in a.gfoot-btn { display: flex; }
+  .gfoot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 18px; padding: 32px 0; }
+  .gfoot-col a { display: flex; align-items: center; min-height: 44px; padding: 0; line-height: 1.3; }
+  .gfoot-col li + li { margin-top: 0; }
+  .gfoot-sets { flex-direction: column; }
+}

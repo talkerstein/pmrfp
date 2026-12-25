@@ -126,6 +126,9 @@ const en = {
     title: "Email me bids like this, free",
     lead: "Open {trade} bids in {place} and recent awards, in the free weekly email.",
     leadPlace: "Open bids in {place} and recent awards, in the free weekly email.",
+    /** {place} in the lead when the page names no province/state (a federal tender): the visitor picks theirs. */
+    yourProvince: "your province",
+    yourState: "your state",
     account: "Want to save bids and open the official notice? Create a free account",
   },
 };
@@ -252,6 +255,8 @@ const fr: typeof en = {
     title: "Recevez des appels comme celui-ci par courriel, gratuitement",
     lead: "Les appels d'offres ouverts en {trade} ({place}) et les octrois récents, dans le courriel hebdomadaire gratuit.",
     leadPlace: "Les appels d'offres ouverts ({place}) et les octrois récents, dans le courriel hebdomadaire gratuit.",
+    yourProvince: "votre province",
+    yourState: "votre État",
     account: "Vous voulez enregistrer des appels et ouvrir l'avis officiel? Créez un compte gratuit",
   },
 };
@@ -378,6 +383,8 @@ const es: typeof en = {
     title: "Reciba licitaciones como esta por correo, gratis",
     lead: "Licitaciones abiertas de {trade} en {place} y adjudicaciones recientes, en el correo semanal gratuito.",
     leadPlace: "Licitaciones abiertas en {place} y adjudicaciones recientes, en el correo semanal gratuito.",
+    yourProvince: "su provincia",
+    yourState: "su estado",
     account: "¿Quiere guardar licitaciones y abrir el aviso oficial? Cree una cuenta gratuita",
   },
 };

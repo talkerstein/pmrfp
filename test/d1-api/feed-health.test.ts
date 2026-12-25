@@ -319,7 +319,17 @@ describe("VPS timer generator", () => {
       const line = service.split("\n").find(line => line.startsWith("ExecStart=")) ?? "";
       const runner = JSON.parse(line.slice(line.indexOf("node -e ") + "node -e ".length, -"/api/cron/rfp-alerts".length).trim());
       const invoke = (status: number, body: object) => spawnSync(process.execPath, [
-        "-e", `global.fetch = async () => Response.json(${JSON.stringify(body)}, {status:${status}}); ${runner}`,
+        "-e", `
+          const { EventEmitter } = require("node:events");
+          const { Readable } = require("node:stream");
+          require("node:http").get = (_url, _options, callback) => {
+            const response = Readable.from([JSON.stringify(${JSON.stringify(body)})]);
+            response.headers = { "content-type": "application/json" };
+            response.statusCode = ${status};
+            queueMicrotask(() => callback(response));
+            return new EventEmitter();
+          };
+          ${runner}`,
         "/api/cron/rfp-alerts",
       ], { env, encoding: "utf8" });
       const partial = invoke(200, { failed: ["ns-awards", "private@example.test"], inserted: 4 });
@@ -356,10 +366,20 @@ describe("VPS timer generator", () => {
       ]);
       expect(readFileSync(join(out, "pmrfp-cron-ads-maintenance.timer"), "utf8")).toContain("OnCalendar=*-*-* *:00,15,30,45:00 UTC");
       const service = readFileSync(join(out, "pmrfp-cron-public-tenders.service"), "utf8");
-      expect(service).toContain("docker exec pmrfp-live-app-1 node -e");
+      expect(service).toContain("ExecStart=/usr/local/sbin/pmrfp-run-import-cron pmrfp-live-app-1");
+      expect(service).toContain("TimeoutStartSec=1320");
       expect(service).toContain("http://127.0.0.1:4323");
+      expect(readFileSync(join(out, "pmrfp-cron-ads-maintenance.service"), "utf8"))
+        .toContain("ExecStart=/usr/bin/docker exec pmrfp-live-app-1 node -e");
       expect(readFileSync(join(out, "pmrfp-cron-public-tenders.timer"), "utf8")).toContain("OnCalendar=*-*-* 12:00:00 UTC");
       expect(readFileSync(join(out, "pmrfp-cron-award-history-weekly.timer"), "utf8")).toContain("OnCalendar=Mon *-*-* 10:05:00 UTC");
+      const permits = join(dir, "permits");
+      expect(spawnSync(process.execPath, [script, permits, "/api/cron/open-data/weekly"], {
+        env: { ...env, PMRFP_CRON_CONTAINER: "pmrfp-live-app-1", PMRFP_CRON_PORT: "4323" }, encoding: "utf8",
+      }).status).toBe(0);
+      const permitService = readFileSync(join(permits, "pmrfp-cron-open-data-weekly.service"), "utf8");
+      expect(permitService).toContain("AbortSignal.timeout(1800000)");
+      expect(permitService).toContain("TimeoutStartSec=1860");
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

@@ -55,7 +55,7 @@ const SOURCES = new Set([
   "home", "major-projects", "benchmarks", "forum", "contract-winners", "contract-winner", "weekly-email",
   // The one-field "Email me bids like this" box (components/growth/bid-alert-box).
   "bid-alert-rfp", "bid-alert-winner", "bid-alert-insights", "bid-alert-benchmark",
-  "bid-alert-supplier", "bid-alert-trade",
+  "bid-alert-supplier", "bid-alert-trade", "bid-alert-project",
 ]);
 /** The column allows up to 10 trades (a box can add one to a pending sign-up). */
 export const MAX_STORED_TRADES = 10;

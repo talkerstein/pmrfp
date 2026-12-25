@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { audienceForRole, rememberAudience } from "@/lib/audience/pm";
 import { signUpAction, type ActionState } from "@/lib/auth/actions";
 import { onboardingPath, parseRoleChoice } from "@/lib/auth/oauth";
@@ -40,6 +40,8 @@ export interface SignupProps {
   /** Arrived from a paid-plan button: the role (trade/supplier) and plan are decided. */
   intent: { plan: PlanId; interval: PlanInterval; name: string } | null;
   next: string | null;
+  /** `next` is the free trial's start page (lib/entitlement/gate): name the trial instead of the free plan. */
+  trial?: boolean;
   /**
    * What "Trade Pro" picked on this page asks checkout for: monthly when a
    * monthly Stripe price exists, else yearly (lib/billing upgradeInterval,
@@ -57,6 +59,8 @@ export interface SignupProps {
   regions: { slug: string; name: string }[];
   /** Regions picked before they arrive (a town page's "Follow this town"). */
   initialRegions?: string[];
+  /** Trade picked before they arrive (the home's search). */
+  initialTrades?: string[];
   /** A community group's link was used (lib/campaigns/community): shown as a confirmation on every step. */
   offer?: string | null;
 }
@@ -77,7 +81,7 @@ export function SignUpFlow(p: SignupProps) {
   useEffect(() => {
     if (audienceForRole(role) === "pm") rememberAudience("pm");
   }, [role]);
-  const [trades, setTrades] = useState<string[]>([]);
+  const [trades, setTrades] = useState<string[]>(p.initialTrades ?? []);
   const [regions, setRegions] = useState<string[]>(p.initialRegions ?? []);
   const [plan, setPlan] = useState<"free" | "pro">(p.intent ? "pro" : "free");
   const [allTrades, setAllTrades] = useState(false);
@@ -104,6 +108,8 @@ export function SignUpFlow(p: SignupProps) {
   // (a paid-plan link still decides, and Trade Pro stays one link away).
   const supplierFree = isSupplier && !p.intent;
   const pro = isSeller && plan === "pro" && !supplierFree;
+  // Only a trade company can start a trial (lib/entitlement/trial, trialRefusal).
+  const trial = !!p.trial && !p.intent && role === "trade" && !pro;
   const roleName = role ? t.roles[role].name : t.notPicked;
   const toggle = (list: string[], set: (v: string[]) => void, slug: string, single = false) =>
     set(list.includes(slug) ? list.filter((x) => x !== slug) : single ? [slug] : [...list, slug]);
@@ -120,6 +126,27 @@ export function SignUpFlow(p: SignupProps) {
   const nextPath = p.next ?? (pro && !p.intent ? checkoutPath("pro", p.proInterval) : null);
   const proMonthly = p.proInterval === "monthly";
 
+  // The server's answer shows at the top of the card, the button is at the bottom:
+  // on a phone a refused sign-up looked like a dead button. Bring the message into
+  // view, and for a mistyped address go back to the email field.
+  const errRef = useRef<HTMLDivElement>(null);
+  const [answered, setAnswered] = useState(state);
+  if (answered !== state) {
+    setAnswered(state);
+    if (state.field === "email") setStep(1);
+  }
+  useEffect(() => {
+    if (state.error) errRef.current?.scrollIntoView({ block: "center", behavior: "instant" });
+  }, [state]);
+  // React empties a form after its action runs. The email sits on a hidden step, so
+  // after any refusal the button did nothing at all (an empty required field nobody
+  // can see). Sending the fields ourselves keeps what was typed.
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    startTransition(() => action(data));
+  };
+
   // Which step of the wizard people reach (once each per visit): where the sign-up leaks is measured, not guessed.
   const seenSteps = useRef(new Set<number>());
   useEffect(() => {
@@ -135,6 +162,7 @@ export function SignUpFlow(p: SignupProps) {
       interval: p.intent?.interval,
       next: p.next ?? undefined,
       region: p.initialRegions?.[0],
+      trade: p.initialTrades?.[0],
     });
     if (!i) return;
     try {
@@ -142,16 +170,16 @@ export function SignUpFlow(p: SignupProps) {
     } catch {
       /* cookies off: the URL still works */
     }
-  }, [p.roleFromLink, p.initialRole, p.intent, p.next, p.initialRegions]);
+  }, [p.roleFromLink, p.initialRole, p.intent, p.next, p.initialRegions, p.initialTrades]);
 
   const stepText = step === 3 ? t.done : fmt(t.stepOf, { n: step + 1 });
-  const gets = supplierFree ? t.supplierPlan.points : isSeller ? (pro ? t.getsPro : t.getsSeller) : t.getsPoster;
+  const gets = supplierFree ? t.supplierPlan.points : isSeller ? (pro || trial ? t.getsPro : t.getsSeller) : t.getsPoster;
   const summary: { k: string; v: string; tone: "on" | "no" | "mint" }[] = [{ k: t.sumAccount, v: roleName, tone: role ? "on" : "no" }];
   const tradeNames = trades.map((x) => tradeBySlug.get(x)?.name ?? x);
   const regionNames = regions.map((x) => regionBySlug.get(x)?.name ?? x);
   if (pickTrades) summary.push({ k: role === "talent" ? t.sumTrade : t.sumTrades, v: listText(tradeNames), tone: trades.length ? "on" : "no" });
   summary.push({ k: t.sumRegions, v: listText(regionNames), tone: regions.length ? "on" : "no" });
-  summary.push({ k: t.sumPlan, v: supplierFree ? t.supplierPlan.sum : isSeller ? (pro ? t.planPro : t.planFree) : t.planPoster, tone: "mint" });
+  summary.push({ k: t.sumPlan, v: trial ? t.trial.plan : supplierFree ? t.supplierPlan.sum : isSeller ? (pro ? t.planPro : t.planFree) : t.planPoster, tone: "mint" });
 
   const goDetails = () => {
     const fields = [nameRef.current, companyRef.current, emailRef.current, method === "password" ? passRef.current : null];
@@ -165,14 +193,33 @@ export function SignUpFlow(p: SignupProps) {
     return true;
   };
   const next = () => {
-    if (step === 0 && !role) return;
-    if (step === 1 && !goDetails()) return;
+    if (step === 0 && !role) return false;
+    if (step === 1 && !goDetails()) return false;
     setStep((s) => Math.min(2, s + 1));
+    return true;
+  };
+  // The bar stuck to the bottom of the screen does this step's own action. It used to
+  // offer "Post an RFP free", which took trades out of their sign-up to the PM writer
+  // while the real Continue sat below the fold. On the last step it presses Create on
+  // the same terms as the real button (bot check passed, not already sending); until
+  // then it brings the bot check into view instead.
+  const topRef = useRef<HTMLSpanElement>(null);
+  const footRef = useRef<HTMLDivElement>(null);
+  const canCreate = !pending && !(p.nativeSignup && !turnstileToken);
+  const stickyGo = () => {
+    if (step >= 2) {
+      const form = footRef.current?.closest("form");
+      if (form && canCreate) form.requestSubmit();
+      else footRef.current?.scrollIntoView({ block: "center", behavior: "instant" });
+      return;
+    }
+    // Not picked yet, or a field to fix: next() leaves the step as it is (the browser points at the field).
+    if (next() || step === 0) topRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
   };
   const back = () => setStep((s) => Math.max(locked ? 1 : 0, s - 1));
 
   const canGo = step !== 0 || !!role;
-  const contLabel = step === 0 ? t.cont : step === 1 ? t.contEmail : supplierFree ? t.supplierPlan.cont : isSeller ? (pro ? t.contPro : t.contFree) : t.contPoster;
+  const contLabel = step === 0 ? t.cont : step === 1 ? t.contEmail : trial ? t.trial.cont : supplierFree ? t.supplierPlan.cont : isSeller ? (pro ? t.contPro : t.contFree) : t.contPoster;
   const hint = step === 0 ? (role ? "" : t.hintPick) : step === 1 ? t.hintLater : isSeller && pro ? t.hintCheckout : t.hintNoCard;
   const intentPrice = (): ReactNode => {
     if (!p.intent) return null;
@@ -194,7 +241,7 @@ export function SignUpFlow(p: SignupProps) {
           { n: num(p.stats.trades), l: t.trades },
           { n: num(p.stats.regions), l: t.regions },
         ],
-        getsLabel: isSeller && pro ? t.getPro : t.getFree,
+        getsLabel: trial || (isSeller && pro) ? t.getPro : t.getFree,
         gets,
         setupLabel: t.setup,
         stepText,
@@ -217,13 +264,15 @@ export function SignUpFlow(p: SignupProps) {
   return (
     <>
       <SignupFrame aside={aside}>
-        <form action={action}>
+        <form action={action} onSubmit={submit}>
+          <span ref={topRef} aria-hidden style={{ display: "block", scrollMarginTop: 80 }} />
           <SignupTop eyebrow={t.eyebrow} have={<>{t.have} <a href={L(p.signInHref)}>{t.signIn}</a></>}>
             <Stepper labels={t.steps} step={step} onGo={(i) => setStep(Math.max(locked ? 1 : 0, i))} />
           </SignupTop>
 
           {p.offer && <div role="status" className="v3-su-offer" data-testid="community-offer">✓ {p.offer}</div>}
-          {state.error && <div role="alert" className="v3-su-err">{state.error}</div>}
+          {trial && <div role="status" className="v3-su-offer" data-testid="trial-picked">✓ {t.trial.picked}</div>}
+          {state.error && <div ref={errRef} role="alert" className="v3-su-err">{state.error}</div>}
 
           <input type="hidden" name="lang" value={lang} />
           <input type="hidden" name="role" value={formRole} />
@@ -350,7 +399,20 @@ export function SignUpFlow(p: SignupProps) {
                 <p className="v3-su-note">{t.supplierPlan.proNote} <a href={L("/pricing")} target="_blank" rel="noopener">{t.supplierPlan.proLink}</a></p>
               </div>
             )}
-            {isSeller && !p.intent && !supplierFree && (
+            {trial && (
+              <>
+                {step === 2 && <h1 className="v3-su-h1">{t.trial.head}</h1>}
+                <div className="v3-su-chosen">
+                  <b>{t.trial.plan}</b>
+                  <a href={L("/pricing")}>{t.changePlan}</a>
+                </div>
+                <div className="v3-su-info">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#282B59" strokeWidth="2" aria-hidden><circle cx="10" cy="10" r="7.5" /><path d="M10 9v5M10 6.2v.3" /></svg>
+                  <span>{t.trial.how}</span>
+                </div>
+              </>
+            )}
+            {isSeller && !p.intent && !supplierFree && !trial && (
               <>
                 {step === 2 && <h1 className="v3-su-h1">{t.planHead}</h1>}
                 <p className="v3-su-sub">{t.planSub}</p>
@@ -404,7 +466,7 @@ export function SignUpFlow(p: SignupProps) {
             <p className="v3-su-note" style={{ marginTop: 16 }}>{t.later}</p>
           </div>
 
-          <div className="v3-su-foot">
+          <div ref={footRef} className="v3-su-foot">
             {p.nativeSignup && p.turnstileSiteKey && step === 2 && (
               <>
                 <StagingTurnstile siteKey={p.turnstileSiteKey} attempt={state} onToken={setTurnstileToken}
@@ -420,9 +482,10 @@ export function SignUpFlow(p: SignupProps) {
               <div className="r">
                 {hint && <span className="hint">{hint}</span>}
                 {step < 2 ? (
-                  <button type="button" className="v3-su-go" aria-disabled={!canGo} onClick={next}>{contLabel}</button>
+                  // Separate keys: one reused button would turn into "submit" mid-click and send the form.
+                  <button key="next" type="button" className="v3-su-go" aria-disabled={!canGo} onClick={next}>{contLabel}</button>
                 ) : (
-                  <button type="submit" className="v3-su-go" disabled={pending || (p.nativeSignup && !turnstileToken)}>{pending ? t.creating : contLabel}</button>
+                  <button key="create" type="submit" className="v3-su-go" disabled={pending || (p.nativeSignup && !turnstileToken)}>{pending ? t.creating : contLabel}</button>
                 )}
               </div>
             </div>
@@ -440,7 +503,7 @@ export function SignUpFlow(p: SignupProps) {
           a={fmt(t.stickyA, { n: num(p.stats.open) })}
           b={p.stats.closing7 != null ? fmt(t.stickyB, { n: num(p.stats.closing7) }) : ""}
           meta={stepText}
-          cta={{ href: L("/rfp-writer"), label: t.postFree }}
+          cta={step < 3 ? { onClick: stickyGo, label: pending ? t.creating : contLabel } : null}
         />
       )}
     </>

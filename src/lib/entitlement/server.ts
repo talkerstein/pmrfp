@@ -3,6 +3,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createServiceClient } from "@/lib/supabase/service";
 import { isServiceConfigured } from "@/lib/supabase/config";
 import type { SessionContext } from "@/lib/access/access";
+import { customerAppAuthority } from "@/lib/d1/contracts";
+import { vpsAppDatabase } from "@/lib/d1/http-binding";
+import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
 import {
   isDuplicateTrialError,
   isMissingTableError,
@@ -33,6 +36,7 @@ export async function startOrgTrial(
   now: Date = new Date(),
   db: SupabaseClient | null = isServiceConfigured() ? createServiceClient() : null,
 ): Promise<StartTrialResult> {
+  if (isVpsLiveCustomerAuth()) return startLiveTrial(session, source, now);
   const org = session?.organization ?? null;
   if (!db) return { ok: false, reason: "unavailable" };
   const existing = org ? await readTrialRow(db, org.id) : { row: null, missing: false };
@@ -63,6 +67,48 @@ export async function startOrgTrial(
     return { ok: false, reason: "unavailable" };
   }
   return { ok: true, trial: trialState({ startedAt, endsAt }, now) };
+}
+
+/**
+ * The same start on the live server (D1). The session already carries the
+ * company and any trial it had, so that answers first. The one insert then
+ * re-checks all of it in the database: a page left open while the company was
+ * suspended, flagged or paid up can't start a trial.
+ */
+async function startLiveTrial(session: SessionContext | null, source: TrialSource, now: Date): Promise<StartTrialResult> {
+  const org = session?.organization ?? null;
+  const had = session?.trial;
+  const refusal = trialRefusal({
+    signedIn: Boolean(session),
+    organizationType: org?.organization_type,
+    organizationStatus: org?.status,
+    organizationProfileStatus: org?.profile_status,
+    riskFlagged: org?.risk_flagged,
+    paid: Boolean(session?.paid),
+    existing: had && had.status !== "none" ? { startedAt: had.startedAt ?? "", endsAt: had.endsAt ?? "" } : null,
+  });
+  if (refusal || !session || !org) return { ok: false, reason: refusal ?? "unavailable" };
+  const startedAt = now.toISOString();
+  const endsAt = trialEndsAt(now).toISOString();
+  try {
+    const db = vpsAppDatabase();
+    const { success, meta } = await db.prepare(`INSERT INTO trade_trials(organization_id,started_by,started_at,ends_at,source)
+      SELECT o.id,u.id,?,?,? FROM organizations o
+      JOIN organization_members m ON m.organization_id=o.id JOIN users_profile u ON u.id=m.user_id
+      WHERE o.id=? AND u.id=? AND u.status='active' AND o.organization_type='trade_company' AND o.status='active'
+        AND o.profile_status NOT IN ('rejected','suspended') AND o.risk_flagged=0 AND o.is_demo=0 AND o.merged_into IS NULL
+        AND NOT EXISTS(SELECT 1 FROM subscriptions s WHERE s.organization_id=o.id
+          AND s.status IN ('active','comped') AND s.tier IN ('pro','featured'))
+        AND ${customerAppAuthority}
+      ON CONFLICT(organization_id) DO NOTHING`).bind(startedAt, endsAt, source, org.id, session.userId).run();
+    if (success && meta.changes === 1) return { ok: true, trial: trialState({ startedAt, endsAt }, now) };
+    // Nothing written: the other half of a double click got there first, or the company no longer qualifies.
+    const row = await db.prepare("SELECT 1 AS used FROM trade_trials WHERE organization_id=?").bind(org.id).first<{ used: number }>();
+    return { ok: false, reason: row ? "used" : "unavailable" };
+  } catch (err) {
+    console.error("[trial] start failed", err instanceof Error ? err.message : err);
+    return { ok: false, reason: "unavailable" };
+  }
 }
 
 async function readTrialRow(
@@ -97,6 +143,8 @@ export async function trialsOpen(
   db: SupabaseClient | null = isServiceConfigured() ? createServiceClient() : null,
   now: number = Date.now(),
 ): Promise<boolean> {
+  // The live server's table is part of its schema: every sign-in check already joins it.
+  if (isVpsLiveCustomerAuth()) return true;
   if (!db) return false;
   if (trialsProbe && now - trialsProbe.at < 60_000) return trialsProbe.open;
   let open = true;

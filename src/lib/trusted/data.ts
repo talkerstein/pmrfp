@@ -9,7 +9,7 @@ import { getSession } from "@/lib/access/access";
 import { vpsAppDatabase } from "@/lib/d1/http-binding";
 import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
 import { customerAppAuthority } from "../../../workers/d1-api/customer-signup";
-import { approvedTrustedTrade, paidTrustedList, visibleTrustedTrade } from "./native";
+import { approvedTrustedTrade, listVpsTrustedIntros, paidTrustedList, visibleTrustedTrade } from "./native";
 
 export interface TrustedList {
   ownerId: string;
@@ -158,6 +158,49 @@ export async function getPublicTrustedList(
   ]);
   const trades = visibleTrades(await tradesFor((items as ItemRow[] | null) ?? []), pro);
   return { list: toList(data), trades, pro };
+}
+
+export interface TrustedIntro {
+  id: string;
+  /** The client's name as they typed it. */
+  name: string | null;
+  organizationId: string;
+  createdAt: string;
+}
+
+/**
+ * The latest quote requests clients sent through the owner's page (who, which
+ * trade, when). The owner is copied on each request's email already; this is
+ * the same list in one place. Empty on any error.
+ */
+export async function getMyTrustedIntros(userId: string, list: TrustedList | null): Promise<TrustedIntro[]> {
+  if (!list) return [];
+  if (isVpsLiveCustomerAuth()) {
+    const session = await getSession();
+    if (session?.userId !== userId || session.profile.status !== "active") return [];
+    return listVpsTrustedIntros(userId).catch(() => []);
+  }
+  if (!isServiceConfigured()) return [];
+  const admin = createServiceClient();
+  const { data: items } = await admin.from("trusted_list_items").select("organization_id,created_at").eq("owner_id", userId);
+  const ids = ((items as { organization_id: string }[] | null) ?? []).map((i) => i.organization_id);
+  if (!ids.length) return [];
+  const { data, error } = await admin
+    .from("contact_requests")
+    .select("id,requester_name,target_organization_id,created_at,message")
+    .eq("request_type", "directory_intro")
+    .neq("status", "spam")
+    .in("target_organization_id", ids)
+    .like("message", `[Quote request via /trusted/${list.handle}]%`)
+    .order("created_at", { ascending: false })
+    .limit(20);
+  if (error || !data) return [];
+  return (data as { id: string; requester_name: string | null; target_organization_id: string; created_at: string }[]).map((r) => ({
+    id: r.id,
+    name: r.requester_name,
+    organizationId: r.target_organization_id,
+    createdAt: r.created_at,
+  }));
 }
 
 export interface Recommender {

@@ -6,7 +6,7 @@ import { indexablePages } from "@/lib/towns/page-data";
 import { getLang, getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
 import { hasLocale, localizePath } from "@/i18n/config";
-import { alternatesFor } from "@/i18n/metadata";
+import { alternatesFor, searchRobots } from "@/i18n/metadata";
 import { fmt, formatNumber } from "@/i18n/format";
 import { regionName } from "@/i18n/terms";
 import { SH2, SimplePage } from "@/components/v3/simple";
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const { lang } = await params;
   const l = hasLocale(lang) ? lang : "en";
   const t = getDictionary(l).buyers.meta;
-  return { title: t.indexTitle, description: t.indexDescription, alternates: alternatesFor(l, BUYERS_PATH) };
+  return { title: t.indexTitle, description: t.indexDescription, alternates: alternatesFor(l, BUYERS_PATH), ...searchRobots(l, BUYERS_PATH) };
 }
 
 /** "Where every buyer posts bids": Canadian public buyers by province, then by type. */

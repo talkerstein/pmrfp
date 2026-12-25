@@ -104,3 +104,6 @@ mobile/ios/
 .data/
 # project intelligence local data (scripts/project-intel/collect-local.mjs)
 .intel/
+
+# portfolio importer work folders (raw third-party originals, never committed)
+/.portfolio-work/

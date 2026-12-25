@@ -3,16 +3,14 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { ByMarket } from "@/components/geo/by-market";
 import { PricingPlans } from "@/components/v3-pages/pricing-plans";
-import { JoinOrDashboard, MEMBER_BILLING_PATH, MEMBER_DASHBOARD_PATH, ProOrBilling, SignedOutOnly } from "@/components/auth/member-links";
+import { JoinOrDashboard, ProOrBilling, SignedOutOnly } from "@/components/auth/member-links";
+import { MEMBER_BILLING_PATH, MEMBER_DASHBOARD_PATH } from "@/components/auth/member-paths";
 import { FaqTabs } from "@/components/v3-pages/faq-tabs";
 import { PriceLine } from "@/components/v3-pages/price";
 import { boardStatsByCountry, countPostedLastNDays, countWinnersLastNDays } from "@/lib/data/site-counters";
 import { getCategories } from "@/lib/data/taxonomy";
 import { listAllRfpsCached } from "@/lib/data/trade-city";
-import { daysUntil, isPastContract } from "@/lib/data/fomo";
-import { rfpMarket } from "@/lib/visitor-geo";
-import { publicTenderSource } from "@/lib/tenders/sources";
-import { isBadTenderTitle } from "@/lib/tenders/bad-title";
+import { emailPreview } from "@/lib/tenders/email-preview";
 import { signUpHrefForPlan } from "@/lib/billing/plan-intent";
 import { FOUNDING, FOUNDING_LOW_SPOTS, FOUNDING_PATH, foundingScarcity, spotsLeft } from "@/lib/founding/config";
 import { cachedLifetimeCount } from "@/lib/founding/server";
@@ -49,28 +47,6 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     description: t.description,
     alternates: alternatesFor(l, "/pricing"),
   };
-}
-
-/** Three real open tenders from the busiest trade in one country, for the email preview. */
-function previewItems(rfps: RfpListItem[], country: "CA" | "US"): { items: RfpListItem[]; trade: string } | null {
-  const openCa = rfps.filter(
-    (r) => r.status === "open" && !isPastContract(r) && rfpMarket(r) === country && (daysUntil(r.deadline) ?? 99) >= 3
-      // A sample email must read well: never a listing whose title is still a fragment.
-      && !isBadTenderTitle(r.title),
-  );
-  // English notices first: a French SEAO sample is the wrong first impression
-  // for most buyers of this page. Fall back to everything if that's all there is.
-  const english = openCa.filter((r) => r.sourceType !== "public_source" || publicTenderSource(r.slug).key !== "seao");
-  const open = english.length >= 3 ? english : openCa;
-  const counts = new Map<string, number>();
-  for (const r of open) for (const c of r.categories.slice(0, 1)) counts.set(c, (counts.get(c) ?? 0) + 1);
-  const trade = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
-  if (!trade) return null;
-  const items = open
-    .filter((r) => r.categories[0] === trade)
-    .sort((a, b) => (a.deadline ?? "9999").localeCompare(b.deadline ?? "9999"))
-    .slice(0, 3);
-  return items.length ? { items, trade } : null;
 }
 
 type Cell = 0 | 1 | string;
@@ -112,7 +88,7 @@ export default async function PricingPage({ params }: { params: Promise<object> 
   // Country-first: the page is cached, so each country's numbers and preview
   // ship and the visitor's shows (ByMarket). Never the two added together.
   const boards = boardStatsByCountry(rfps);
-  const previews = { CA: previewItems(rfps, "CA"), US: previewItems(rfps, "US") };
+  const previews = { CA: emailPreview(rfps, "CA"), US: emailPreview(rfps, "US") };
   const posted = { CA: countPostedLastNDays(rfps, "CA", 30), US: countPostedLastNDays(rfps, "US", 30) };
   const byMarket = (f: (c: "CA" | "US") => ReactNode) => <ByMarket ca={f("CA")} us={f("US")} />;
   const mailPreview = (preview: NonNullable<(typeof previews)["CA"]>) => (
@@ -122,7 +98,7 @@ export default async function PricingPage({ params }: { params: Promise<object> 
             <h2 className="vp-h2">{sales.pricing.preview.title}</h2>
             <p className="vp-lead dark">{sales.pricing.preview.description}</p>
             <div className="ctas">
-              <a href={proHref} className="v3-pill navy">{v.mail.cta}</a>
+              <ProOrBilling href={proHref} className="v3-pill navy" {...bill}>{v.mail.cta}</ProOrBilling>
               <span><PriceLine tpl={proMonthly ? v.lineAnnualFirst : v.lineAnnual} cad={{ monthly: PRICING.proMonthly, annual: PRICING.proAnnual }} lang={lang} /></span>
             </div>
           </div>
@@ -259,7 +235,7 @@ export default async function PricingPage({ params }: { params: Promise<object> 
         </div>
       </section>
 
-      <section className="vp-found" data-section="pricing-get-found">
+      <section id="featured" className="vp-found" data-section="pricing-get-found">
         <div className="v3-wrap vp-sechead">
           <div>
             <div className="v3-eyebrow">{v.found.eyebrow}</div>

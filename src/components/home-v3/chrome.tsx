@@ -23,6 +23,7 @@ import { useLanguageLinks } from "@/components/language-switcher";
 import { V3AccountLink } from "./account-link";
 import { useMe } from "@/lib/auth/me-client";
 import { LanguageBanner } from "@/components/language-banner";
+import { GlobalFooter } from "@/components/footer/global-footer";
 
 import { inPlatformShell } from "@/lib/platform/real-pages";
 import { V3H, V3_MARK, type V3ChromeMessages, type V3Messages } from "./chrome-shared";
@@ -100,22 +101,6 @@ export function V3LangSwitch() {
         </a>
       ))}
     </div>
-  );
-}
-
-/** Footer row: "Language  English · Français · Español". */
-function V3FootLang() {
-  const t = useT("common");
-  const { links, onPick } = useLanguageLinks();
-  if (links.length < 2) return null;
-  return (
-    <nav aria-label={t.lang.label} className="v3-foot-lang">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" /></svg>
-      <span className="k">{t.lang.label}</span>
-      {links.map((l) => (
-        <a key={l.lang} href={l.href} lang={l.tag} hrefLang={l.lang} aria-current={l.current ? "true" : undefined} title={l.title} onClick={(e) => onPick(e, l)} onAuxClick={(e) => onPick(e, l)}>{l.name}</a>
-      ))}
-    </nav>
   );
 }
 
@@ -286,35 +271,9 @@ function usePageView(pmSide: boolean) {
 
 /* ------------------------------------------------------------------ footer */
 
+/** The site footer (components/footer/global-footer), in the v3 chrome's language slice. */
 export function V3Footer({ t, lang }: { t: V3ChromeMessages; lang: Locale }) {
-  const L = (p: string) => localizePath(p, lang);
-  const f = t.footer;
-  const cols = [
-    [f.find, [[f.rfps, V3H.rfps], [f.directory, V3H.directory], [f.winners, V3H.winners], [f.gcHub, "/gc-hub"], [f.jobs, V3H.jobs], [f.marketplace, V3H.marketplace], [f.forum, V3H.forum]]],
-    [f.who, [[f.trades, "/for-trades"], [f.pms, "/for-property-managers"], [f.writer, V3H.writer], [f.certs, "/vendor-insurance-tracker"], [f.contracts, "/contract-renewal-calendar"], [f.landlords, V3H.landlord], [f.condos, "/for/condo-boards"], [f.realEstate, V3H.forRealEstate], [f.suppliers, "/for/suppliers"], [f.builders, "/for/builders"], [f.agencies, "/for-agencies"]]],
-    [f.resources, [[f.monthlyReports, "/reports/contract-winners"], [f.contractsReport, "/reports/public-building-contracts"], [f.directories, "/resources/contractor-directories"], [f.bidCompare, "/bid-comparison"], [f.roster, "/after-hours-vendor-roster"], [f.permits, "/permit-history"]]],
-    [f.company, [[f.about2, "/about"], [f.advertise, V3H.advertise], [f.spotlight, "/spotlight"], [f.contact, "/contact"], [f.terms, "/terms"], [f.privacy, "/privacy"], [f.corrections, "/corrections"], [f.forumRules, "/forum/rules"]]],
-  ] as const;
-  return (
-    <footer className="v3-foot">
-      <div className="v3-wrap v3-foot-in">
-        <div className="v3-foot-grid">
-          <div>
-            <div className="brand"><Image src={V3_MARK} alt="" width={30} height={30} /><span>pmrfp.com</span></div>
-            <div className="txt">{f.address}</div>
-          </div>
-          {cols.map(([title, links]) => (
-            <nav key={title} aria-label={title} className="v3-foot-col">
-              <h2>{title}</h2>
-              {links.map(([l, h]) => <a key={l} href={L(h)}>{l}</a>)}
-            </nav>
-          ))}
-        </div>
-        <V3FootLang />
-        <div className="legal">{f.legal}</div>
-      </div>
-    </footer>
-  );
+  return <GlobalFooter t={t.footer} lang={lang} />;
 }
 
 /* ------------------------------------------------------------------ page shell */

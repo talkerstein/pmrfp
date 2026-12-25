@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "@/i18n/link";
+import { getSession } from "@/lib/access/access";
 import { LogoMark } from "@/components/logo";
 import { Journey, WidenButton, type Option } from "@/components/platform/journey";
 import { OpportunityCard } from "@/components/platform/opportunity-card";
@@ -12,6 +13,7 @@ import type { RfpListItem, VendorListItem } from "@/lib/data/types";
 import { PHOTOS } from "@/lib/photos";
 import { VisitorHome } from "@/components/platform/visitor-home";
 import { HomeSponsor } from "@/components/sponsors/home-sponsor";
+import { RecentWork } from "@/components/work/recent-work";
 import { visitorStats } from "@/lib/platform/visitor-stats";
 import { awardsOnRecord } from "@/lib/data/site-counters";
 import { listAllRfpsCached } from "@/lib/data/trade-city";
@@ -20,6 +22,7 @@ import { frenchLast, openTenders, platformContext } from "@/lib/platform/feed";
 import { PLATFORM_HOME } from "@/lib/platform/nav";
 import { ALL_REGION, INTEL_TOPICS, ROLE_KIND, ROLE_SIGNUP, isPersonalized, roleFromAccount, splitMatches, type PlatformPrefs } from "@/lib/platform/prefs";
 import { getT, setLangFrom } from "@/i18n/server";
+import { getVisitorMarket } from "@/lib/visitor-geo.server";
 import { getDictionary } from "@/i18n/dictionaries";
 import { hasLocale, localizePath } from "@/i18n/config";
 import { fmt, formatNumber, plural } from "@/i18n/format";
@@ -44,7 +47,14 @@ async function topWinners(country: "CA" | "US", n: number): Promise<Winner[]> {
 
 export default async function PlatformHomePage({ params, searchParams }: { params: Promise<object>; searchParams: Promise<{ setup?: string }> }) {
   const lang = await setLangFrom(params);
-  const [{ setup }, ctx] = await Promise.all([searchParams, platformContext()]);
+  // Every version of this page needs the board, and the signed-out one the directory too. They start
+  // together: each trip to the database that waits for another adds about a third of a second.
+  const [{ setup }, ctx, open, directory] = await Promise.all([
+    searchParams,
+    platformContext(),
+    getVisitorMarket().then((c) => openTenders(c)),
+    getSession().then((s) => (s ? [] : listVendors())).catch(() => [] as VendorListItem[]),
+  ]);
   const t = getT("platformCore").home;
   const j = getT("platformCore").journey;
   const g = getT("platformGate").member;
@@ -55,13 +65,12 @@ export default async function PlatformHomePage({ params, searchParams }: { param
   // Signed out: the preview and the push to a free account. Nobody is asked what they are here.
   if (!session) {
     // Activity, not size (Rishon, Dec 8 2026): award dollars as /rfps counts them, permits as /building-permits does.
-    const [open, awardsValue, permits] = await Promise.all([
-      openTenders(country),
+    const [awardsValue, permits] = await Promise.all([
       listAllRfpsCached().then((rows) => awardsOnRecord(rows, country).value).catch(() => 0),
       loadPermitCityStats().then((cities) => cities.filter((c) => c.country === country).reduce((a, c) => a + c.count, 0)).catch(() => 0),
     ]);
     const stats = visitorStats({ open, awardsValue, permits });
-    return <VisitorHome countryName={t.country[country]} open={frenchLast(open, lang)} stats={stats} regions={regions.map((r) => ({ slug: r.slug, label: regionName(r.name, lang) }))} sponsor={<HomeSponsor market={country} />} />;
+    return <VisitorHome countryName={t.country[country]} open={frenchLast(open, lang)} stats={stats} regions={regions.map((r) => ({ slug: r.slug, label: regionName(r.name, lang) }))} sponsor={<HomeSponsor market={country} />} work={<RecentWork vendors={directory} />} />;
   }
 
   // A member's side comes from their account, so the role question never opens on its own.
@@ -84,7 +93,6 @@ export default async function PlatformHomePage({ params, searchParams }: { param
   let vendors: VendorListItem[] = [];
   let coMatched = false;
   if (kind === "work") {
-    const open = await openTenders(country);
     if (personalized) {
       const inRegion = prefs.region === ALL_REGION ? open : await openTenders(country, prefs.region);
       ({ matches, others } = splitMatches(open, inRegion, pickNames));
@@ -132,7 +140,7 @@ export default async function PlatformHomePage({ params, searchParams }: { param
       <div className="pf-cols">
         <div className="pf-main" style={{ flex: "999 1 560px" }}>
           <div className="pf-navy pf-homehero">
-            <div className="pf-stack" style={{ flex: "1 1 380px", minWidth: 0, gap: 10 }}>
+            <div className="pf-stack" style={{ flex: "1 1 300px", minWidth: 0, gap: 10 }}>
               <div className="pf-mo">{t.eyebrow}</div>
               <h1 className="pf-h" style={{ fontSize: 38, letterSpacing: -1.3 }}>{headline}</h1>
               <p className="pf-mu" style={{ margin: 0, fontSize: 17 }}>{subline}</p>

@@ -17,6 +17,7 @@ import { propertyTypeName, regionName, tradeName } from "@/i18n/terms";
 import { orderTrades } from "@/lib/trades/order";
 import { rememberAudience } from "@/lib/audience/pm";
 import { countBlanks, defaultDeadlineDays } from "@/lib/rfp-writer/postprocess";
+import { takeHandoff } from "@/lib/condo-board/handoff";
 
 type Option = { slug: string; name: string };
 type TemplateOption = { slug: string; name: string; tradeSlug: string };
@@ -179,6 +180,25 @@ export function RfpWizard({
     } catch {
       /* storage unavailable — start fresh */
     }
+  }, []);
+
+  // From the condo board check (/for/condo-boards, "I need quotes"): the board's
+  // own scope, kept in this tab only and read once. Editable before sign-in.
+  useEffect(() => {
+    const h = takeHandoff();
+    if (!h) return;
+    // Browser storage only exists client-side, so this can't be initial state.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTradeSlug(h.tradeSlug);
+    setTemplateSlug(templates.some((t) => t.slug === h.templateSlug) ? h.templateSlug : "");
+    setDescription(h.scope);
+    setPropertyTypeSlug(propertyTypes.find((p) => /condo/i.test(p.slug))?.slug ?? propertyTypes.find((p) => /residential/i.test(p.slug))?.slug ?? "");
+    if (h.city) setCity(h.city);
+    setProvince(h.province);
+    setContractType("service-contract");
+    setTiming(h.timing);
+    setBidDeadline(plusDays(defaultDeadlineDays(h.timing)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const trade = categories.find((c) => c.slug === tradeSlug);

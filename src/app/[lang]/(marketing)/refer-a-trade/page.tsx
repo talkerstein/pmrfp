@@ -1,21 +1,21 @@
 import type { Metadata } from "next";
 import Link from "@/i18n/link";
-import { ArrowRight, Banknote, Mail, HandCoins, Eye, Quote } from "lucide-react";
+import { ArrowRight, Handshake, Mail, Search, Eye, Quote } from "lucide-react";
 import { Container, Eyebrow } from "@/components/container";
 import { ReferTradeForm } from "@/components/forms/refer-trade-form";
 import { TrustDisclaimer } from "@/components/public/trust-disclaimer";
-import { PRICING, REFERRAL } from "@/lib/site";
+import { PRICING } from "@/lib/site";
 import { getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
 import { hasLocale } from "@/i18n/config";
 import { alternatesFor } from "@/i18n/metadata";
 import { fmt } from "@/i18n/format";
 
-/** Referral and price numbers for the {placeholders} in the copy (lib/site.ts). */
+/**
+ * Trade Pro prices for the {placeholders} in the copy (lib/site.ts).
+ * Referral rewards are off (Dec 15, 2026): no fee is promised or printed.
+ */
 const VARS = {
-  fee: REFERRAL.tradeFee,
-  feeMonthly: REFERRAL.tradeFeeMonthly,
-  currency: REFERRAL.currency,
   annual: PRICING.proAnnual,
   monthly: PRICING.proMonthly,
 };
@@ -28,14 +28,14 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   return { title: f(t.title), description: f(t.description), alternates: alternatesFor(l, "/refer-a-trade") };
 }
 
-const STEP_ICONS = [Mail, Eye, HandCoins];
+const STEP_ICONS = [Mail, Eye, Search];
 
 export default async function ReferTradePage({ params }: { params: Promise<object> }) {
   await setLangFrom(params);
   const m = getT("misc");
   const t = m.referTrade;
   const shared = m.referShared;
-  const [line2Before, line2After] = t.titleLine2.split("{earn}");
+  const [line2Before, line2After] = t.titleLine2.split("{highlight}");
   return (
     <>
       {/* HERO */}
@@ -48,7 +48,7 @@ export default async function ReferTradePage({ params }: { params: Promise<objec
                 {t.titleLine1}
                 <br />
                 {line2Before}
-                <span className="text-teal-300">{f(t.titleEarn)}</span>
+                <span className="text-teal-300">{t.titleHighlight}</span>
                 {line2After}
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-indigo-100/80">
@@ -74,14 +74,14 @@ export default async function ReferTradePage({ params }: { params: Promise<objec
             <div className="rounded-2xl border border-white/15 bg-white/5 p-6 backdrop-blur">
               <div className="flex items-center gap-3">
                 <span className="flex size-10 items-center justify-center rounded-lg bg-teal-300 text-indigo">
-                  <Banknote className="size-5" />
+                  <Handshake className="size-5" />
                 </span>
                 <div>
                   <p className="text-xs font-mono uppercase tracking-widest text-teal-300">
                     {t.offerKicker}
                   </p>
                   <p className="text-2xl font-semibold text-white">
-                    {f(t.offerAmount)}
+                    {t.offerTitle}
                   </p>
                 </div>
               </div>
@@ -143,7 +143,7 @@ export default async function ReferTradePage({ params }: { params: Promise<objec
         </Container>
       </section>
 
-      {/* WHY HIGHER FEE */}
+      {/* WHY REFER A TRADE */}
       <Container className="py-16">
         <div className="grid gap-10 lg:grid-cols-2">
           <div>

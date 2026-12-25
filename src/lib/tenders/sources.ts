@@ -127,10 +127,8 @@ const MATCHERS = ALL.map(([re, src]): [rightmost: RegExp, source: PublicTenderSo
 const sourceBySlug = new Map<string, PublicTenderSource>();
 const MAX_SOURCE_CACHE_ENTRIES = 8192;
 
-/** The source whose marker sits nearest the end of the slug (with a valid reference after it). */
-export function publicTenderSource(slug: string): PublicTenderSource {
-  const cached = sourceBySlug.get(slug);
-  if (cached) return cached;
+/** The marker nearest the end of the slug; `at` is -1 when no importer's marker ends it. */
+function rightmostSource(slug: string): { source: PublicTenderSource; at: number } {
   let best = CANADABUYS;
   let bestAt = -1;
   for (const [re, src] of MATCHERS) {
@@ -139,10 +137,36 @@ export function publicTenderSource(slug: string): PublicTenderSource {
     const at = slug.length - m[1].length;
     if (at > bestAt) [best, bestAt] = [src, at];
   }
+  return { source: best, at: bestAt };
+}
+
+/** The source whose marker sits nearest the end of the slug (with a valid reference after it). */
+export function publicTenderSource(slug: string): PublicTenderSource {
+  const cached = sourceBySlug.get(slug);
+  if (cached) return cached;
+  const { source: best, at: bestAt } = rightmostSource(slug);
   // Do not retain arbitrary unknown/oversized URL inputs, and bound memory across warm requests.
   if (bestAt >= 0 && slug.length <= 300) {
     if (sourceBySlug.size >= MAX_SOURCE_CACHE_ENTRIES) sourceBySlug.delete(sourceBySlug.keys().next().value!);
     sourceBySlug.set(slug, best);
   }
   return best;
+}
+
+/** Sources whose tenders are in the United States. Every other source is Canadian. */
+const US_SOURCE_KEYS: ReadonlySet<string> = new Set(["sam", "nyc", ...US_STATE_SOURCES.map(([, src]) => src.key)]);
+
+/**
+ * The country a public tender is in, from its importer's marker: "US" for
+ * SAM.gov, New York City and the U.S. state feeds, "CA" for every other
+ * source. null when no importer's marker ends the slug: the source label then
+ * falls back to CanadaBuys, but that is a default, not a fact. Pure.
+ *
+ * For a tender that names no province or state (a federal notice), so a page
+ * can still stay in the right country.
+ */
+export function publicTenderCountry(slug: string): "CA" | "US" | null {
+  const { source, at } = rightmostSource(slug);
+  if (at < 0) return null;
+  return US_SOURCE_KEYS.has(source.key) ? "US" : "CA";
 }

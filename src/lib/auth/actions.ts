@@ -65,6 +65,7 @@ import type { AccountEmailKind } from "@/lib/auth/account-email-label";
 import { accountEmail } from "@/lib/auth/account-email";
 import { SIGNUP_LINK_MINUTES } from "@/lib/auth/signup-link-expiry";
 import { fmt } from "@/i18n/format";
+import { suggestEmailFix } from "@/lib/auth/email-typo";
 
 async function authIp(): Promise<string> {
   const h = await headers();
@@ -90,6 +91,8 @@ export interface DuplicateCompanyView {
 
 export interface ActionState {
   error?: string;
+  /** Sign-up: the error is about this field, so the form goes back to it. */
+  field?: "email";
   success?: string;
   stagingSignedIn?: true;
   customerStagingPath?: string;
@@ -214,6 +217,9 @@ export async function signUpAction(_prev: ActionState, formData: FormData): Prom
     return { error: translated("validation", "Password must be at least 8 characters", lang, m.checkDetails) };
   }
   if (parsed.data.company_website) return { success: m.thanks }; // honeypot
+  // "gnail.com": the sign-up link would go nowhere. Ask before sending (lib/auth/email-typo).
+  const meant = suggestEmailFix(parsed.data.email);
+  if (meant) return { error: fmt(m.emailTypo, { email: meant }), field: "email" };
   if (nativeSignup) {
     const ip = stagingClientIp(await headers());
     const limit = await checkStagingRateLimit("auth-ip", ip);
@@ -231,23 +237,40 @@ export async function signUpAction(_prev: ActionState, formData: FormData): Prom
     const accountLimit = await checkStagingRateLimit("auth-account", email);
     if (accountLimit.status === 503) return { error: m.signUpFailed };
     if (accountLimit.status === 204) {
+      const session = await import("@/lib/d1/customer-staging-session");
+      const orgKind = role === "property_manager" ? parseBuyerKind(formData.get("orgKind")) : null;
+      let token: string | null;
       try {
-        const { requestCustomerStagingSignup } = await import("@/lib/d1/customer-staging-session");
-        const orgKind = role === "property_manager" ? parseBuyerKind(formData.get("orgKind")) : null;
-        const token = await requestCustomerStagingSignup({ email, fullName, role, lang, preferences: {
+        token = await session.requestCustomerStagingSignup({ email, fullName, role, lang, preferences: {
           org_kind: orgKind,
           gc_award: orgKind === "builder" ? parseAwardRef(formData.get("award")?.toString()) : null,
           pref_company: String(formData.get("pref_company") ?? "").trim().slice(0, 120),
           pref_categories: parsePrefSlugs(formData.getAll("pref_categories")),
           pref_regions: parsePrefSlugs(formData.getAll("pref_regions")),
+          ref: await (await import("@/lib/referrals/credit")).referralCookieValue(),
         } });
+      } catch {
+        // Before Dec 22 this also went on to "check your email", and the person waited for nothing.
+        console.error("[account signup] Account service unavailable");
+        return { error: m.signUpFailed };
+      }
+      try {
         if (token) {
           await sendNativeAccountLink("signup", email, token, lang, next);
           // The Supabase path below does the same inline (GHL, after the response).
           queueGhlSignupSync({ email, fullName, role, buyerKind: orgKind });
+        } else {
+          // No sign-up link: the address already has an account. It gets a sign-in
+          // link instead, as the Supabase path below does, and the page is the same
+          // either way, so it can't be used to find out who is a member.
+          const signIn = await session.requestVpsCustomerLoginLink(email, await session.bindVpsCustomerLoginLink());
+          if (signIn) await sendNativeAccountLink("signin", email, signIn, lang, next);
         }
       } catch {
-        console.error("[account signup] Request or delivery unavailable");
+        // Mostly info@pmrfp.com's daily sending limit (lib/email/smtp). Say so instead of
+        // "check your email": nothing is on its way, and a later try or Google works.
+        console.error("[account signup] Link email not sent");
+        return { error: m.emailNotSent };
       }
     }
     // The address goes to the check-email page in a short-lived cookie, never in the URL (lib/auth/check-email).
@@ -660,6 +683,37 @@ async function recordNativeSignupConfirmed(result: unknown, hasNext: boolean): P
   await trackEvent(EVENT.EMAIL_CONFIRMED, { role, hasNext, method: "link" }, { userId });
 }
 
+/**
+ * Signs a just-confirmed sign-up in with the password it chose, and says where
+ * to send it: set-up, or (already set up) where it was going. The account
+ * service names the address the link was made for; the page never does. Null
+ * when signing in is not possible (an older service that names no address, a
+ * password that is not this account's, the service down): the caller falls
+ * back to the sign-in page. Never throws.
+ */
+async function signInAfterSignup(result: unknown, password: string, next: string | null, lang: Locale): Promise<string | null> {
+  const email = (result as { email?: unknown } | null)?.email;
+  if (typeof email !== "string" || !email.includes("@")) return null;
+  try {
+    const { signInCustomerStaging } = await import("@/lib/d1/customer-staging-session");
+    const session = await signInCustomerStaging(email, password);
+    if (!session) return null;
+    // Where they came from (first-touch cookie), as the sign-in page records it for a fresh account.
+    if (isVpsLiveCustomerAuth()) {
+      const age = Date.now() - Date.parse(session.profile.created_at);
+      if (age >= 0 && age <= FRESH_SIGNUP_MS) after(() => recordSignupAttribution({
+        userId: session.userId, orgId: session.organization?.id, role: session.profile.primary_role,
+        method: "password", lang, signedUpAt: session.profile.created_at,
+      }));
+    }
+    return session.profile.onboarding_completed ? next ?? roleHome(session.profile.primary_role)
+      : next ? `/onboarding?next=${encodeURIComponent(next)}` : "/onboarding";
+  } catch {
+    console.error("[account signup] Sign-in after confirmation unavailable");
+    return null;
+  }
+}
+
 export async function resetPasswordAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const lang = formLang(formData);
   const m = messages(lang);
@@ -694,6 +748,10 @@ export async function resetPasswordAction(_prev: ActionState, formData: FormData
     if (!done) return { error: m.checkDetails };
     const next = signup ? safeNextPath(formData.get("next")?.toString()) : null;
     if (signup) await recordNativeSignupConfirmed(done, !!next);
+    // A new member is signed in with the password they just chose and goes straight to
+    // set-up. Sending them to the sign-in page to type it again lost most sign-ups there.
+    const onward = signup ? await signInAfterSignup(done, parsed.data.password, next, lang) : null;
+    if (onward) redirect(localizePath(onward, lang));
     redirect(localizePath(next ? `/sign-in?next=${encodeURIComponent(next)}` : "/sign-in", lang));
   }
   if (!isSupabaseConfigured()) return { error: m.demo };

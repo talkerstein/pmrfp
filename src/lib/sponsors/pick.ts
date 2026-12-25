@@ -13,7 +13,7 @@ export interface SponsorUnit {
   name: string;
   logo: string | null;
   /** The label key (common.sponsor): every paid unit is "Sponsored". */
-  label: "Sponsored" | "From our sister company";
+  label: "Sponsored" | "Sponsored vendor";
   headline: string;
   body: string;
   cta: string;

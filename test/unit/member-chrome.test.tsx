@@ -17,7 +17,10 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { V3Header } from "@/components/home-v3/chrome";
+import { SiteHeader } from "@/components/site-header";
 import { chromeMessages } from "@/components/home-v3/chrome-shared";
 import { PricingPlans } from "@/components/v3-pages/pricing-plans";
 import { I18nProvider } from "@/i18n/provider";
@@ -88,4 +91,42 @@ describe("the pricing cards", () => {
     await waitFor(() => expect(linkTexts().some((t) => /My dashboard/.test(t))).toBe(true));
     expect(linkTexts().some((t) => /Manage my plan/.test(t))).toBe(false);
   });
+});
+
+/**
+ * Dec 9, signed in as Trade Pro: the marketing pages (Hiring, Marketplace, RFP
+ * writer, Trades, ~30 more) use a third header, SiteHeader, which had no
+ * signed-in state at all; /pricing's "What you get" section still linked
+ * Pro members to sign-up.
+ */
+describe("the marketing-page header (SiteHeader)", () => {
+  const site = () => wrap(<SiteHeader />);
+
+  it("signed out: Sign In and Join PMRFP, as before", async () => {
+    answer({ signedIn: false });
+    site();
+    await waitFor(() => expect(vi.mocked(fetch)).toHaveBeenCalled());
+    expect(linkTexts()).toContain("Sign In");
+    expect(linkTexts()).toContain("Join PMRFP");
+  });
+
+  it("a member: Account to their account page, no Sign In or Join", async () => {
+    answer({ signedIn: true, pro: true });
+    site();
+    await waitFor(() => expect(linkTexts()).toContain("Account"));
+    expect(linkTexts()).not.toContain("Sign In");
+    expect(linkTexts()).not.toContain("Join PMRFP");
+    expect(screen.getByRole("link", { name: "Account" }).getAttribute("href")).toMatch(/\/platform\/account$/);
+  });
+
+  it("a just-looking account: List your business", async () => {
+    answer({ signedIn: true, visitor: true });
+    site();
+    await waitFor(() => expect(linkTexts()).toContain("List your business"));
+  });
+});
+
+it("/pricing has no Trade Pro sign-up link a member can see: every proHref link goes through ProOrBilling", () => {
+  const page = readFileSync(join(process.cwd(), "src", "app", "[lang]", "(v3)", "pricing", "page.tsx"), "utf8");
+  expect(page).not.toMatch(/<a href=\{proHref\}/);
 });

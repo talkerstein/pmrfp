@@ -11,6 +11,10 @@ import { getLang, getT, setLangFrom } from "@/i18n/server";
 import { hasLocale, localizePath } from "@/i18n/config";
 import { alternatesFor } from "@/i18n/metadata";
 import { fmt } from "@/i18n/format";
+import { getSession, isAdminRole } from "@/lib/access/access";
+import { showCondoPilot } from "@/lib/condo-board/config";
+import { PilotPanel } from "@/components/condo-board/pilot-panel";
+import { BoardTools } from "@/components/condo-board/board-tools";
 
 // Buyer pages show real member companies from the live directory. A page built
 // at deploy keeps its empty build-time copy on the VPS, so the showcase never
@@ -76,8 +80,30 @@ export default async function VerticalPage({ params }: { params: Promise<{ verti
   const vendors = buyer ? await listVendors({ sort: "featured" }).catch(() => []) : [];
   const showcase = vendors.filter((x) => x.logoUrl).slice(0, 3);
 
+  // Condo board pilot (docs/condo-boards): an extra block above the existing
+  // page, behind PMRFP_CONDO_PILOT (admins always see it). The page's own H1,
+  // title, description, FAQ and JSON-LD stay exactly as they are.
+  // data-clarity-mask: Microsoft Clarity (loaded after cookie consent) records
+  // none of the block's text, so a board's quote amounts and the walkthrough
+  // form never reach a third party (docs/condo-boards/PILOT.md, privacy).
+  let condoPilot = false;
+  if (v.slug === "condo-boards") {
+    const session = await getSession().catch(() => null);
+    condoPilot = showCondoPilot({ isAdmin: !!session && isAdminRole(session.profile.primary_role), lang });
+  }
+
   return (
     <>
+      {condoPilot && (
+        <section aria-label="Condo board quote check" className="bg-[#FAFAFD]" data-clarity-mask="True">
+          <div className="mx-auto max-w-[1200px] px-4 pb-14 pt-6 sm:px-8">
+            <div className="mb-10">
+              <PilotPanel />
+            </div>
+            <BoardTools writerHref={localizePath("/rfp-writer", lang)} calendarHref={localizePath("/contract-renewal-calendar", lang)} />
+          </div>
+        </section>
+      )}
       <JsonLd
         data={breadcrumbSchema([
           { name: seo.crumbs.home, path: localizePath("/", lang) },

@@ -1,0 +1,785 @@
+{
+ "slug": "brickstone-construction",
+ "site": "https://www.brickstone-construction.com/",
+ "importId": "brickstone-construction-20261210-140153",
+ "importedAt": "2026-12-10T14:01:53.151Z",
+ "updatedAt": "2026-12-10T14:01:53.151Z",
+ "crawledAt": "2026-12-10T13:50:21.866Z",
+ "reviewedBy": "Claude (vision review), 2026-12-10",
+ "permission": {
+  "basis": "Photos published on the company's own website. PMRFP's owner named this business for import on 2026-12-10 and states an existing relationship with it. Written confirmation from the business is not on file.",
+  "confirmedBy": "PMRFP owner",
+  "confirmedOn": "2026-12-10"
+ },
+ "flagged": [
+  {
+   "id": "6040bf872c72",
+   "concern": "The site shows this photo on a Hamilton card (back-wall waterproofing with sump pump) and 47068edecbf4 / ffb28ed68e74 on a Toronto card and the services page, but all three plainly show the same site (same brick pier, louvre vent, propane tank, trench). City left empty; ask the business which city it was. No sump pump is visible in any photo."
+  },
+  {
+   "id": "ffb28ed68e74",
+   "concern": "Same site as 6040bf872c72 and 47068edecbf4 by visual match; the website lists it as a separate Toronto foundation waterproofing project."
+  },
+  {
+   "id": "88cf361dfca3",
+   "concern": "Site lists this and 877ee4f56485 as two projects (planter waterproofing, deck waterproofing), but they show the same planter with the same bin behind it; merged into one entry. A third-party bin company name is partly readable and a pedestrian is visible far in the background (not identifiable)."
+  },
+  {
+   "id": "8109428caadb",
+   "concern": "Taken from the services page; matched to the Toronto brick apartment balcony project (2a8688d9f021) by sight only (same building, scaffold, curtains and window unit)."
+  },
+  {
+   "id": "8e365175fbd3",
+   "concern": "Taken from the About page; matched to the North York balcony programme photo (7c23df460ad9) by sight only (same beige panels with dark trim). Confirm it is the same building."
+  },
+  {
+   "id": "0cc37633b492",
+   "concern": "Site describes curb forming and a walkway pour; the photo shows the crew setting paver stones along a curb. Workers are visible, faces mostly turned away or covered; confirm the crew is fine with it."
+  },
+  {
+   "id": "5f8a7510c40b",
+   "concern": "Dim close-up of a drain pit under orange equipment. Honest but unflattering; a person should decide whether it helps the listing."
+  },
+  {
+   "id": "42b06e9fc6c6",
+   "concern": "Low-resolution, noisy indoor photo. Only real interior photo on the site; decide whether the quality is acceptable."
+  },
+  {
+   "id": "995975e202b8",
+   "concern": "A neighbouring building's entrance sign with the number 55 is faintly visible at the far left (no street name readable). Crop or drop if that is a concern."
+  },
+  {
+   "id": "c7cfa4c433ac",
+   "concern": "On the site this photo sits beside a North York property manager testimonial, not on a project card; used only as a general showcase image with no city."
+  },
+  {
+   "id": "1b42717a342d",
+   "concern": "Cities on the site's project cards may be template defaults (11 of 14 cards say Toronto, and one site appears under both Toronto and Hamilton). North York is kept here because the card states it; confirm with the business."
+  }
+ ],
+ "profileSuggestions": {
+  "phone": {
+   "value": "416-879-7781",
+   "sourcePage": "https://www.brickstone-construction.com/contact"
+  },
+  "email": {
+   "value": "info@brickstone-construction.com",
+   "sourcePage": "https://www.brickstone-construction.com/contact"
+  },
+  "address": {
+   "value": "358 Flint Road, Toronto, ON M3J 2J4 (North York, near Keele Street and Finch Avenue West)",
+   "sourcePage": "https://www.brickstone-construction.com/contact"
+  },
+  "legalName": {
+   "value": "Brickstone Construction Limited",
+   "sourcePage": "https://www.brickstone-construction.com/"
+  },
+  "yearFounded": {
+   "value": "2005",
+   "sourcePage": "https://www.brickstone-construction.com/about"
+  },
+  "serviceAreas": {
+   "value": "Toronto (Downtown, North York, Etobicoke, Scarborough), Mississauga, Brampton, Vaughan, Markham, Richmond Hill, Hamilton, Oshawa, Barrie",
+   "sourcePage": "https://www.brickstone-construction.com/contact"
+  },
+  "services": {
+   "value": "Concrete & asphalt works; Underground garage rehabilitation; Balcony repair & upgrade; Flooring upgrades; Exterior metal works; Fencing, gates & frameworks; Waterproofing (exterior & interior); Complete restoration (residential & commercial); Carpentry, painting & plaster; Granite, marble & tile works",
+   "sourcePage": "https://www.brickstone-construction.com/services"
+  },
+  "certifications": {
+   "value": "WSIB coverage, clearance available on request; crews hold working at heights and equipment operation training (as stated by the company, no certificate numbers published)",
+   "sourcePage": "https://www.brickstone-construction.com/about"
+  }
+ },
+ "counts": {
+  "imagesDiscovered": 38,
+  "imagesUnique": 35,
+  "imagesApproved": 23,
+  "rejected": 12
+ },
+ "entries": [
+  {
+   "slug": "balcony-repair-brick-apartment-building",
+   "kind": "project",
+   "title": "Full-height balcony repair on a brick apartment building",
+   "description": "Balcony repair on a stack of balconies on a red brick apartment building. The photos show the balcony guards removed, timber edge forms on each slab, shoring posts between floors, scaffolding at grade and a swing stage at the top of the stack. The company lists concrete repair, waterproof coating and railing work for this job.",
+   "trade": "Building Restoration",
+   "tradeSlug": "restoration",
+   "service": "Balcony repair",
+   "sector": "residential",
+   "propertyType": "apartment building",
+   "city": "Toronto",
+   "workPerformed": [
+    "Concrete repair",
+    "Waterproof coating",
+    "Railing work"
+   ],
+   "materials": [],
+   "tags": [
+    "balcony repair",
+    "concrete repair",
+    "swing stage",
+    "scaffolding",
+    "apartment building",
+    "toronto"
+   ],
+   "cover": "2a8688d9f021",
+   "images": [
+    {
+     "id": "2a8688d9f021",
+     "alt": "Stack of balconies on a red brick apartment building with timber edge forms, shoring posts and a swing stage at the top.",
+     "role": "progress",
+     "width": 768,
+     "height": 1024,
+     "src": "/portfolio/brickstone-construction/2a8688d9f021-1600.webp",
+     "thumb": "/portfolio/brickstone-construction/2a8688d9f021-640.webp",
+     "sourceUrl": "https://www.brickstone-construction.com/images/projects/balcony-2.webp",
+     "sourcePage": "https://www.brickstone-construction.com/projects"
+    },
+    {
+     "id": "8109428caadb",
+     "alt": "Scaffolding at the base of a brick apartment building with formed balcony slab edges above and a worker on the platform.",
+     "role": "progress",
+     "width": 768,
+     "height": 1024,
+     "src": "/portfolio/brickstone-construction/8109428caadb-1600.webp",
+     "thumb": "/portfolio/brickstone-construction/8109428caadb-640.webp",
+     "sourceUrl": "https://www.brickstone-construction.com/images/services/balcony-repair-upgrade.webp",
+     "sourcePage": "https://www.brickstone-construction.com/"
+    }
+   ],
+   "sourcePages": [
+    "https://www.brickstone-construction.com/projects",
+    "https://www.brickstone-construction.com/services"
+   ],
+   "importedAt": "2026-12-10T14:01:53.151Z"
+  },
+  {
+   "slug": "balcony-restoration-programme-north-york-tower",
+   "kind": "project",
+   "title": "Balcony restoration programme on a North York apartment tower",
+   "description": "Balcony restoration on a brick apartment tower with beige side panels. The photos show swing stages hung near the roof, drop lines down the face of the building and balcony slabs with the guards removed. The company lists slab edges, soffits and railings as the scope.",
+   "trade": "Building Restoration",
+   "tradeSlug": "restoration",
+   "service": "Balcony restoration",
+   "sector": "residential",
+   "propertyType": "high-rise apartment tower",
+   "city": "North York",
+   "workPerformed": [
+    "Slab edge repair",
+    "Soffit repair",
+    "Railing work"
+   ],
+   "materials": [],
+   "tags": [
+    "balcony restoration",
+    "high-rise",
+    "swing stage",
+    "slab edge",
+    "soffit",
+    "north york"
+   ],
+   "cover": "7c23df460ad9",
+   "images": [
+    {
+     "id": "7c23df460ad9",
+     "alt": "Brick apartment tower seen from the ground with two swing stages near the roof and balcony guards removed.",
+     "role": "progress",
+     "width": 768,
+     "height": 1024,
+     "src": "/portfolio/brickstone-construction/7c23df460ad9-1600.webp",
+     "thumb": "/portfolio/brickstone-construction/7c23df460ad9-640.webp",
+     "sourceUrl": "https://www.brickstone-construction.com/images/projects/balcony-4.webp",
+     "sourcePage": "https://www.brickstone-construction.com/projects"
+    },
+    {
+     "id": "8e365175fbd3",
+     "alt": "Brick apartment tower with beige and dark trim panels, balcony slabs without guards and swing stage lines down the face.",
+     "role": "progress",
+     "width": 768,
+     "height": 1024,
+     "src": "/portfolio/brickstone-construction/8e365175fbd3-1600.webp",
+     "thumb": "/portfolio/brickstone-construction/8e365175fbd3-640.webp",
+     "sourceUrl": "https://www.brickstone-construction.com/images/about-1.webp",
+     "sourcePage": "https://www.brickstone-construction.com/about"
+    }
+   ],
+   "sourcePages": [
+    "https://www.brickstone-construction.com/projects",
+    "https://www.brickstone-construction.com/about"
+   ],
+   "importedAt": "2026-12-10T14:01:53.151Z"
+  },
+  {
+   "slug": "slab-railing-restoration-occupied-tower-north-york",
+   "kind": "project",
+   "title": "Slab and railing restoration on an occupied apartment tower",
+   "description": "Balcony slab and railing restoration on an occupied high-rise with ribbed concrete balcony guards. The photo shows a swing stage working at one balcony level with lines running down the face of the tower. The company lists slab edge repair, railing refinishing and swing-stage access.",
+   "trade": "Building Restoration",
+   "tradeSlug": "restoration",
+   "service": "Balcony restoration",
+   "sector": "residential",
+   "propertyType": "high-rise apartment tower",
+   "city": "North York",
+   "workPerformed": [
+    "Slab edge repair",
+    "Railing refinishing",
+    "Swing-stage access"
+   ],
+   "materials": [],
+   "tags": [
+    "balcony restoration",
+    "swing stage",
+    "high-rise",
+    "slab edge repair",
+    "railing",
+    "north york"
+   ],
+   "cover": "1b42717a342d",
+   "images": [
+    {
+     "id": "1b42717a342d",
+     "alt": "Swing stage hanging at a balcony level on a high-rise with ribbed concrete balcony guards and brick walls.",
+     "role": "progress",
+     "width": 768,
+     "height": 1024,
+     "src": "/portfolio/brickstone-construction/1b42717a342d-1600.webp",
+     "thumb": "/portfolio/brickstone-construction/1b42717a342d-640.webp",
+     "sourceUrl": "https://www.brickstone-construction.com/images/projects/balcony-1.webp",
+     "sourcePage": "https://www.brickstone-construction.com/"
+    }
+   ],
+   "sourcePages": [
+    "https://www.brickstone-construction.com/projects",
+    "https://www.brickstone-construction.com/"
+   ],
+   "importedAt": "2026-12-10T14:01:53.151Z"
+  },
+  {
+   "slug": "balcony-stack-restoration-high-rise-toronto",
+   "kind": "project",
+   "title": "Balcony stack restoration on a high-rise tower",
+   "description": "Balcony restoration on stacks of a brick and concrete high-rise. The photo looks up the full height of the tower, with a swing stage near the top right and drop lines on the balcony stacks. The company lists slab repair, coatings and resident scheduling.",
+   "trade": "Building Restoration",
+   "tradeSlug": "restoration",
+   "service": "Balcony restoration",
+   "sector": "residential",
+   "propertyType": "high-rise apartment tower",
+   "city": "Toronto",
+   "workPerformed": [
+    "Slab repair",
+    "Coatings"
+   ],
+   "materials": [],
+   "tags": [
+    "balcony restoration",
+    "high-rise",
+    "slab repair",
+    "coatings",
+    "swing stage",
+    "toronto"
+   ],
+   "cover": "de9cbab6d9e7",
+   "images": [
+    {
+     "id": "de9cbab6d9e7",
+     "alt": "Looking up a brick high-rise with concrete balcony stacks, drop lines and a swing stage near the top.",
+     "role": null,
+     "width": 768,
+     "height": 1024,
+     "src": "/portfolio/brickstone-construction/de9cbab6d9e7-1600.webp",
+     "thumb": "/portfolio/brickstone-construction/de9cbab6d9e7-640.webp",
+     "sourceUrl": "https://www.brickstone-construction.com/images/projects/balcony-3.webp",
+     "sourcePage": "https://www.brickstone-construction.com/projects"
+    }
+   ],
+   "sourcePages": [
+    "https://www.brickstone-construction.com/projects"
+   ],
+   "importedAt": "2026-12-10T14:01:53.151Z"
+  },
+  {
+   "slug": "high-rise-balcony-work-swing-stages",
+   "kind": "showcase",
+   "title": "High-rise balcony work from swing stages",
+   "description": "Examples of balcony repair on high-rise apartment buildings, shown on the company's home, services and About pages. The photos show swing stages, drop lines, balcony slabs with guards removed and slab edges under repair.",
+   "trade": "Building Restoration",
+   "tradeSlug": "restoration",
+   "service": "Balcony repair and upgrade",
+   "sector": "residential",
+   "propertyType": "high-rise apartment tower",
+   "city": null,
+   "workPerformed": [],
+   "materials": [],
+   "tags": [
+    "balcony repair",
+    "high-rise",
+    "swing stage",
+    "concrete restoration",
+    "apartment tower"
+   ],
+   "cover": "b1f1663373aa",
+   "images": [
+    {
+     "id": "b1f1663373aa",
+     "alt": "Brick apartment tower with three swing stages near the roof and balcony slabs with the guards removed.",
+     "role": "progress",
+     "width": 768,
+     "height": 1024,
+     "src": "/portfolio/brickstone-construction/b1f1663373aa-1600.webp",
+     "thumb": "/portfolio/brickstone-construction/b1f1663373aa-640.webp",
+     "sourceUrl": "https://www.brickstone-construction.com/images/services/complete-restoration.webp",
+     "sourcePage": "https://www.brickstone-construction.com/services"
+    },
+    {
+     "id": "8c164f07bc89",
+     "alt": "Brick high-rise with drop lines down the balcony stack, exposed slab edges and a swing stage at ground level.",
+     "role": "progress",
+     "width": 768,
+     "height": 1024,
+     "src": "/portfolio/brickstone-construction/8c164f07bc89-1600.webp",
+     "thumb": "/portfolio/brickstone-construction/8c164f07bc89-640.webp",
+     "sourceUrl": "https://www.brickstone-construction.com/images/hero-main.webp",
+     "sourcePage": "https://www.brickstone-construction.com/"
+    },
+    {
+     "id": "83e265b61bea",
+     "alt": "Side view of an apartment tower with swing stages on two balcony stacks.",
+     "role": "progress",
+     "width": 768,
+     "height": 1024,
+     "src": "/portfolio/brickstone-construction/83e265b61bea-1600.webp",
+     "thumb": "/portfolio/brickstone-construction/83e265b61bea-640.webp",
+     "sourceUrl": "https://www.brickstone-construction.com/images/hero-side.webp",
+     "sourcePage": "https://www.brickstone-construction.com/"
+    },
+    {
+     "id": "7e7bc48c7976",
+     "alt": "Looking up a high-rise with ribbed concrete balcony guards, drop lines and a swing stage at the right.",
+     "role": "progress",
+     "width": 768,
+     "height": 1024,
+     "src": "/portfolio/brickstone-construction/7e7bc48c7976-1600.webp",
+     "thumb": "/portfolio/brickstone-construction/7e7bc48c7976-640.webp",
+     "sourceUrl": "https://www.brickstone-construction.com/images/band.webp",
+     "sourcePage": "https://www.brickstone-construction.com/"
+    },
+    {
+     "id": "4029a30abb67",
+     "alt": "Close view of concrete balcony guards on an apartment building with a swing stage above.",
+     "role": "detail",
+     "width": 768,
+     "height": 1024,
+     "src": "/portfolio/brickstone-construction/4029a30abb67-1600.webp",
+     "thumb": "/portfolio/brickstone-construction/4029a30abb67-640.webp",
+     "sourceUrl": "https://www.brickstone-construction.com/images/services/exterior-metal-works.webp",
+     "sourcePage": "https://www.brickstone-construction.com/"
+    },
+    {
+     "id": "c7cfa4c433ac",
+     "alt": "Narrow view up the side of a brick apartment tower with a swing stage on the balcony stack.",
+     "role": null,
+     "width": 768,
+     "height": 1024,
+     "src": "/portfolio/brickstone-construction/c7cfa4c433ac-1600.webp",
+     "thumb": "/portfolio/brickstone-construction/c7cfa4c433ac-640.webp",
+     "sourceUrl": "https://www.brickstone-construction.com/images/about-3.webp",
+     "sourcePage": "https://www.brickstone-construction.com/"
+    }
+   ],
+   "sourcePages": [
+    "https://www.brickstone-construction.com/",
+    "https://www.brickstone-construction.com/services",
+    "https://www.brickstone-construction.com/about"
+   ],
+   "importedAt": "2026-12-10T14:01:53.151Z"
+  },
+  {
+   "slug": "foundation-wall-waterproofing-membrane",
+   "kind": "project",
+   "title": "Foundation wall waterproofing membrane",
+   "description": "Exterior waterproofing along the back wall of a brick building. The photos show the ground excavated beside the wall, sheet membrane rolled out and lapped up the brick, and a trench open along the edge. The company lists excavation, membrane and drainage board, then backfill and restoration.",
+   "trade": "Building Restoration",
+   "tradeSlug": "restoration",
+   "service": "Waterproofing",
+   "sector": "residential",
+   "propertyType": "apartment building",
+   "city": null,
+   "workPerformed": [
+    "Excavation",
+    "Waterproofing membrane"
+   ],
+   "materials": [
+    "Sheet waterproofing membrane"
+   ],
+   "tags": [
+    "waterproofing",
+    "foundation",
+    "membrane",
+    "excavation",
+    "brick building"
+   ],
+   "cover": "ffb28ed68e74",
+   "images": [
+    {
+     "id": "ffb28ed68e74",
+     "alt": "Sheet waterproofing membrane laid along a brick wall with an open trench and soil pile beside it.",
+     "role": "progress",
+     "width": 626,
+     "height": 834,
+     "src": "/portfolio/brickstone-construction/ffb28ed68e74-1600.webp",
+     "thumb": "/portfolio/brickstone-construction/ffb28ed68e74-640.webp",
+     "sourceUrl": "https://www.brickstone-construction.com/images/projects/waterproofing-2.webp",
+     "sourcePage": "https://www.brickstone-construction.com/"
+    },
+    {
+     "id": "47068edecbf4",
+     "alt": "Black membrane lapped up a brick wall and pier with rolls of membrane standing against the wall.",
+     "role": "progress",
+     "width": 768,
+     "height": 1024,
+     "src": "/portfolio/brickstone-construction/47068edecbf4-1600.webp",
+     "thumb": "/portfolio/brickstone-construction/47068edecbf4-640.webp",
+     "sourceUrl": "https://www.brickstone-construction.com/images/services/waterproofing.webp",
+     "sourcePage": "https://www.brickstone-construction.com/services"
+    },
+    {
+     "id": "6040bf872c72",
+     "alt": "Excavated strip beside a brick building with membrane on the exposed surface and a worker on a ladder in the distance.",
+     "role": "progress",
+     "width": 625,
+     "height": 833,
+     "src": "/portfolio/brickstone-construction/6040bf872c72-1600.webp",
+     "thumb": "/portfolio/brickstone-construction/6040bf872c72-640.webp",
+     "sourceUrl": "https://www.brickstone-construction.com/images/projects/waterproofing-1.webp",
+     "sourcePage": "https://www.brickstone-construction.com/projects"
+    }
+   ],
+   "sourcePages": [
+    "https://www.brickstone-construction.com/projects",
+    "https://www.brickstone-construction.com/services"
+   ],
+   "importedAt": "2026-12-10T14:01:53.151Z"
+  },
+  {
+   "slug": "planter-waterproofing-above-parking-structure",
+   "kind": "project",
+   "title": "Planter waterproofing above a parking structure",
+   "description": "Membrane replacement in a concrete planter that the company says sits above a parking structure. The photos show the emptied planter lined with membrane and dimpled drainage sheet, a new drain at the low point, and rigid board being braced against the planter walls before backfill.",
+   "trade": "Building Restoration",
+   "tradeSlug": "restoration",
+   "service": "Waterproofing",
+   "sector": "unknown",
+   "propertyType": null,
+   "city": "Toronto",
+   "workPerformed": [
+    "Membrane replacement",
+    "Protection board",
+    "Drain installation"
+   ],
+   "materials": [
+    "Waterproofing membrane",
+    "Dimpled drainage sheet",
+    "Rigid insulation board"
+   ],
+   "tags": [
+    "waterproofing",
+    "planter",
+    "podium deck",
+    "membrane",
+    "drain",
+    "toronto"
+   ],
+   "cover": "88cf361dfca3",
+   "images": [
+    {
+     "id": "88cf361dfca3",
+     "alt": "Emptied concrete planter lined with drainage sheet and blue rigid board held in place by timber braces.",
+     "role": "progress",
+     "width": 768,
+     "height": 1024,
+     "src": "/portfolio/brickstone-construction/88cf361dfca3-1600.webp",
+     "thumb": "/portfolio/brickstone-construction/88cf361dfca3-640.webp",
+     "sourceUrl": "https://www.brickstone-construction.com/images/projects/waterproofing-3.webp",
+     "sourcePage": "https://www.brickstone-construction.com/projects"
+    },
+    {
+     "id": "877ee4f56485",
+     "alt": "Concrete planter with membrane on the base, dimpled sheet on the walls and a new drain.",
+     "role": "progress",
+     "width": 614,
+     "height": 818,
+     "src": "/portfolio/brickstone-construction/877ee4f56485-1600.webp",
+     "thumb": "/portfolio/brickstone-construction/877ee4f56485-640.webp",
+     "sourceUrl": "https://www.brickstone-construction.com/images/projects/waterproofing-4.webp",
+     "sourcePage": "https://www.brickstone-construction.com/projects"
+    }
+   ],
+   "sourcePages": [
+    "https://www.brickstone-construction.com/projects"
+   ],
+   "importedAt": "2026-12-10T14:01:53.151Z"
+  },
+  {
+   "slug": "asphalt-entrance-loop-curbs-residential-tower",
+   "kind": "project",
+   "title": "New asphalt entrance loop and curbs at a residential tower",
+   "description": "New asphalt on the entrance loop of a residential tower, with concrete curbs around the loop and the island. The photo shows fresh paving with the site still fenced. The company lists asphalt paving, concrete curbs and drainage grading.",
+   "trade": "Building Restoration",
+   "tradeSlug": "restoration",
+   "service": "Concrete and asphalt works",
+   "sector": "residential",
+   "propertyType": "residential tower",
+   "city": "Toronto",
+   "workPerformed": [
+    "Asphalt paving",
+    "Concrete curbs",
+    "Drainage grading"
+   ],
+   "materials": [
+    "Asphalt",
+    "Concrete"
+   ],
+   "tags": [
+    "asphalt paving",
+    "concrete curbs",
+    "driveway",
+    "entrance loop",
+    "toronto"
+   ],
+   "cover": "995975e202b8",
+   "images": [
+    {
+     "id": "995975e202b8",
+     "alt": "Freshly paved asphalt driveway loop with concrete curbs and construction fencing in the background.",
+     "role": null,
+     "width": 719,
+     "height": 958,
+     "src": "/portfolio/brickstone-construction/995975e202b8-1600.webp",
+     "thumb": "/portfolio/brickstone-construction/995975e202b8-640.webp",
+     "sourceUrl": "https://www.brickstone-construction.com/images/projects/concrete-3.webp",
+     "sourcePage": "https://www.brickstone-construction.com/"
+    }
+   ],
+   "sourcePages": [
+    "https://www.brickstone-construction.com/projects",
+    "https://www.brickstone-construction.com/"
+   ],
+   "importedAt": "2026-12-10T14:01:53.151Z"
+  },
+  {
+   "slug": "curb-walkway-building-entrance",
+   "kind": "project",
+   "title": "Curb and walkway work at a building entrance",
+   "description": "Curb and walkway replacement at the entrance drive of an apartment building. The photo shows a crew of four setting paving stones along the curb line, with a wheelbarrow and stacked pavers beside them. The company lists curb forming, a walkway pour and finishing.",
+   "trade": "Building Restoration",
+   "tradeSlug": "restoration",
+   "service": "Concrete works",
+   "sector": "residential",
+   "propertyType": "apartment building",
+   "city": "Toronto",
+   "workPerformed": [
+    "Curb replacement",
+    "Walkway replacement"
+   ],
+   "materials": [],
+   "tags": [
+    "concrete works",
+    "curbs",
+    "walkway",
+    "pavers",
+    "crew on site",
+    "toronto"
+   ],
+   "cover": "0cc37633b492",
+   "images": [
+    {
+     "id": "0cc37633b492",
+     "alt": "Crew setting paving stones along a curb at the entrance drive of an apartment building.",
+     "role": "progress",
+     "width": 768,
+     "height": 1024,
+     "src": "/portfolio/brickstone-construction/0cc37633b492-1600.webp",
+     "thumb": "/portfolio/brickstone-construction/0cc37633b492-640.webp",
+     "sourceUrl": "https://www.brickstone-construction.com/images/projects/concrete-1.webp",
+     "sourcePage": "https://www.brickstone-construction.com/projects"
+    }
+   ],
+   "sourcePages": [
+    "https://www.brickstone-construction.com/projects"
+   ],
+   "importedAt": "2026-12-10T14:01:53.151Z"
+  },
+  {
+   "slug": "concrete-curb-residential-entrance",
+   "kind": "project",
+   "title": "New concrete curb at a residential entrance",
+   "description": "A new curved concrete curb at the entrance of a residential building, where the driveway asphalt meets the paved walkway. The company lists forming, pour and finish, and the asphalt tie-in.",
+   "trade": "Building Restoration",
+   "tradeSlug": "restoration",
+   "service": "Concrete works",
+   "sector": "residential",
+   "propertyType": "residential building",
+   "city": "Toronto",
+   "workPerformed": [
+    "Curb forming",
+    "Concrete pour and finish",
+    "Asphalt tie-in"
+   ],
+   "materials": [
+    "Concrete",
+    "Asphalt"
+   ],
+   "tags": [
+    "concrete curb",
+    "concrete works",
+    "entrance",
+    "asphalt",
+    "toronto"
+   ],
+   "cover": "bc6928baf390",
+   "images": [
+    {
+     "id": "bc6928baf390",
+     "alt": "Curved concrete curb between an asphalt driveway and a stone-paved walkway at a building entrance.",
+     "role": null,
+     "width": 768,
+     "height": 1024,
+     "src": "/portfolio/brickstone-construction/bc6928baf390-1600.webp",
+     "thumb": "/portfolio/brickstone-construction/bc6928baf390-640.webp",
+     "sourceUrl": "https://www.brickstone-construction.com/images/projects/concrete-2.webp",
+     "sourcePage": "https://www.brickstone-construction.com/projects"
+    }
+   ],
+   "sourcePages": [
+    "https://www.brickstone-construction.com/projects"
+   ],
+   "importedAt": "2026-12-10T14:01:53.151Z"
+  },
+  {
+   "slug": "drain-pit-rebuild-underground-garage",
+   "kind": "project",
+   "title": "Drain pit rebuild in an underground parking garage",
+   "description": "Drainage and slab repairs in a multi-level underground garage, as described by the company. The photo is a close view of a concrete pit with a patched drain opening at the bottom. The company lists a drain pit rebuild and slab repair, done in phases with the garage open.",
+   "trade": "Building Restoration",
+   "tradeSlug": "restoration",
+   "service": "Parking garage repair",
+   "sector": "unknown",
+   "propertyType": "underground parking garage",
+   "city": "Toronto",
+   "workPerformed": [
+    "Drain pit rebuild",
+    "Slab repair"
+   ],
+   "materials": [],
+   "tags": [
+    "parking garage",
+    "drain pit",
+    "slab repair",
+    "drainage",
+    "toronto"
+   ],
+   "cover": "5f8a7510c40b",
+   "images": [
+    {
+     "id": "5f8a7510c40b",
+     "alt": "Concrete pit below orange equipment with a patched round drain opening in the floor.",
+     "role": "detail",
+     "width": 768,
+     "height": 1024,
+     "src": "/portfolio/brickstone-construction/5f8a7510c40b-1600.webp",
+     "thumb": "/portfolio/brickstone-construction/5f8a7510c40b-640.webp",
+     "sourceUrl": "https://www.brickstone-construction.com/images/projects/garage-1.webp",
+     "sourcePage": "https://www.brickstone-construction.com/"
+    }
+   ],
+   "sourcePages": [
+    "https://www.brickstone-construction.com/projects",
+    "https://www.brickstone-construction.com/"
+   ],
+   "importedAt": "2026-12-10T14:01:53.151Z"
+  },
+  {
+   "slug": "asphalt-paving-concrete-curb",
+   "kind": "showcase",
+   "title": "Asphalt paving with concrete curb",
+   "description": "An example of the company's concrete and asphalt work, shown on its services page. The photo shows a freshly paved curved asphalt drive with a new concrete curb and stone walkway beside it, with site fencing still up.",
+   "trade": "Building Restoration",
+   "tradeSlug": "restoration",
+   "service": "Concrete and asphalt works",
+   "sector": "residential",
+   "propertyType": null,
+   "city": null,
+   "workPerformed": [],
+   "materials": [
+    "Asphalt",
+    "Concrete"
+   ],
+   "tags": [
+    "asphalt paving",
+    "concrete curb",
+    "driveway",
+    "sitework"
+   ],
+   "cover": "0e22a5af51d9",
+   "images": [
+    {
+     "id": "0e22a5af51d9",
+     "alt": "Freshly paved curved asphalt drive with a concrete curb and site fencing in the background.",
+     "role": null,
+     "width": 710,
+     "height": 947,
+     "src": "/portfolio/brickstone-construction/0e22a5af51d9-1600.webp",
+     "thumb": "/portfolio/brickstone-construction/0e22a5af51d9-640.webp",
+     "sourceUrl": "https://www.brickstone-construction.com/images/services/concrete-asphalt-works.webp",
+     "sourcePage": "https://www.brickstone-construction.com/"
+    }
+   ],
+   "sourcePages": [
+    "https://www.brickstone-construction.com/services",
+    "https://www.brickstone-construction.com/"
+   ],
+   "importedAt": "2026-12-10T14:01:53.151Z"
+  },
+  {
+   "slug": "elevator-lobby-wall-panels-floor-tile",
+   "kind": "showcase",
+   "title": "Elevator lobby wall panels and floor tile",
+   "description": "An example of interior finishing work, shown on the company's services page. The photo shows an elevator lobby with panelled walls in a dark frame, painted walls with crown moulding and light floor tile.",
+   "trade": "Building Restoration",
+   "tradeSlug": "restoration",
+   "service": "Flooring upgrades",
+   "sector": "unknown",
+   "propertyType": null,
+   "city": null,
+   "workPerformed": [],
+   "materials": [],
+   "tags": [
+    "interior renovation",
+    "elevator lobby",
+    "flooring",
+    "wall panels",
+    "corridor"
+   ],
+   "cover": "42b06e9fc6c6",
+   "images": [
+    {
+     "id": "42b06e9fc6c6",
+     "alt": "Elevator lobby with panelled wall surround, two elevator doors and light floor tile.",
+     "role": null,
+     "width": 1024,
+     "height": 768,
+     "src": "/portfolio/brickstone-construction/42b06e9fc6c6-1600.webp",
+     "thumb": "/portfolio/brickstone-construction/42b06e9fc6c6-640.webp",
+     "sourceUrl": "https://www.brickstone-construction.com/images/services/flooring-upgrades.webp",
+     "sourcePage": "https://www.brickstone-construction.com/"
+    }
+   ],
+   "sourcePages": [
+    "https://www.brickstone-construction.com/services",
+    "https://www.brickstone-construction.com/"
+   ],
+   "importedAt": "2026-12-10T14:01:53.151Z"
+  }
+ ]
+}

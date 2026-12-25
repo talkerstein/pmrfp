@@ -34,6 +34,10 @@ const authorized = `u.status='active' AND u.email<>'' AND coalesce(p.new_rfps,'d
 const alertType = "CASE WHEN c.status='published' THEN 'saved_closing' ELSE 'saved_status:'||c.status END";
 const noReceipt = `NOT EXISTS (SELECT 1 FROM notifications n WHERE n.user_id=u.id
   AND n.type=(${alertType}) AND n.link_url='/rfps/'||c.slug AND julianday(n.created_at)>=julianday(?))`;
+/** What they said in its Bid Room (lib/bid-room/store): passing on it ends the alerts, and a bid already sent needs no "closing soon". */
+const stillWanted = `NOT EXISTS (SELECT 1 FROM notifications w WHERE w.id='bidroom:'||u.id||':'||c.id AND w.type='bid_room'
+  AND CASE WHEN json_valid(w.message) THEN json_extract(w.message,'$.decision') IS 'pass'
+    OR (c.status='published' AND json_extract(w.message,'$.stage') IN ('sent','won','lost')) ELSE 0 END)`;
 
 export async function readD1SavedAlerts(db: D1Binding, now: Date) {
   const { today, bounds, since } = windows(now);
@@ -44,7 +48,7 @@ export async function readD1SavedAlerts(db: D1Binding, now: Date) {
       SELECT c.*, u.id AS user_id, u.email FROM candidates c
       JOIN saved_rfps s ON s.rfp_id=c.id JOIN users_profile u ON u.id=s.user_id
       LEFT JOIN notification_preferences p ON p.user_id=u.id
-      WHERE ${authorized} AND ${noReceipt}`).bind(...bounds, since),
+      WHERE ${authorized} AND ${noReceipt} AND ${stillWanted}`).bind(...bounds, since),
   ]);
   if (!count?.success || !selected?.success || typeof count.results[0]?.count !== "number") {
     throw new D1ApiError(503, "saved_alerts_unavailable");
@@ -72,7 +76,7 @@ export async function claimD1SavedAlerts(db: D1Binding, digest: SavedAlertDigest
       FROM json_each(?) j JOIN rfp_posts c ON c.id=json_extract(j.value,'$.rfp')
       JOIN saved_rfps s ON s.rfp_id=c.id JOIN users_profile u ON u.id=s.user_id
       LEFT JOIN notification_preferences p ON p.user_id=u.id
-      WHERE u.id=? AND u.email=? AND ${authorized} AND ${noReceipt}
+      WHERE u.id=? AND u.email=? AND ${authorized} AND ${noReceipt} AND ${stillWanted}
         AND json_extract(j.value,'$.type')=(${alertType}) AND json_extract(j.value,'$.link')='/rfps/'||c.slug
         AND ((c.status='published' AND c.deadline BETWEEN ? AND ?) OR
           (c.status IN (${ENDED_STATUSES.map(() => "?").join(",")}) AND

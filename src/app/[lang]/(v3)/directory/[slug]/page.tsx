@@ -1,5 +1,9 @@
 import "@/components/v3-pages/directory.css";
+import "@/components/work/work.css";
 import type { Metadata } from "next";
+import { portfolioFor, workPath } from "@/lib/portfolio-imports/store";
+import { workCardData } from "@/components/work/work-card";
+import { WorkGrid } from "@/components/work/work-grid";
 import Image from "next/image";
 import { publicImageSource } from "@/lib/d1/public-asset-preview";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -10,6 +14,8 @@ import { AddProjectTile } from "@/components/projects/add-project-tile";
 import { monogram } from "@/components/home-v3/directory-list";
 import { LogoOrInitials } from "@/components/public/logo-or-initials";
 import { LevelBadge } from "@/components/karma/level-badge";
+import { ProfileCollaborations, loadProfileCollaborations } from "@/components/collaborators/profile-collaborations";
+import { BadgeVisitBeacon } from "@/components/badge/badge-visit-beacon";
 import { getRecommendedBy } from "@/lib/trusted/data";
 import { JsonLd, breadcrumbSchema, localBusinessSchema } from "@/lib/seo/jsonld";
 import { getVendor, retiredVendorRedirect } from "@/lib/data/directory";
@@ -26,7 +32,7 @@ import { insuranceText } from "@/lib/organizations/insurance";
 import { getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
 import { hasLocale, localizePath } from "@/i18n/config";
-import { alternatesFor } from "@/i18n/metadata";
+import { alternatesFor, searchRobots } from "@/i18n/metadata";
 import { fmt, formatDate, formatNumber, plural } from "@/i18n/format";
 import { propertyTypeName, regionName, tradeName } from "@/i18n/terms";
 
@@ -49,8 +55,9 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const base = SITE.url.replace(/\/$/, "");
   const url = `${base}${localizePath(path, l)}`;
   // Absolute on SITE.url (as before). A profile's own description stays in the
-  // language it was written in, so the French and Spanish copies are for
-  // readers: they canonicalize to English and carry no hreflang (alternatesFor).
+  // language it was written in, so the French copy is for readers: it
+  // canonicalizes to English and carries no hreflang (alternatesFor). The
+  // Spanish copy is kept out of Google: noindex, canonical to itself (searchRobots).
   const alt = alternatesFor(l, path);
   const canonical = `${base}${String(alt.canonical)}`;
   const languages = alt.languages
@@ -70,7 +77,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   return {
     title,
     description,
-    ...(indexable ? {} : { robots: { index: false, follow: true } }),
+    ...searchRobots(l, path, indexable),
     alternates: { canonical, ...(languages ? { languages } : {}) },
     // The colocated opengraph-image.tsx supplies the og:image / twitter:image.
     openGraph: { type: "profile", title, description, url },
@@ -106,7 +113,7 @@ export default async function VendorProfilePage({ params }: { params: Promise<{ 
   const L = (p: string) => localizePath(p, lang);
   const n = (x: number) => formatNumber(x, lang);
 
-  const [founding, projects, reviews, recommenders, categories, regions, propertyTypes] = await Promise.all([
+  const [founding, projects, reviews, recommenders, categories, regions, propertyTypes, collaborations] = await Promise.all([
     isOrgLifetime(v.id),
     listOrgProjects(v.id),
     listPublishedReviews({ organizationId: v.id }, 100),
@@ -114,8 +121,11 @@ export default async function VendorProfilePage({ params }: { params: Promise<{ 
     getCategories(),
     getRegions(),
     getPropertyTypes(),
+    loadProfileCollaborations(v.id),
   ]);
   const rating = reviewStats(reviews);
+  const tw = getT("work");
+  const work = portfolioFor(v.slug);
   const showContact = v.contactVisibility === "show_contact";
   // The website link: followed only when earned (lib/links/policy), else a
   // nofollow link through /out/<slug>, which counts the visit.
@@ -161,6 +171,7 @@ export default async function VendorProfilePage({ params }: { params: Promise<{ 
 
   return (
     <>
+      <BadgeVisitBeacon slug={v.slug} />
       <JsonLd
         data={localBusinessSchema({
           name: v.name,
@@ -276,6 +287,26 @@ export default async function VendorProfilePage({ params }: { params: Promise<{ 
             </section>
           )}
 
+          {/* Work imported from the company's own website (lib/portfolio-imports), labelled as such. */}
+          {work && work.entries.length > 0 && (
+            <section id="work">
+              <div className="v3-eyebrow">{tw.eyebrow}</div>
+              <h2 className="v3-cp-h2">{tw.heading}</h2>
+              <WorkGrid
+                allLabel={tw.all}
+                cards={work.entries.map((e) => workCardData(e, {
+                  href: L(workPath(v.slug, e.slug)),
+                  kind: tw.kind[e.kind],
+                  count: e.images.length > 1 ? plural(e.images.length, tw.photos) : null,
+                  by: null,
+                }))}
+              />
+              <p className="pw-note">{work.entries.some((e) => e.origin === "job-records")
+                ? `${fmt(tw.subMixed, { name: v.name })} ${fmt(tw.sourceShortMixed, { date: formatDate(work.importedAt, lang) })}`
+                : `${fmt(tw.sub, { name: v.name })} ${fmt(tw.sourceShort, { date: formatDate(work.importedAt, lang) })}`}</p>
+            </section>
+          )}
+
           {/* Only the company's own published projects; hidden when there are none. */}
           {deck.length > 0 && (
             <section>
@@ -300,6 +331,9 @@ export default async function VendorProfilePage({ params }: { params: Promise<{ 
               </div>
             </section>
           )}
+
+          {/* Businesses confirmed on its projects, and projects of others it confirmed. Hidden when none. */}
+          <ProfileCollaborations data={collaborations} name={v.name} lang={lang} />
 
           {(credsOnFile || v.verified) && (
             <section>

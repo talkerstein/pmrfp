@@ -657,7 +657,7 @@ export function CaseStudyBuilder({
       </section>
 
       {/* Footer: confirm AI wording, step through, save. Sticky on phones. */}
-      <div className="sticky bottom-0 z-10 -mx-5 mt-6 border-t border-border bg-background/95 px-5 py-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+      <div className="sticky bottom-[var(--consent-h,0px)] z-10 -mx-5 mt-6 border-t border-border bg-background/95 px-5 py-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
         {aiUsed && (
           <label className="mb-3 flex items-start gap-2.5 rounded-lg border border-indigo/30 bg-indigo/[0.04] p-3 text-sm font-medium">
             <input type="checkbox" checked={aiChecked} onChange={(e) => setAiChecked(e.target.checked)} className="mt-0.5 size-5 accent-teal-700" />

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "@/i18n/link";
 import { headers } from "next/headers";
-import { BadgeCheck, Code2, Mail, ShieldCheck, Star } from "lucide-react";
+import { BadgeCheck, Code2, Mail, Star } from "lucide-react";
 import { Container, Eyebrow } from "@/components/container";
 import { BadgeEmbed } from "@/components/public/badge-embed";
 import { buttonVariants } from "@/components/ui/button";
@@ -90,8 +90,22 @@ export default async function BadgePage({
       )}
 
       <div className="mt-10">
-        <BadgeEmbed base={base} slug={slug} profileUrl={profileUrl} />
+        <BadgeEmbed
+          base={base}
+          slug={slug}
+          profileUrl={profileUrl}
+          name={linked?.found ? linked.name : memberSlug ? session?.organization?.name ?? t.sampleName : t.sampleName}
+          lang={lang}
+        />
       </div>
+
+      {memberSlug && (
+        <p className="mt-6 text-sm">
+          <Link href="/dashboard/badge" className="font-medium text-teal-700 hover:underline">
+            {t.kit.getBadge} →
+          </Link>
+        </p>
+      )}
 
       {!isSample && (
         <p className="mt-6 text-sm">
@@ -119,8 +133,8 @@ export default async function BadgePage({
       <section className="mt-12">
         <h2 className="text-2xl font-semibold tracking-tight">{t.whereTitle}</h2>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          {t.where.map((w, i) => (
-            <Tier key={w.title} icon={i === 3 ? <Mail className="size-5" /> : <Code2 className="size-5" />} title={w.title} desc={w.desc} />
+          {t.where.map((w) => (
+            <Tier key={w.id} icon={w.id === "email" ? <Mail className="size-5" /> : <Code2 className="size-5" />} title={w.title} desc={w.desc} />
           ))}
         </div>
         <p className="mt-4 text-sm text-muted-foreground">
@@ -131,7 +145,7 @@ export default async function BadgePage({
       <section className="mt-12">
         <h2 className="text-2xl font-semibold tracking-tight">{t.tiersTitle}</h2>
         <p className="mt-2 text-sm text-muted-foreground">{t.tiersNote}</p>
-        <div className="mt-5 grid gap-4 sm:grid-cols-3">
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
           {t.tiers.map((tier, i) => (
             <Tier key={tier.title} icon={TIER_ICONS[i]} title={tier.title} desc={tier.desc} />
           ))}
@@ -154,7 +168,7 @@ export default async function BadgePage({
   );
 }
 
-const TIER_ICONS = [<Star key="listed" className="size-5" />, <BadgeCheck key="verified" className="size-5" />, <ShieldCheck key="insured" className="size-5" />];
+const TIER_ICONS = [<Star key="listed" className="size-5" />, <BadgeCheck key="verified" className="size-5" />];
 
 function Tier({ icon, title, desc }: { icon: React.ReactNode; title: string; desc: string }) {
   return (

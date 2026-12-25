@@ -3,9 +3,7 @@
 import type { ReactNode } from "react";
 import { useMe } from "@/lib/auth/me-client";
 
-/** A signed-in member's own pages, where "Join free" and "Start Trade Pro" send them instead. */
-export const MEMBER_DASHBOARD_PATH = "/dashboard";
-export const MEMBER_BILLING_PATH = "/dashboard/billing";
+// The member link paths live in ./member-paths (a plain file): server pages read them too.
 
 /**
  * On a page built once for everyone (/pricing), the sign-up buttons are drawn

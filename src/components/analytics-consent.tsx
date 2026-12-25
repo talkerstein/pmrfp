@@ -60,12 +60,32 @@ export function consentPending(): boolean {
 }
 
 /**
+ * While the line is on screen, <html> has data-consent-line and --consent-h, its height. The bars
+ * that sit at the bottom of a page (menu tabs, sign-up bar and the like) and
+ * the end of the page itself move up by that much, so it never covers a button.
+ */
+function reserveSpace(line: HTMLElement | null) {
+  if (!line) return;
+  const root = document.documentElement;
+  const measure = () => root.style.setProperty("--consent-h", `${Math.ceil(line.getBoundingClientRect().height)}px`);
+  root.toggleAttribute("data-consent-line", true);
+  measure();
+  const watch = new ResizeObserver(measure);
+  watch.observe(line);
+  return () => {
+    watch.disconnect();
+    root.toggleAttribute("data-consent-line", false);
+    root.style.removeProperty("--consent-h");
+  };
+}
+
+/**
  * Google Analytics 4 and Microsoft Clarity behind one cookie-consent
- * banner. The banner shows only when at least one of them is configured
+ * line at the very bottom of the screen. It shows only when at least one of them is configured
  * (GA4: NEXT_PUBLIC_GA_ID, or the production default in app/[lang]/layout;
  * Clarity: NEXT_PUBLIC_CLARITY_ID). Nothing loads until "Accept"; "Decline"
  * is remembered. A browser sending Do-Not-Track or Global Privacy Control
- * counts as "Decline": no banner, nothing loads. Skipped on the website
+ * counts as "Decline": no line, nothing loads. Skipped on the website
  * widgets (/embed/*).
  */
 export function AnalyticsConsent({ gaId }: { gaId?: string | null }) {
@@ -113,23 +133,26 @@ export function AnalyticsConsent({ gaId }: { gaId?: string | null }) {
   const body = ga && clarity ? t.bodyBoth : ga ? t.bodyGa : t.body;
   return (
     <div
+      ref={reserveSpace}
       role="region"
       aria-label={t.label}
-      className="fixed inset-x-3 bottom-3 z-50 rounded-xl border border-border bg-card p-4 text-sm shadow-lg sm:left-auto sm:right-4 sm:bottom-4 sm:max-w-sm"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] print:hidden"
     >
-      <p className="leading-relaxed text-muted-foreground">
-        {body}{" "}
-        <Link href="/privacy" className="font-medium text-teal-ink underline-offset-2 hover:underline">
-          {t.privacy}
-        </Link>
-      </p>
-      <div className="mt-3 flex gap-2">
-        <Button size="sm" onClick={() => decide("granted")}>
-          {t.accept}
-        </Button>
-        <Button size="sm" variant="outline" onClick={() => decide("denied")}>
-          {t.decline}
-        </Button>
+      <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2 sm:justify-center sm:gap-5">
+        <p className="min-w-0 text-xs leading-snug text-muted-foreground sm:text-[13px]">
+          {body}{" "}
+          <Link href="/privacy" className="font-medium text-teal-ink underline-offset-2 hover:underline">
+            {t.privacy}
+          </Link>
+        </p>
+        <div className="flex shrink-0 gap-2">
+          <Button size="sm" onClick={() => decide("granted")}>
+            {t.accept}
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => decide("denied")}>
+            {t.decline}
+          </Button>
+        </div>
       </div>
     </div>
   );

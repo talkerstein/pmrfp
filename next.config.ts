@@ -92,6 +92,9 @@ const nextConfig: NextConfig = {
       ...retiredListingRedirects,
       // The homepage design was previewed here before it became the homepage.
       { source: "/home-preview", destination: "/" },
+      { source: "/home-v2", destination: "/" },
+      { source: "/en/home-v2", destination: "/" },
+      { source: "/:lang(fr|es)/home-v2", destination: "/:lang" },
       { source: "/:lang(en|fr|es)/home-preview", destination: "/:lang" },
       // The case-study index became the filterable /projects gallery (same
       // public projects, plus trade and region filters). Each study keeps its

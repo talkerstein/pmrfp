@@ -24,6 +24,7 @@ import { createClient } from "@/lib/supabase/server";
 import { vpsAppDatabase } from "@/lib/d1/http-binding";
 import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
 import { loadSavedRfps } from "@/lib/d1/saved-page";
+import { bidJobs, listRooms } from "@/lib/bid-room/store";
 import { countVpsTradeInterests } from "@/lib/d1/vps-rfp-interest";
 import type { Metadata } from "next";
 import { getLang, getT, setLangFrom } from "@/i18n/server";
@@ -48,6 +49,7 @@ import { dashboardInsights } from "@/lib/insights/dashboard";
 import { JoinRequestsCard } from "@/components/dashboard/join-requests-card";
 import { BadgeInstallCard } from "@/components/dashboard/badge-install-card";
 import { WebsiteLinkCard } from "@/components/dashboard/website-link-card";
+import { ReferralCard } from "@/components/referrals/referral-card";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -67,51 +69,56 @@ export default async function TradeDashboardHome({
   const session = await requireRole(["trade", "supplier"]);
   const demo = isDemoMode();
   const org = session.organization;
+  // Its public page exists only while the company is approved and on the site.
+  const listed = org?.status === "active" && org.profile_status === "approved" && org.slug ? org : null;
   // Signed in before finishing sign-up: finish it, don't show an empty dashboard.
   if (!demo && !session.profile.onboarding_completed && !org) redirect(localizePath("/onboarding", getLang()));
   const sp = await searchParams;
   const flash = sp?.trial;
   // Country-first: the company's own country (its profile, else the CA|US switch / IP).
   const { country, province } = await getVisitorCountry({ session });
-  const [rfps, matches, photoProjects, tradeSlugs, market] = await Promise.all([
-    listRfps({ country }),
-    // The open tenders that match this company, by the alert email's rule (lib/alerts/match).
-    loadCompanyMatches(session, country),
-    projectsReady(),
-    orgTradeSlugs(org?.id ?? null, demo),
-    demo ? Promise.resolve(null) : getMemberMarket(session, country).catch((e) => {
-      console.warn("[leads] market unavailable", e instanceof Error ? e.message : e);
-      return null;
-    }),
-  ]);
+  const lang = getLang();
   const onTrial = !session.paid && session.trial?.status === "active";
   const trialOffer = !demo && canStartTrial({ paid: session.paid, trial: session.trial, organizationType: org?.organization_type, organizationStatus: org?.status, organizationProfileStatus: org?.profile_status, riskFlagged: org?.risk_flagged });
-  // Trial-first (lib/entitlement/gate): every Pro gate on this page offers the free trial in one click when the company can still start one.
-  const gate = await gateKit(demo ? null : session, { returnPath: "/dashboard", paidHref: "/dashboard/billing?plan=pro&interval=monthly" });
-  // "Bids you may have missed" (free members) and "Pro this month" (trial or paid): real counts, or nothing.
-  const missed = demo ? null : await loadMissedBids(session);
   const ledgerSince = ledgerStart(session.trial?.status === "active" ? session.trial.startedAt : null);
-  const ledger = !demo && session.hasTradeAccess ? await loadTrialUsage(session.userId, org?.id ?? null, ledgerSince) : null;
+  // On the live site each read is a trip to the database, so they all start together; only a read
+  // that needs another's answer waits for it (test/unit/member-pages-read-together.test.tsx).
+  const trades = orgTradeSlugs(org?.id ?? null, demo);
+  // A company that is off the site can't add photos (lib/projects/server).
+  const projectPhotos = org?.status === "suspended" ? Promise.resolve(false) : projectsReady();
+  const memberMarket = demo ? Promise.resolve(null) : getMemberMarket(session, country).catch((e) => {
+    console.warn("[leads] market unavailable", e instanceof Error ? e.message : e);
+    return null;
+  });
+  const [matches, photoProjects, market, gate, missed, ledger, activity, recentWins, benches, nudge, insights] = await Promise.all([
+    // The open tenders that match this company, by the alert email's rule (lib/alerts/match).
+    loadCompanyMatches(session, country),
+    projectPhotos,
+    memberMarket,
+    // Trial-first (lib/entitlement/gate): every Pro gate on this page offers the free trial in one click when the company can still start one.
+    gateKit(demo ? null : session, { returnPath: "/dashboard", paidHref: "/dashboard/billing?plan=pro&interval=monthly" }),
+    // "Bids you may have missed" (free members) and "Pro this month" (trial or paid): real counts, or nothing.
+    demo ? null : loadMissedBids(session),
+    !demo && session.hasTradeAccess ? loadTrialUsage(session.userId, org?.id ?? null, ledgerSince) : null,
+    demo ? { saved: 0, interests: 0 } : isVpsLiveCustomerAuth() ? Promise.all([
+      // As many as My bids lists.
+      Promise.all([loadSavedRfps(session.userId), listRooms(vpsAppDatabase(), session.userId)]).then(([rows, rooms]) => bidJobs(rows, rooms).size).catch(() => null),
+      countVpsTradeInterests(session).catch(() => null),
+    ]).then(([saved, interests]) => ({ saved, interests })) : activityCounts(session.userId, org?.id ?? null),
+    Promise.all([listRfps({ country }), trades]).then(([rfps, slugs]) => gcWinsForTrades(rfps, slugs)),
+    // Price benchmarks for this company's trades, in its own country and province first.
+    trades.then((slugs) => slugs.length ? benchmarksForTrades(slugs, country, province).catch(() => []) : []),
+    projectPhotos.then((ready) => ready && org && !demo ? projectNudge(org.id) : null),
+    // "Insights for you": facts from the cached snapshots, gated on the session's entitlements.
+    memberMarket.then((m) => m ? dashboardInsights(session, m, lang).catch((e) => {
+      console.warn("[insights] unavailable", e instanceof Error ? e.message : e);
+      return null;
+    }) : null),
+  ]);
   // A true count, a prompt to add trades or regions, or no tile at all (never a 0 that isn't real).
   const tile = matchTile(matches);
-  const activity = demo ? { saved: 0, interests: 0 } : isVpsLiveCustomerAuth() ? await Promise.all([
-    loadSavedRfps(session.userId).then(rows => rows.length).catch(() => null),
-    countVpsTradeInterests(session).catch(() => null),
-  ]).then(([saved, interests]) => ({ saved, interests })) : await activityCounts(session.userId, org?.id ?? null);
-  const recentWins = await gcWinsForTrades(rfps, tradeSlugs);
-  // Price benchmarks for this company's trades, in its own country and province first.
-  const benches = tradeSlugs.length ? await benchmarksForTrades(tradeSlugs, country, province).catch(() => []) : [];
   const tb = getT("benchmarks").dash;
-  const lang = getLang();
   const tp = getT("portfolio").home;
-  const nudge = photoProjects && org && !demo ? await projectNudge(org.id) : null;
-  // "Insights for you": facts from the cached snapshots, gated on the session's entitlements.
-  const insights = market
-    ? await dashboardInsights(session, market, lang).catch((e) => {
-        console.warn("[insights] unavailable", e instanceof Error ? e.message : e);
-        return null;
-      })
-    : null;
 
   return (
     <div>
@@ -122,7 +129,7 @@ export default async function TradeDashboardHome({
         sub={t.heroSub}
         // One next step: set the bid criteria first; once they are set, go read the tenders.
         cta={matches.state === "needs_profile" ? { href: PROFILE_SERVICES_HREF, label: t.criteriaCta } : { href: "/dashboard/rfps", label: t.seeTenders }}
-        secondary={org?.profile_status === "approved" && org.slug ? { href: `/directory/${org.slug}`, label: t.viewListing } : undefined}
+        secondary={listed ? { href: `/directory/${listed.slug}`, label: t.viewListing } : undefined}
         stats={[
           ...(tile ? [tile] : []),
           // Saved tenders and interests sent show once there are some: a new account does not open on two zeros.
@@ -136,7 +143,7 @@ export default async function TradeDashboardHome({
         ]}
       />
 
-      {!demo && <ListingStatusBanner status={org?.profile_status} name={org?.name} slug={org?.slug} welcome={sp?.welcome === "1"} />}
+      {!demo && <ListingStatusBanner org={org} welcome={sp?.welcome === "1"} />}
       {!demo && <JoinRequestsCard session={session} back="/dashboard" flash={sp?.join} />}
       <TrialFlash value={flash} />
       <TrialStatus trial={session.trial} paid={session.paid} country={country} />
@@ -256,13 +263,15 @@ export default async function TradeDashboardHome({
         </Link>
       )}
 
-      {org?.profile_status === "approved" && org.slug && (
-        <BadgeInstallCard org={{ id: org.id, slug: org.slug, name: org.name, website: org.website }} lang={lang} paid={Boolean(session.paid)} />
+      {listed && (
+        <BadgeInstallCard org={{ id: listed.id, slug: listed.slug, name: listed.name, website: listed.website }} lang={lang} paid={Boolean(session.paid)} />
       )}
 
-      {org?.profile_status === "approved" && org.slug && (
-        <WebsiteLinkCard org={org} lang={lang} paid={Boolean(session.paid)} />
+      {listed && (
+        <WebsiteLinkCard org={listed} lang={lang} paid={Boolean(session.paid)} />
       )}
+
+      {!demo && <ReferralCard userId={session.userId} lang={lang} pageHref="/dashboard/refer" />}
 
       {!session.hasTradeAccess && (
         <div className="mt-6 rounded-lg border border-teal-300 bg-teal-50/60 p-6">

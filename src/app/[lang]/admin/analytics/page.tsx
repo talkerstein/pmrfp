@@ -9,6 +9,10 @@ import { TableCell, TableRow } from "@/components/ui/table";
 import { loadSiteReport } from "@/lib/tracking/report-server";
 import { EMPTY_REPORT, marketView, pct, type FunnelStep, type MarketView, type RawReport } from "@/lib/tracking/report";
 import { clarityId, gaMeasurementId } from "@/lib/tracking/ga";
+import { loadQuoteCheckUsage } from "@/lib/home-quotes/usage-server";
+import type { UsageRow } from "@/lib/home-quotes/steps";
+import { loadHomeUsage } from "@/lib/home-v2/usage-server";
+import type { HomeUsageRow } from "@/lib/home-v2/steps";
 import { setLangFrom } from "@/i18n/server";
 
 export const metadata: Metadata = { title: "Site analytics · Admin · PMRFP" };
@@ -59,6 +63,11 @@ export default async function AnalyticsPage({ params, searchParams }: { params: 
       console.warn("[admin/analytics]", e instanceof Error ? e.message : e);
     }
   }
+  // Homeowner quote check (docs/home-quotes): its own small read, so a failure never takes the main report down.
+  let quoteCheck: UsageRow[] | null = null;
+  // The new home (docs/creative/pmrfp-cinematic): the same kind of read.
+  let home: HomeUsageRow[] | null = null;
+  if (!demo) [quoteCheck, home] = await Promise.all([loadQuoteCheckUsage(days).catch(() => null), loadHomeUsage(days).catch(() => null)]);
   const ca = marketView(report, "CA");
   const us = marketView(report, "US");
   const other = marketView(report, "other");
@@ -104,6 +113,46 @@ export default async function AnalyticsPage({ params, searchParams }: { params: 
         </p>
       </section>
 
+      {home && (
+        <section className="mt-10" data-section="home-v2">
+          <h2 className="mb-1 text-lg font-semibold">New home</h2>
+          <p className="mb-2 text-sm text-muted-foreground">
+            What signed-out visitors in English do on the home page, last {days} days, all countries together. These are counts of taps, not people: each one counts once per page load. They are not part of the page views above.
+          </p>
+          <div className="max-w-xl">
+            <AdminTable columns={["What", "Which one", "Taps"]}>
+              {home.map((r) => (
+                <TableRow key={r.key}>
+                  <TableCell>{r.label}</TableCell>
+                  <TableCell>{r.detail}</TableCell>
+                  <TableCell className={r.taps ? "" : "text-muted-foreground"}>{r.taps}</TableCell>
+                </TableRow>
+              ))}
+            </AdminTable>
+          </div>
+        </section>
+      )}
+
+      {quoteCheck && (
+        <section className="mt-10" data-section="quote-check">
+          <h2 className="mb-1 text-lg font-semibold">Homeowner quote check (/quote-check)</h2>
+          <p className="mb-2 text-sm text-muted-foreground">
+            Taps in the last {days} days, all countries together. These are counts of taps, not people: each step counts once per page load, so one person reloading counts twice. The example doesn&apos;t count as a
+            result.
+          </p>
+          <div className="max-w-xl">
+            <AdminTable columns={["Step", "Taps"]}>
+              {quoteCheck.map((r) => (
+                <TableRow key={r.key}>
+                  <TableCell>{r.label}</TableCell>
+                  <TableCell className={r.views ? "" : "text-muted-foreground"}>{r.views}</TableCell>
+                </TableRow>
+              ))}
+            </AdminTable>
+          </div>
+        </section>
+      )}
+
       <section className="mt-10 rounded-md border border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
         <h2 className="mb-1 font-semibold text-foreground">How this is measured</h2>
         <ul className="list-disc space-y-1 pl-5">
@@ -111,6 +160,7 @@ export default async function AnalyticsPage({ params, searchParams }: { params: 
             Page views come from our own cookie-free beacon (/api/t). A visitor is a daily hash, so one person on three days counts as three visits. Bots,
             the website widgets and browsers sending Do-Not-Track or Global Privacy Control are not counted.
           </li>
+          <li><a href="https://db-ip.com" className="underline">IP Geolocation by DB-IP</a> estimates visitor country.</li>
           <li>Sign-ups come from the sign-up record saved with each account (password, email link and Google). Funnel steps count distinct people.</li>
           {report.accounts && (
             <li>

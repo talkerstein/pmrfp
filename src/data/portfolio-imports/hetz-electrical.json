@@ -1,0 +1,147 @@
+{
+ "slug": "hetz-electrical",
+ "site": "https://www.hetzelectrical.com/",
+ "importId": "hetz-electrical-20261210-140228",
+ "importedAt": "2026-12-10T14:02:28.572Z",
+ "updatedAt": "2026-12-10T14:02:28.572Z",
+ "crawledAt": "2026-12-10T13:51:54.772Z",
+ "reviewedBy": "Claude (vision review), 2026-12-10",
+ "permission": {
+  "basis": "Photos published on the company's own website. PMRFP's owner named this business for import on 2026-12-10 and states an existing relationship with it. Written confirmation from the business is not on file.",
+  "confirmedBy": "PMRFP owner",
+  "confirmedOn": "2026-12-10"
+ },
+ "flagged": [
+  {
+   "id": "2c029de5864c",
+   "concern": "One crew member's face is visible in profile (staff, not a customer); the shirt shows the company's phone number. The file was uploaded as a clipboard paste, so confirm it is the company's own photo."
+  },
+  {
+   "id": "22f0b2fc1c1e",
+   "concern": "The site's alt text wrongly calls this an EV charger; it is a breaker panel. A few handwritten circuit labels are faintly readable (room names only). The page does not say whether this was a new install or an upgrade."
+  }
+ ],
+ "profileSuggestions": {
+  "phone": {
+   "value": "(647) 879-4389",
+   "sourcePage": "https://www.hetzelectrical.com/get-a-quote"
+  },
+  "email": {
+   "value": "info@hetzelectrical.com",
+   "sourcePage": "https://www.hetzelectrical.com/get-a-quote"
+  },
+  "address": {
+   "value": "328 N Rivermede Rd, Unit 11, Concord, ON L4K 3N2",
+   "sourcePage": "https://www.hetzelectrical.com/get-a-quote"
+  },
+  "serviceAreas": {
+   "value": "Toronto, North York, Thornhill, Richmond Hill, Maple, Woodbridge, Markham, Aurora, Newmarket, Etobicoke, Mississauga, Oakville, Burlington",
+   "sourcePage": "https://www.hetzelectrical.com/about"
+  },
+  "services": {
+   "value": "EV charger installation, panel upgrades, Generac standby generators, Tesla Powerwall 3, portable generator and battery backup hookups",
+   "sourcePage": "https://www.hetzelectrical.com/backup-power"
+  },
+  "certifications": {
+   "value": "ECRA/ESA #7018294; Licensed & Insured; Generac Authorized Dealer (badge); Tesla Energy Certified Installer (badge)",
+   "sourcePage": "https://www.hetzelectrical.com/"
+  }
+ },
+ "counts": {
+  "imagesDiscovered": 72,
+  "imagesUnique": 43,
+  "imagesApproved": 2,
+  "rejected": 41
+ },
+ "entries": [
+  {
+   "slug": "generac-standby-generator-installation",
+   "kind": "showcase",
+   "title": "Generac standby generator installation",
+   "description": "Example of a home standby generator installation. Two Hetz Electrical crew members work at the meter base on a brick exterior wall. A Generac generator sits on its pad with the lid open, and a transfer switch enclosure waits beside it.",
+   "trade": "Electrical",
+   "tradeSlug": "electrical",
+   "service": "Standby generator installation",
+   "sector": "residential",
+   "propertyType": null,
+   "city": null,
+   "workPerformed": [
+    "Standby generator installation",
+    "Transfer switch installation"
+   ],
+   "materials": [
+    "Generac standby generator"
+   ],
+   "tags": [
+    "generator",
+    "generac",
+    "standby generator",
+    "backup power",
+    "transfer switch",
+    "electrician"
+   ],
+   "cover": "2c029de5864c",
+   "images": [
+    {
+     "id": "2c029de5864c",
+     "alt": "Two electricians in Hetz Electrical shirts work at a meter base on a brick wall beside an open Generac standby generator and a transfer switch.",
+     "role": "progress",
+     "width": 1200,
+     "height": 1600,
+     "src": "/portfolio/hetz-electrical/2c029de5864c-1600.webp",
+     "thumb": "/portfolio/hetz-electrical/2c029de5864c-640.webp",
+     "sourceUrl": "https://cdn.prod.website-files.com/68bf5dce86ac42ac182943fc/6aeafbc009cf3ea5aa0232dc_codex-clipboard-0fe2c07a-b6c1-40b0-80f6-741f92a0f49b.png",
+     "sourcePage": "https://www.hetzelectrical.com/generac-standby-generator"
+    }
+   ],
+   "sourcePages": [
+    "https://www.hetzelectrical.com/generac-standby-generator",
+    "https://www.hetzelectrical.com/review-generac"
+   ],
+   "importedAt": "2026-12-10T14:02:28.572Z"
+  },
+  {
+   "slug": "breaker-panel-installation",
+   "kind": "showcase",
+   "title": "Breaker panel installation",
+   "description": "Example of electrical panel work. A Siemens breaker panel is mounted on a plywood backboard against a brick wall. Cables are strapped in neat runs on both sides, and a receptacle is mounted beside the panel.",
+   "trade": "Electrical",
+   "tradeSlug": "electrical",
+   "service": "Electrical panel installation",
+   "sector": "unknown",
+   "propertyType": null,
+   "city": null,
+   "workPerformed": [
+    "Breaker panel installation"
+   ],
+   "materials": [
+    "Siemens breaker panel"
+   ],
+   "tags": [
+    "electrical panel",
+    "breaker panel",
+    "siemens",
+    "panel upgrade",
+    "wiring"
+   ],
+   "cover": "22f0b2fc1c1e",
+   "images": [
+    {
+     "id": "22f0b2fc1c1e",
+     "alt": "Grey Siemens breaker panel on a plywood backboard with cables strapped in neat runs on both sides and a receptacle to the right.",
+     "role": null,
+     "width": 1200,
+     "height": 1600,
+     "src": "/portfolio/hetz-electrical/22f0b2fc1c1e-1600.webp",
+     "thumb": "/portfolio/hetz-electrical/22f0b2fc1c1e-640.webp",
+     "sourceUrl": "https://cdn.prod.website-files.com/68bf5dce86ac42ac182943fc/6a6252216036c09267a2a731_Hetz%20-%20Panel.jpg",
+     "sourcePage": "https://www.hetzelectrical.com/"
+    }
+   ],
+   "sourcePages": [
+    "https://www.hetzelectrical.com/"
+   ],
+   "importedAt": "2026-12-10T14:02:28.572Z"
+  }
+ ]
+}

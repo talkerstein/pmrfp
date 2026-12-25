@@ -26,6 +26,8 @@ const h = vi.hoisted(() => ({
   worker: vi.fn(),
   mail: vi.fn(),
   leadAlert: vi.fn(),
+  loginLink: vi.fn(),
+  bindLogin: vi.fn(),
   session: null as unknown,
 }));
 
@@ -51,6 +53,8 @@ vi.mock("@/lib/d1/staging-rate-limit", () => ({ checkStagingRateLimit: async () 
 vi.mock("@/lib/d1/staging-turnstile-server", () => ({ verifyStagingTurnstile: async () => h.turnstile }));
 vi.mock("@/lib/d1/customer-staging-session", () => ({
   requestCustomerStagingSignup: h.signupRequest,
+  requestVpsCustomerLoginLink: h.loginLink,
+  bindVpsCustomerLoginLink: h.bindLogin,
   finishCustomerStagingSignup: h.finishSignup,
   finishCustomerStagingReset: h.finishReset,
   chooseCustomerStagingRole: h.chooseRole,
@@ -122,6 +126,8 @@ beforeEach(() => {
   h.worker.mockReset();
   h.mail.mockReset().mockResolvedValue(undefined);
   h.leadAlert.mockReset();
+  h.loginLink.mockReset().mockResolvedValue("b".repeat(64));
+  h.bindLogin.mockReset().mockResolvedValue("proof");
   h.session = null;
 });
 
@@ -149,8 +155,56 @@ describe("signup_started on the live sign-up form", () => {
     h.signupRequest.mockResolvedValueOnce(null);
     const to = await redirectOf(signUpAction({}, form(signup)));
     expect(names()).toEqual(["signup_started"]);
-    expect(h.mail).not.toHaveBeenCalled();
     expect(to).toBe("/check-email?role=trade&method=link");
+  });
+
+  it("emails a sign-in link to an address that already has an account (it used to get nothing)", async () => {
+    h.signupRequest.mockResolvedValueOnce(null);
+    const to = await redirectOf(signUpAction({}, form({ ...signup, next: NEXT })));
+    expect(h.bindLogin).toHaveBeenCalledTimes(1);
+    expect(h.loginLink).toHaveBeenCalledWith(EMAIL, "proof");
+    expect(h.mail).toHaveBeenCalledTimes(1);
+    const sent = h.mail.mock.calls[0][0] as { to: string; html: string };
+    expect(sent.to).toBe(EMAIL);
+    expect(sent.html).toContain("/sign-in?link=complete");
+    expect(sent.html).toContain(encodeURIComponent(NEXT));
+    // Same page as a new sign-up: nothing tells the two apart.
+    const page = new URL(to, "https://pmrfp.com");
+    expect(page.pathname).toBe("/check-email");
+    expect(Object.fromEntries(page.searchParams)).toEqual({ role: "trade", method: "link", next: NEXT });
+  });
+
+  it("sends nothing and still answers the same when the account service has no sign-in link either", async () => {
+    h.signupRequest.mockResolvedValueOnce(null);
+    h.loginLink.mockResolvedValueOnce(null);
+    expect(await redirectOf(signUpAction({}, form(signup)))).toBe("/check-email?role=trade&method=link");
+    expect(h.mail).not.toHaveBeenCalled();
+  });
+
+  it("says the email did not go out when sending fails, instead of \"check your email\"", async () => {
+    h.mail.mockRejectedValueOnce(new Error("550 daily limit"));
+    const res = await signUpAction({}, form(signup));
+    expect(res).toEqual({ error: expect.stringContaining("couldn't send your email") });
+    expect(h.cookieSets).toEqual([]);
+  });
+
+  it("says so for an existing account too, so a failed send can't tell the two apart either", async () => {
+    h.signupRequest.mockResolvedValueOnce(null);
+    h.mail.mockRejectedValueOnce(new Error("550 daily limit"));
+    expect(await signUpAction({}, form(signup))).toEqual({ error: expect.stringContaining("couldn't send your email") });
+  });
+
+  it("asks them to try again when the account service is down, and sends nothing", async () => {
+    h.signupRequest.mockRejectedValueOnce(new Error("down"));
+    expect(await signUpAction({}, form(signup))).toEqual({ error: "We couldn't complete your sign-up. Please try again." });
+    expect(h.mail).not.toHaveBeenCalled();
+    expect(h.cookieSets).toEqual([]);
+  });
+
+  it.each(["fr", "es"])("tells a %s visitor in their language that the email did not go out", async (lang) => {
+    h.mail.mockRejectedValueOnce(new Error("550 daily limit"));
+    const res = await signUpAction({}, form({ ...signup, lang }));
+    expect(res.error).toMatch(lang === "fr" ? /pas pu envoyer/ : /No pudimos enviar/);
   });
 
   it("is not recorded when Turnstile fails", async () => {

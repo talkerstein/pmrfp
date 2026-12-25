@@ -50,6 +50,7 @@ import karma from "./messages/karma";
 import majorProjects from "./messages/majorProjects";
 import portfolio from "./messages/portfolio";
 import portfolioClient from "./messages/portfolioClient";
+import work from "./messages/work";
 import growth from "./messages/growth";
 import growthClient from "./messages/growthClient";
 import leads from "./messages/leads";
@@ -75,6 +76,8 @@ import roster from "./messages/roster";
 import certs from "./messages/certs";
 import certsClient from "./messages/certsClient";
 import contracts from "./messages/contracts";
+import properties from "./messages/properties";
+import refer from "./messages/refer";
 import contractsClient from "./messages/contractsClient";
 import platform from "./messages/platform";
 import platformCore from "./messages/platformCore";
@@ -89,6 +92,8 @@ import platformAuto from "./messages/platformAuto";
 import platformAds from "./messages/platformAds";
 import platformGate from "./messages/platformGate";
 import supplierAds from "./messages/supplierAds";
+import collab from "./messages/collab";
+import bidRoom from "./messages/bidRoom";
 
 const NAMESPACES = {
   common,
@@ -135,6 +140,7 @@ const NAMESPACES = {
   majorProjects,
   portfolio,
   portfolioClient,
+  work,
   growth,
   growthClient,
   leads,
@@ -161,6 +167,8 @@ const NAMESPACES = {
   certsClient,
   contracts,
   contractsClient,
+  properties,
+  refer,
   platform,
   platformCore,
   platformDaily,
@@ -173,6 +181,8 @@ const NAMESPACES = {
   platformAuto,
   platformAds,
   platformGate,
+  collab,
+  bidRoom,
 };
 
 type Namespaces = typeof NAMESPACES;

@@ -1,7 +1,7 @@
 import Link from "@/i18n/link";
 import { BadgeCheck, CircleDashed, Globe } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { Snippet } from "@/components/public/badge-embed";
+import { ClaimSnippet } from "@/components/badge/claim-snippet";
 import { getOrgBadgeStatus } from "@/lib/badge/server";
 import { badgeRewardEnabled, REWARD_DAYS } from "@/lib/badge/reward";
 import { badgeHtml } from "@/lib/badge/snippet";
@@ -31,12 +31,14 @@ export async function BadgeInstallCard({
   paid: boolean;
 }) {
   const t = getT("dash").badgeCard;
+  const kit = getT("partners").badge.kit;
   const status = await getOrgBadgeStatus(org);
   const domain = websiteDomain(org.website);
   const detected = Boolean(status?.install.detected);
   const base = SITE.url.replace(/\/$/, "");
   const profileUrl = `${base}${localizePath(`/directory/${org.slug}`, lang)}`;
   const code = badgeHtml({ kind: "listed", base, slug: org.slug, pageUrl: profileUrl, name: org.name, lang });
+  const codeDark = badgeHtml({ kind: "listed", base, slug: org.slug, pageUrl: profileUrl, name: org.name, lang, theme: "dark" });
   const mail = BADGE_STRINGS[lang].mail;
   const mailto = mailtoUrl(mail.subject, mail.body(code, profileUrl));
   const rewardOn = badgeRewardEnabled() && !paid && !status?.reward && Boolean(domain);
@@ -46,7 +48,7 @@ export async function BadgeInstallCard({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/api/badge/${org.slug}`} alt={t.alt} width={214} height={54} className="mt-1 hidden sm:block" />
+          <img src={`/api/badge/${org.slug}`} alt={org.name} width={214} height={54} className="mt-1 hidden sm:block" />
           <div>
             <h2 className="text-base font-semibold">{t.title}</h2>
             <p className="mt-1 flex items-center gap-1.5 text-sm font-medium">
@@ -70,8 +72,9 @@ export async function BadgeInstallCard({
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/badge" className={buttonVariants({ variant: "outline" })}>
-            {t.more}
+          {/* Always there, badge detected or not: the full kit (light/dark, install steps per platform). */}
+          <Link href="/dashboard/badge" className={buttonVariants({ variant: "outline" })} data-cta="get-badge">
+            {kit.cardLink}
           </Link>
           <Link href="/widgets?w=company" className={buttonVariants({ variant: "outline" })}>
             {t.companyWidget}
@@ -92,7 +95,8 @@ export async function BadgeInstallCard({
 
       {!detected && (
         <div className="mt-4 space-y-2">
-          <Snippet label={t.codeLabel} code={code} />
+          <ClaimSnippet label={t.codeLabel} code={code} theme="light" />
+          <ClaimSnippet label={kit.codeLabelDark} code={codeDark} theme="dark" />
           <a href={mailto} className="inline-block text-sm font-medium text-teal-700 hover:underline">
             {t.send} →
           </a>

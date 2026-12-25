@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { companyEditorGate } from "@/lib/onboarding/set-up";
 import { RFPS_TAG } from "@/lib/supabase/public-cache";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { headers } from "next/headers";
@@ -67,6 +68,11 @@ async function actionLang(formData: FormData): Promise<Locale> {
 
 function messagesFor(lang: Locale) {
   return getDictionary(lang).dash.actions;
+}
+
+/** What a save led to. A suspended company is in no review queue, so it is only told that it is saved. */
+function savedMessage(t: ReturnType<typeof messagesFor>, status: string): string {
+  return status === "approved" ? t.savedLive : status === "suspended" ? t.savedOnly : t.saved;
 }
 
 /** A zod message from src/lib/validations.ts in the form's language (unknown ones stay as they are). */
@@ -195,7 +201,11 @@ export async function updateCompanyProfileAction(_prev: ActionState, formData: F
   if (!native && !isSupabaseConfigured()) return { error: t.demo };
   const session = await getSession();
   if (!session) redirect(localizePath("/sign-in", lang));
-  if (!session.organization) return { error: t.noOrg };
+  // No company to save into: finish set-up (it creates one) rather than an error they can't act on.
+  if (!session.organization) {
+    if (companyEditorGate(session) === "onboarding") redirect(localizePath("/onboarding", lang));
+    return { error: t.noOrg };
+  }
 
   const categories = formData.getAll("categories").map(String);
   const regions = formData.getAll("regions").map(String);
@@ -241,7 +251,7 @@ export async function updateCompanyProfileAction(_prev: ActionState, formData: F
             score, reasons: reasons.map(reason => reason.detail) }).catch(() => undefined);
         });
       }
-      return { success: result.stayedLive ? t.savedLive : t.saved };
+      return { success: savedMessage(t, result.status) };
     } catch {
       return { error: t.saveFailed };
     }
@@ -253,8 +263,8 @@ export async function updateCompanyProfileAction(_prev: ActionState, formData: F
   // Approved stays approved: an edit no longer takes a company out of the
   // directory, PM job alerts or free responses. Trust-field edits are flagged
   // for an admin's look by the database (lib/organizations/profile-review).
-  // Draft, pending, rejected and suspended companies go to pending_review as
-  // before, so an edit never approves anyone.
+  // Draft, pending and rejected companies go to pending_review as before and a
+  // suspended one stays suspended, so an edit never approves anyone.
   const before = session.organization;
   const nextStatus = profileStatusPatch(before.profile_status);
   const patch = {
@@ -285,8 +295,6 @@ export async function updateCompanyProfileAction(_prev: ActionState, formData: F
 
   await afterProfileEdit(session, before, patch, nextStatus);
 
-  const stayedLive = before.profile_status === "approved";
-
   // Replace taxonomy links.
   const [{ data: catRows }, { data: regRows }, { data: ptRows }] = await Promise.all([
     supabase.from("trade_categories").select("id,slug").in("slug", categories.length ? categories : ["__"]),
@@ -306,7 +314,7 @@ export async function updateCompanyProfileAction(_prev: ActionState, formData: F
     await supabase.from("organization_property_types").insert(ptRows.map((p: { id: string }) => ({ organization_id: orgId, property_type_id: p.id })));
 
   revalidatePath("/dashboard/company");
-  return { success: stayedLive ? t.savedLive : t.saved };
+  return { success: savedMessage(t, nextStatus ?? before.profile_status) };
 }
 
 /**
@@ -322,7 +330,10 @@ export async function saveListingStepAction(_prev: ActionState, formData: FormDa
   if (!native && !isSupabaseConfigured()) return { error: t.demo };
   const session = await getSession();
   if (!session) redirect(localizePath("/sign-in", lang));
-  if (!session.organization) return { error: t.noOrg };
+  if (!session.organization) {
+    if (companyEditorGate(session) === "onboarding") redirect(localizePath("/onboarding", lang));
+    return { error: t.noOrg };
+  }
   const step = formData.get("step");
   if (!isListingStep(step) || !stepsFor(session.organization).includes(step)) return { error: t.checkForm };
 
@@ -402,12 +413,12 @@ export async function saveListingStepAction(_prev: ActionState, formData: FormDa
 }
 
 /**
- * Close an RFP — either as "awarded" (the PM picked a winner, finder's-fee
- * eligible if the project was referred via /refer-a-project) or as "closed"
+ * Close an RFP — either as "awarded" (the PM picked a winner) or as "closed"
  * (cancelled / no award). Public detail page shows the appropriate badge.
+ * Referral rewards are off (Dec 15, 2026), so an award pays no referral fee.
  *
- * Future v2: capture awarded-to org id, dollar amount, deadline-to-completion,
- * and trigger automated finder's-fee payout. v1 = status flip + closed_at.
+ * Future v2: capture awarded-to org id, dollar amount and
+ * deadline-to-completion. v1 = status flip + closed_at.
  */
 export async function closeRfpAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const lang = await actionLang(formData);

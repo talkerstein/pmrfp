@@ -1,4 +1,4 @@
-import { D1ApiError, type D1Binding, type SaveRfpInput, type SavedRfpItem } from "../../src/lib/d1/contracts";
+import { D1ApiError, type D1Binding, type D1Result, type SaveRfpInput, type SavedRfpItem } from "../../src/lib/d1/contracts";
 
 // Matches the app's free-saving rule and the current paid/trial entitlement.
 // Profile, organization and subscription decisions come from D1, never headers or JWT metadata.
@@ -18,27 +18,39 @@ const ELIGIBLE = `EXISTS (
   )
 )`;
 
-export async function requireSaveAccess(db: D1Binding, userId: string, now: string): Promise<void> {
-  const profile = await db.prepare("SELECT status FROM users_profile WHERE id=?").bind(userId).first<{ status: string }>();
+const accessReads = (db: D1Binding, userId: string, now: string) => [
+  db.prepare("SELECT status FROM users_profile WHERE id=?").bind(userId),
+  db.prepare(`SELECT ${ELIGIBLE} AS allowed`).bind(userId, now),
+];
+
+function assertSaveAccess([profiles, access]: D1Result[]): void {
+  if (!profiles?.success || !access?.success) throw new D1ApiError(503, "authorization_unavailable");
+  const profile = profiles.results[0];
   if (!profile) throw new D1ApiError(409, "profile_not_synced");
   if (profile.status !== "active") throw new D1ApiError(403, "account_inactive");
-  const access = await db.prepare(`SELECT ${ELIGIBLE} AS allowed`).bind(userId, now).first<{ allowed: number }>();
-  if (!access?.allowed) throw new D1ApiError(403, "trade_or_supplier_required");
+  if (!access.results[0]?.allowed) throw new D1ApiError(403, "trade_or_supplier_required");
 }
 
-/** Explicit public projection: no buyer email, scope, price or documents cross this boundary. */
+export async function requireSaveAccess(db: D1Binding, userId: string, now: string): Promise<void> {
+  assertSaveAccess(await db.batch(accessReads(db, userId, now)));
+}
+
+/**
+ * Explicit public projection: no buyer email, scope, price or documents cross this boundary.
+ * One trip: the access reads and the list go together, and the list checks access itself too.
+ */
 export async function listSavedRfps(db: D1Binding, userId: string, now: string, includeHistory = false): Promise<SavedRfpItem[]> {
-  await requireSaveAccess(db, userId, now);
-  const { results, success } = await db.prepare(`
+  const reads = await db.batch([...accessReads(db, userId, now), db.prepare(`
     SELECT r.id AS rfpId,r.title,r.slug,s.created_at AS savedAt
       ${includeHistory ? ",r.status,r.deadline,r.source_type AS sourceType" : ""}
     FROM saved_rfps s JOIN rfp_posts r ON r.id=s.rfp_id
     WHERE s.user_id=? AND r.status IN (${includeHistory ? "'published','closed','awarded','expired','archived'" : "'published'"})
       AND ${ELIGIBLE}
     ORDER BY julianday(s.created_at) DESC,s.id DESC LIMIT 500
-  `).bind(userId, userId, now).all<SavedRfpItem>();
-  if (!success) throw new D1ApiError(503, "saved_list_unavailable");
-  return results;
+  `).bind(userId, userId, now)]);
+  assertSaveAccess(reads);
+  if (!reads[2]?.success) throw new D1ApiError(503, "saved_list_unavailable");
+  return reads[2].results as unknown as SavedRfpItem[];
 }
 
 export async function listStagingSavedRfps(app: D1Binding, auth: D1Binding, userId: string, now: string) {

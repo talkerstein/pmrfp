@@ -36,18 +36,35 @@ describe("which language copies of a data page Google gets", () => {
   });
 
   it("leaves list and hub pages alone: their text is translated", () => {
-    for (const path of ["/rfps", "/directory", "/contract-winners", "/buyers", "/buyers/quebec", "/buyers/ontario", "/pricing"]) {
+    for (const path of ["/rfps", "/contract-winners", "/pricing"]) {
       expect(indexedTranslationsOf(path), path).toEqual(["fr", "es"]);
+    }
+  });
+
+  // Dec 10, 2026: Spanish directory and buyer pages, hubs included, are kept out
+  // of Google (translated.ts KEPT_OUT); the French hubs stay.
+  it("keeps the directory and buyer hubs in French only", () => {
+    for (const path of ["/directory", "/buyers", "/buyers/quebec", "/buyers/ontario"]) {
+      expect(translationsOf(path), path).toEqual(["fr", "es"]);
+      expect(indexedTranslationsOf(path), path).toEqual(["fr"]);
     }
   });
 });
 
 describe("canonical and hreflang on data pages", () => {
   it("points every copy of an English-data page at English, with no hreflang", () => {
-    for (const path of [FEDERAL, "/directory/fixture-roofing-ltd", "/contract-winners/fixture-roofing-ltd", "/buyers/ontario/city-of-fixture"]) {
+    for (const path of [FEDERAL, "/contract-winners/fixture-roofing-ltd"]) {
       for (const lang of ["en", "fr", "es"] as const) {
         expect(alternatesFor(lang, path), `${lang} ${path}`).toEqual({ canonical: path });
       }
+    }
+    // Directory profiles and buyer pages: English and French as before; the
+    // Spanish copy is kept out of Google, so it names itself (it is noindex).
+    for (const path of ["/directory/fixture-roofing-ltd", "/buyers/ontario/city-of-fixture"]) {
+      for (const lang of ["en", "fr"] as const) {
+        expect(alternatesFor(lang, path), `${lang} ${path}`).toEqual({ canonical: path });
+      }
+      expect(alternatesFor("es", path), `es ${path}`).toEqual({ canonical: `/es${path}` });
     }
   });
 

@@ -1,4 +1,5 @@
 import "@/components/v3-pages/directory.css";
+import "@/components/work/work.css";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { localizePath, type Locale } from "@/i18n/config";
@@ -43,6 +44,8 @@ export interface DLCard {
   logo?: string | null;
   /** Company reputation level (src/lib/karma); the badge shows from level 2. */
   level?: number | null;
+  /** Imported photos of the company's work (lib/portfolio-imports): up to three thumbnails and a count label. */
+  work?: { thumbs: { src: string; alt: string }[]; label: string } | null;
 }
 
 export interface DLLink { href: string; label: string }
@@ -153,6 +156,13 @@ function Card({ c, i, cta }: { c: DLCard; i: number; cta: string }) {
       {c.loc && <span className="lc">{c.loc}</span>}
       {c.tags && <span className="tg">{c.tags}</span>}
       <span className="ds">{c.desc}</span>
+      {c.work && (
+        <span className="pw-strip">
+          {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized importer thumbnails */}
+          {c.work.thumbs.map((th) => <img key={th.src} src={th.src} alt={th.alt} width={56} height={42} loading="lazy" decoding="async" />)}
+          <span className="n">{c.work.label}</span>
+        </span>
+      )}
       <span className="go">{cta} →</span>
     </a>
   );

@@ -13,6 +13,14 @@ const en = {
       interested: "Interested vendors",
       trusted: "Trusted trades",
     },
+    firstSteps: {
+      title: "First steps",
+      progress: "{done} of {total} done",
+      done: "Done",
+      property: "Add your first property",
+      trade: "Save a contractor you would call again",
+      post: "Post your first project",
+    },
     trusted: {
       titleHas: "Your trusted-trades page",
       titleEmpty: "Build your trusted-trades page",
@@ -106,6 +114,18 @@ const en = {
     countPro: { one: "{n} trades", other: "{n} trades" },
     countFree: "{n} of {limit} on the free page",
     addMore: "+ Add more from the directory",
+    orderHint: "Use the arrows to set the order clients see.",
+    orderHintFree: "Use the arrows to set the order. Clients see the first {limit} on the free page.",
+    oneService: {
+      title: "Send one service",
+      body: "A client asked for a painter? Send the link that shows only your painters.",
+    },
+    intros: {
+      title: "Quote requests from your page",
+      empty: "None yet. When a client requests a quote from your page, it shows here and you get a copy of the email.",
+      row: "{name} asked {trade}",
+      someone: "A client",
+    },
     settings: "Page settings",
     pro: {
       title: "Make it your lead page",
@@ -133,6 +153,14 @@ const fr: typeof en = {
       pending: "En attente de révision",
       interested: "Entrepreneurs intéressés",
       trusted: "Entrepreneurs de confiance",
+    },
+    firstSteps: {
+      title: "Premières étapes",
+      progress: "{done} sur {total} terminées",
+      done: "Terminé",
+      property: "Ajoutez votre premier immeuble",
+      trade: "Enregistrez un entrepreneur que vous rappelleriez",
+      post: "Publiez votre premier projet",
     },
     trusted: {
       titleHas: "Votre page d'entrepreneurs de confiance",
@@ -229,6 +257,18 @@ const fr: typeof en = {
     countPro: { one: "{n} entrepreneur", other: "{n} entrepreneurs" },
     countFree: "{n} sur {limit} dans la page gratuite",
     addMore: "+ En ajouter d'autres à partir du répertoire",
+    orderHint: "Utilisez les flèches pour choisir l'ordre que voient vos clients.",
+    orderHintFree: "Utilisez les flèches pour choisir l'ordre. Vos clients voient les {limit} premiers dans la page gratuite.",
+    oneService: {
+      title: "Envoyer un seul service",
+      body: "Un client cherche un peintre? Envoyez le lien qui affiche seulement vos peintres.",
+    },
+    intros: {
+      title: "Demandes de soumission reçues par votre page",
+      empty: "Aucune pour l'instant. Quand un client demande une soumission à partir de votre page, elle apparaît ici et vous recevez une copie du courriel.",
+      row: "{name} a écrit à {trade}",
+      someone: "Un client",
+    },
     settings: "Paramètres de la page",
     pro: {
       title: "Faites-en votre page de prospection",
@@ -256,6 +296,14 @@ const es: typeof en = {
       pending: "Pendientes de revisión",
       interested: "Contratistas interesados",
       trusted: "Contratistas de confianza",
+    },
+    firstSteps: {
+      title: "Primeros pasos",
+      progress: "{done} de {total} listos",
+      done: "Listo",
+      property: "Agregue su primera propiedad",
+      trade: "Guarde un contratista al que volvería a llamar",
+      post: "Publique su primer proyecto",
     },
     trusted: {
       titleHas: "Su página de contratistas de confianza",
@@ -351,6 +399,18 @@ const es: typeof en = {
     countPro: { one: "{n} contratista", other: "{n} contratistas" },
     countFree: "{n} de {limit} en la página gratuita",
     addMore: "+ Agregar más desde el directorio",
+    orderHint: "Use las flechas para elegir el orden que ven sus clientes.",
+    orderHintFree: "Use las flechas para elegir el orden. Sus clientes ven los primeros {limit} en la página gratuita.",
+    oneService: {
+      title: "Enviar un solo servicio",
+      body: "¿Un cliente le pidió un pintor? Envíe el enlace que muestra solo a sus pintores.",
+    },
+    intros: {
+      title: "Solicitudes de cotización desde su página",
+      empty: "Ninguna todavía. Cuando un cliente pida una cotización desde su página, aparecerá aquí y usted recibirá una copia del correo.",
+      row: "{name} le escribió a {trade}",
+      someone: "Un cliente",
+    },
     settings: "Configuración de la página",
     pro: {
       title: "Conviértala en su página para captar clientes",

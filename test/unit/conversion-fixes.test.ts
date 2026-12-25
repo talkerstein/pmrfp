@@ -82,7 +82,7 @@ describe('"Email me bids like this" box', () => {
 
   it("its sources are accepted by the sign-up parser (CASL source recorded)", () => {
     const trades = new Set(["snow-removal"]);
-    for (const source of ["bid-alert-rfp", "bid-alert-winner", "bid-alert-insights", "bid-alert-benchmark", "bid-alert-supplier", "bid-alert-trade"]) {
+    for (const source of ["bid-alert-rfp", "bid-alert-winner", "bid-alert-insights", "bid-alert-benchmark", "bid-alert-supplier", "bid-alert-trade", "bid-alert-project"]) {
       const r = parseDigestSignup({ email: "a@b.ca", country: "CA", province: "Ontario", trades: ["snow-removal"], consent: "yes", source }, trades);
       expect(r.ok && r.value.source).toBe(source);
     }
@@ -98,6 +98,8 @@ describe('"Email me bids like this" box', () => {
     // Dec 5, 2026: the pages strangers land on from Google most (Toronto suppliers, trade × city).
     expect(src("src/app/[lang]/(v3)/toronto-contracts/[slug]/page.tsx")).toMatch(/<BidAlertBox source="supplier" province="Ontario"/);
     expect(src("src/app/[lang]/(marketing)/trades/[category]/[city]/page.tsx")).toMatch(/<BidAlertBox source="trade" province=\{region\.province \?\? region\.name\} trades=\{\[cat\.slug\]\}/);
+    // Dec 10, 2026: major-project pages, the best click rate from Google (5.8%), had only the paid button.
+    expect(src("src/app/[lang]/(v3)/major-projects/[slug]/page.tsx")).toMatch(/<BidAlertBox source="project" province=\{p\.province\} country="CA" trades=\{p\.tradesNeeded\}/);
     const form = src("src/components/growth/bid-alert-form.tsx");
     expect(form).toMatch(/name="consent"[^>]*required/);
     expect(form.match(/type="email"/g)?.length).toBe(1);

@@ -20,6 +20,8 @@ const preferencesSchema = z.object({
   pref_company: z.string().max(120).nullable().optional(),
   pref_categories: slugs.optional(),
   pref_regions: slugs.optional(),
+  // The member referral link this sign-up came through (src/lib/referrals/rules: refCookieValue).
+  ref: z.string().regex(/^[2-9a-hjkmnp-z]{8}\.\d{10,14}(?:\.[lc])?$/).nullable().optional(),
 });
 
 export async function readCustomerSignupPreferences(db: D1Binding, id: string) {
@@ -172,5 +174,7 @@ export async function finishCustomerSignup(request: Request, db: D1Binding, app:
   await db.prepare("DELETE FROM _auth_pending_signup WHERE token_hash=? AND confirmed=1").bind(tokenHash).run();
   // `created`: this request made the profile. A second click racing the first, or a
   // retry after the clean-up above failed, finds it there: a sign-up is never counted twice.
-  return { ok: true, created: appResults[2].meta.changes === 1, userId: id, role };
+  // `email`: for the web app only, so it can sign the person in with the password they
+  // just chose (lib/auth/actions resetPasswordAction). It never goes to the browser.
+  return { ok: true, created: appResults[2].meta.changes === 1, userId: id, role, email };
 }

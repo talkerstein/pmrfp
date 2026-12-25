@@ -4,9 +4,7 @@
  * "Close this RFP" PM action — surfaces on /pm-dashboard/rfps/[id]/interests.
  *
  * Two outcomes:
- *  - Awarded: the PM picked a winner. Public RFP detail shows "Awarded"; if
- *    the project came via /refer-a-project, the referrer becomes finder's-fee
- *    eligible.
+ *  - Awarded: the PM picked a winner. Public RFP detail shows "Awarded".
  *  - Closed: cancelled / no award. Public detail shows "Closed — not awarded".
  *
  * No fancy modal — inline confirm pattern with a 2-button outcome picker.
@@ -32,7 +30,7 @@ const ACTION_MESSAGE_KEYS: Record<string, keyof ClientMessages["pmClient"]["acti
   "Only the posting PM can close this RFP.": "notOwner",
   "This RFP is no longer active.": "inactive",
   "Could not close the RFP.": "closeFailed",
-  "RFP marked as awarded. If this project came through the referral program, the finder's fee is now eligible.": "awarded",
+  "RFP marked as awarded.": "awarded",
   "RFP marked as expired. It's off the public board — re-post any time.": "expired",
   "RFP closed without award.": "closedNoAward",
 };

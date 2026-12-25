@@ -55,6 +55,7 @@ export default async function PlatformActivityPage({ params, searchParams }: { p
         {RANGES.map((d) => <Link key={d} href={href(d, market)} className={`pf-chip${d === days ? " on" : ""}`}>Last {d} days</Link>)}
         {MARKETS.map(([m, name]) => <Link key={m} href={href(days, m)} className={`pf-chip${m === market ? " on" : ""}`}>{name}</Link>)}
       </div>
+      <p className="pf-mu"><a href="https://db-ip.com">IP Geolocation by DB-IP</a></p>
       {failed && <div className="pf-tag red" style={{ alignSelf: "flex-start" }}>The report could not be read. Numbers below are empty, not zero.</div>}
 
       <div className="pf-wrap" style={{ gap: 20, alignItems: "stretch" }}>

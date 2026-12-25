@@ -1,10 +1,9 @@
 import Link from "@/i18n/link";
 import { Container } from "@/components/container";
 import { Logo } from "@/components/logo";
-import { FOOTER_COLS, FOOTER_LEGAL, REFERRAL, SITE } from "@/lib/site";
+import { FOOTER_COLS, FOOTER_LEGAL, SITE } from "@/lib/site";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { getDictionary } from "@/i18n/dictionaries";
-import { fmt } from "@/i18n/format";
 import type { Locale } from "@/i18n/config";
 
 type FooterKey = keyof ReturnType<typeof getDictionary>["common"]["footer"]["links"];
@@ -27,7 +26,7 @@ const COL_KEY = ["work", "who", "resources"] as const;
 export function SiteFooter({ lang }: { lang: Locale }) {
   const t = getDictionary(lang).common;
   const label = (href: string, fallback: string) =>
-    LINK_KEY[href] ? fmt(t.footer.links[LINK_KEY[href]], { fee: REFERRAL.tradeFee }) : fallback;
+    LINK_KEY[href] ? t.footer.links[LINK_KEY[href]] : fallback;
   return (
     <footer className="bg-indigo text-indigo-100/80">
       <Container className="py-16">

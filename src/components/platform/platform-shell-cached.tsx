@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { MEMBER_ONLY, PLATFORM_MORE, PLATFORM_NAV, PLATFORM_TABS, SIGN_UP, type RoleKind } from "@/lib/platform/nav";
 import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
+import { homeV2Enabled } from "@/lib/home-v2/config";
 import { CachedFrame, PlatformHeader, PlatformSideNav, PlatformTabBar, type ChromeGroup, type ChromeLink } from "./platform-chrome";
 
 /**
@@ -51,7 +52,7 @@ export function CachedPlatformShell({ lang, children }: { lang: Locale; children
   const { t, g, side, tabs, menu, join } = shellChrome(lang, "work", false);
   return (
     <CachedFrame
-      top={<PlatformHeader t={t.shell} lang={lang} menu={menu} signedIn={false} accountLabel={t.menu.account} probe />}
+      top={<PlatformHeader t={t.shell} lang={lang} menu={menu} signedIn={false} accountLabel={t.menu.account} tradePro={homeV2Enabled()} probe />}
       side={<PlatformSideNav label={t.shell.platformNav} note={t.shell.freeNote} groups={side} lang={lang} lockedLabel={g.locked} join={join} probe />}
       tabs={<PlatformTabBar label={t.shell.mainNav} items={tabs} lang={lang} />}
     >

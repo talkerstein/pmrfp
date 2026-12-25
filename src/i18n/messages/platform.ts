@@ -65,6 +65,7 @@ const en = {
   },
   card: {
     closes: "Closes",
+    closed: "Closed",
     noDate: "No closing date",
     today: "closes today",
     tomorrow: "closes tomorrow",
@@ -176,6 +177,7 @@ const fr: typeof en = {
   },
   card: {
     closes: "Clôture",
+    closed: "Fermé",
     noDate: "Aucune date de clôture",
     today: "clôture aujourd'hui",
     tomorrow: "clôture demain",
@@ -287,6 +289,7 @@ const es: typeof en = {
   },
   card: {
     closes: "Cierra",
+    closed: "Cerrada",
     noDate: "Sin fecha de cierre",
     today: "cierra hoy",
     tomorrow: "cierra mañana",

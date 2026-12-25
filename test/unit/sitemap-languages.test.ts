@@ -113,6 +113,11 @@ describe("sitemap languages", () => {
     expect(all).toContain("/es/weekly-email");
   });
 
+  it("excludes the retired homepage preview and its language aliases", () => {
+    const links = map.flatMap((e) => [e.url, ...Object.values(e.alternates?.languages ?? {})]);
+    expect(links.some((link) => /^(?:\/(?:en|fr|es))?\/home-v2\/?$/.test(new URL(String(link)).pathname))).toBe(false);
+  });
+
   it("has no duplicate URLs and stays under one sitemap file's limit", () => {
     const all = urls();
     expect(new Set(all).size).toBe(all.length);

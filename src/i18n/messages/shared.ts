@@ -58,11 +58,11 @@ const en = {
   },
   refer: {
     eyebrow: "Referral program · two lanes",
-    headline: "Refer a trade → earn up to ${fee} cash. Refer a project → get public credit.",
-    sub: "Both trigger when they list on PMRFP. No award-waiting.",
+    headline: "Refer a trade → help them get found. Refer a project → get public credit.",
+    sub: "No cap, no signup. We do the outreach.",
     cta: "See both lanes",
-    subtleEyebrow: "Referral program · up to ${fee}",
-    oneLiner: "Refer a trade to Trade Pro and earn up to ${fee}. Refer a project and get public credit.",
+    subtleEyebrow: "Referral program · two lanes",
+    oneLiner: "Refer a trade you trust and we'll reach out so they can get found. Refer a project and get public credit.",
     subtleCta: "See lanes",
   },
   founding: {
@@ -166,11 +166,11 @@ const fr: typeof en = {
   },
   refer: {
     eyebrow: "Programme de recommandation · deux volets",
-    headline: "Recommandez un entrepreneur → gagnez jusqu'à {fee} $ comptant. Recommandez un projet → obtenez une mention publique.",
-    sub: "Les deux s'appliquent dès l'inscription sur PMRFP. Pas besoin d'attendre l'octroi d'un contrat.",
+    headline: "Recommandez un entrepreneur → aidez-le à être trouvé. Recommandez un projet → obtenez une mention publique.",
+    sub: "Sans plafond, sans inscription. Nous faisons les démarches.",
     cta: "Voir les deux volets",
-    subtleEyebrow: "Programme de recommandation · jusqu'à {fee} $",
-    oneLiner: "Recommandez un entrepreneur à Trade Pro et gagnez jusqu'à {fee} $. Recommandez un projet et obtenez une mention publique.",
+    subtleEyebrow: "Programme de recommandation · deux volets",
+    oneLiner: "Recommandez un entrepreneur de confiance et nous communiquerons avec lui pour qu'il soit trouvé. Recommandez un projet et obtenez une mention publique.",
     subtleCta: "Voir les volets",
   },
   founding: {
@@ -305,11 +305,11 @@ const es: typeof en = {
   },
   refer: {
     eyebrow: "Programa de referidos · dos modalidades",
-    headline: "Recomiende a un contratista → gane hasta ${fee} en efectivo. Recomiende un proyecto → obtenga reconocimiento público.",
-    sub: "Ambas se activan en cuanto se registran en PMRFP. No hay que esperar una adjudicación.",
+    headline: "Recomiende a un contratista → ayude a que lo encuentren. Recomiende un proyecto → obtenga reconocimiento público.",
+    sub: "Sin límite, sin registro. Nosotros hacemos el contacto.",
     cta: "Ver ambas modalidades",
-    subtleEyebrow: "Programa de referidos · hasta ${fee}",
-    oneLiner: "Recomiende a un contratista para Trade Pro y gane hasta ${fee}. Recomiende un proyecto y obtenga reconocimiento público.",
+    subtleEyebrow: "Programa de referidos · dos modalidades",
+    oneLiner: "Recomiende a un contratista de confianza y nos comunicaremos con él para que lo encuentren. Recomiende un proyecto y obtenga reconocimiento público.",
     subtleCta: "Ver modalidades",
   },
   founding: {

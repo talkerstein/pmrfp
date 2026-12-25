@@ -6,33 +6,37 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/i18n/provider";
 import { fmt } from "@/i18n/format";
-import { badgeLinkUrl } from "@/lib/badge/snippet";
+import { badgeHtml, badgeImageUrl, badgeMarkdown, badgeTextLink } from "@/lib/badge/snippet";
 
+/**
+ * The /badge page's code box. Every snippet comes from lib/badge/snippet, so
+ * the code here, on /dashboard/badge, in the dashboard card and in the badge
+ * emails is the same: one link to the company's own profile (badge UTMs),
+ * the company's name as the image alt / anchor text, nothing hidden.
+ */
 export function BadgeEmbed({
   base,
   slug,
   profileUrl,
+  name,
+  lang,
 }: {
   base: string;
   slug: string;
   profileUrl: string;
+  /** The company's name: the alt text and the text link's anchor. */
+  name: string;
+  lang?: "en" | "fr" | "es";
 }) {
   const t = useT("partnersClient").badge;
-  const img = `${base}/api/badge/${slug}`;
-  const imgDark = `${img}?theme=dark`;
-
-  // Branded anchor, pointing at the member's own profile — a plain, natural
-  // link (no keyword-stuffed anchor text, which is what search engines treat
-  // as widget link spam).
-  const alt = t.anchor;
-  // utm_source=badge: sign-ups that come through the badge are credited to it (/admin/signups).
-  const href = badgeLinkUrl(profileUrl, slug);
-  const hrefAttr = href.replace(/&/g, "&amp;");
-  const html = `<a href="${hrefAttr}" target="_blank" rel="noopener">\n  <img src="${img}" alt="${alt}" width="214" height="54" />\n</a>`;
-  const htmlDark = `<a href="${hrefAttr}" target="_blank" rel="noopener">\n  <img src="${imgDark}" alt="${alt}" width="214" height="54" />\n</a>`;
-  const textLink = `<a href="${hrefAttr}" target="_blank" rel="noopener">${t.anchor}</a>`;
+  const input = { kind: "listed" as const, base, slug, pageUrl: profileUrl, name, lang };
+  const img = badgeImageUrl(input);
+  const imgDark = badgeImageUrl({ ...input, theme: "dark" });
+  const html = badgeHtml(input);
+  const htmlDark = badgeHtml({ ...input, theme: "dark" });
+  const textLink = badgeTextLink(input);
   const signature = fmt(t.signature, { url: profileUrl });
-  const markdown = `[![${alt}](${img})](${href})`;
+  const markdown = badgeMarkdown(input);
 
   return (
     <div className="space-y-8">
@@ -57,7 +61,7 @@ export function BadgeEmbed({
   );
 }
 
-export function Snippet({ label, code }: { label: string; code: string }) {
+export function Snippet({ label, code, onCopied }: { label: string; code: string; onCopied?: () => void }) {
   const t = useT("partnersClient").snippet;
   const [copied, setCopied] = useState(false);
   async function copy() {
@@ -66,6 +70,7 @@ export function Snippet({ label, code }: { label: string; code: string }) {
       setCopied(true);
       toast.success(t.toastCopied);
       setTimeout(() => setCopied(false), 1500);
+      onCopied?.();
     } catch {
       toast.error(t.toastFailed);
     }

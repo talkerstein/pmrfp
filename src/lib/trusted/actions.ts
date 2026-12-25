@@ -7,9 +7,9 @@ import { getSession, type SessionContext } from "@/lib/access/access";
 import { createServiceClient } from "@/lib/supabase/service";
 import { isServiceConfigured } from "@/lib/supabase/config";
 import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
-import { isVpsTrustedTradeSaved, toggleVpsTrustedTrade, updateVpsTrustedNote, updateVpsTrustedPage } from "./native";
+import { isVpsTrustedTradeSaved, reorderVpsTrustedTrades, toggleVpsTrustedTrade, updateVpsTrustedNote, updateVpsTrustedPage } from "./native";
 import { isRealtorPro } from "./data";
-import { FREE_LIMIT, TRUSTED_ROLES, canAddTrade, handleFromName, normalizeHandle } from "./rules";
+import { FREE_LIMIT, TRUSTED_ROLES, applyOrder, canAddTrade, handleFromName, normalizeHandle } from "./rules";
 
 export interface ToggleResult {
   saved?: boolean;
@@ -40,6 +40,8 @@ async function owner(): Promise<Owner> {
 
 function refresh(handle: string) {
   revalidatePath(`/trusted/${handle}`);
+  // The one-service links under it (/trusted/<handle>/<service>).
+  revalidatePath("/[lang]/trusted/[handle]/[service]", "page");
   revalidatePath(`/embed/trusted/${handle}`);
   revalidatePath("/pm-dashboard/saved-vendors");
 }
@@ -161,6 +163,44 @@ export async function updateTrustedNoteAction(organizationId: string, note: stri
     .eq("owner_id", o.session.userId)
     .eq("organization_id", organizationId);
   if (error) return { error: "Could not save the note." };
+  refresh(list.handle);
+  return {};
+}
+
+/**
+ * The owner's order for the trades the editor shows. A free page shows its
+ * first five, so the order decides which five clients see.
+ */
+export async function reorderTrustedTradesAction(organizationIds: string[]): Promise<{ error?: string }> {
+  const failed = { error: "Could not save the order." };
+  if (!z.array(z.uuid()).min(1).max(500).safeParse(organizationIds).success) return failed;
+  const o = await owner();
+  if ("error" in o) return { error: o.error };
+  if (!o.admin) {
+    try {
+      const handle = await reorderVpsTrustedTrades(o.session.userId, organizationIds);
+      if (!handle) return failed;
+      refresh(handle);
+      return {};
+    } catch {
+      return failed;
+    }
+  }
+  const [{ data: list }, { data: items }] = await Promise.all([
+    o.admin.from("trusted_lists").select("handle").eq("owner_id", o.session.userId).maybeSingle<{ handle: string }>(),
+    o.admin.from("trusted_list_items").select("organization_id,position").eq("owner_id", o.session.userId),
+  ]);
+  const rows = ((items as { organization_id: string; position: number }[] | null) ?? []).sort(
+    (a, b) => a.position - b.position || a.organization_id.localeCompare(b.organization_id),
+  );
+  const order = list ? applyOrder(rows.map((r) => r.organization_id), organizationIds) : null;
+  if (!list || !order) return failed;
+  const results = await Promise.all(
+    order.map((id, position) =>
+      o.admin!.from("trusted_list_items").update({ position }).eq("owner_id", o.session.userId).eq("organization_id", id),
+    ),
+  );
+  if (results.some((r) => r.error)) return failed;
   refresh(list.handle);
   return {};
 }

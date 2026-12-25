@@ -1,0 +1,20 @@
+{
+  "slug": "goldstar-appliance-repair",
+  "id": "d6c656e3-ec9e-43e5-95d7-eb23d982185e",
+  "name": "Gold Star Appliance Repair",
+  "organizationType": "trade_company",
+  "website": "https://www.goldstarappliancerepair.ca",
+  "phone": "905-218-3567",
+  "email": "goldstarappliancerepairca@gmail.com",
+  "logoUrl": "/logos/goldstar-appliance-repair.png",
+  "city": "Toronto",
+  "province": "Ontario",
+  "country": "Canada",
+  "shortDescription": "Family-run appliance repair and installation across Toronto and the GTA: fridges, stoves and ovens, dishwashers, washers and dryers. Residential and commercial.",
+  "fullDescription": "Gold Star Appliance Repair is a family-operated appliance repair company serving Toronto, the Greater Toronto Area and Ottawa, including Scarborough, Etobicoke, Vaughan and the York, Peel, Durham and Halton regions. Its technicians repair and install refrigerators and wine fridges, stoves, ovens and ranges, dishwashers, and washers and dryers, and also service air ducts and vents. They work on major brands including Samsung, LG, Whirlpool, KitchenAid, Frigidaire, Kenmore, Maytag, Bosch, Miele and Jenn-Air, for residential and commercial clients, including commercial refrigeration. Parts and labour come with a warranty, and the service-call fee is deducted from the repair cost.",
+  "contactVisibility": "show_contact",
+  "categories": ["appliance-repair"],
+  "regions": ["greater-toronto-area", "toronto", "north-york", "vaughan", "richmond-hill", "markham", "mississauga", "brampton", "oakville", "burlington", "ottawa"],
+  "propertyTypes": ["condominium", "rental-residential", "townhome-complex", "single-family-rental-portfolio", "mixed-use-property", "commercial-office"],
+  "source": "goldstarappliancerepair.ca home page, read 2026-12-08 (was deploy/vps/listing-goldstar-appliance-repair.sql, PR 304)"
+}

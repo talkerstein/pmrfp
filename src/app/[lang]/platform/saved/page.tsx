@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "@/i18n/link";
 import { DeadlineTile } from "@/components/platform/deadline-tile";
+import { FREE_SAVE_ROLES } from "@/lib/access/free-actions";
 import { daysUntil } from "@/lib/data/fomo";
 import { listRfps } from "@/lib/data/rfps";
 import { isOpenListing } from "@/lib/data/site-counters";
@@ -95,6 +96,8 @@ export default async function PlatformSavedPage({ params, searchParams }: { para
     <Link key={key} href={key === "open" ? PATH : `${PATH}?show=${key}`} className={`pf-chip${show === key ? " on" : ""}`} aria-current={show === key ? "true" : undefined}>{label}</Link>
   );
   const hire = roleKind(session.profile.primary_role) === "hire";
+  // Trades and suppliers have a Bid Room for each job they saved (/dashboard/saved-rfps/[slug]).
+  const bidder = (FREE_SAVE_ROLES as readonly string[]).includes(session.profile.primary_role);
 
   return (
     <div className="pf-stack" style={{ gap: 24 }}>
@@ -127,14 +130,15 @@ export default async function PlatformSavedPage({ params, searchParams }: { para
               .filter(Boolean).join(" - ");
             return (
               <article key={r.slug} className="pf-opp" style={{ borderRadius: 18, ...(tone === "now" ? { border: "2px solid var(--pf-red)" } : {}) }}>
-                <DeadlineTile deadline={r.deadline} />
+                <DeadlineTile deadline={r.deadline} closed={!isOpenListing(r)} />
                 <div className="pf-opp-main">
                   {r.endedId ? <strong className="pf-opp-title">{r.title}</strong> : <Link href={`/rfps/${r.slug}`} className="pf-opp-title">{r.title}</Link>}
                   <span className="pf-opp-meta">
                     {meta && `${meta} - `}<strong className={tone}>{left(r)}</strong>
                   </span>
                 </div>
-                <div className="pf-opp-act">
+                <div className="pf-opp-act pf-wrap" style={{ gap: 8 }}>
+                  {bidder && isOpenListing(r) && <Link href={`/dashboard/saved-rfps/${r.slug}`} prefetch={false} className="pf-btn out sm">{getT("bidRoom").work}</Link>}
                   {r.endedId ? <SaveButton rfpId={r.endedId} initialSaved removeOnly /> : <Link href={`/rfps/${r.slug}`} className="pf-btn sm">{t.open}</Link>}
                 </div>
               </article>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "@/i18n/link";
 import { redirect } from "next/navigation";
-import { Camera, CheckCircle2, Clock, FileText, ImageIcon, Sparkles } from "lucide-react";
+import { Camera, CheckCircle2, Clock, FileText, ImageIcon, Sparkles, Users } from "lucide-react";
 import { isDemoMode, requireRole } from "@/lib/access/access";
 import { listMyInvites, listMyProjects, projectsReady, type MyInvite } from "@/lib/projects/server";
 import { listShareLinks, portfolioReady } from "@/lib/projects/manage";
@@ -16,6 +16,7 @@ import { listOwnerReviews, type OwnerReviews } from "@/lib/reviews/owner";
 import { canReplyTo } from "@/lib/reviews/reply";
 import { CopyButton, ShareLinks, VisibilityControl } from "@/components/projects/portfolio-controls";
 import { SITE } from "@/lib/site";
+import { collabDb } from "@/lib/collaborators/server";
 import { getLang, getT, setLangFrom } from "@/i18n/server";
 import { fmt, formatDate } from "@/i18n/format";
 import { getDictionary, type Messages } from "@/i18n/dictionaries";
@@ -60,6 +61,9 @@ export default async function ProjectsPage({
     : await Promise.all([listMyProjects(org.id), listMyInvites(org.id), projectsReady(), portfolioReady(), listShareLinks(org.id),
         listOwnerReviews({ ...session, organization: org })]);
 
+  // Collaborators (lib/collaborators): shown once Dev applies deploy/vps/member-growth.sql.
+  const collabOn = !demo && (await collabDb()) !== null;
+  const tc = getT("collab").list;
   const activeCount = projects.filter((x) => x.status !== "rejected" && x.status !== "archived").length;
   const canAdd = canAddProject(paid, activeCount);
   const invitesFor = (id: string) => invites.filter((i) => i.caseStudyId === id);
@@ -217,6 +221,11 @@ export default async function ProjectsPage({
                       <p className="mt-2 text-xs text-muted-foreground">
                         {t.rejected} <Link href="/contact" className="text-teal-ink hover:underline">{t.askWhy}</Link>.
                       </p>
+                    )}
+                    {collabOn && x.status !== "rejected" && x.status !== "archived" && (
+                      <Link href={`/dashboard/projects/${x.id}/collaborators`} className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-teal-ink hover:underline">
+                        <Users className="size-3.5" /> {tc.action}
+                      </Link>
                     )}
                     {portfolio && editable && (
                       <div className="mt-3 flex flex-wrap items-center gap-3">

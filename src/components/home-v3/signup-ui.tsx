@@ -135,14 +135,19 @@ export function SignupTop({ eyebrow, have, children }: { eyebrow: string; have?:
   );
 }
 
-export function SignupSticky({ a, b, meta, cta }: { a: string; b: string; meta: string; cta: { href: string; label: string } }) {
+/** A link out of the page, or (on the sign-up form) the form's own next step. */
+export type SignupStickyCta = { href: string; label: string } | { onClick: () => void; label: string };
+
+export function SignupSticky({ a, b, meta, cta }: { a: string; b: string; meta: string; cta: SignupStickyCta | null }) {
   return (
     <div className="v3-sticky">
       <div className="v3-sticky-in">
         <span className="v3-dot" style={{ width: 10, height: 10 }} />
         <div className="grow"><b>{a}</b> <span className="c">{b}</span></div>
         <span className="meta">{meta}</span>
-        <a href={cta.href} className="v3-pill ghost">{cta.label}</a>
+        {cta && ("href" in cta
+          ? <a href={cta.href} className="v3-pill ghost">{cta.label}</a>
+          : <button type="button" className="v3-pill mint" data-testid="signup-sticky-go" onClick={cta.onClick}>{cta.label}</button>)}
       </div>
     </div>
   );

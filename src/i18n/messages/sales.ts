@@ -356,7 +356,7 @@ const en = {
     },
     refer: {
       title: "Refer your trade customers",
-      body: "Your contractor customers win more work when they're on the board. Refer a trade and earn up to ${fee} when they activate an annual Trade Pro plan.",
+      body: "Your contractor customers win more work when they're on the board. Refer a trade and we'll reach out on your behalf so they can get found.",
       cta: "Refer a trade",
     },
     who: {
@@ -763,7 +763,7 @@ const fr: typeof en = {
     },
     refer: {
       title: "Recommandez vos clients entrepreneurs",
-      body: "Vos clients entrepreneurs obtiennent plus de travaux quand ils sont sur le tableau. Recommandez un entrepreneur et gagnez jusqu'à {fee} $ lorsqu'il active un forfait Trade Pro annuel.",
+      body: "Vos clients entrepreneurs obtiennent plus de travaux quand ils sont sur le tableau. Recommandez un entrepreneur et nous communiquerons avec lui en votre nom pour qu'il soit trouvé.",
       cta: "Recommander un entrepreneur",
     },
     who: {
@@ -1168,7 +1168,7 @@ const es: typeof en = {
     },
     refer: {
       title: "Recomiende a sus clientes contratistas",
-      body: "Sus clientes contratistas ganan más trabajo cuando están en el tablero. Recomiende a un contratista y gane hasta ${fee} cuando active un plan anual Trade Pro.",
+      body: "Sus clientes contratistas ganan más trabajo cuando están en el tablero. Recomiende a un contratista y nos comunicaremos con él en su nombre para que lo encuentren.",
       cta: "Recomendar a un contratista",
     },
     who: {

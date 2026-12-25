@@ -50,10 +50,10 @@ const en = {
       why: "Why this trade? (optional)",
       whyPlaceholder: "A line or two about why they'd be a fit for PMRFP — commercial focus, reputation, capacity, etc.",
       contactTitle: "Trade contact",
-      youSub: "So we can pay your finder's fee (if the trade subscribes) + send you monthly updates.",
+      youSub: "So we can send you monthly updates on your referral.",
       affiliationPlaceholder: "e.g. PM at FirstService Residential, REA at Royal LePage",
       permission: "I confirm I have the trade contact's permission to share their information, OR I'm introducing them to PMRFP myself.",
-      fine: "Finder's fee: ${fee} {currency} for an annual Trade Pro plan (paid ~30 days after their payment clears), or ${feeMonthly} for a monthly plan (after their third payment clears) — once settled, no refund or dispute, by e-transfer.",
+      fine: "No cost, no cap. We handle the outreach.",
     },
     project: {
       projectTitle: "The project",
@@ -65,10 +65,10 @@ const en = {
       propertyType: "Property type (if known)",
       propertyTypePlaceholder: "e.g. Condo, Office, Retail, Multi-unit residential",
       contactTitle: "The property contact",
-      youSub: "So we can pay your finder's fee + send you monthly updates.",
+      youSub: "So we can send you monthly updates on your referral.",
       affiliationPlaceholder: "e.g. Realtor at Royal LePage, Mortgage broker at TD",
       permission: "I confirm I have the property contact's permission to share their information, OR I'm introducing them to PMRFP myself.",
-      fine: "What you get: public credit on the live RFP + a spot on the Top Connectors leaderboard. Know a trade instead? Refer them to Trade Pro for up to ${fee} cash.",
+      fine: "What you get: public credit on the live RFP + a spot on the Top Connectors leaderboard. Know a trade instead? Refer them so they can get found.",
     },
     /**
      * Messages the referral server actions (lib/refer/actions.ts) and their
@@ -83,7 +83,7 @@ const en = {
       projectSuccess:
         "Thanks for the referral. We'll review within one business day and reach out to you or the property contact next. When the RFP goes live, you'll get public credit on the listing + a spot on the Top Connectors leaderboard.",
       tradeSuccess:
-        "Thanks for the referral. We'll review within one business day and reach out to you or the trade contact next. The $75 finder's fee is paid about 30 days after their Trade Pro payment clears (so we're protected from chargebacks), by e-transfer.",
+        "Thanks for the referral. We'll review within one business day and reach out to you or the trade contact next.",
       describeMore: "Tell us a bit more (30+ characters)",
       cityRequired: "City is required",
       provinceRequired: "Province is required",
@@ -149,11 +149,11 @@ const fr: typeof en = {
       whyPlaceholder:
         "Une ligne ou deux sur ce qui en fait un bon candidat pour PMRFP — travaux commerciaux, réputation, capacité, etc.",
       contactTitle: "Personne-ressource de l'entreprise",
-      youSub: "Pour vous verser votre prime d'apporteur (si l'entrepreneur s'abonne) et vous envoyer des nouvelles chaque mois.",
+      youSub: "Pour vous envoyer chaque mois des nouvelles de votre recommandation.",
       affiliationPlaceholder: "ex. gestionnaire chez FirstService Residential, courtier chez Royal LePage",
       permission:
         "Je confirme avoir la permission de la personne-ressource de l'entreprise pour transmettre ses coordonnées, OU je la présente moi-même à PMRFP.",
-      fine: "Prime d'apporteur : {fee} $ {currency} pour un forfait Trade Pro annuel (versée environ 30 jours après l'encaissement de son paiement) ou {feeMonthly} $ pour un forfait mensuel (après l'encaissement de son troisième paiement) — une fois le paiement réglé, sans remboursement ni contestation, par virement Interac.",
+      fine: "Sans frais, sans plafond. Nous faisons les démarches.",
     },
     project: {
       projectTitle: "Le projet",
@@ -166,11 +166,11 @@ const fr: typeof en = {
       propertyType: "Type d'immeuble (si connu)",
       propertyTypePlaceholder: "ex. Copropriété, bureaux, commerce de détail, résidentiel multilogement",
       contactTitle: "La personne-ressource de l'immeuble",
-      youSub: "Pour vous verser votre prime d'apporteur et vous envoyer des nouvelles chaque mois.",
+      youSub: "Pour vous envoyer chaque mois des nouvelles de votre recommandation.",
       affiliationPlaceholder: "ex. courtier immobilier chez Royal LePage, courtier hypothécaire chez TD",
       permission:
         "Je confirme avoir la permission de la personne-ressource de l'immeuble pour transmettre ses coordonnées, OU je la présente moi-même à PMRFP.",
-      fine: "Ce que vous obtenez : une mention publique sur l'appel d'offres publié et une place au palmarès des meilleurs apporteurs. Vous connaissez plutôt un entrepreneur? Recommandez-le à Trade Pro pour recevoir jusqu'à {fee} $ en argent.",
+      fine: "Ce que vous obtenez : une mention publique sur l'appel d'offres publié et une place au palmarès des meilleurs apporteurs. Vous connaissez plutôt un entrepreneur? Recommandez-le pour qu'il soit trouvé.",
     },
     server: {
       rateLimit: "Trop d'envois. Attendez une minute, puis réessayez.",
@@ -179,7 +179,7 @@ const fr: typeof en = {
       projectSuccess:
         "Merci pour la recommandation. Nous l'examinerons dans un délai d'un jour ouvrable, puis nous communiquerons avec vous ou avec la personne-ressource de l'immeuble. Quand l'appel d'offres sera publié, vous obtiendrez une mention publique sur l'annonce et une place au palmarès des meilleurs apporteurs.",
       tradeSuccess:
-        "Merci pour la recommandation. Nous l'examinerons dans un délai d'un jour ouvrable, puis nous communiquerons avec vous ou avec la personne-ressource de l'entreprise. La prime d'apporteur de 75 $ est versée par virement Interac environ 30 jours après l'encaissement de son paiement Trade Pro (pour nous protéger contre les rétrofacturations).",
+        "Merci pour la recommandation. Nous l'examinerons dans un délai d'un jour ouvrable, puis nous communiquerons avec vous ou avec la personne-ressource de l'entreprise.",
       describeMore: "Donnez-nous un peu plus de détails (30 caractères ou plus).",
       cityRequired: "La ville est obligatoire.",
       provinceRequired: "La province est obligatoire.",
@@ -244,11 +244,11 @@ const es: typeof en = {
       whyPlaceholder:
         "Una o dos líneas sobre por qué encajaría en PMRFP: enfoque comercial, reputación, capacidad, etc.",
       contactTitle: "Contacto de la empresa",
-      youSub: "Para poder pagarle su comisión por referido (si el contratista se suscribe) y enviarle novedades cada mes.",
+      youSub: "Para enviarle cada mes novedades sobre su recomendación.",
       affiliationPlaceholder: "p. ej., administrador en FirstService Residential, agente inmobiliario en Royal LePage",
       permission:
         "Confirmo que tengo el permiso del contacto de la empresa para compartir su información, O que yo mismo lo presento a PMRFP.",
-      fine: "Comisión por referido: ${fee} {currency} por un plan anual de Trade Pro (se paga unos 30 días después de que se acredite su pago) o ${feeMonthly} por un plan mensual (después de que se acredite su tercer pago); una vez liquidada, sin reembolso ni disputa, por transferencia electrónica Interac.",
+      fine: "Sin costo, sin límite. Nosotros hacemos el contacto.",
     },
     project: {
       projectTitle: "El proyecto",
@@ -261,11 +261,11 @@ const es: typeof en = {
       propertyType: "Tipo de propiedad (si lo sabe)",
       propertyTypePlaceholder: "p. ej., Condominio, Oficinas, Comercio minorista, Residencial multifamiliar",
       contactTitle: "El contacto de la propiedad",
-      youSub: "Para poder pagarle su comisión por referido y enviarle novedades cada mes.",
+      youSub: "Para enviarle cada mes novedades sobre su recomendación.",
       affiliationPlaceholder: "p. ej., agente inmobiliario en Royal LePage, corredor hipotecario en TD",
       permission:
         "Confirmo que tengo el permiso del contacto de la propiedad para compartir su información, O que yo mismo lo presento a PMRFP.",
-      fine: "Lo que obtiene: reconocimiento público en la solicitud de propuestas publicada y un lugar en la clasificación Top Connectors. ¿Conoce más bien a un contratista? Recomiéndelo a Trade Pro y gane hasta ${fee} en efectivo.",
+      fine: "Lo que obtiene: reconocimiento público en la solicitud de propuestas publicada y un lugar en la clasificación Top Connectors. ¿Conoce más bien a un contratista? Recomiéndelo para que lo encuentren.",
     },
     server: {
       rateLimit: "Demasiados envíos. Espere un minuto e inténtelo de nuevo.",
@@ -274,7 +274,7 @@ const es: typeof en = {
       projectSuccess:
         "Gracias por la recomendación. La revisaremos en un plazo de un día hábil y luego nos comunicaremos con usted o con el contacto de la propiedad. Cuando la solicitud de propuestas se publique, obtendrá reconocimiento público en el anuncio y un lugar en la clasificación Top Connectors.",
       tradeSuccess:
-        "Gracias por la recomendación. La revisaremos en un plazo de un día hábil y luego nos comunicaremos con usted o con el contacto de la empresa. La comisión por referido de $75 se paga por transferencia electrónica Interac unos 30 días después de que se acredite su pago de Trade Pro (así nos protegemos de los contracargos).",
+        "Gracias por la recomendación. La revisaremos en un plazo de un día hábil y luego nos comunicaremos con usted o con el contacto de la empresa.",
       describeMore: "Cuéntenos un poco más (30 caracteres o más)",
       cityRequired: "La ciudad es obligatoria",
       provinceRequired: "La provincia es obligatoria",

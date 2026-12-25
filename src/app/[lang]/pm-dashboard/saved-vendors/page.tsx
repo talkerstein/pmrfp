@@ -5,16 +5,16 @@ import { PageHeader } from "@/components/dashboard/stat-card";
 import { EmptyState } from "@/components/public/empty-state";
 import { buttonVariants } from "@/components/ui/button";
 import { ActivateButton } from "@/components/dashboard/billing-actions";
-import { ShareLink, TrustedPageForm, TrustedTradeRow } from "@/components/trusted/trusted-editor";
-import { getMyTrustedList, isRealtorPro } from "@/lib/trusted/data";
-import { FREE_LIMIT } from "@/lib/trusted/rules";
+import { ServiceLinks, ShareLink, TrustedPageForm, TrustedTradeList } from "@/components/trusted/trusted-editor";
+import { getMyTrustedIntros, getMyTrustedList, isRealtorPro } from "@/lib/trusted/data";
+import { FREE_LIMIT, servicesOf, visibleTrades } from "@/lib/trusted/rules";
 import { PRICING, SITE } from "@/lib/site";
 import { realtorPriceId } from "@/lib/stripe/server";
 import type { Metadata } from "next";
 import { getLang, getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
-import { hasLocale } from "@/i18n/config";
-import { fmt, plural } from "@/i18n/format";
+import { hasLocale, localizePath } from "@/i18n/config";
+import { fmt, formatDate, plural } from "@/i18n/format";
 import { tradeName } from "@/i18n/terms";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
@@ -35,6 +35,13 @@ export default async function TrustedTradesPage({ searchParams, params }: { sear
     isRealtorPro(session.organization?.id ?? null),
   ]);
   const canCheckout = Boolean(await realtorPriceId());
+  const pagePath = list ? `/trusted/${list.handle}` : "";
+  // One-service links only for services a client can actually see on the page.
+  const services = servicesOf(visibleTrades(trades, pro));
+  // A request for a trade that has since left the directory has no name to show.
+  const intros = (await getMyTrustedIntros(session.userId, list)).filter((intro) =>
+    trades.some((item) => item.organizationId === intro.organizationId),
+  );
 
   return (
     <div className="space-y-8">
@@ -68,12 +75,23 @@ export default async function TrustedTradesPage({ searchParams, params }: { sear
               {list.published ? t.published : t.hidden}
             </p>
             <div className="mt-4">
-              <ShareLink url={`${BASE}/trusted/${list.handle}`} path={`/trusted/${list.handle}`} />
+              <ShareLink url={`${BASE}${pagePath}`} path={pagePath} published={list.published} />
             </div>
             {list.published && (
               <Link href="/widgets?w=trusted" className="mt-3 inline-block text-sm font-medium text-teal-700 hover:underline">
                 {t.widget}
               </Link>
+            )}
+            {list.published && services.length > 1 && (
+              <div className="mt-6 border-t border-border pt-5">
+                <h3 className="text-sm font-semibold">{t.oneService.title}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{t.oneService.body}</p>
+                <div className="mt-3">
+                  <ServiceLinks
+                    services={services.map((s) => ({ name: tradeName(s.name, lang), url: `${BASE}${localizePath(`${pagePath}/${s.slug}`, lang)}` }))}
+                  />
+                </div>
+              </div>
             )}
           </section>
 
@@ -84,21 +102,43 @@ export default async function TrustedTradesPage({ searchParams, params }: { sear
                 {pro ? plural(trades.length, t.countPro) : fmt(t.countFree, { n: trades.length, limit: FREE_LIMIT })}
               </span>
             </div>
-            <ul className="mt-3 space-y-3">
-              {trades.map((item) => (
-                <TrustedTradeRow
-                  key={item.organizationId}
-                  organizationId={item.organizationId}
-                  name={item.vendor.name}
-                  slug={item.vendor.slug}
-                  detail={[item.vendor.categories.slice(0, 2).map((c) => tradeName(c, lang)).join(", "), item.vendor.city].filter(Boolean).join(" · ")}
-                  note={item.note}
-                />
-              ))}
-            </ul>
+            {trades.length > 1 && (
+              <p className="mt-1 text-sm text-muted-foreground">{pro ? t.orderHint : fmt(t.orderHintFree, { limit: FREE_LIMIT })}</p>
+            )}
+            <TrustedTradeList
+              freeLimit={pro ? undefined : FREE_LIMIT}
+              items={trades.map((item) => ({
+                organizationId: item.organizationId,
+                name: item.vendor.name,
+                slug: item.vendor.slug,
+                detail: [item.vendor.categories.slice(0, 2).map((c) => tradeName(c, lang)).join(", "), item.vendor.city].filter(Boolean).join(" · "),
+                note: item.note,
+              }))}
+            />
             <Link href="/directory" className="mt-3 inline-block text-sm font-medium text-teal-700 hover:underline">
               {t.addMore}
             </Link>
+          </section>
+
+          <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+            <h2 className="font-semibold">{t.intros.title}</h2>
+            {intros.length === 0 ? (
+              <p className="mt-1 text-sm text-muted-foreground">{t.intros.empty}</p>
+            ) : (
+              <ul className="mt-3 divide-y divide-border">
+                {intros.map((intro) => (
+                  <li key={intro.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2.5 text-sm">
+                    <span>
+                      {fmt(t.intros.row, {
+                        name: intro.name?.trim() || t.intros.someone,
+                        trade: trades.find((item) => item.organizationId === intro.organizationId)?.vendor.name ?? "",
+                      })}
+                    </span>
+                    <span className="text-muted-foreground">{formatDate(intro.createdAt, lang)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
         </>
       )}

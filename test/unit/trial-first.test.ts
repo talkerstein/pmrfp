@@ -64,6 +64,8 @@ describe("who can start a trial (refusals)", () => {
   it("orgIsHeld", () => {
     expect(orgIsHeld({ status: "active", profileStatus: "approved" })).toBe(false);
     expect(orgIsHeld({ profileStatus: "rejected" })).toBe(true);
+    // Hidden when its paid plan ended (until Dec 24, 2026): the server refuses it a trial, so no button may offer one.
+    expect(orgIsHeld({ status: "suspended", profileStatus: "approved" })).toBe(true);
   });
   it("every trial source passes the table's source check (a-z0-9_-, 2 to 30 characters)", () => {
     for (const s of TRIAL_SOURCES) expect(s).toMatch(/^[a-z0-9_-]{2,30}$/);

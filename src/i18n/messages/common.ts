@@ -18,6 +18,10 @@ const en = {
     pricing: "Pricing",
     signIn: "Sign In",
     join: "Join PMRFP",
+    /** Shown instead of "Sign In" and "Join PMRFP" to a signed-in member. */
+    account: "Account",
+    /** A signed-in "just looking" account: switch to a free listing. */
+    listBusiness: "List your business",
     toggleMenu: "Toggle menu",
   },
   lang: {
@@ -75,7 +79,7 @@ const en = {
       badge: "Vendor Badge",
       widgets: "Website Widgets",
       services: "Services for Trades",
-      refer: "Refer a trade — earn ${fee}",
+      refer: "Refer a trade",
       about: "About",
       contact: "Contact",
       terms: "Terms",
@@ -102,7 +106,7 @@ const en = {
   },
   sponsor: {
     Sponsored: "Sponsored",
-    "From our sister company": "From our sister company",
+    "Sponsored vendor": "Sponsored vendor",
   },
   disclaimer:
     "PMRFP is a platform for posting RFPs and finding trades. We do not guarantee project availability, bid success, contract awards, property manager response, or revenue. Members are responsible for their own due diligence, qualifications, insurance, licensing, pricing, and agreements.",
@@ -128,6 +132,8 @@ const fr: typeof en = {
     pricing: "Tarifs",
     signIn: "Connexion",
     join: "S'inscrire",
+    account: "Compte",
+    listBusiness: "Inscrire votre entreprise",
     toggleMenu: "Ouvrir le menu",
   },
   lang: {
@@ -184,7 +190,7 @@ const fr: typeof en = {
       badge: "Badge de fournisseur",
       widgets: "Widgets pour votre site",
       services: "Services aux entrepreneurs",
-      refer: "Recommandez un entrepreneur, gagnez {fee} $",
+      refer: "Recommander un entrepreneur",
       about: "À propos",
       contact: "Contact",
       terms: "Conditions",
@@ -211,7 +217,7 @@ const fr: typeof en = {
   },
   sponsor: {
     Sponsored: "Commandité",
-    "From our sister company": "De notre entreprise sœur",
+    "Sponsored vendor": "Fournisseur commandité",
   },
   disclaimer:
     "PMRFP est une plateforme pour publier des appels d'offres et trouver des entrepreneurs. Nous ne garantissons ni la disponibilité des projets, ni le succès des soumissions, ni l'octroi de contrats, ni la réponse des gestionnaires immobiliers, ni des revenus. Les membres sont responsables de leur propre diligence raisonnable, de leurs qualifications, de leurs assurances, de leurs licences, de leurs prix et de leurs ententes.",
@@ -237,6 +243,8 @@ const es: typeof en = {
     pricing: "Precios",
     signIn: "Iniciar sesión",
     join: "Registrarse",
+    account: "Cuenta",
+    listBusiness: "Publique su negocio",
     toggleMenu: "Abrir el menú",
   },
   lang: {
@@ -293,7 +301,7 @@ const es: typeof en = {
       badge: "Insignia de proveedor",
       widgets: "Widgets para su sitio web",
       services: "Servicios para contratistas",
-      refer: "Recomiende a un contratista: gane ${fee}",
+      refer: "Recomendar a un contratista",
       about: "Acerca de",
       contact: "Contacto",
       terms: "Términos",
@@ -320,7 +328,7 @@ const es: typeof en = {
   },
   sponsor: {
     Sponsored: "Patrocinado",
-    "From our sister company": "De nuestra empresa hermana",
+    "Sponsored vendor": "Proveedor patrocinado",
   },
   disclaimer:
     "PMRFP es una plataforma para publicar solicitudes de propuestas (RFP) y encontrar contratistas. No garantizamos la disponibilidad de proyectos, el éxito de las ofertas, la adjudicación de contratos, la respuesta de los administradores de propiedades ni ingresos. Los miembros son responsables de su propia diligencia debida, calificaciones, seguros, licencias, precios y acuerdos.",
