@@ -5,7 +5,7 @@ import { ActivateButton } from "@/components/dashboard/billing-actions";
 import { DashHero } from "@/components/dashboard/dash-hero";
 import { PaymentFailedNotice } from "@/components/dashboard/plan-status";
 import { WebsiteLinkCard } from "@/components/dashboard/website-link-card";
-import { TrialStartForm } from "@/components/leads/trial";
+import { TrialStartForm, TrialStatus } from "@/components/leads/trial";
 import type { RfpListItem } from "@/lib/data/types";
 
 /**
@@ -147,13 +147,22 @@ function links(node: unknown): string[] {
 
 it("the member home says when the last payment failed, and doesn't sell the plan again next to it", async () => {
   const shown = async () => {
+    h.log.length = 0;
     const page = await DashboardPage({ params: Promise.resolve({ lang: "en" }) });
-    return [PaymentFailedNotice, ActivateButton].map((part) => contains(page, part));
+    const parts = page.props.children as { type?: unknown; props?: { stats?: { label: string }[]; paid?: boolean; paymentFailed?: boolean } }[];
+    return {
+      linkCardKnows: parts.find((c) => c?.type === WebsiteLinkCard)!.props!.paymentFailed,
+      notice: contains(page, PaymentFailedNotice),
+      calledFree: parts.find((c) => c?.type === DashHero)!.props!.stats!.some((s) => s.label === "Subscription"),
+      yourTrialEnded: !parts.find((c) => c?.type === TrialStatus)!.props!.paid,
+      bidsYouMissed: h.log.includes("start missed bids"),
+      prices: contains(page, ActivateButton),
+    };
   };
-  expect(await shown()).toEqual([false, true]);
+  expect(await shown()).toEqual({ linkCardKnows: false, notice: false, calledFree: true, yourTrialEnded: true, bidsYouMissed: true, prices: true });
   h.session.paymentFailed = true;
   try {
-    expect(await shown()).toEqual([true, false]);
+    expect(await shown()).toEqual({ linkCardKnows: true, notice: true, calledFree: false, yourTrialEnded: false, bidsYouMissed: false, prices: false });
   } finally {
     h.session.paymentFailed = false;
   }

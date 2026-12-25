@@ -19,8 +19,9 @@ import type { Organization } from "@/types/db";
  * organization). The status shown is what the public pages print today (the
  * columns kept by the daily sync); if a plan bought since the last sync
  * already meets the rule, it says the link switches over at the next daily
- * update. A plan whose last payment failed doesn't, even while it is on
- * (lib/entitlement/plan-on), and nobody is sold the plan they have.
+ * update. After a failed payment the link is on hold, even while the plan is
+ * on (lib/entitlement/plan-on): the card says so, and sells nobody the plan
+ * they have.
  */
 export async function WebsiteLinkCard({ org, lang, paid, paymentFailed = false }: { org: Organization; lang: Locale; paid: boolean; paymentFailed?: boolean }) {
   const t = getT("dash").linkCard;
@@ -96,7 +97,9 @@ export async function WebsiteLinkCard({ org, lang, paid, paymentFailed = false }
                 ? t.stepReview
                 : shown.missing.includes("age")
                   ? fmt(t.stepAge, { live: formatNumber(Math.min(days ?? 0, LINK_MIN_AGE_DAYS), lang) })
-                  : ""}
+                  : paid && paymentFailed
+                    ? t.stepPayment
+                    : ""}
           </p>
         </div>
       )}

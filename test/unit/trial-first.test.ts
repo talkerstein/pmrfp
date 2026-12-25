@@ -118,6 +118,11 @@ describe("the upgrade CTA matrix (gateMode / gateOffer)", () => {
     expect(gateMode(whoFromSession({ paid: false, trial: trialState(null), profile: { onboarding_completed: true }, organization: { ...tradeOrg, risk_flagged: true } }, true))).toBe("paid");
     expect(whoFromSession(null, true).signedIn).toBe(false);
   });
+  it("a plan that is off because its last payment failed: the way to Billing, not a trial the server refuses", () => {
+    const member = { paid: false, trial: trialState(null), profile: { onboarding_completed: true }, organization: tradeOrg };
+    expect(gateMode(whoFromSession(member, true))).toBe("trial");
+    expect(gateMode(whoFromSession({ ...member, paymentFailed: true }, true))).toBe("paid");
+  });
 });
 
 describe("return-to behaviour", () => {

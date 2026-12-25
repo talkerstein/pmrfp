@@ -82,7 +82,7 @@ beforeEach(() => {
   h.projects = [{
     id: "mp", slug: "civic", source: "feed", name: "Civic roof", description: null, category: "institutional", owner: null, city: "Toronto",
     province: "Ontario", regionId: "on", estValueCad: 5_000_000, size: null, status: "proposed", statusRaw: null, statusDate: ago(1).slice(0, 10),
-    timeline: null, tradesNeeded: ["roofing"], sources: [], license: "Open data", evidence: "F", caveats: null, firstSeen: ago(0.2), lastSeen: ago(0.1),
+    timeline: null, tradesNeeded: ["roofing"], sources: [], license: "Open data", evidence: "F", caveats: null, firstSeen: ago(1), lastSeen: ago(0.1),
     stale: false, staleSince: null, statusChangedAt: null, updatedAt: ago(0.1), hasGc: false, hasBidRoute: false, sourceUpdated: null, linkGroup: null,
   }];
   for (const file of ["d1/production-staging-copy-2026-11-05.sql", "deploy/vps/customer-app-authority.sql"]) sqlite.exec(readFileSync(file, "utf8"));

@@ -99,7 +99,7 @@ export default async function TradeDashboardHome({
     // Trial-first (lib/entitlement/gate): every Pro gate on this page offers the free trial in one click when the company can still start one.
     gateKit(demo ? null : session, { returnPath: "/dashboard", paidHref: "/dashboard/billing?plan=pro&interval=monthly" }),
     // "Bids you may have missed" (free members) and "Pro this month" (trial or paid): real counts, or nothing.
-    demo ? null : loadMissedBids(session),
+    demo || session.paymentFailed ? null : loadMissedBids(session),
     !demo && session.hasTradeAccess ? loadTrialUsage(session.userId, org?.id ?? null, ledgerSince) : null,
     demo ? { saved: 0, interests: 0 } : isVpsLiveCustomerAuth() ? Promise.all([
       // As many as My bids lists.
@@ -135,12 +135,13 @@ export default async function TradeDashboardHome({
           ...(tile ? [tile] : []),
           // Saved tenders and interests sent show once there are some: a new account does not open on two zeros.
           ...activityTiles(activity, { saved: t.saved, interests: t.interests }, lang),
-          {
+          // A plan that is off until its last payment goes through isn't "Free, upgrade": the notice below says what it is.
+          ...(session.paymentFailed && !session.hasTradeAccess ? [] : [{
             label: t.subscription,
             value: onTrial ? tl.label : session.hasTradeAccess ? "Pro" : t.free,
             hint: onTrial ? plural(session.trial!.daysLeft, tl.active) : session.hasTradeAccess ? t.fullAccess : t.upgradeHint,
             href: "/dashboard/billing",
-          },
+          }]),
         ]}
       />
 
@@ -148,7 +149,7 @@ export default async function TradeDashboardHome({
       {session.paymentFailed && <PaymentFailedNotice href="/dashboard/billing" />}
       {!demo && <JoinRequestsCard session={session} back="/dashboard" flash={sp?.join} />}
       <TrialFlash value={flash} />
-      <TrialStatus trial={session.trial} paid={session.paid} country={country} />
+      <TrialStatus trial={session.trial} paid={session.paid || session.paymentFailed} country={country} />
 
       {/* First screen, in this order: the bid criteria (a step until they are set, one line after),
           the tenders that match them, then reputation with its next step. Counts and the wider

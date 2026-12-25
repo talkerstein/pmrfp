@@ -5,6 +5,7 @@ import type { SessionContext } from "@/lib/access/access";
 import { emptyRoom } from "@/lib/bid-room/model";
 import { saveRoom } from "@/lib/bid-room/store";
 import type { D1Binding, D1Statement } from "@/lib/d1/contracts";
+import { readVpsBillingAccount } from "@/lib/d1/vps-billing-account";
 import { uploadCompanyMedia } from "@/lib/d1/vps-company-media";
 import { readVpsCompanySelections } from "@/lib/d1/vps-company-profile";
 import { reserveVpsReviewInvite } from "@/lib/d1/vps-project-reviews";
@@ -179,6 +180,7 @@ describe("Trade Pro stays on while Stripe retries the card, and ends with it", (
       return uploadCompanyMedia(session, "portfolio", Buffer.alloc(20), db, async () => new Response(null, { status: 204 })).then(() => true, () => false);
     }],
     ["the photo allowance on the company page", async () => (await readVpsCompanySelections(session, db)).paid],
+    ["what Billing says about it", async () => planIsOn(await readVpsBillingAccount(session, "subscription", db))],
   ] as [string, () => Promise<unknown>][])("%s", async (_what, ask) => {
     expect(await answers("pro", ask)).toEqual(onOnlyWhilePaidOrRetried);
     expect(await answers("seo", ask)).toEqual(onOnlyWhilePaidOrRetried);

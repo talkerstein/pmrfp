@@ -541,6 +541,14 @@ it("handles signed recurring events inside the VPS process and writes authoritat
   expect(syncSubscriptionContact).toHaveBeenCalledWith(organizationId, "active", expect.objectContaining({ email: "billing@example.invalid" }));
   expect(db.prepare("SELECT tier,currency FROM subscriptions").get()).toEqual({ tier: "featured", currency: "CAD" });
   expect(db.prepare("SELECT featured FROM organizations").get()?.featured).toBe(1);
+  // A failed payment takes the spot at once, though Trade Pro stays on. Billing tells the member so.
+  subscriptionStatus = "past_due";
+  await send("invoice.payment_failed", invoice, true, "evt_featuredFailed");
+  expect(db.prepare("SELECT featured FROM organizations").get()?.featured).toBe(0);
+  expect((await readCustomerSession(binding, userId)).hasTradeAccess).toBe(true);
+  subscriptionStatus = "active";
+  await send("invoice.paid", invoice, true, "evt_featuredRecovered");
+  expect(db.prepare("SELECT featured FROM organizations").get()?.featured).toBe(1);
   subscriptionStatus = "canceled";
   expect((await send("customer.subscription.deleted", { id: "sub_fixture1" }, true, "evt_featuredCancelled")).applied)
     .toBe(true);

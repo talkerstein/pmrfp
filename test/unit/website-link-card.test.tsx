@@ -81,7 +81,11 @@ describe("the dashboard 'Your website link' card", () => {
       expect(status(html)).toBe("nofollow");
       expect(html).not.toContain("met the conditions");
       expect(html).not.toContain('href="/pricing"');
+      // While the plan is on, "you need an active paid plan" alone would puzzle them: the card says what is missing.
+      expect(html.includes("so the link is on hold until it does.")).toBe(paid);
     }
+    expect(await render(org(), true, "fr", true)).toContain("le lien est en pause");
+    expect(await render(org(), true, "es", true)).toContain("el enlace queda en pausa");
   });
 
   it("our badge alone, 40 days live: nofollow, and the card points to a paid plan, never the badge", async () => {

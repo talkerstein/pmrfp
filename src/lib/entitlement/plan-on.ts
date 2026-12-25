@@ -9,8 +9,9 @@
  * message can get lost. updated_at is when the plan went past due, because the billing writer
  * (workers/d1-api/stripe-subscription) leaves it alone while the retries go on.
  *
- * What follows the money instead (followed website links, the Featured spot, revenue counts) asks
- * isPayingSubscription (lib/badge/reward) or isPaidStatus (lib/access/access).
+ * What follows the money instead has its own check and stops at the first failed payment: followed
+ * website links (lib/links/sync), the Featured spot (workers/d1-api/stripe-subscription) and the
+ * revenue counts (the admin pages).
  */
 const RETRY_DAYS = 31;
 
