@@ -94,6 +94,7 @@ import platformGate from "./messages/platformGate";
 import supplierAds from "./messages/supplierAds";
 import collab from "./messages/collab";
 import bidRoom from "./messages/bidRoom";
+import assistant from "./messages/assistant";
 
 const NAMESPACES = {
   common,
@@ -183,6 +184,7 @@ const NAMESPACES = {
   platformGate,
   collab,
   bidRoom,
+  assistant,
 };
 
 type Namespaces = typeof NAMESPACES;

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "@/i18n/link";
 import { requireRole, isDemoMode } from "@/lib/access/access";
+import { assistantUse, type AssistantUse } from "@/lib/assistant/connections";
+import { assistantDb } from "@/lib/assistant/gate";
 import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
 import { isServiceConfigured } from "@/lib/supabase/config";
 import { PageHeader, DemoBanner, StatCard } from "@/components/dashboard/stat-card";
@@ -67,7 +69,14 @@ export default async function AnalyticsPage({ params, searchParams }: { params: 
   let quoteCheck: UsageRow[] | null = null;
   // The new home (docs/creative/pmrfp-cinematic): the same kind of read.
   let home: HomeUsageRow[] | null = null;
-  if (!demo) [quoteCheck, home] = await Promise.all([loadQuoteCheckUsage(days).catch(() => null), loadHomeUsage(days).catch(() => null)]);
+  // The plugin for Claude and ChatGPT (lib/assistant): how many members, never who.
+  let plugin: AssistantUse | null = null;
+  const pluginDb = assistantDb();
+  if (!demo) [quoteCheck, home, plugin] = await Promise.all([
+    loadQuoteCheckUsage(days).catch(() => null),
+    loadHomeUsage(days).catch(() => null),
+    pluginDb && assistantUse(pluginDb).catch(() => null),
+  ]);
   const ca = marketView(report, "CA");
   const us = marketView(report, "US");
   const other = marketView(report, "other");
@@ -126,6 +135,26 @@ export default async function AnalyticsPage({ params, searchParams }: { params: 
                   <TableCell>{r.label}</TableCell>
                   <TableCell>{r.detail}</TableCell>
                   <TableCell className={r.taps ? "" : "text-muted-foreground"}>{r.taps}</TableCell>
+                </TableRow>
+              ))}
+            </AdminTable>
+          </div>
+        </section>
+      )}
+
+      {plugin && (
+        <section className="mt-10" data-section="plugin">
+          <h2 className="mb-1 text-lg font-semibold">Plugin for Claude and ChatGPT</h2>
+          <p className="mb-2 text-sm text-muted-foreground">
+            {plugin.members} {plugin.members === 1 ? "member has" : "members have"} it connected now. {plugin.regulars} used it in at least three of these four weeks. The last one is this week so far. A member who
+            disconnects is no longer counted.
+          </p>
+          <div className="max-w-xl">
+            <AdminTable columns={["Week starting", "Members who used it"]}>
+              {plugin.weeks.map((w) => (
+                <TableRow key={w.week}>
+                  <TableCell>{w.week}</TableCell>
+                  <TableCell className={w.members ? "" : "text-muted-foreground"}>{w.members}</TableCell>
                 </TableRow>
               ))}
             </AdminTable>
