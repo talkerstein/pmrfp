@@ -6,7 +6,7 @@ import { FOUNDING_PATH, foundingPrice, isSoldOut } from "@/lib/founding/config";
 import { cachedLifetimeCount } from "@/lib/founding/server";
 import type { CountryCode } from "@/lib/visitor-geo";
 import { getLang, getT } from "@/i18n/server";
-import { fmt, formatDate, plural } from "@/i18n/format";
+import { fmt, formatEndDay, plural } from "@/i18n/format";
 import type { Locale } from "@/i18n/config";
 
 /** One-click trial start: a plain form posting to the server action (no client JS). */
@@ -78,7 +78,7 @@ export async function TrialStatus({ trial, paid, country }: { trial?: TrialState
   if (paid || !trial || trial.status === "none") return null;
   const t = getT("leads").trial;
   const lang = getLang();
-  const date = trial.endsAt ? formatDate(trial.endsAt, lang) : "";
+  const date = trial.endsAt ? formatEndDay(trial.endsAt, lang) : "";
   if (trial.status === "active") {
     return (
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-teal-300 bg-teal-50/60 p-5" data-section="trial-active">

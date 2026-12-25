@@ -5,6 +5,11 @@ import { getVisitorCountry } from "@/lib/visitor-geo.server";
 import { INTEL_PRODUCT, intelCheckoutEnabled, intelStripePrice, parseIntelInterval } from "@/lib/intel/pricing";
 import { EVENT, trackEvent } from "@/lib/analytics";
 import { checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
+import { paymentPageUrl } from "@/lib/billing/payment-page";
+import { paymentFailed } from "@/lib/billing/plan-change";
+import { billingPortalUrl } from "@/lib/billing/portal";
+import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
+import { readVpsBillingAccount } from "@/lib/d1/vps-billing-account";
 import { DEFAULT_LOCALE, isEnabledLocale, localizePath, type Locale } from "@/i18n/config";
 
 /**
@@ -52,19 +57,26 @@ export async function POST(request: Request) {
     country,
   };
   try {
-    const checkout = await getStripe().checkout.sessions.create({
+    // Their card failed and the plan is still theirs: the page that fixes it, not a second plan beside it.
+    const plan = isVpsLiveCustomerAuth() ? await readVpsBillingAccount(session, "intel") : null;
+    if (plan?.stripe_customer_id && paymentFailed(plan)) {
+      const fix = await billingPortalUrl(getStripe(), { customer: plan.stripe_customer_id, return_url: `${SITE_URL}${localizePath(next, lang)}` });
+      return NextResponse.redirect(fix, 303);
+    }
+    const paid = `${SITE_URL}${localizePath("/intel?checkout=success", lang)}`;
+    const url = await paymentPageUrl(getStripe(), {
       mode: "subscription",
       line_items: [{ price, quantity: 1 }],
       customer_email: session.profile.email,
-      success_url: `${SITE_URL}${localizePath("/intel?checkout=success", lang)}`,
+      success_url: paid,
       cancel_url: `${SITE_URL}${localizePath(next, lang)}`,
       allow_promotion_codes: true,
-      metadata,
+      metadata: { ...metadata, lang }, // an open page in another language would bring them back in that one
       subscription_data: { metadata },
-    });
+    }, paid);
     await trackEvent(EVENT.CHECKOUT_STARTED, { plan: "intel", interval });
-    if (!checkout.url) return back("error");
-    return NextResponse.redirect(checkout.url, 303);
+    if (!url) return back("error");
+    return NextResponse.redirect(url, 303);
   } catch (err) {
     console.error("[intel checkout] failed", err instanceof Error ? err.message : err);
     return back("error");

@@ -11,7 +11,7 @@ export async function currentSubscription(session: SessionContext): Promise<Memb
   if (isVpsLiveCustomerAuth()) return await readVpsBillingAccount(session, "subscription");
   const { data } = await (await createClient())
     .from("subscriptions")
-    .select("status,stripe_customer_id,stripe_subscription_id,stripe_price_id")
+    .select("status,stripe_customer_id,stripe_subscription_id,stripe_price_id,current_period_end,cancel_at_period_end,amount,currency")
     .eq("organization_id", session.organization.id)
     .maybeSingle<MemberSubscription>();
   return data ?? null;

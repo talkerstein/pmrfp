@@ -1,10 +1,13 @@
 import Link from "@/i18n/link";
 import { Check } from "lucide-react";
-import { requireRole } from "@/lib/access/access";
+import { isDemoMode, requireRole } from "@/lib/access/access";
+import { currentSubscription } from "@/lib/billing/current-subscription";
+import { paymentFailed } from "@/lib/billing/plan-change";
 import { PageHeader } from "@/components/dashboard/stat-card";
 import { EmptyState } from "@/components/public/empty-state";
 import { buttonVariants } from "@/components/ui/button";
-import { ActivateButton } from "@/components/dashboard/billing-actions";
+import { ActivateButton, ManageBillingButton } from "@/components/dashboard/billing-actions";
+import { JustPaid, PaymentFailed, PlanDate } from "@/components/dashboard/plan-status";
 import { ServiceLinks, ShareLink, TrustedPageForm, TrustedTradeList } from "@/components/trusted/trusted-editor";
 import { getMyTrustedIntros, getMyTrustedList, isRealtorPro } from "@/lib/trusted/data";
 import { FREE_LIMIT, servicesOf, visibleTrades } from "@/lib/trusted/rules";
@@ -24,16 +27,21 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 
 const BASE = (process.env.NEXT_PUBLIC_SITE_URL || "https://pmrfp.com").replace(/\/$/, "");
 
-export default async function TrustedTradesPage({ searchParams, params }: { searchParams: Promise<{ upgraded?: string }> } & { params: Promise<object> }) {
+export default async function TrustedTradesPage({ searchParams, params }: { searchParams: Promise<{ upgraded?: string; checkout?: string }> } & { params: Promise<object> }) {
   await setLangFrom(params);
   const t = getT("pm").trusted;
   const lang = getLang();
   const session = await requireRole(["property_manager", "real_estate_agent"]);
-  const { upgraded } = await searchParams;
-  const [{ ready, list, trades }, pro] = await Promise.all([
+  const { upgraded, checkout } = await searchParams;
+  // Realtor Pro is managed here: the Billing page is for trades and suppliers. A manager can belong to
+  // one of those companies, and its plan is not Realtor Pro.
+  const sells = ["trade_company", "supplier"].includes(session.organization?.organization_type ?? "");
+  const [{ ready, list, trades }, pro, sub] = await Promise.all([
     getMyTrustedList(session.userId),
     isRealtorPro(session.organization?.id ?? null),
+    isDemoMode() || sells ? null : currentSubscription(session),
   ]);
+  const failed = paymentFailed(sub);
   const canCheckout = Boolean(await realtorPriceId());
   const pagePath = list ? `/trusted/${list.handle}` : "";
   // One-service links only for services a client can actually see on the page.
@@ -50,10 +58,19 @@ export default async function TrustedTradesPage({ searchParams, params }: { sear
         description={t.description}
       />
 
-      {upgraded && (
+      {upgraded && pro && (
         <p className="flex items-center gap-2 rounded-lg border border-teal-300 bg-teal-50/60 p-4 text-sm font-medium">
           <Check className="size-4 text-teal-700" /> {t.upgraded}
         </p>
+      )}
+      {/* With a plan on record, `upgraded` may be an old address from their history. */}
+      {(checkout === "paid" || (upgraded && !sub)) && !pro && !failed && <JustPaid />}
+
+      {sub && failed && (
+        <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+          <h2 className="font-semibold">Realtor Pro</h2>
+          <PaymentFailed sub={sub} name="Realtor Pro" />
+        </section>
       )}
 
       {!ready ? (
@@ -143,10 +160,10 @@ export default async function TrustedTradesPage({ searchParams, params }: { sear
         </>
       )}
 
-      {ready && !pro && (
+      {ready && !pro && !failed && (
         <section className="rounded-2xl bg-indigo p-6 text-white sm:p-8">
           <p className="font-mono text-xs uppercase tracking-[0.14em] text-teal-300">Realtor Pro</p>
-          <h2 className="mt-2 text-2xl font-bold tracking-tight text-white">{t.pro.title}</h2>
+          <h2 className="mt-2 text-2xl font-bold tracking-tight text-white!">{t.pro.title}</h2>
           <ul className="mt-4 space-y-2 text-sm text-indigo-100">
             <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-teal-300" /> {fmt(t.pro.unlimited, { limit: FREE_LIMIT })}</li>
             <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-teal-300" /> {t.pro.contact}</li>
@@ -169,6 +186,16 @@ export default async function TrustedTradesPage({ searchParams, params }: { sear
           </div>
         </section>
       )}
+
+      {sub?.stripe_customer_id && !failed && (pro ? (
+        <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+          <h2 className="font-semibold">Realtor Pro</h2>
+          <PlanDate sub={sub} name="Realtor Pro" />
+          <ManageBillingButton className="mt-5" />
+        </section>
+      ) : (
+        <ManageBillingButton label={getT("dash").billing.receipts} variant="link" className="px-0" />
+      ))}
 
       {ready && list && (
         <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">

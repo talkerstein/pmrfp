@@ -73,7 +73,7 @@ export function isProEntitled(p: { paid: boolean; trial: TrialState | null | und
   return p.paid || p.trial?.status === "active";
 }
 
-export type TrialRefusal = "signin" | "org" | "role" | "suspended" | "held" | "paid" | "used" | "unavailable" | null;
+export type TrialRefusal = "signin" | "org" | "role" | "suspended" | "held" | "paid" | "unpaid" | "used" | "unavailable" | null;
 
 /**
  * An organization the team has turned away or paused never gets a free

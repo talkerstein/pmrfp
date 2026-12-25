@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import Link from "@/i18n/link";
 import { CancelPanel, PortalButton } from "@/components/platform/money-widgets";
 import { TrackedLink } from "@/components/platform/tracked-link";
 import { getSession } from "@/lib/access/access";
 import { checkoutPath } from "@/lib/billing/checkout-flow";
+import { currentSubscription } from "@/lib/billing/current-subscription";
 import { roleKind } from "@/lib/platform/nav";
 import { getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
 import { hasLocale, localizePath } from "@/i18n/config";
+import type { UserRole } from "@/types/db";
 
 /**
  * Canvas board "Billing, receipts and cancel flow". Card, receipts and
@@ -21,6 +24,11 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 }
 
 const OFFER_HREF = ["/platform?setup=tailor", "/platform/trade-pro", "/dashboard/settings", "/contact"];
+/** The page each account manages its plan on. Other roles have none. */
+const PLAN_PAGE: Partial<Record<UserRole, string>> = {
+  trade: "/dashboard/billing", supplier: "/dashboard/billing",
+  property_manager: "/pm-dashboard/saved-vendors", real_estate_agent: "/pm-dashboard/saved-vendors",
+};
 
 export default async function PlatformBillingPage({ params }: { params: Promise<object> }) {
   const lang = await setLangFrom(params);
@@ -37,6 +45,13 @@ export default async function PlatformBillingPage({ params }: { params: Promise<
   const sells = roleKind(session.profile.primary_role) === "work";
   const paid = !!session.paid;
   const trial = session.hasTradeAccess && !paid;
+  // This page only knows Trade Pro, on or off. A plan that is ending, that ended or whose payment failed
+  // has more to say, and Realtor Pro is a plan too: each has a page that shows it, with its receipts.
+  // A manager can belong to a trade company. Its plan is not theirs, and their own page doesn't show it.
+  const theirs = sells || !["trade_company", "supplier"].includes(session.organization?.organization_type ?? "");
+  const planPage = theirs ? PLAN_PAGE[session.profile.primary_role] : undefined;
+  const sub = planPage ? await currentSubscription(session) : null;
+  if (planPage && sub?.stripe_customer_id && (!paid || sub.cancel_at_period_end)) redirect(localizePath(planPage, lang));
   return (
     <div className="pf-cols" style={{ alignItems: "flex-start", maxWidth: 1160 }}>
       <div className="pf-main" style={{ flex: "999 1 560px", gap: 20 }}>

@@ -1,6 +1,6 @@
 import { getDictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
-import { fmt, formatDate, plural } from "@/i18n/format";
+import { fmt, formatEndDay, plural } from "@/i18n/format";
 import { lostParts, usedParts, type BannerTone, type BannerView, type TrialUsage } from "./banner";
 
 /**
@@ -27,7 +27,7 @@ export interface BannerCopy {
 export function bannerCopy(view: BannerView, usage: TrialUsage, lang: Locale): BannerCopy {
   const t = getDictionary(lang).trialFirst.banner;
   if (view.kind === "expired") {
-    const date = formatDate(view.endedAt, lang);
+    const date = formatEndDay(view.endedAt, lang);
     const lost = lostParts(usage).map((p) => plural(p.n, t.lostAlerts));
     return {
       kind: "expired",
@@ -40,7 +40,7 @@ export function bannerCopy(view: BannerView, usage: TrialUsage, lang: Locale): B
       plansLabel: t.seePlans,
     };
   }
-  const date = view.endsAt ? formatDate(view.endsAt, lang) : "";
+  const date = view.endsAt ? formatEndDay(view.endsAt, lang) : "";
   const parts = usedParts(usage).map((p) => plural(p.n, t[p.key]));
   let detail: string;
   if (view.tone === "one" || view.tone === "three") detail = [fmt(view.tone === "one" ? t.one : t.three, { date }), parts.join(", ")].filter(Boolean).join(" · ");

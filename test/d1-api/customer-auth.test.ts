@@ -276,6 +276,11 @@ it("reads each billing account only while the signed-in profile belongs to that 
       .run(organization.id, userId);
     expect(await readVpsBillingAccount(session, "subscription", d1(db))).toMatchObject({ stripe_customer_id: "cus_trade" });
     expect(await readVpsBillingAccount(session, "intel", d1(db))).toMatchObject({ stripe_customer_id: "cus_intel" });
+    // Whether the member has asked to cancel: the Billing page says "Ends" instead of "Renews".
+    expect(await readVpsBillingAccount(session, "subscription", d1(db))).toMatchObject({ cancel_at_period_end: false });
+    db.exec("UPDATE subscriptions SET cancel_at_period_end=1; UPDATE intel_access SET cancel_at_period_end=1");
+    expect(await readVpsBillingAccount(session, "subscription", d1(db))).toMatchObject({ cancel_at_period_end: true });
+    expect(await readVpsBillingAccount(session, "intel", d1(db))).toMatchObject({ cancel_at_period_end: true });
     db.prepare("UPDATE users_profile SET status='suspended' WHERE id=?").run(userId);
     expect(await readVpsBillingAccount(session, "subscription", d1(db))).toBeNull();
   } finally {

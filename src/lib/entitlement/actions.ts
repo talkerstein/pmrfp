@@ -51,5 +51,7 @@ export async function startTrialAction(formData: FormData): Promise<void> {
   // ?trial=started makes the page frame ask for the trial banner straight away.
   if (returnTo && result.ok) redirect(localizePath(withTrialStartedParam(returnTo), lang));
   if (returnTo && !result.ok && (result.reason === "used" || result.reason === "paid")) redirect(localizePath(returnTo, lang));
+  // They have a plan whose last payment failed: Billing says so and has the button that fixes it.
+  if (!result.ok && result.reason === "unpaid") redirect(localizePath("/dashboard/billing", lang));
   redirect(localizePath(`/dashboard?trial=${result.ok ? "started" : result.reason}`, lang));
 }

@@ -44,5 +44,5 @@ export default async function CheckoutPage({
     const why = made.reason === "company_unavailable" ? "company" : "failed";
     redirect(localizePath(`/dashboard/billing?plan=${ask!.plan}&interval=${ask!.interval}&checkout=${why}`, lang));
   }
-  redirect(made.url);
+  redirect(localizePath(made.url, lang));
 }

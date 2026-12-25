@@ -237,6 +237,11 @@ describe("banner words in en, fr and es", () => {
     expect(bannerCopy(view, used, "fr").upgradeLabel).toBe("Passer au payant");
     expect(bannerCopy(view, used, "es").lost[0]).toContain("alertas diarias");
   });
+  it("names the day in Toronto: a trial begun in the evening doesn't end a day later", () => {
+    const at = "2026-10-29T01:30:00.000Z"; // 9:30 PM on October 28
+    expect(bannerCopy({ kind: "active", day: 12, total: 14, daysLeft: 3, tone: "three", endsAt: at }, used, "en").detail).toContain("Pro access ends on Oct 28, 2026");
+    expect(bannerCopy({ kind: "expired", endedAt: at }, used, "en").title).toBe("Your trial ended on Oct 28, 2026.");
+  });
 });
 
 describe("bids you may have missed", () => {

@@ -56,6 +56,8 @@ export function decideCheckout(ask: CheckoutAsk | null, who: CheckoutWho): Check
   if (!who.onboarded || !who.hasOrganization) {
     return { go: "redirect", to: `/onboarding?next=${encodeURIComponent(checkoutPath(ask.plan, ask.interval))}`, why: "onboarding" };
   }
+  // Suppliers hold Trade Pro too, and buy it (or fix its payment) on Billing.
+  if (who.role === "supplier") return { go: "redirect", to: `/dashboard/billing?plan=${ask.plan}&interval=${ask.interval}`, why: "wrong_role" };
   if (who.role !== "trade") return { go: "redirect", to: "/dashboard", why: "wrong_role" };
   if (who.paid) return { go: "redirect", to: "/dashboard/billing", why: "paid" };
   if (!who.stripeConfigured) return { go: "redirect", to: `/dashboard/billing?plan=${ask.plan}&interval=${ask.interval}&checkout=unavailable`, why: "unavailable" };

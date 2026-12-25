@@ -5,6 +5,7 @@ import { EVENT, trackEvent } from "@/lib/analytics";
 import { checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
 import { createTradeCheckout, planCanStart } from "@/lib/billing/checkout";
 import { checkoutFailureMessage } from "@/lib/billing/checkout-flow";
+import { paymentPageUrl } from "@/lib/billing/payment-page";
 
 export async function POST(request: Request) {
   const limited = await checkRateLimit(request, "checkout");
@@ -64,8 +65,7 @@ export async function POST(request: Request) {
     interval,
   };
 
-  const stripe = getStripe();
-  const checkout = await stripe.checkout.sessions.create({
+  const url = await paymentPageUrl(getStripe(), {
     mode: "subscription",
     line_items: [{ price, quantity: 1 }],
     customer_email: session.profile.email,
@@ -74,8 +74,8 @@ export async function POST(request: Request) {
     allow_promotion_codes: true,
     metadata,
     subscription_data: { metadata },
-  });
+  }, "/pm-dashboard/saved-vendors?checkout=paid");
 
   await trackEvent(EVENT.CHECKOUT_STARTED, { plan, interval }, { userId: session.userId, role: session.profile.primary_role });
-  return NextResponse.json({ url: checkout.url });
+  return NextResponse.json({ url });
 }

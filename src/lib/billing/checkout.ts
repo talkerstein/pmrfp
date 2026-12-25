@@ -1,9 +1,10 @@
 import { getStripe, isStripeConfigured, SITE_URL } from "@/lib/stripe/server";
 import { EVENT, trackEvent } from "@/lib/analytics";
 import type { SessionContext } from "@/lib/access/access";
+import { paymentPageUrl } from "@/lib/billing/payment-page";
 import type { CheckoutAsk, CheckoutFailure } from "@/lib/billing/checkout-flow";
 import { tradePriceId } from "@/lib/billing/prices";
-import { changeablePlan, createPlanChange, type MemberSubscription } from "@/lib/billing/plan-change";
+import { changeablePlan, createPlanChange, paymentFailed, type MemberSubscription } from "@/lib/billing/plan-change";
 import { currentSubscription } from "@/lib/billing/current-subscription";
 import { vpsAppDatabase } from "@/lib/d1/http-binding";
 import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
@@ -62,6 +63,8 @@ export async function createTradeCheckout(
     console.error("[checkout] subscription read", e instanceof Error ? e.message : e);
     return fail("stripe_error");
   }
+  // Their card failed, the plan is still theirs: the Billing page has the button that fixes it.
+  if (paymentFailed(existing)) return { ok: true, url: "/dashboard/billing" };
   if (changeablePlan(existing)) {
     const country = session.organization.country;
     const offered = (["pro", "featured"] as const)
@@ -89,7 +92,7 @@ export async function createTradeCheckout(
 
   let url: string | null = null;
   try {
-    const checkout = await getStripe().checkout.sessions.create({
+    url = await paymentPageUrl(getStripe(), {
       mode: "subscription",
       line_items: [{ price, quantity: 1 }],
       customer_email: session.profile.email,
@@ -98,8 +101,7 @@ export async function createTradeCheckout(
       allow_promotion_codes: true,
       metadata,
       subscription_data: { metadata },
-    });
-    url = checkout.url;
+    }, "/dashboard/billing?checkout=paid");
   } catch (e) {
     console.error("[checkout]", e instanceof Error ? e.message : e);
     return fail("stripe_error");
