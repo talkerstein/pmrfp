@@ -71,7 +71,7 @@
 .v3-dl-ver:has(input:checked) { border-color: var(--navy); }
 .v3-dl-ver input:checked + .tr { background: #1E9E6F; }
 .v3-dl-ver input:checked + .tr .kn { left: 19px; }
-.v3-dl-ver input:focus-visible + .tr { outline: 3px solid #5FD3AC; outline-offset: 2px; }
+.v3-dl-ver input:focus-visible + .tr { outline: 3px solid #282B59; outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
 .v3-dl-ver b { font-weight: 700; }
 .v3-dl-form > button { font: inherit; font-weight: 700; border: 0; border-radius: 14px; background: var(--navy); color: #FFFFFF; padding: 0 26px; cursor: pointer; white-space: nowrap; }
 .v3-dl-chips { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

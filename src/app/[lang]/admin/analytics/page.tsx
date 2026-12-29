@@ -173,6 +173,7 @@ export default async function AnalyticsPage({ params, searchParams }: { params: 
             Vercel Web Analytics shows data only when it is switched on for the project in Vercel.
           </li>
         </ul>
+        {isVpsLiveCustomerAuth() && <p className="mt-2"><Link href="/admin/analytics/addresses" className="underline">Stored addresses: shorten the older ones</Link></p>}
         <p className="mt-2">
           Where sign-ups came from, account by account: <Link href="/admin/signups" className="underline">Sign-up Sources</Link>.
         </p>

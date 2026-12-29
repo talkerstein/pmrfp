@@ -131,6 +131,7 @@ const en = {
       bids: { one: "{n} bid", other: "{n} bids" },
       lowest: "Lowest before tax: {company} at {amount}",
       lowestTie: "Lowest before tax: {amount} (tie)",
+      lowestLacks: "{company} has no price for: {items}. Another bid does, so {company} may not be the lowest for the same work.",
       spread: "Spread: {pct}%",
       needTwo: "Add at least two bids with a price to compare.",
       note: "Lowest compares prices before tax. Tax and the total with tax are shown separately.",
@@ -213,6 +214,7 @@ const en = {
     },
     cell: {
       lowest: "Lowest",
+      lowestLacks: "Lowest, check the items",
       recommended: "Recommended",
       awarded: "Awarded",
       notQuoted: "Not quoted",
@@ -464,6 +466,7 @@ const fr: typeof en = {
       bids: { one: "{n} soumission", other: "{n} soumissions" },
       lowest: "Le plus bas avant taxes : {company} à {amount}",
       lowestTie: "Le plus bas avant taxes : {amount} (égalité)",
+      lowestLacks: "{company} n'a pas de prix pour : {items}. Une autre soumission en a un, donc {company} n'est peut-être pas le plus bas pour les mêmes travaux.",
       spread: "Écart : {pct} %",
       needTwo: "Ajoutez au moins deux soumissions avec un prix pour comparer.",
       note: "Le plus bas compare les prix avant taxes. Les taxes et le total avec taxes sont indiqués à part.",
@@ -546,6 +549,7 @@ const fr: typeof en = {
     },
     cell: {
       lowest: "Le plus bas",
+      lowestLacks: "Le plus bas, vérifiez les éléments",
       recommended: "Recommandé",
       awarded: "Octroyé",
       notQuoted: "Non soumis",
@@ -797,6 +801,7 @@ const es: typeof en = {
       bids: { one: "{n} oferta", other: "{n} ofertas" },
       lowest: "Más bajo antes de impuestos: {company} con {amount}",
       lowestTie: "Más bajo antes de impuestos: {amount} (empate)",
+      lowestLacks: "{company} no tiene precio para: {items}. Otra oferta sí, así que {company} quizás no sea la más baja por el mismo trabajo.",
       spread: "Diferencia: {pct} %",
       needTwo: "Agregue al menos dos ofertas con precio para comparar.",
       note: "El más bajo compara precios antes de impuestos. Los impuestos y el total con impuestos se muestran aparte.",
@@ -879,6 +884,7 @@ const es: typeof en = {
     },
     cell: {
       lowest: "Más bajo",
+      lowestLacks: "Más bajo, revise las partidas",
       recommended: "Recomendada",
       awarded: "Adjudicada",
       notQuoted: "No cotizado",

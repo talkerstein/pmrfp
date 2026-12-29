@@ -164,6 +164,7 @@ export function PlatformHeader({ t, lang, menu, signedIn: known, accountLabel, p
         </div>
       </header>
       <div id="pf-menu" role="dialog" aria-label={t.menu} className={`pf-menu${open ? " open" : ""}`}>
+        <a href={L(signedIn ? "/platform/account" : "/platform/sign-in")} className="l me">{signedIn ? accountLabel : t.signIn}</a>
         {menu.map((m) => (
           <a key={m.label} href={L(m.href)} className="l">{showPro && m.href === PRO_PAGE ? "Trade Pro" : m.label}</a>
         ))}

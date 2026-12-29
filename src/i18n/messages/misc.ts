@@ -398,7 +398,6 @@ const en = {
           "Resend: sending email.",
           "HighLevel: our customer-relationship (CRM) system, for member and enquiry contact details.",
           "Google: Google Analytics (only if you accept it in the banner), Google sign-in if you use it, and the Gemini AI service for AI-assisted features.",
-          "Upstash: rate limiting (hashed IP addresses only).",
           "Microsoft Clarity: only if you accept it in the banner.",
         ],
         after: [
@@ -1279,7 +1278,6 @@ const fr: typeof en = {
           "Resend : envoi de courriels.",
           "HighLevel : notre système de gestion de la relation client (CRM), pour les coordonnées des membres et des demandes.",
           "Google : Google Analytics (seulement si vous l'acceptez dans le bandeau), la connexion Google si vous l'utilisez, et le service d'IA Gemini pour les fonctionnalités assistées par l'IA.",
-          "Upstash : limitation du débit des requêtes (adresses IP hachées seulement).",
           "Microsoft Clarity : seulement si vous l'acceptez dans le bandeau.",
         ],
         after: [
@@ -2177,7 +2175,6 @@ const es: typeof en = {
           "Resend: envío de correos electrónicos.",
           "HighLevel: nuestro sistema de gestión de relaciones con clientes (CRM), para los datos de contacto de miembros y consultas.",
           "Google: Google Analytics (solo si lo acepta en el aviso), el inicio de sesión con Google si lo usa, y el servicio de IA Gemini para las funciones asistidas por IA.",
-          "Upstash: limitación de la frecuencia de solicitudes (solo direcciones IP con hash).",
           "Microsoft Clarity: solo si lo acepta en el aviso.",
         ],
         after: [
