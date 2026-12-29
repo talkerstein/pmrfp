@@ -165,6 +165,10 @@
     {
       "path": "/api/cron/council-agendas",
       "schedule": "40 12 * * *"
+    },
+    {
+      "path": "/api/cron/csp-notices",
+      "schedule": "15 13 * * *"
     }
   ]
 }
