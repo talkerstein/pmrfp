@@ -99,6 +99,10 @@ describe("the award", () => {
     });
     expect(planAward({ winnerName: "Best", amount: "", amountPublic: "on", awardDate: "2026-10-21" }, "2026-10-21")).toMatchObject({ ok: true, award: { amount: null, amountPublic: false } });
     expect(planAward({ winnerName: "B", amount: "", amountPublic: null, awardDate: "2026-10-21" }, "2026-10-21")).toEqual({ ok: false, error: "winner" });
+    for (const [typed, amount] of [["38 500,50 $", 38500.5], ["38500,50", 38500.5], ["CAD 38,500", 38500], [38500.5, 38500.5], ["0", 0], [" $ ", null]] as const)
+      expect(planAward({ winnerName: "Best", amount: typed, amountPublic: "on", awardDate: "2026-10-21" }, "2026-10-21"), String(typed)).toMatchObject({ ok: true, award: { amount } });
+    for (const typed of ["38.500", "-5", "2000000000", 2_000_000_000])
+      expect(planAward({ winnerName: "Best", amount: typed, amountPublic: null, awardDate: "2026-10-21" }, "2026-10-21"), String(typed)).toEqual({ ok: false, error: "amount" });
     expect(planAward({ winnerName: "Best", amount: "lots", amountPublic: null, awardDate: "2026-10-21" }, "2026-10-21")).toEqual({ ok: false, error: "amount" });
     expect(planAward({ winnerName: "Best", amount: "", amountPublic: null, awardDate: "2026-10-22" }, "2026-10-21")).toEqual({ ok: false, error: "date" });
   });

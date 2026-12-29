@@ -11,8 +11,8 @@ import { getDictionary } from "@/i18n/dictionaries";
  * box it covered the sign-up button on phones and a card on the home. It still
  * asks first: nothing loads until Accept.
  */
-const nav = vi.hoisted(() => ({ lang: "en" as "en" | "fr" | "es" }));
-vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
+const nav = vi.hoisted(() => ({ lang: "en" as "en" | "fr" | "es", path: "/" }));
+vi.mock("next/navigation", () => ({ usePathname: () => nav.path }));
 vi.mock("next/script", () => ({ default: ({ src, id }: { src?: string; id?: string }) => <i data-script={src ?? id} /> }));
 vi.mock("@/i18n/link", () => ({ default: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a> }));
 vi.mock("@/i18n/provider", () => ({ useT: () => getDictionary(nav.lang).sharedClient }));
@@ -30,6 +30,7 @@ const scripts = () => document.querySelectorAll("[data-script]").length;
 
 beforeEach(() => {
   nav.lang = "en";
+  nav.path = "/";
   window.localStorage.clear();
   vi.stubEnv("NEXT_PUBLIC_CLARITY_ID", "abc123");
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
@@ -71,6 +72,23 @@ describe("the cookie line", () => {
     expect(document.documentElement.hasAttribute("data-consent-line")).toBe(false);
     expect(scripts()).toBeGreaterThan(0);
     expect(stored()).toBe("granted");
+  });
+
+  it("a page opened with a private link loads nothing, also after Accept, and neither does the rest of that visit", async () => {
+    window.localStorage.setItem("pmrfp-analytics-consent", "granted");
+    nav.path = "/shared/k3y";
+    vi.resetModules();
+    const { AnalyticsConsent } = await import("@/components/analytics-consent");
+    const page = render(<AnalyticsConsent gaId="G-TEST1234" />);
+    expect(scripts()).toBe(0);
+    nav.path = "/rfps";
+    page.rerender(<AnalyticsConsent gaId="G-TEST1234" />);
+    expect(scripts()).toBe(0);
+    expect(screen.queryByRole("region")).toBeNull();
+    cleanup();
+    // A visit without such a link, for the same person.
+    await show();
+    expect(scripts()).toBeGreaterThan(0);
   });
 
   it("the privacy page names the button by its real label", () => {

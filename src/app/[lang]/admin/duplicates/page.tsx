@@ -6,6 +6,7 @@ import { PageHeader, DemoBanner, StatCard } from "@/components/dashboard/stat-ca
 import { EmptyState } from "@/components/public/empty-state";
 import { AdminTable } from "@/components/admin/admin-table";
 import { TableCell, TableRow } from "@/components/ui/table";
+import { getDictionary } from "@/i18n/dictionaries";
 import { setLangFrom } from "@/i18n/server";
 import { loadDuplicates, type DuplicatesData } from "@/lib/dedupe/admin-data";
 import { disableAccountAction, dismissDuplicateAction, enableAccountAction, mergeCompaniesAction } from "@/lib/dedupe/admin-actions";
@@ -50,13 +51,14 @@ export default async function DuplicatesPage({
   searchParams,
 }: {
   params: Promise<object>;
-  searchParams: Promise<{ ok?: string; error?: string }>;
+  searchParams: Promise<{ ok?: string; error?: string; join?: string }>;
 }) {
   await setLangFrom(params);
   const admin = await requireRole(["admin", "super_admin"]);
   const native = isVpsLiveCustomerAuth();
   if (native && admin.profile.status !== "active") notFound();
-  const { ok, error } = await searchParams;
+  const { ok, error, join } = await searchParams;
+  const card = getDictionary("en").dedupeClient.card;
   const demo = isDemoMode() || (!native && !isServiceConfigured());
   const empty: DuplicatesData = { accounts: [], companies: [], joinRequests: [], ready: { reviews: false, joins: false }, resolved: 0 };
   const data = demo ? empty : await Promise.resolve()
@@ -72,6 +74,7 @@ export default async function DuplicatesPage({
       {demo && <DemoBanner />}
       {ok && <p role="status" className="mb-4 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-900">{ok}</p>}
       {error && <p role="alert" className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+      {(join === "has_company" || join === "error") && <p role="alert" className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{join === "error" ? card.error : card.hasCompany}</p>}
       {!demo && (!data.ready.reviews || !data.ready.joins) && (
         <p className="mb-4 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
           {native ? "Duplicate review could not be loaded. Refresh to try again."

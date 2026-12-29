@@ -15,6 +15,8 @@
  * dropped. Once set, the first-touch fields are never overwritten.
  */
 
+import { withoutLinkKey } from "../tracking/privacy";
+
 export const FT_COOKIE = "pmrfp_ft";
 /** 90 days, counted from the first visit (a later campaign doesn't extend it). */
 export const FT_MAX_AGE = 60 * 60 * 24 * 90;
@@ -53,8 +55,9 @@ export function torontoDay(now = new Date()): string {
 
 /**
  * A request path cut down to something safe to keep: no query or fragment,
- * only URL-path characters, segments that look like an email address
- * replaced, capped at MAX_PATH. "" when it isn't a path.
+ * only URL-path characters, segments that look like an email address and the
+ * key of a private link (lib/tracking/privacy) replaced, capped at MAX_PATH.
+ * "" when it isn't a path.
  */
 export function sanitizePath(raw: string | null | undefined): string {
   let p = String(raw ?? "").trim();
@@ -71,7 +74,7 @@ export function sanitizePath(raw: string | null | undefined): string {
     return EMAIL.test(d) ? "-" : s;
   });
   p = segs.join("/").replace(/[^A-Za-z0-9\-._~/%:+,]/g, "").replace(/\/{2,}/g, "/");
-  return p.slice(0, MAX_PATH) || "/";
+  return withoutLinkKey(p).slice(0, MAX_PATH) || "/";
 }
 
 /**

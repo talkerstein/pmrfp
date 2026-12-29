@@ -200,10 +200,20 @@ export async function ownToolRfp(session: SessionContext, id: string | null) {
   return row?.id ?? null;
 }
 
-export async function saveD1ToolBid(session: SessionContext, comparisonId: string, id: string | null, fields: Fields) {
+/**
+ * tax_percent is a TEXT column whose range check compares letter by letter, so
+ * "13" counts as more than "100" and is refused. Three digits before the point
+ * put every percent from 0 to 100 in order; readers turn it into a number.
+ */
+export function storedPercent(percent: number): string {
+  const [whole, part] = String(percent).split(".");
+  return whole.padStart(3, "0") + (part ? `.${part}` : "");
+}
+
+export async function saveD1ToolBid(session: SessionContext, comparisonId: string, id: string | null, input: Fields, db: D1Binding = vpsAppDatabase()) {
   const { userId, orgId } = actor(session);
+  const fields = typeof input.tax_percent === "number" ? { ...input, tax_percent: storedPercent(input.tax_percent) } : input;
   const keys = Object.keys(fields);
-  const db = vpsAppDatabase();
   if (id) {
     const result = await db.prepare(`UPDATE bid_comparison_bids SET ${keys.map(key => key + "=?").join(",")},updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
       WHERE id=? AND comparison_id=? AND organization_id=? AND ${activeMember}`)

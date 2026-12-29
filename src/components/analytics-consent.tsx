@@ -1,12 +1,12 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import Script from "next/script";
 import Link from "@/i18n/link";
 import { useT } from "@/i18n/provider";
 import { Button } from "@/components/ui/button";
-import { browserOptedOut } from "@/lib/tracking/privacy";
+import { browserOptedOut, hasLinkKey } from "@/lib/tracking/privacy";
 import { CONSENT_ATTR, clarityId, validGaId } from "@/lib/tracking/ga";
 
 /** localStorage key holding "granted" | "denied". */
@@ -26,10 +26,16 @@ function privacySignal(): boolean {
 type Choice = "granted" | "denied" | "unset";
 /** The choice made on this page when storage is blocked (ask again next visit, never assume consent). */
 let memoryChoice: Choice | null = null;
+/**
+ * This tab was opened with a private link. Google's tag reports every address
+ * the tab goes to, the Back button included, so nothing loads here until the
+ * next full page load.
+ */
+let openedWithKey = false;
 
 /** The visitor's standing choice: a privacy signal (DNT / GPC) is a permanent "Decline". */
 function readChoice(): Choice {
-  if (privacySignal()) return "denied";
+  if (privacySignal() || openedWithKey) return "denied";
   try {
     const stored = window.localStorage.getItem(CONSENT_KEY);
     if (stored === "granted" || stored === "denied") return stored;
@@ -86,7 +92,7 @@ function reserveSpace(line: HTMLElement | null) {
  * Clarity: NEXT_PUBLIC_CLARITY_ID). Nothing loads until "Accept"; "Decline"
  * is remembered. A browser sending Do-Not-Track or Global Privacy Control
  * counts as "Decline": no line, nothing loads. Skipped on the website
- * widgets (/embed/*).
+ * widgets (/embed/*) and on pages opened with a private link.
  */
 export function AnalyticsConsent({ gaId }: { gaId?: string | null }) {
   const t = useT("sharedClient").consent;
@@ -97,7 +103,12 @@ export function AnalyticsConsent({ gaId }: { gaId?: string | null }) {
   // null on the server and during hydration: nothing renders until the browser has been asked.
   const choice = useSyncExternalStore(subscribeChoice, readChoice, () => null);
 
-  if (!gated || pathname?.startsWith("/embed/") || choice === null) return null;
+  const withKey = hasLinkKey(pathname);
+  useEffect(() => {
+    if (withKey) openedWithKey = true;
+  }, [withKey]);
+
+  if (!gated || withKey || pathname?.startsWith("/embed/") || choice === null) return null;
 
   function decide(value: "granted" | "denied") {
     memoryChoice = value;

@@ -47,6 +47,7 @@ const en = {
     decline: "Decline",
     approved: "Added to your company.",
     declined: "Request declined.",
+    hasCompany: "This person already belongs to another company on PMRFP, and an account can only be in one. Nothing was changed. Decline the request, or write to info@pmrfp.com if they should move to yours.",
     error: "That request couldn't be updated. It may already have been answered.",
   },
 };
@@ -95,6 +96,7 @@ const fr: typeof en = {
     decline: "Refuser",
     approved: "Ajouté à votre entreprise.",
     declined: "Demande refusée.",
+    hasCompany: "Cette personne fait déjà partie d'une autre entreprise sur PMRFP, et un compte ne peut appartenir qu'à une seule. Rien n'a été modifié. Refusez la demande, ou écrivez à info@pmrfp.com si elle doit passer à la vôtre.",
     error: "Impossible de mettre à jour cette demande. Elle a peut-être déjà reçu une réponse.",
   },
 };
@@ -143,6 +145,7 @@ const es: typeof en = {
     decline: "Rechazar",
     approved: "Agregado a su empresa.",
     declined: "Solicitud rechazada.",
+    hasCompany: "Esta persona ya pertenece a otra empresa en PMRFP, y una cuenta solo puede estar en una. No se cambió nada. Rechace la solicitud, o escriba a info@pmrfp.com si debe pasar a la suya.",
     error: "No se pudo actualizar la solicitud. Es posible que ya tenga respuesta.",
   },
 };

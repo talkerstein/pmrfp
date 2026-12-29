@@ -327,7 +327,7 @@ const en = {
         title: "Cookies & Similar Technologies",
         body: ["We use these first-party cookies:"],
         list: [
-          "Sign-in cookies set by our authentication provider (Supabase) to keep you signed in. Essential.",
+          "Sign-in cookies, which we set ourselves to keep you signed in. Essential.",
           "NEXT_LOCALE (1 year): the language you picked.",
           "pmrfp_lang_hint (1 year): remembers that you closed the language suggestion.",
           "pmrfp_geo (30 days): your country and province or state as estimated by our host (for example “CA-ON”). Never your IP address.",
@@ -349,7 +349,7 @@ const en = {
       {
         title: "Analytics",
         body: [
-          "We count visits and sign-ups ourselves, without cookies or third parties (see “Information Collected Automatically”). We also use Vercel Web Analytics and Speed Insights, which don't use cookies, to count page views and measure site performance.",
+          "We count visits and sign-ups ourselves, without cookies or third parties (see “Information Collected Automatically”).",
           "Google Analytics 4 and Microsoft Clarity use cookies, so we ask first: they load only if you click “Accept” in the cookie line at the bottom of the page, and never if you decline. Google Analytics sends usage data (such as pages viewed, device type and approximate location) to Google, with Google signals and ad personalization turned off. Clarity, when it's turned on, records how visitors use pages (heatmaps and session recordings). If your browser sends Do-Not-Track or Global Privacy Control, we treat it as declining: no banner, and neither one loads. We don't use advertising or retargeting pixels.",
         ],
       },
@@ -391,14 +391,14 @@ const en = {
         title: "Service Providers & Where Data Is Stored",
         body: ["We use these providers to operate the Service:"],
         list: [
-          "Supabase: database, sign-in and file storage.",
-          "Vercel: website hosting, analytics and performance measurement.",
+          "Hostinger: the server the website runs on, and some of our email.",
+          "Cloudflare: database and file storage, and the Turnstile spam check when you sign up, sign in or post on the forum, when turned on.",
+          "Supabase: our earlier database provider. It holds a backup copy from before our move in November 2026, until we delete it.",
           "Stripe: payments and billing.",
           "Resend: sending email.",
           "HighLevel: our customer-relationship (CRM) system, for member and enquiry contact details.",
           "Google: Google Analytics (only if you accept it in the banner), Google sign-in if you use it, and the Gemini AI service for AI-assisted features.",
           "Upstash: rate limiting (hashed IP addresses only).",
-          "Cloudflare Turnstile: spam checks on forum posts, when turned on.",
           "Microsoft Clarity: only if you accept it in the banner.",
         ],
         after: [
@@ -1208,7 +1208,7 @@ const fr: typeof en = {
         title: "Témoins et technologies semblables",
         body: ["Nous utilisons les témoins internes suivants :"],
         list: [
-          "Les témoins de connexion déposés par notre fournisseur d'authentification (Supabase) pour maintenir votre session ouverte. Essentiels.",
+          "Les témoins de connexion, que nous déposons nous-mêmes pour maintenir votre session ouverte. Essentiels.",
           "NEXT_LOCALE (1 an) : la langue que vous avez choisie.",
           "pmrfp_lang_hint (1 an) : mémorise que vous avez fermé la suggestion de langue.",
           "pmrfp_geo (30 jours) : votre pays et votre province ou État tels qu'estimés par notre hébergeur (par exemple « CA-QC »). Jamais votre adresse IP.",
@@ -1230,7 +1230,7 @@ const fr: typeof en = {
       {
         title: "Analytique",
         body: [
-          "Nous comptons nous-mêmes les visites et les inscriptions, sans témoins ni tiers (voir « Renseignements recueillis automatiquement »). Nous utilisons aussi Vercel Web Analytics et Speed Insights, qui n'utilisent pas de témoins, pour compter les pages vues et mesurer la performance du site.",
+          "Nous comptons nous-mêmes les visites et les inscriptions, sans témoins ni tiers (voir « Renseignements recueillis automatiquement »).",
           "Google Analytics 4 et Microsoft Clarity utilisent des témoins, alors nous vous le demandons d'abord : ils ne se chargent que si vous cliquez sur « Accepter » dans le bandeau au bas de la page, et jamais si vous refusez. Google Analytics transmet à Google des données d'utilisation (comme les pages consultées, le type d'appareil et l'emplacement approximatif), avec les signaux Google et la personnalisation des annonces désactivés. Clarity, lorsqu'il est activé, enregistre la façon dont les visiteurs utilisent les pages (cartes de chaleur et enregistrements de sessions). Si votre navigateur envoie le signal Do-Not-Track ou Global Privacy Control, nous le traitons comme un refus : aucun bandeau, et aucun des deux ne se charge. Nous n'utilisons aucun pixel publicitaire ni de reciblage.",
         ],
       },
@@ -1272,14 +1272,14 @@ const fr: typeof en = {
         title: "Fournisseurs de services et lieu de conservation des données",
         body: ["Nous faisons appel aux fournisseurs suivants pour exploiter le Service :"],
         list: [
-          "Supabase : base de données, connexion et stockage de fichiers.",
-          "Vercel : hébergement du site, analytique et mesure de la performance.",
+          "Hostinger : le serveur qui héberge le site, et une partie de nos courriels.",
+          "Cloudflare : base de données et stockage de fichiers, et la vérification antipourriel Turnstile à l'inscription, à la connexion et sur le forum, lorsqu'elle est activée.",
+          "Supabase : notre ancien fournisseur de base de données. Il conserve une copie de sauvegarde antérieure à notre migration de novembre 2026, jusqu'à ce que nous la supprimions.",
           "Stripe : paiements et facturation.",
           "Resend : envoi de courriels.",
           "HighLevel : notre système de gestion de la relation client (CRM), pour les coordonnées des membres et des demandes.",
           "Google : Google Analytics (seulement si vous l'acceptez dans le bandeau), la connexion Google si vous l'utilisez, et le service d'IA Gemini pour les fonctionnalités assistées par l'IA.",
           "Upstash : limitation du débit des requêtes (adresses IP hachées seulement).",
-          "Cloudflare Turnstile : vérification antipourriel des messages du forum, lorsqu'elle est activée.",
           "Microsoft Clarity : seulement si vous l'acceptez dans le bandeau.",
         ],
         after: [
@@ -2106,7 +2106,7 @@ const es: typeof en = {
         title: "Cookies y tecnologías similares",
         body: ["Usamos estas cookies propias:"],
         list: [
-          "Cookies de inicio de sesión que establece nuestro proveedor de autenticación (Supabase) para mantener su sesión iniciada. Esenciales.",
+          "Cookies de inicio de sesión, que establecemos nosotros mismos para mantener su sesión iniciada. Esenciales.",
           "NEXT_LOCALE (1 año): el idioma que eligió.",
           "pmrfp_lang_hint (1 año): recuerda que cerró la sugerencia de idioma.",
           "pmrfp_geo (30 días): su país y su provincia o estado según lo estima nuestro proveedor de alojamiento (por ejemplo “US-TX”). Nunca su dirección IP.",
@@ -2128,7 +2128,7 @@ const es: typeof en = {
       {
         title: "Analítica",
         body: [
-          "Contamos nosotros mismos las visitas y los registros, sin cookies ni terceros (vea “Información que se recopila automáticamente”). También usamos Vercel Web Analytics y Speed Insights, que no usan cookies, para contar las páginas vistas y medir el rendimiento del sitio.",
+          "Contamos nosotros mismos las visitas y los registros, sin cookies ni terceros (vea “Información que se recopila automáticamente”).",
           "Google Analytics 4 y Microsoft Clarity usan cookies, así que se lo preguntamos primero: solo se cargan si hace clic en “Aceptar” en el aviso al pie de la página, y nunca si lo rechaza. Google Analytics envía a Google datos de uso (como las páginas vistas, el tipo de dispositivo y la ubicación aproximada), con las señales de Google y la personalización de anuncios desactivadas. Clarity, cuando está activado, registra cómo los visitantes usan las páginas (mapas de calor y grabaciones de sesiones). Si su navegador envía la señal Do-Not-Track o Global Privacy Control, lo tratamos como un rechazo: no hay aviso y no se carga ninguno de los dos. No usamos píxeles de publicidad ni de remarketing.",
         ],
       },
@@ -2170,14 +2170,14 @@ const es: typeof en = {
         title: "Proveedores de servicios y dónde se almacenan los datos",
         body: ["Usamos estos proveedores para operar el Servicio:"],
         list: [
-          "Supabase: base de datos, inicio de sesión y almacenamiento de archivos.",
-          "Vercel: alojamiento del sitio, analítica y medición del rendimiento.",
+          "Hostinger: el servidor donde funciona el sitio, y parte de nuestro correo electrónico.",
+          "Cloudflare: base de datos y almacenamiento de archivos, y la verificación antispam Turnstile al registrarse, al iniciar sesión o al publicar en el foro, cuando está activada.",
+          "Supabase: nuestro proveedor anterior de base de datos. Conserva una copia de seguridad anterior a nuestra migración de noviembre de 2026, hasta que la eliminemos.",
           "Stripe: pagos y facturación.",
           "Resend: envío de correos electrónicos.",
           "HighLevel: nuestro sistema de gestión de relaciones con clientes (CRM), para los datos de contacto de miembros y consultas.",
           "Google: Google Analytics (solo si lo acepta en el aviso), el inicio de sesión con Google si lo usa, y el servicio de IA Gemini para las funciones asistidas por IA.",
           "Upstash: limitación de la frecuencia de solicitudes (solo direcciones IP con hash).",
-          "Cloudflare Turnstile: verificación antispam de los mensajes del foro, cuando está activada.",
           "Microsoft Clarity: solo si lo acepta en el aviso.",
         ],
         after: [

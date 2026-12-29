@@ -20,6 +20,7 @@
  *                history in the importers' shape (source 'pmrfp-towns').
  */
 import { buyerKey as historyBuyerKey, clip, provinceFor, validateAward, winnerFields, type AwardHistoryInput } from "@/lib/contract-history/model";
+import { parseQuoteAmount } from "@/lib/pm-jobs/rules";
 
 export const AWARD_SOURCE = "pmrfp-towns";
 export const AWARD_LICENCE = "Published by the buyer on PMRFP";
@@ -177,13 +178,10 @@ export type AwardError = "winner" | "amount" | "date" | null;
 export function planAward(input: AwardInput, today: string): { ok: true; award: { winnerName: string; amount: number | null; amountPublic: boolean; awardDate: string } } | { ok: false; error: Exclude<AwardError, null> } {
   const winnerName = typeof input.winnerName === "string" ? input.winnerName.replace(/\s+/g, " ").trim() : "";
   if (winnerName.length < 2 || winnerName.length > 300) return { ok: false, error: "winner" };
-  const rawAmount = typeof input.amount === "number" ? String(input.amount) : typeof input.amount === "string" ? input.amount.replace(/[$\s,]|CAD/gi, "").trim() : "";
-  let amount: number | null = null;
-  if (rawAmount) {
-    const n = Number(rawAmount);
-    if (!Number.isFinite(n) || n < 0 || n > 1_000_000_000 || !/^\d+(\.\d{1,2})?$/.test(rawAmount)) return { ok: false, error: "amount" };
-    amount = n;
-  }
+  const typed = typeof input.amount === "number" || (typeof input.amount === "string" && /[^$\s,]/.test(input.amount));
+  // The same reader as for the quotes themselves: "38 500,50 $" has cents.
+  const amount = typed ? parseQuoteAmount(input.amount) : null;
+  if (typed && amount === null) return { ok: false, error: "amount" };
   const awardDate = typeof input.awardDate === "string" ? input.awardDate.trim() : "";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(awardDate) || Number.isNaN(Date.parse(`${awardDate}T12:00:00Z`)) || awardDate > today || awardDate < "2000-01-01") return { ok: false, error: "date" };
   const pub = input.amountPublic === true || input.amountPublic === "on" || input.amountPublic === "true";

@@ -10,6 +10,7 @@
 
 import { CHANNEL_LABEL, isChannel } from "@/lib/attribution/channel";
 import type { Market } from "./events";
+import { withoutLinkKey } from "./privacy";
 
 export type RoleGroup = "trade" | "pm" | "town" | "other";
 
@@ -165,6 +166,12 @@ export function marketView(raw: RawReport, market: Market): MarketView {
     byChannel.set(s.channel, (byChannel.get(s.channel) ?? 0) + n);
     byMethod.set(s.method, (byMethod.get(s.method) ?? 0) + n);
   }
+  // Listed the way sanitizePath writes them, whatever their date.
+  const topPages = new Map<string, number>();
+  for (const p of raw.top_pages.filter((x) => x.market === market)) {
+    const path = withoutLinkKey(p.path);
+    topPages.set(path, (topPages.get(path) ?? 0) + (Number(p.views) || 0));
+  }
   const step = (key: string, n: number) => ({ key, label: STEP_LABEL[key] ?? key, n });
 
   return {
@@ -172,7 +179,7 @@ export function marketView(raw: RawReport, market: Market): MarketView {
     visitors,
     pageViews,
     daily,
-    topPages: raw.top_pages.filter((p) => p.market === market).map((p) => ({ path: p.path, views: Number(p.views) || 0 })),
+    topPages: [...topPages].map(([path, views]) => ({ path, views })).sort((a, b) => b.views - a.views),
     topReferrers: raw.top_referrers.filter((p) => p.market === market).map((p) => ({ host: p.host, visits: Number(p.visits) || 0 })),
     signups,
     signupsByChannel: [...byChannel.entries()]
