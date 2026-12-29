@@ -6,7 +6,8 @@ import Script from "next/script";
 import Link from "@/i18n/link";
 import { useT } from "@/i18n/provider";
 import { Button } from "@/components/ui/button";
-import { browserOptedOut, hasLinkKey } from "@/lib/tracking/privacy";
+import { hasLinkKey } from "@/lib/attribution/cookie";
+import { browserOptedOut } from "@/lib/tracking/privacy";
 import { CONSENT_ATTR, clarityId, validGaId } from "@/lib/tracking/ga";
 
 /** localStorage key holding "granted" | "denied". */

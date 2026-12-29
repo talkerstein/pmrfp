@@ -1,8 +1,7 @@
 import { readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { sanitizePath } from "@/lib/attribution/cookie";
+import { hasLinkKey, sanitizePath, withoutLinkKey } from "@/lib/attribution/cookie";
 import { parseBeacon } from "@/lib/tracking/beacon";
-import { hasLinkKey, withoutLinkKey } from "@/lib/tracking/privacy";
 import { marketView, type RawReport } from "@/lib/tracking/report";
 
 /**

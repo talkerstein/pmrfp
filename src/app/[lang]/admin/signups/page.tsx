@@ -9,7 +9,7 @@ import { EmptyState } from "@/components/public/empty-state";
 import { AdminTable } from "@/components/admin/admin-table";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { CHANNEL_LABEL, isChannel, type Channel } from "@/lib/attribution/channel";
-import { withoutLinkKey } from "@/lib/tracking/privacy";
+import { withoutLinkKey } from "@/lib/attribution/cookie";
 import { byWeek, joinSignups, top, type AttributionLite, type SignupUser } from "@/lib/attribution/report";
 import { setLangFrom } from "@/i18n/server";
 import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";

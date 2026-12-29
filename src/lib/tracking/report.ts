@@ -9,8 +9,8 @@
  */
 
 import { CHANNEL_LABEL, isChannel } from "@/lib/attribution/channel";
+import { withoutLinkKey } from "@/lib/attribution/cookie";
 import type { Market } from "./events";
-import { withoutLinkKey } from "./privacy";
 
 export type RoleGroup = "trade" | "pm" | "town" | "other";
 

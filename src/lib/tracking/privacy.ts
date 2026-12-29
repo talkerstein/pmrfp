@@ -37,22 +37,6 @@ export function browserOptedOut(nav: { doNotTrack?: string | null; globalPrivacy
   return dnt === "1" || dnt === "yes";
 }
 
-/**
- * Pages opened with a private link. The key is the segment after these words.
- * test/unit/private-links.test.ts finds a new [token] page that is missing here.
- */
-const LINK_KEY = /^((?:\/(?:en|fr|es))?\/(?:shared|on-call|bid-sheet\/s|review|collaborations|vendor-certificate|ads\/request|ads\/go|witness\/[^/]+)\/)[^/]+/;
-
-/** The address without its key ("/shared/-"), for everything we count. */
-export function withoutLinkKey(path: string): string {
-  return path.replace(LINK_KEY, "$1-");
-}
-
-/** Google Analytics and Clarity read the address themselves, so they stay off these pages. */
-export function hasLinkKey(path: string | null | undefined): boolean {
-  return LINK_KEY.test(String(path ?? ""));
-}
-
 const UNTRACKED = /^\/(?:(?:en|fr|es)\/)?(?:embed|api|auth|admin|out|go|_next)(?:\/|$)/;
 
 /** Pages whose views we count (not the widgets, the API, auth or admin). */
