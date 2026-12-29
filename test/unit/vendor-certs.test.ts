@@ -98,6 +98,11 @@ describe("field cleaning", () => {
     expect(parseAmount("5M")).toBe(5_000_000);
     expect(parseAmount("abc")).toBeNull();
   });
+  it("reads cents after a comma, and never guesses at 12.400", () => {
+    for (const [typed, amount] of [["48500,50", 48500.5], ["48 500,50 $", 48500.5], ["48\u202f500,50\u00a0$", 48500.5], ["1,234,56", 1234.56], ["12.400,50", 12400.5], ["12,5", 12.5], ["1,5M", 1_500_000], ["12,50k", 12_500],
+      ["48,500", 48500], ["48,500.50", 48500.5], ["1,250,000", 1_250_000], ["2.125M", 2_125_000], ["0", 0]] as const) expect(parseAmount(typed), typed).toBe(amount);
+    for (const typed of ["12.400", "1.250.000", "12.400 $", "48,500.500", "", "$", ",50", "1,2,3.4.5"]) expect(parseAmount(typed), typed).toBeNull();
+  });
   it("parses unambiguous dates only", () => {
     expect(parseDate("2027-03-31")).toBe("2027-03-31");
     expect(parseDate("2027/3/1")).toBe("2027-03-01");

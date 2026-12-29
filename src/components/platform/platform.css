@@ -42,7 +42,8 @@
 .pf *, .pf *::before, .pf *::after { box-sizing: border-box; }
 .pf a { color: var(--pf-indigo); }
 .pf a:hover { color: var(--pf-navy); }
-.pf :focus-visible { outline: 3px solid #5fd3ac; outline-offset: 2px; }
+/* Two rings: the dark one shows on light ground, the white one on navy. */
+.pf :focus-visible { outline: 3px solid var(--pf-indigo); outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
 .pf .pf-sr { position: absolute; left: -9999px; }
 
 /* ------------------------------------------------------------ type */

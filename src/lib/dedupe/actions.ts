@@ -92,9 +92,9 @@ export async function decideJoinRequestAction(formData: FormData): Promise<void>
   if (!UUID.test(id) || (!native && !isServiceConfigured())) redirect(localizePath(`${back}?join=error`, lang));
 
   const deciderIsAdmin = isAdminRole(session.profile.primary_role);
-  const result = native ? await decideVpsJoinRequest(id, session.userId, approve).catch(() => ({ ok: false } as const))
+  const result = native ? await decideVpsJoinRequest(id, session.userId, approve).catch(() => ({ ok: false, reason: "failed" } as const))
     : await decideJoinRequest(createServiceClient(), { requestId: id, deciderId: session.userId, deciderIsAdmin, approve });
-  if (!result.ok) redirect(localizePath(`${back}?join=error`, lang));
+  if (!result.ok) redirect(localizePath(`${back}?join=${result.reason === "has_company" ? "has_company" : "error"}`, lang));
   if (!native) await logAudit({
     actorUserId: session.userId,
     action: approve ? "organization.join_approved" : "organization.join_declined",

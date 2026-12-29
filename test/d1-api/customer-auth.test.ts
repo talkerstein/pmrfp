@@ -1313,6 +1313,21 @@ it("lets a current owner decide a D1 join request exactly once and rolls back pa
     await expect(decideVpsJoinRequest(created.id, actor, true, connection)).rejects.toThrow();
     expect(await readVpsPendingJoin(applicant, connection)).toMatchObject({ id: created.id });
     db.exec("DROP TRIGGER no_member");
+    // Somebody who set up a company of their own meanwhile keeps it, and its plan: a session reads no company from two memberships.
+    db.exec("INSERT INTO organizations(id,name,slug) VALUES('org-own','Own company','own-company')");
+    db.prepare("INSERT INTO organization_members(id,organization_id,user_id,role) VALUES('own','org-own',?,'owner')").run(applicant);
+    expect(await decideVpsJoinRequest(created.id, actor, true, connection)).toEqual({ ok: false, reason: "has_company" });
+    expect(db.prepare("SELECT organization_id FROM organization_members WHERE user_id=?").all(applicant)).toEqual([{ organization_id: "org-own" }]);
+    expect(await readVpsPendingJoin(applicant, connection)).toMatchObject({ id: created.id });
+    // The same when it happens between the look and the writing.
+    const late: D1Binding = { ...connection, batch: (statements) => {
+      db.prepare("INSERT INTO organization_members(id,organization_id,user_id,role) VALUES('own','org-own',?,'owner')").run(applicant);
+      return connection.batch(statements);
+    } };
+    db.exec("DELETE FROM organization_members WHERE id='own'");
+    await expect(decideVpsJoinRequest(created.id, actor, true, late)).rejects.toThrow();
+    expect(db.prepare("SELECT count(*) AS n FROM organization_members WHERE user_id=?").get(applicant)?.n).toBe(1);
+    db.exec("DELETE FROM organization_members WHERE id='own'");
     expect(await decideVpsJoinRequest(created.id, actor, true, connection)).toEqual({ ok: true, status: "approved" });
     expect(await decideVpsJoinRequest(created.id, actor, false, connection)).toEqual({ ok: false, reason: "not_pending" });
     expect(db.prepare("SELECT role FROM organization_members WHERE user_id=?").get(applicant)).toEqual({ role: "member" });

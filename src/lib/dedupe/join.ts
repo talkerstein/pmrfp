@@ -81,7 +81,7 @@ export async function createJoinRequest(
 
 export type DecideJoinResult =
   | { ok: true; status: "approved" | "declined" }
-  | { ok: false; reason: "not_found" | "not_pending" | "forbidden" | "failed" };
+  | { ok: false; reason: "not_found" | "not_pending" | "forbidden" | "has_company" | "failed" };
 
 /**
  * Approve or decline. Allowed for the company's owner/admin, or a PMRFP admin

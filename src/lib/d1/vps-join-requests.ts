@@ -7,6 +7,8 @@ const active = "EXISTS(SELECT 1 FROM users_profile actor WHERE actor.id=? AND ac
 const admin = "EXISTS(SELECT 1 FROM users_profile actor WHERE actor.id=? AND actor.status='active' AND actor.primary_role IN ('admin','super_admin'))";
 const manages = `EXISTS(SELECT 1 FROM organization_members m JOIN users_profile actor ON actor.id=m.user_id
   WHERE m.organization_id=j.organization_id AND m.user_id=? AND m.role IN ('owner','admin') AND actor.status='active')`;
+/** Already in another company. A session reads no company at all from two memberships, so a second one would take away the first one's plan. */
+const elsewhere = "EXISTS(SELECT 1 FROM organization_members m WHERE m.user_id=j.user_id AND m.organization_id<>j.organization_id)";
 
 export async function readVpsPendingJoin(userId: string, db: D1Binding = vpsAppDatabase()) {
   return db.prepare(`SELECT j.id, j.organization_id AS organizationId, o.name AS companyName, o.slug
@@ -76,18 +78,19 @@ export async function cancelVpsJoinRequest(id: string, actor: string, db: D1Bind
 
 export async function decideVpsJoinRequest(id: string, actor: string, approve: boolean,
   db: D1Binding = vpsAppDatabase()): Promise<DecideJoinResult> {
-  const req = await db.prepare(`SELECT j.organization_id,j.user_id,j.status,${admin} AS asAdmin, ${manages} AS manages
+  const req = await db.prepare(`SELECT j.organization_id,j.user_id,j.status,${admin} AS asAdmin, ${manages} AS manages, ${elsewhere} AS elsewhere
     FROM organization_join_requests j WHERE j.id=? AND ${customerAppAuthority}`).bind(actor, actor, id)
-    .first<{ organization_id: string; user_id: string; status: string; asAdmin: number; manages: number }>();
+    .first<{ organization_id: string; user_id: string; status: string; asAdmin: number; manages: number; elsewhere: number }>();
   if (!req) return { ok: false, reason: "not_found" };
   if (req.status !== "pending") return { ok: false, reason: "not_pending" };
   if (!req.asAdmin && !req.manages) return { ok: false, reason: "forbidden" };
+  if (approve && req.elsewhere) return { ok: false, reason: "has_company" };
   const status = approve ? "approved" : "declined";
   const when = new Date().toISOString();
   const writes = [
     db.prepare(`SELECT CASE WHEN ${customerAppAuthority} AND EXISTS(SELECT 1 FROM organization_join_requests j
       JOIN organizations o ON o.id=j.organization_id JOIN users_profile applicant ON applicant.id=j.user_id
-      WHERE j.id=? AND j.status='pending' AND o.status='active' AND applicant.status='active' AND (${admin} OR ${manages}))
+      WHERE j.id=? AND j.status='pending' AND o.status='active' AND applicant.status='active' AND (${admin} OR ${manages})${approve ? ` AND NOT ${elsewhere}` : ""})
       THEN 1 ELSE json('join_request_changed') END`).bind(id, actor, actor),
     db.prepare("UPDATE organization_join_requests SET status=?,decided_by=?,decided_at=? WHERE id=?").bind(status, actor, when, id),
   ];

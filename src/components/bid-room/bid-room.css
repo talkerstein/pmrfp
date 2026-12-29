@@ -52,7 +52,7 @@
 .br-pill span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--pf-field); border-radius: 999px; background: #fff; font-weight: 700; }
 .br-pill input:hover + span { border-color: var(--pf-card); }
 .br-pill input:checked + span { border-color: var(--pf-card); background: var(--pf-card); color: #fff; }
-.br-pill input:focus-visible + span { outline: 3px solid #5fd3ac; outline-offset: 2px; }
+.br-pill input:focus-visible + span { outline: 3px solid var(--pf-indigo); outline-offset: 2px; }
 .br-won { margin: 14px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--pf-mint-soft); color: var(--pf-green-ink); }
 
 /* ------------------------------------------------------------ should you bid */

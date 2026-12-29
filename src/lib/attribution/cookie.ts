@@ -1,6 +1,7 @@
 /**
  * First-touch attribution cookie (pmrfp_ft). Pure and unit-tested: no
- * database, no Next.js imports, so the proxy can use it on every request.
+ * database, no Next.js imports, so the proxy can use it on every request. No
+ * imports at all: scripts/d1-auth loads this file with plain Node.
  *
  * What it holds, and nothing else:
  *  - the path of the first page a browser landed on (no query string);
@@ -52,9 +53,26 @@ export function torontoDay(now = new Date()): string {
 }
 
 /**
+ * Pages opened with a private link. The key is the segment after these words.
+ * test/unit/private-links.test.ts finds a new [token] page that is missing here.
+ */
+const LINK_KEY = /^((?:\/(?:en|fr|es))?\/(?:shared|on-call|bid-sheet\/s|review|collaborations|vendor-certificate|ads\/request|ads\/go|witness\/[^/]+)\/)[^/]+/;
+
+/** The address without its key ("/shared/-"), for everything we count. */
+export function withoutLinkKey(path: string): string {
+  return path.replace(LINK_KEY, "$1-");
+}
+
+/** Google Analytics and Clarity read the address themselves, so they stay off these pages. */
+export function hasLinkKey(path: string | null | undefined): boolean {
+  return LINK_KEY.test(String(path ?? ""));
+}
+
+/**
  * A request path cut down to something safe to keep: no query or fragment,
- * only URL-path characters, segments that look like an email address
- * replaced, capped at MAX_PATH. "" when it isn't a path.
+ * only URL-path characters, segments that look like an email address and the
+ * key of a private link replaced, capped at MAX_PATH.
+ * "" when it isn't a path.
  */
 export function sanitizePath(raw: string | null | undefined): string {
   let p = String(raw ?? "").trim();
@@ -71,7 +89,7 @@ export function sanitizePath(raw: string | null | undefined): string {
     return EMAIL.test(d) ? "-" : s;
   });
   p = segs.join("/").replace(/[^A-Za-z0-9\-._~/%:+,]/g, "").replace(/\/{2,}/g, "/");
-  return p.slice(0, MAX_PATH) || "/";
+  return withoutLinkKey(p).slice(0, MAX_PATH) || "/";
 }
 
 /**
