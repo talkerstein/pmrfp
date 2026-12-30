@@ -1,4 +1,3 @@
-import { isIsolatedD1Staging } from "@/lib/d1/staging-config";
 import { createReadClient } from "@/lib/supabase/read";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { cache } from "react";
@@ -59,7 +58,7 @@ const matchedCloudflareTaxonomy = unstable_cache(
   { tags: [TAXONOMY_DATA_TAG], revalidate: 60 },
 );
 
-const cachedStagingTaxonomy = unstable_cache(
+const cachedD1Taxonomy = unstable_cache(
   async (table: TaxonomyTable, _provider: string, _dataset: string): Promise<TaxonomyRow[]> => {
     void _provider;
     void _dataset;
@@ -71,10 +70,10 @@ const cachedStagingTaxonomy = unstable_cache(
 
 export const getTaxonomyRows = cache(async (table: TaxonomyTable): Promise<TaxonomyRow[]> => {
   if (d1TaxonomyEnabled()) {
-    if (isIsolatedD1Staging()) return cachedStagingTaxonomy(
+    // An uncached read makes a page dynamic, and a page that renews every hour then can't.
+    return cachedD1Taxonomy(
       table, process.env.PMRFP_D1_API_URL ?? "", process.env.PMRFP_D1_DATASET_SHA256 ?? "",
     );
-    return (await import("@/lib/d1/taxonomy-server")).d1TaxonomyRows(table);
   }
   const projectUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
   return process.env.PMRFP_PUBLIC_TAXONOMY_PHASE === "matched"

@@ -75,6 +75,8 @@ export interface BidComparison {
   /** The lowest price before tax, and every bid at it (ties). */
   lowest: number | null;
   lowestIds: string[];
+  /** For a lowest bid: the scope items it has no price for while another priced bid does. Then it may not be the lowest for the same work. */
+  lowestLacks: Record<string, string[]>;
   highest: number | null;
   spreadPct: number | null;
   /** How far each priced bid is above the lowest. */
@@ -101,6 +103,7 @@ export function compareBids(bids: readonly SheetBid[], items: readonly SheetItem
     priced: pricedBids.length,
     lowest,
     lowestIds: lowest == null ? [] : pricedBids.filter((b) => b.price === lowest).map((b) => b.id),
+    lowestLacks: {},
     highest,
     spreadPct: spreadPct(prices),
     aboveLowest: {},
@@ -130,6 +133,10 @@ export function compareBids(bids: readonly SheetBid[], items: readonly SheetItem
       lowestIds: lo == null || withPrice.length < 2 ? [] : withPrice.filter((b) => b.linePrices[it.id] === lo).map((b) => b.id),
       notQuoted: bids.filter((b) => !quoted(b.linePrices[it.id])).map((b) => b.id),
     };
+  }
+  for (const id of out.lowestIds) {
+    const lacks = out.notQuoted[id].filter((item) => pricedBids.some((b) => quoted(b.linePrices[item])));
+    if (lacks.length) out.lowestLacks[id] = lacks;
   }
   return out;
 }

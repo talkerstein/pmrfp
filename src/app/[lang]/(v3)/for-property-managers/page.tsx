@@ -9,7 +9,8 @@ import { hasLocale, localizePath } from "@/i18n/config";
 import { alternatesFor } from "@/i18n/metadata";
 import { AudienceLanding } from "@/components/v3/audience";
 
-export const revalidate = 3600;
+// The open counts follow the board, whose version is read on every visit (the board itself stays in memory), like /for-trades.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
