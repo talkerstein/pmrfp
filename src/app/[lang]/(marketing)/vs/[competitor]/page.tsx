@@ -48,7 +48,7 @@ export async function generateMetadata({
   // earn their impressions on "<competitor>", "<competitor> pricing" and
   // "<competitor> alternative" queries — searchers who have never heard of us.
   // Putting our brand first buried the term they actually typed, and the layout
-  // already appends "— PMRFP", so the old title spent its budget saying our name
+  // already appends "| PMRFP", so the old title spent its budget saying our name
   // twice. "Pricing" is in the title because it's the top comparison query.
   const vars = { site: SITE.name, name: c.name, annual: PRICING.proAnnual };
   const title = c.seoTitle ?? cap(fmt(t.meta.title, vars), l);

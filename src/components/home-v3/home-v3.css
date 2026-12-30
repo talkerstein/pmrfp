@@ -17,7 +17,7 @@
   .pmrfp-v3 a:hover { color: #14163A; }
 }
 .pmrfp-v3 .nu, .pmrfp-v3 .nu:hover { text-decoration: none; }
-.pmrfp-v3 button:focus-visible, .pmrfp-v3 a:focus-visible, .pmrfp-v3 select:focus-visible, .pmrfp-v3 input:focus-visible { outline: 3px solid #5FD3AC; outline-offset: 2px; }
+.pmrfp-v3 button:focus-visible, .pmrfp-v3 a:focus-visible, .pmrfp-v3 select:focus-visible, .pmrfp-v3 input:focus-visible { outline: 3px solid #282B59; outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
 :where(.pmrfp-v3) :where(h1, h2, h3) { margin: 0; font: inherit; }
 :where(.pmrfp-v3) :where(ul) { margin: 0; padding: 0; list-style: none; }
 .v3-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

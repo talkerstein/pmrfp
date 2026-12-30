@@ -170,8 +170,10 @@
   .pf-bar { padding: 8px 12px 8px 16px; gap: 4px; flex-wrap: nowrap; }
   .pf-logo { font-size: 19px; margin-right: auto; }
   .pf-logo svg { width: 28px; height: 28px; }
-  .pf .pf-bar .pf-search, .pf .pf-bar > .pf-seg, .pf .pf-bar .pf-link, .pf .pf-bar-tools .pf-btn, .pf .pf-bar > .pf-grow { display: none; }
+  .pf .pf-bar .pf-search, .pf .pf-bar > .pf-seg, .pf .pf-bar > .pf-link, .pf .pf-bar-tools .pf-btn, .pf .pf-bar > .pf-grow { display: none; }
   .pf-bar .pf-icon-btn { display: inline-flex; }
+  .pf-bar-tools { gap: 2px; }
+  .pf .pf-bar-tools .pf-link { padding: 0 6px; font-size: 15px; white-space: nowrap; }
   .pf-frame { padding: 16px; }
   .pf-side { display: none; }
   .pf-hero { padding: 24px 16px; }
@@ -185,9 +187,16 @@
   .pf-menu.open { position: fixed; left: 0; right: 0; top: var(--pf-bar-h); bottom: var(--consent-h, 0px); z-index: 40; background: var(--pf-navy); padding: 8px 18px 24px; overflow-y: auto; display: flex; flex-direction: column; }
   .pf .pf-menu a.l { min-height: 48px; display: flex; align-items: center; padding: 0 6px; border-bottom: 1px solid var(--pf-rule-navy); color: #fff; text-decoration: none; font-family: var(--pf-fp); font-weight: 700; font-size: 18px; }
   .pf .pf-menu a.l:hover { color: var(--pf-mint); }
+  /* The account sits in the bar; the narrowest phones have no room for it there. */
+  .pf .pf-menu a.l.me { display: none; }
   .pf-menu-ctas { display: flex; gap: 10px; padding-top: 20px; }
   .pf-menu-ctas .pf-btn { flex: 1 1 0; min-height: 52px; padding: 0 12px; text-align: center; }
   .pf-menu-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; }
+}
+
+@media (max-width: 359px) {
+  .pf .pf-bar-tools .pf-link { display: none; }
+  .pf .pf-menu a.l.me { display: flex; }
 }
 
 /* ------------------------------------------------------------ design-system page */

@@ -85,7 +85,7 @@ export function SheetGrid({
             {bids.map((b) => (
               <th key={b.id} scope="col" className={`min-w-[11rem] px-3 py-3 text-left align-bottom print:min-w-0 print:px-1.5 ${col(b)}`}>
                 <div className="flex flex-wrap gap-1">
-                  {lowest.has(b.id) && <Tag tone="teal">{t.cell.lowest}</Tag>}
+                  {lowest.has(b.id) && <Tag tone={math.lowestLacks[b.id] ? "amber" : "teal"}>{math.lowestLacks[b.id] ? t.cell.lowestLacks : t.cell.lowest}</Tag>}
                   {b.id === recommendedId && <Tag tone="indigo">{t.cell.recommended}</Tag>}
                   {b.id === awardedId && <Tag tone="green">{t.cell.awarded}</Tag>}
                 </div>
@@ -195,8 +195,8 @@ export function SheetGrid({
   );
 }
 
-function Tag({ tone, children }: { tone: "teal" | "indigo" | "green"; children: ReactNode }) {
-  const cls = tone === "teal" ? "bg-teal-100 text-teal-900" : tone === "indigo" ? "bg-indigo text-white" : "bg-success/15 text-success";
+function Tag({ tone, children }: { tone: "teal" | "amber" | "indigo" | "green"; children: ReactNode }) {
+  const cls = tone === "amber" ? "bg-amber-100 text-amber-900" : tone === "teal" ? "bg-teal-100 text-teal-900" : tone === "indigo" ? "bg-indigo text-white" : "bg-success/15 text-success";
   return <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide print:border print:border-current print:bg-transparent print:text-black ${cls}`}>{children}</span>;
 }
 
@@ -220,6 +220,11 @@ export function SheetSummary({ view, country, lang, t }: { view: SheetView; coun
         {bidsText} · {low ? fmt(t.summary.lowest, { company: low.company, amount }) : fmt(t.summary.lowestTie, { amount })}
         {math.spreadPct != null && <> · {fmt(t.summary.spread, { pct: formatNumber(math.spreadPct, lang, { maximumFractionDigits: 1 }) })}</>}
       </p>
+      {bids.filter((b) => math.lowestLacks[b.id]).map((b) => (
+        <p key={b.id} className="mt-0.5 font-medium text-amber-800">
+          {fmt(t.summary.lowestLacks, { company: b.company, items: math.lowestLacks[b.id].map((id) => view.items.find((it) => it.id === id)?.label ?? "").join(", ") })}
+        </p>
+      ))}
       <p className="mt-0.5 text-xs text-muted-foreground">{t.summary.note}</p>
     </div>
   );

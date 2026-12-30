@@ -648,6 +648,12 @@ it("enforces Trusted Trades ownership, paid contact settings and visibility for 
       name: "Client", email: "client@example.test", message: "Please quote the repairs.", phone: "" }, connection);
     expect(await quote("vendor-6")).toEqual({ to: "vendor-6@example.test", tradeName: "Vendor 6",
       recommender: "Building Team (Broker)", cc: ["broker@example.test", "realtor@example.test"] });
+    // Sent again because the email failed: the same answer, and still one saved request.
+    expect(await quote("vendor-6")).toMatchObject({ to: "vendor-6@example.test" });
+    expect(db.prepare("SELECT count(*) AS n FROM contact_requests").get()?.n).toBe(1);
+    db.exec("UPDATE contact_requests SET created_at='2026-01-01T00:00:00.000Z'");
+    expect(await quote("vendor-6")).toMatchObject({ to: "vendor-6@example.test" });
+    expect(db.prepare("SELECT count(*) AS n FROM contact_requests").get()?.n).toBe(2);
     db.exec("UPDATE subscriptions SET status='canceled'");
     expect(await quote("vendor-6")).toBeNull();
     expect(await quote("vendor-1")).toMatchObject({ to: "vendor-1@example.test", cc: ["realtor@example.test"] });
@@ -657,7 +663,7 @@ it("enforces Trusted Trades ownership, paid contact settings and visibility for 
     expect(await isVpsTrustedTradeSaved(member.userId, "vendor-1", connection)).toBe(false);
     expect(await updateVpsTrustedPage(member, { ...settings, published: false }, connection)).toEqual({ previousHandle: "building-team" });
     expect(await quote("vendor-2")).toBeNull();
-    expect(db.prepare("SELECT count(*) AS n FROM contact_requests").get()?.n).toBe(2);
+    expect(db.prepare("SELECT count(*) AS n FROM contact_requests").get()?.n).toBe(3);
   } finally {
     db.close();
   }
