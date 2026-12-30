@@ -11,6 +11,7 @@ import { ModButtons, ThreadForm } from "@/components/forum/forms";
 import { AppointModForm } from "@/components/forum/admin-forms";
 import { AutoThreadImport } from "@/components/forum/auto-import";
 import { StaffGuideImport } from "@/components/forum/staff-guide-import";
+import { HouseThreadsImport } from "@/components/forum/house-threads-import";
 import { RecurringRun } from "@/components/forum/recurring-run";
 import { isMissingTable } from "@/lib/forum/data";
 import { FORUM_CATEGORY_SLUGS } from "@/lib/forum/categories";
@@ -109,6 +110,15 @@ export default async function AdminForumPage({ params }: { params: Promise<objec
             <h2 className="text-lg font-semibold">Community moderators</h2>
             <p className="mt-1 text-sm text-muted-foreground">Appoint a member (Foreman+ with a clean record, per the spec) to a category. They appear in the forum header.</p>
             <div className="mt-3"><AppointModForm categories={categories} /></div>
+          </section>
+
+          <section className="max-w-2xl">
+            <h2 className="text-lg font-semibold">Start conversations</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Questions on topics people already argue about, posted by seven PMRFP staff desks with the staff badge.
+              Each press posts the next 20, spread across the rooms. Nothing is ever posted twice. Preview first.
+            </p>
+            <div className="mt-3"><HouseThreadsImport /></div>
           </section>
 
           <section className="max-w-2xl">
