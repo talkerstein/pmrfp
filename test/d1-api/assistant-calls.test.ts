@@ -436,21 +436,32 @@ describe("what a job says now", () => {
       where_a_bid_goes: "This job was posted on PMRFP. Its page is where you answer it.",
       before_you_rely_on_it: "This is a general list. The job's own page says what the poster asks for.",
     });
-    // The addendum is on the job's public page. The rest is what Trade Pro opens.
+    // A town's own post is free to read on the site, so it is here too. Trade Pro is our checklist and the past prices.
     const free = await room(FREE, "town-hall-roof");
-    expect(free).toMatchObject({ quoted_from_notice: { newest_addendum: { number: 2 } }, notice_changed: { closing_date_was: daysFromNow(1) } });
-    expect(JSON.stringify(free)).not.toMatch(/WSIB clearance|one PDF/);
+    expect(free).toMatchObject({
+      quoted_from_notice: { asks_for_in_full: "WSIB clearance and two references", how_to_send_a_bid: "Send one PDF", newest_addendum: { number: 2 } },
+      notice_changed: { closing_date_was: daysFromNow(1) },
+      not_included: expect.stringMatching(/^The checklist and what similar contracts sold for are part of Trade Pro/),
+    });
+    expect(free).not.toHaveProperty("to_hand_in");
 
-    town(211, "arena-ice-plant", "tender_mirror", { title: "Arena ice plant" });
+    town(211, "arena-ice-plant", "tender_mirror", { title: "Arena ice plant", requirements: "Ammonia ticket", submission_instructions: "Through bids and tenders" });
     expect(await room(PRO, "arena-ice-plant")).toMatchObject({ where_a_bid_goes: "Your bid goes to the buyer, not to PMRFP.", before_you_rely_on_it: UNREAD });
+    // Its page here shows none of that, only the way to the official tender.
+    expect(JSON.stringify(await room(FREE, "arena-ice-plant"))).not.toMatch(/Ammonia|Through bids/);
   });
 
   it("a job a manager typed: their own words, and no claim that a notice was read", async () => {
+    everyone();
     h.w.run("UPDATE rfp_posts SET requirements='Proof of insurance',submission_instructions='Answer on this page' WHERE id=?", id(202));
     expect(await room(PRO, FLAT)).toMatchObject({
       quoted_from_notice: { asks_for_in_full: "Proof of insurance", how_to_send_a_bid: "Answer on this page" },
       where_a_bid_goes: "This job was posted on PMRFP. Its page is where you answer it.", before_you_rely_on_it: "This is a general list. The job's own page says what the poster asks for.",
     });
+    // On the site those words are Trade Pro's, unlike a town's.
+    const free = await room(FREE, FLAT);
+    expect(JSON.stringify(free)).not.toMatch(/Proof of insurance|Answer on this page/);
+    expect(free.not_included).toMatch(/^What to hand in and what similar contracts sold for are part of Trade Pro/);
     // Once AI has read it, its lines are there instead. There is still no official notice anywhere.
     h.w.run("INSERT INTO rfp_bid_checks(rfp_id,result) VALUES(?,?)", id(202), JSON.stringify({ ...check, submission: "" }));
     const read = await room(PRO, FLAT);
@@ -684,6 +695,11 @@ describe("the door", () => {
   it("only a trade or supplier login with one company", async () => {
     everyone();
     for (const user of [MANAGER, TWO]) expect(await status((await keysFor(user)).access), user).toBe(401);
+    // A manager's login that joined a paying trade company: the site gives it no My bids, and no Settings to disconnect in.
+    const joined = await keysFor(GOOGLE);
+    expect(await status(joined.access)).toBe(200);
+    h.w.run("UPDATE users_profile SET primary_role='property_manager' WHERE id=?", GOOGLE);
+    expect(await status(joined.access)).toBe(401);
     const { access } = await keysFor(PRO);
     h.w.run("UPDATE users_profile SET status='suspended' WHERE id=?", PRO);
     expect(await status(access)).toBe(401);

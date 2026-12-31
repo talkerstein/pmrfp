@@ -10,7 +10,7 @@ import "server-only";
  * anywhere else on the site.
  */
 import type { SessionContext } from "@/lib/access/access";
-import { canSaveRfps, viewerOf } from "@/lib/access/free-actions";
+import { FREE_SAVE_ROLES } from "@/lib/access/free-actions";
 import { bidRoomDb } from "@/lib/bid-room/store";
 import { D1ApiError, readD1Json, type D1Binding } from "@/lib/d1/contracts";
 import { vpsDatabase } from "@/lib/d1/http-binding";
@@ -31,9 +31,13 @@ export interface Member extends SessionContext {
   organization: Organization;
 }
 
-/** A trade or supplier login that belongs to one company, by the rule for My bids. */
+/**
+ * A trade or supplier login that belongs to one company: who can open My bids,
+ * and Settings to disconnect. Not a manager's login that joined a paying trade
+ * company, which the site gives neither page.
+ */
 export function memberOf(session: SessionContext | null): Member | null {
-  return session?.organization && canSaveRfps(viewerOf(session)) ? (session as Member) : null;
+  return session?.organization && (FREE_SAVE_ROLES as readonly string[]).includes(session.profile.primary_role) ? (session as Member) : null;
 }
 
 /** Whose call this is, for the tools. */

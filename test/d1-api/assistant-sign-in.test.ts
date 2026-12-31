@@ -369,6 +369,12 @@ describe("the page that asks", () => {
       expect(page.words, user).toContain(said);
       expect(page.html, user).not.toContain("/api/mcp/allow");
     }
+    // Nor to a manager's login that joined a paying trade company: it can't open Settings, where Disconnect is.
+    h.viewer = PRO;
+    h.w.run("UPDATE users_profile SET primary_role='property_manager' WHERE id=?", PRO);
+    const page = await allowPage();
+    expect(page.words).toContain("This login can't be connected");
+    expect(page.html).not.toContain("/api/mcp/allow");
   });
 
   it("believes nothing in the cookie, or in its address", async () => {

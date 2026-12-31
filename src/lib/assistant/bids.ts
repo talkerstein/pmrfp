@@ -118,9 +118,10 @@ async function findJob(c: Caller, slug: string): Promise<Job> {
 interface Bid extends Job {
   facts: TenderFacts;
   buyer: string | null | undefined;
-  /** The notice as read by AI, and the job as its poster typed it. Both null without Trade Pro. */
+  /** The notice as read by AI. Null without Trade Pro. */
   check: BidCheck | null;
-  detail: Awaited<ReturnType<typeof readVpsRfpDetail>>;
+  /** The job as its poster typed it. Without Trade Pro only a town's own post, which is free to read on its page too. */
+  typed: { requirements: string | null; submission_instructions: string | null } | null;
   /** A town's own post, with what it added since. */
   town: TownListing | null;
   /** The buyer has a notice of its own somewhere else, and that is where a bid goes. False: the job lives on PMRFP only. */
@@ -148,13 +149,14 @@ async function openBid(c: Caller, slug: string): Promise<Bid> {
     isTownSource(job.tender.sourceType) ? getTownListing(slug).catch(() => null) : null,
   ]);
   const official = facts.isPublic || town?.post.post_kind === "tender_mirror";
+  const typed = detail?.item ?? (town && !official ? town.post : null);
   const list = pro ? checklistFor(check, facts.prepare, official) : [];
   // A private job's site visit is a date on the job, not a line someone read out of a notice.
   const visit = day(detail?.item.site_visit_date);
   if (visit && !list.some((i) => i.id === "siteVisit")) list.unshift({ id: "siteVisit", from: "notice", stated: visit });
   const kinds = getDictionary("en").board.detail.facts;
   const buyer = facts.isPublic ? facts.buyer : facts.publicBuyer ? town?.post.buyer_name : isGcPackage(job.tender) ? kinds.gc : kinds.pm;
-  return { ...job, facts, buyer, check, detail, town, official, list };
+  return { ...job, facts, buyer, check, typed, town, official, list };
 }
 
 const currencyOf = (b: Bid) => (b.facts.country === "US" ? "USD" : "CAD");
@@ -172,7 +174,7 @@ export async function getBidRoom(c: Caller, a: { job: string }) {
   const pro = c.member.hasTradeAccess;
   const mine = bid.room.stored?.room ?? null;
   const t = words();
-  const { facts, check, detail, town } = bid;
+  const { facts, check, typed, town } = bid;
   const ticked = new Set(mine?.ticks);
   const past = pro ? (await pastPrices(bid.tender, facts)).similar : null;
   const stated = bid.list.flatMap((i) => (i.stated ? [{ line: i.id, says: quote(i.stated, LONG) }] : []));
@@ -193,9 +195,9 @@ export async function getBidRoom(c: Caller, a: { job: string }) {
       summary: hasPage ? quote(check?.plainSummary || bid.tender.summary, 300) : undefined,
       ...(stated.length ? { asks_for: stated } : {}),
       // As the poster typed it, where nobody has put it in lines.
-      asks_for_in_full: facts.statesNeeds && !check ? quote(detail?.item.requirements, 2 * LONG) : undefined,
+      asks_for_in_full: facts.statesNeeds && !check ? quote(typed?.requirements, 2 * LONG) : undefined,
       ...(easyToMiss.length ? { easy_to_miss: easyToMiss } : {}),
-      how_to_send_a_bid: bid.closed ? undefined : quote(check?.submission.trim() || (facts.isPublic ? null : detail?.item.submission_instructions), LONG),
+      how_to_send_a_bid: bid.closed ? undefined : quote(check?.submission.trim() || (facts.isPublic ? null : typed?.submission_instructions), LONG),
       ...(changedOn && added ? { newest_addendum: { number: added.number, says: quote(added.body, LONG) } } : {}),
     },
     ...(changedOn ? { notice_changed: { on: day(changedOn), closing_date_was: day(moved) ?? undefined, so: "The member should read it again before sending a bid." } } : {}),
@@ -222,7 +224,7 @@ export async function getBidRoom(c: Caller, a: { job: string }) {
         }
       : {
           ...(mine?.own.length ? { your_own_list: mine.own.map((o) => ({ what: o.text, ready: o.done })) } : {}),
-          not_included: "What to hand in and what similar contracts sold for are part of Trade Pro on PMRFP, which this company doesn't have right now.",
+          not_included: `${typed ? "The checklist" : "What to hand in"} and what similar contracts sold for are part of Trade Pro on PMRFP, which this company doesn't have right now.`,
         }),
     page: page(pro || mine ? `/dashboard/saved-rfps/${bid.slug}` : `/rfps/${bid.slug}`),
   };
