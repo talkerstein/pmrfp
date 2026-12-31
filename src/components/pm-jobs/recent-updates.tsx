@@ -20,8 +20,10 @@ interface NoticeRow {
  * The member's latest in-app notifications (table notifications, read as
  * themselves): new responses for a poster; picked / declined / not selected /
  * contact shared and new matching jobs for a trade. Hidden when there are none.
+ * It always names its types: the table also holds Bid Rooms (lib/bid-room)
+ * and connected assistants (lib/assistant), and those aren't news.
  */
-export async function RecentUpdates({ userId, types, limit = 6 }: { userId: string; types?: readonly string[]; limit?: number }) {
+export async function RecentUpdates({ userId, types, limit = 6 }: { userId: string; types: readonly [string, ...string[]]; limit?: number }) {
   const t = getT("pmJobs").notices;
   const lang = getLang();
   let rows: NoticeRow[] = [];

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { CalendarPlus, Lock } from "lucide-react";
 import Link from "@/i18n/link";
 import { isCustomerD1Staging, isIsolatedD1Staging, stagingListingSlug } from "@/lib/d1/staging-config";
+import { AssistantLine, connectedAssistants } from "@/components/assistant/connections";
 import { SaveButton } from "@/components/dashboard/save-button";
 import { PageHeader } from "@/components/dashboard/stat-card";
 import { DeadlineTile } from "@/components/platform/deadline-tile";
@@ -13,16 +14,14 @@ import { whenLeft } from "@/components/bid-room/parts";
 import { RefreshAfterRoom } from "@/components/bid-room/refresh-list";
 import { isDemoMode, requireRole } from "@/lib/access/access";
 import { groupOf, type BidGroup } from "@/lib/bid-room/model";
+import { bidState, byClosing } from "@/lib/bid-room/my-bids";
 import { bidJobs, bidRoomDb, listRooms, type RoomSummary } from "@/lib/bid-room/store";
 import type { SavedRfpItem } from "@/lib/d1/contracts";
 import { loadSavedRfps } from "@/lib/d1/saved-page";
-import { daysUntil, isPastContract } from "@/lib/data/fomo";
 import { listRfps } from "@/lib/data/rfps";
 import type { RfpListItem } from "@/lib/data/types";
 import { deadlineTone } from "@/lib/platform/deadline";
-import { cleanTenderTitle } from "@/lib/seo/rfp-meta";
 import { publicTenderSource } from "@/lib/tenders/sources";
-import { displayTitle } from "@/lib/tenders/title";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { fmt, formatNumber } from "@/i18n/format";
@@ -53,28 +52,16 @@ interface Bid {
 
 const GROUPS: BidGroup[] = ["working", "waiting", "finished"];
 
-/** Soonest closing first, no date last. Finished ones the other way round: the latest on top. */
-const byClosing = (a: Bid, b: Bid) => (a.deadline ?? "9999").localeCompare(b.deadline ?? "9999") || a.slug.localeCompare(b.slug);
-
 function bidOf(saved: SavedRfpItem, listed: RfpListItem | undefined, room: RoomSummary | null): Bid {
   const lang = getLang();
-  const deadline = listed?.deadline ?? saved.deadline ?? null;
-  const sourceType = listed?.sourceType ?? saved.sourceType ?? null;
-  const days = daysUntil(deadline);
-  const award = isPastContract({ slug: saved.slug, sourceType });
+  const { sourceType, ...state } = bidState(saved, listed);
   const place = [listed?.city, listed?.province && regionName(listed.province, lang)].filter(Boolean).join(", ") || (listed?.regionName ? regionName(listed.regionName, lang) : "");
   return {
+    ...state,
     slug: saved.slug,
     rfpId: saved.rfpId,
-    title: cleanTenderTitle(listed?.title ?? displayTitle(saved.title, sourceType).title),
     titleLang: sourceType === "public_source" && publicTenderSource(saved.slug).key === "seao" ? "fr" : undefined,
     line: [place, listed?.categories[0] && tradeName(listed.categories[0], lang)].filter(Boolean).join(" · "),
-    deadline,
-    days,
-    // The board's copy counts its days in UTC and calls a job closed on the evening of its last day: the database and the bidder's own day decide.
-    closed: award || (saved.status ? saved.status !== "published" : Boolean(listed && listed.status !== "open")) || (days !== null && days < 0),
-    award,
-    hasPage: Boolean(listed) || !saved.status || saved.status === "published" || (saved.status === "archived" && sourceType === "public_source"),
     room,
   };
 }
@@ -91,9 +78,10 @@ export default async function MyBidsPage({ params }: { params: Promise<object> }
   const demo = isDemoMode();
   const staging = isIsolatedD1Staging();
   const db = bidRoomDb();
-  const [saved, rooms] = await Promise.all([
+  const [saved, rooms, connected] = await Promise.all([
     demo && !staging ? [] : loadSavedRfps(session.userId).catch(() => null),
     db ? listRooms(db, session.userId).catch(() => null) : new Map<string, RoomSummary>(),
+    connectedAssistants(session),
   ]);
   const jobs = bidJobs(saved ?? [], rooms ?? new Map());
   const board = jobs.size ? new Map((await listRfps().catch(() => [])).map((r) => [r.slug, r])) : new Map<string, RfpListItem>();
@@ -148,6 +136,7 @@ export default async function MyBidsPage({ params }: { params: Promise<object> }
     <div>
       <RefreshAfterRoom />
       <PageHeader title={t.list.title} description={t.list.description} />
+      <AssistantLine connected={connected} />
 
       {staging && !isCustomerD1Staging() && (
         <div className="mb-4 rounded-lg border bg-card p-4">
@@ -177,6 +166,7 @@ export default async function MyBidsPage({ params }: { params: Promise<object> }
       )}
       {GROUPS.map((g) => {
         const list = bids.filter((b) => groupOf(b.room, b.closed) === g).sort(byClosing);
+        // Finished ones the other way round: the latest on top.
         if (g === "finished") list.reverse();
         return list.length ? (
           <section key={g} className="br-list-group" data-group={g}>

@@ -621,7 +621,8 @@ export async function relinkSignupAction(_prev: ActionState, formData: FormData)
   return { success: fmt(m.newLinkSent, { minutes: SIGNUP_LINK_MINUTES }) };
 }
 
-export async function signOutAction(): Promise<void> {
+/** `next` in the form: a page of ours to go on to, for someone who only wants another login there. */
+export async function signOutAction(formData?: FormData): Promise<void> {
   if (usesD1CustomerAuth()) await (await import("@/lib/d1/customer-staging-session")).signOutCustomerStaging();
   else if (isIsolatedD1Staging()) await (await import("@/lib/d1/staging-session")).signOutOfStaging();
   else if (isSupabaseConfigured()) {
@@ -630,7 +631,7 @@ export async function signOutAction(): Promise<void> {
   }
   // The company's country stops ruling public pages once signed out.
   (await cookies()).delete(ACCOUNT_COOKIE);
-  redirect("/");
+  redirect(safeNextPath(formData?.get("next")?.toString()) ?? "/");
 }
 
 export async function forgotPasswordAction(_prev: ActionState, formData: FormData): Promise<ActionState> {

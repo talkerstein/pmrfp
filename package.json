@@ -19,6 +19,7 @@
     "@base-ui/react": "^1.5.0",
     "@google/genai": "^2.24.0",
     "@hookform/resolvers": "^5.4.0",
+    "@modelcontextprotocol/server": "^2.6.0",
     "@supabase/ssr": "^0.10.3",
     "@supabase/supabase-js": "^2.106.2",
     "@tanstack/react-table": "^8.21.3",
@@ -48,6 +49,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.4.6",
+    "@modelcontextprotocol/client": "^2.6.0",
     "@playwright/test": "^1.60.0",
     "@tailwindcss/postcss": "^4",
     "@testing-library/jest-dom": "^6.9.1",

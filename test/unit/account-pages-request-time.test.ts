@@ -45,8 +45,11 @@ describe("account pages render when opened, never from a prebuilt copy", () => {
     expect(prebuilt).toEqual([]);
   });
 
-  it("renders the password reset page on every visit", () => {
-    const source = readFileSync(join(root, "[lang]/(auth)/forgot-password/page.tsx"), "utf8");
-    expect(source).toMatch(/^export const dynamic = "force-dynamic";$/m);
+  it.each([
+    "[lang]/(auth)/forgot-password/page.tsx",
+    // Where a member allows the plugin: "not found" without a database, and a build has none.
+    "[lang]/(auth)/connect/assistant/page.tsx",
+  ])("renders %s on every visit", (page) => {
+    expect(readFileSync(join(root, page), "utf8")).toMatch(/^export const dynamic = "force-dynamic";$/m);
   });
 });

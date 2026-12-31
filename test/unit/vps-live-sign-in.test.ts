@@ -4,7 +4,7 @@ import { getCustomerStagingSession } from "@/lib/d1/customer-staging-session";
 import { matchesCustomerOrigin } from "@/lib/d1/staging-config";
 
 const checks = vi.hoisted(() => ({
-  cookie: { get: vi.fn(), set: vi.fn() },
+  cookie: { get: vi.fn(), set: vi.fn(), delete: vi.fn() },
   call: vi.fn<(request: Request) => Promise<Response>>(),
   limit: vi.fn<(kind: string, key: string) => Promise<{ status: number }>>(),
   turnstile: vi.fn(),
@@ -101,6 +101,19 @@ it("reads the same production cookie on protected requests and revokes it at sig
   expect(checks.cookie.get).toHaveBeenCalledWith("__Host-pmrfp-customer");
   await expect(signOutAction()).rejects.toThrow();
   expect(checks.call.mock.calls[1][0].url).toBe("https://pmrfp.com/api/auth/sign-out");
+  expect(checks.cookie.set).toHaveBeenCalledWith("__Host-pmrfp-customer", "", expect.objectContaining({ maxAge: 0 }));
+});
+
+it("goes to the front page after sign-out, or on to a page of ours that the form names, never anywhere else", async () => {
+  const goesTo = async (next?: string) => {
+    checks.cookie.get.mockReturnValue({ value: token });
+    checks.call.mockResolvedValueOnce(Response.json({ success: true }));
+    const fields = new FormData();
+    if (next !== undefined) fields.set("next", next);
+    return signOutAction(fields).then(() => "stayed", (e: Error) => e.message);
+  };
+  expect(await goesTo("/fr/connect/assistant?for=abcdefgh01234567")).toBe("/fr/connect/assistant?for=abcdefgh01234567");
+  for (const next of [undefined, "", "https://evil.example", "//evil.example", "/\\evil.example", "javascript:alert(1)"]) expect(await goesTo(next), next).toBe("/");
   expect(checks.cookie.set).toHaveBeenCalledWith("__Host-pmrfp-customer", "", expect.objectContaining({ maxAge: 0 }));
 });
 

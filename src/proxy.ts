@@ -29,6 +29,12 @@ const PUBLIC_FILE = /\.(?:js|mjs|css|map|json|txt|xml|webmanifest|png|jpe?g|gif|
 // File-based metadata routes (/en/opengraph-image...) are requested by their internal URL.
 const METADATA_ROUTE = /\/(opengraph-image|twitter-image|icon|apple-icon)(?:[-/]|$)/;
 const MONTHLY_REPORT_CSV = /^(?:\/(?:en|fr|es))?\/reports\/contract-winners\/(\d{4}-(?:0[1-9]|1[0-2]))\.csv$/;
+/** Where Claude and ChatGPT read how a member signs in to the PMRFP plugin (lib/assistant). The standards fix these addresses. */
+const PLUGIN_SIGN_IN: ReadonlyMap<string, string> = new Map([
+  ["/.well-known/oauth-protected-resource", "resource"],
+  ["/.well-known/oauth-protected-resource/api/mcp", "resource"],
+  ["/.well-known/oauth-authorization-server", "sign-in"],
+]);
 const BOT = BOT_UA;
 const COOKIE_OPTS = { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" as const };
 
@@ -103,6 +109,14 @@ export async function proxy(request: NextRequest) {
   // This new transport has its own preview-only gateway; it must not depend on Source Auth.
   if (/^\/api\/migration\/public-asset\/[a-f0-9]{64}$/.test(pathname) || /^\/api\/migration\/native-auth\/rfp-detail\/[a-z0-9][a-z0-9-]{0,200}$/.test(pathname) || /^\/api\/migration\/native-auth\/project-photos\/[a-f0-9-]{36}\/[a-f0-9-]{36}\.jpg$/i.test(pathname) || pathname === "/api/migration/auth-mail" || /^\/api\/migration\/native-auth\/(sign-up|sign-up-link|sign-in-link|magic-verify|sign-in|session|sign-out|saved-rfps|profile|interest|mobile-sign-in|mobile-session|mobile-sign-out|mobile-saved-rfps|mobile-interest)$/.test(pathname)) return NextResponse.next();
   const isGet = request.method === "GET" || request.method === "HEAD";
+
+  // Before the bot rules: it's the two companies' servers that ask, not a browser.
+  const signInDoc = PLUGIN_SIGN_IN.get(pathname);
+  if (signInDoc) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/api/mcp/metadata/${signInDoc}`;
+    return NextResponse.rewrite(url);
+  }
 
   // Scanners, SEO-tool crawlers and made-up provinces get an instant bare
   // answer: no rate-limit call, no session refresh, no page render.

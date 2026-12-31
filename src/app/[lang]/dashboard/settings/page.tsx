@@ -1,5 +1,6 @@
 import Link from "@/i18n/link";
 import { requireRole } from "@/lib/access/access";
+import { AssistantCard, connectedAssistants } from "@/components/assistant/connections";
 import { PageHeader } from "@/components/dashboard/stat-card";
 import { getT, setLangFrom } from "@/i18n/server";
 import type { Metadata } from "next";
@@ -18,11 +19,12 @@ const NOTIFICATIONS = [
   { id: "product", key: "product", defaultChecked: false },
 ] as const;
 
-export default async function SettingsPage({ params }: { params: Promise<object> }) {
+export default async function SettingsPage({ params, searchParams }: { params: Promise<object>; searchParams: Promise<{ assistant?: string }> }) {
   await setLangFrom(params);
   const t = getT("dash").settings;
   const session = await requireRole(["trade", "supplier"]);
   const { profile } = session;
+  const connected = await connectedAssistants(session);
 
   return (
     <div className="space-y-6">
@@ -60,6 +62,8 @@ export default async function SettingsPage({ params }: { params: Promise<object>
           ))}
         </div>
       </div>
+
+      {connected && <AssistantCard connected={connected} owner={session.userId} pro={session.hasTradeAccess} failed={(await searchParams).assistant === "failed"} />}
     </div>
   );
 }
