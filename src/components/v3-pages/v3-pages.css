@@ -585,7 +585,7 @@
   .vp-filters-toggle { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; border: 2px solid var(--navy); border-radius: 999px; font-weight: 700; color: var(--navy); cursor: pointer; }
   .vp-filters-toggle .c { font-family: var(--fm); font-size: 12px; background: var(--mint); border-radius: 999px; padding: 2px 9px; }
   .vp-ft-cb:not(:checked) ~ .vp-aside { display: none; }
-  .vp-ft-cb:focus-visible + .vp-filters-toggle { outline: 3px solid #5FD3AC; outline-offset: 2px; }
+  .vp-ft-cb:focus-visible + .vp-filters-toggle { outline: 3px solid #282B59; outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
   .vp-aside { margin-top: 18px; }
   .pmrfp-v3 .vp-wins a, .pmrfp-v3 .vp-trades a, .pmrfp-v3 .vp-checks a { min-height: 44px; display: flex; align-items: center; }
   .pmrfp-v3 .vp-trades a { display: grid; align-content: center; }

@@ -10,7 +10,7 @@ import { inList, readD1, readD1ByIds, useD1Lifecycle } from "@/lib/lifecycle/d1"
 import { applyNativeBadgeReward, readNativeBadgeHits, type BadgeMember } from "./d1";
 import { BADGE_STEPS, type BadgeStep } from "@/lib/lifecycle/config";
 import { INSTALL_KINDS, detectBadgeInstall, groupBySlug, type BadgeHitRow, type BadgeInstall } from "./install";
-import { REWARD_DAYS, REWARD_SOURCE, badgeRewardEnabled, isPayingSubscription, planTrialChange, rewardRefusal, trialAfter, type RewardRefusal, type TrialChange, type TrialRowLite } from "./reward";
+import { REWARD_DAYS, REWARD_SOURCE, badgeRewardEnabled, hasTradeProPlan, isPayingSubscription, planTrialChange, rewardRefusal, trialAfter, type RewardRefusal, type TrialChange, type TrialRowLite } from "./reward";
 
 /**
  * Badge install status and the reward, with the service role.
@@ -67,7 +67,7 @@ interface OrgRow {
 }
 const orgCols = "id,name,slug,website,organization_type,status,is_demo,profile_status";
 
-type Subscription = { organization_id: string; status: string; tier: string | null; stripe_subscription_id: string | null };
+type Subscription = { organization_id: string; status: string; tier: string | null; stripe_subscription_id: string | null; updated_at?: string };
 
 interface RewardRow {
   organization_id: string;
@@ -276,8 +276,8 @@ export async function runBadgeRewards(opts: { dry: boolean; now?: Date } = { dry
     const [rewards, subs, trials, members] = await Promise.all([
       badgeRows<{ organization_id: string }>(db, app, ids, `SELECT organization_id FROM badge_rewards WHERE organization_id ${inList}`,
         (legacy, c) => legacy.from("badge_rewards").select("organization_id").in("organization_id", c)),
-      badgeRows<Subscription>(db, app, ids, `SELECT organization_id,status,tier,stripe_subscription_id FROM subscriptions WHERE organization_id ${inList}`,
-        (legacy, c) => legacy.from("subscriptions").select("organization_id,status,tier,stripe_subscription_id").in("organization_id", c)),
+      badgeRows<Subscription>(db, app, ids, `SELECT organization_id,status,tier,stripe_subscription_id,updated_at FROM subscriptions WHERE organization_id ${inList}`,
+        (legacy, c) => legacy.from("subscriptions").select("organization_id,status,tier,stripe_subscription_id,updated_at").in("organization_id", c)),
       badgeRows<{ organization_id: string; started_at: string; ends_at: string }>(db, app, ids,
         `SELECT organization_id,started_at,ends_at FROM trade_trials WHERE organization_id ${inList}`,
         (legacy, c) => legacy.from("trade_trials").select("organization_id,started_at,ends_at").in("organization_id", c)),
@@ -303,7 +303,7 @@ export async function runBadgeRewards(opts: { dry: boolean; now?: Date } = { dry
       if (u) membersByOrg.set(m.organization_id, [...(membersByOrg.get(m.organization_id) ?? []), { ...u, organization_id: m.organization_id }]);
     }
     const rewarded = new Set(rewards.rows.map((r) => r.organization_id));
-    const paid = new Set(subs.rows.filter(isPayingSubscription).map((s) => s.organization_id));
+    const paid = new Set(subs.rows.filter(hasTradeProPlan).map((s) => s.organization_id));
     const trialByOrg = new Map<string, TrialRowLite>((trials.error ? [] : trials.rows).map((t) => [t.organization_id, { startedAt: t.started_at, endsAt: t.ends_at }]));
 
     for (const { o, install } of detected) {

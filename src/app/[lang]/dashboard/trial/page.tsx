@@ -4,7 +4,8 @@ import Link from "@/i18n/link";
 import { requireRole } from "@/lib/access/access";
 import { PageHeader } from "@/components/dashboard/stat-card";
 import { buttonVariants } from "@/components/ui/button";
-import { TrialStartForm, TrialStatus, canStartTrial } from "@/components/leads/trial";
+import { TrialFlash, TrialStartForm, TrialStatus, canStartTrial } from "@/components/leads/trial";
+import { trialRefusal } from "@/lib/entitlement/trial";
 import { getVisitorCountry } from "@/lib/visitor-geo.server";
 import { getLang, getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -27,11 +28,16 @@ export default async function TrialPage({ params }: { params: Promise<object> })
   const session = await requireRole(["trade", "supplier"]);
   if (session.paid) redirect(localizePath("/dashboard", lang));
   const { country } = await getVisitorCountry({ session });
-  const can = canStartTrial({ paid: session.paid, trial: session.trial, organizationType: session.organization?.organization_type });
+  const org = session.organization;
+  const who = { paid: session.paid, trial: session.trial, organizationType: org?.organization_type, organizationStatus: org?.status, organizationProfileStatus: org?.profile_status, riskFlagged: org?.risk_flagged };
+  const can = canStartTrial(who);
+  // Never had a trial and can't start one: say why there is no button.
+  const why = !can && (session.trial?.status ?? "none") === "none" ? trialRefusal({ ...who, paid: false, signedIn: true, existing: null }) : null;
 
   return (
     <div className="max-w-2xl">
       <PageHeader title={t.page.title} description={t.page.body} />
+      <TrialFlash value={why ?? undefined} />
       <TrialStatus trial={session.trial} paid={session.paid} country={country} />
       <ul className="mb-6 space-y-2 text-sm">
         {t.page.points.map((p) => (

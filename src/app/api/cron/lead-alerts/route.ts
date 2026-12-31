@@ -7,6 +7,7 @@ import { torontoToday } from "@/lib/data/monthly-winners-load";
 import { compactDollars } from "@/lib/data/fomo";
 import { getMajorProjects, projectIsPublic } from "@/lib/major-projects/data";
 import { hubWins } from "@/lib/gc/hub";
+import { planIsOnSql } from "@/lib/entitlement/plan-on";
 import { activeTrialOrgIds } from "@/lib/entitlement/server";
 import { isMissingTableError } from "@/lib/entitlement/trial";
 import { AWARD_DAYS, buildLeadProfile, marketScope, matchLeads, type Lead } from "@/lib/leads/match";
@@ -80,7 +81,7 @@ export async function GET(request: Request) {
   // Who is Trade Pro: paying Pro / Featured, or on an active trial.
   const [subs, trials] = d1
     ? (await Promise.all([
-      readD1<Pair>(d1, "SELECT DISTINCT organization_id FROM subscriptions WHERE status IN ('active','comped') AND tier IN ('pro','featured')"),
+      readD1<Pair>(d1, `SELECT s.organization_id FROM subscriptions s WHERE ${planIsOnSql} AND s.tier IN ('pro','featured')`),
       readD1<Pair>(d1, "SELECT DISTINCT organization_id FROM trade_trials WHERE julianday(started_at)<=julianday(?) AND julianday(ends_at)>julianday(?)", now.toISOString(), now.toISOString()),
     ])).map(rows => new Set(rows.map(row => row.organization_id)))
     : await Promise.all([proSubscriptionOrgIds(db!), activeTrialOrgIds(db!, now)]);
@@ -213,7 +214,7 @@ export async function GET(request: Request) {
             AND NOT EXISTS (SELECT 1 FROM digest_subscribers d WHERE d.email_key=lower(trim(u.email)) AND d.status IN ('unsubscribed','bounced'))
             AND EXISTS (SELECT 1 FROM organization_members m JOIN organizations o ON o.id=m.organization_id
               WHERE m.user_id=u.id AND o.id=? AND o.organization_type='trade_company' AND o.status='active' AND o.is_demo=0
-              AND (EXISTS (SELECT 1 FROM subscriptions s WHERE s.organization_id=o.id AND s.status IN ('active','comped') AND s.tier IN ('pro','featured'))
+              AND (EXISTS (SELECT 1 FROM subscriptions s WHERE s.organization_id=o.id AND ${planIsOnSql} AND s.tier IN ('pro','featured'))
                 OR EXISTS (SELECT 1 FROM trade_trials t WHERE t.organization_id=o.id AND julianday(t.started_at)<=julianday('now') AND julianday(t.ends_at)>julianday('now'))))
             AND NOT EXISTS (SELECT 1 FROM lead_alert_log l WHERE l.user_id=u.id
               AND (l.lead_key LIKE 'rfp:%' OR l.lead_key LIKE 'mp:%') AND julianday(l.sent_at)>=julianday(?))

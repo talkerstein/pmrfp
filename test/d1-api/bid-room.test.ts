@@ -206,7 +206,8 @@ describe("who may write", () => {
     expect((await listRooms(db, FREE)).get("roof")).toMatchObject({ stage: "looking" });
   });
 
-  it.each([["pro", "past_due"], ["pro", "canceled"], ["pro", "inactive"], ["seo", "active"], ["realtor", "active"]])("not a %s plan that is %s", async (tier, status) => {
+  // A card Stripe is still retrying keeps the plan on: test/d1-api/plan-on.test.ts.
+  it.each([["pro", "unpaid"], ["pro", "canceled"], ["pro", "inactive"], ["seo", "active"], ["realtor", "active"]])("not a %s plan that is %s", async (tier, status) => {
     plan(FREE_ORG, tier, status);
     expect(await save(FREE, { notes: "x" })).toEqual({ status: "plan" });
   });

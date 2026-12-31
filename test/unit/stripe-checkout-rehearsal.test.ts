@@ -27,7 +27,7 @@ it("builds the hosted subscription checkout with the production return URLs", as
   create.mockResolvedValue({ url: "https://checkout.stripe.com/local-fixture" });
   const session = {
     userId: "fixture-user",
-    organization: { id: "fixture-company" },
+    organization: { id: "fixture-company", organization_type: "trade_company" },
     profile: { primary_role: "trade", email: "checkout@example.invalid" },
   } as SessionContext;
 

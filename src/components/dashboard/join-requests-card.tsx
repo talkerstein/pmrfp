@@ -47,7 +47,7 @@ export async function JoinRequestsCard({ session, back, flash }: { session: Sess
     rows = error ? [] : ((data ?? []) as unknown as PendingRow[]);
   }
   if (!rows) return null;
-  const message = flash === "approved" ? t.approved : flash === "declined" ? t.declined : flash === "error" ? t.error : null;
+  const message = flash === "approved" ? t.approved : flash === "declined" ? t.declined : flash === "has_company" ? t.hasCompany : flash === "error" ? t.error : null;
   if (!rows.length && !message) return null;
 
   return (

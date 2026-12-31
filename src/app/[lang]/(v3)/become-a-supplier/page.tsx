@@ -17,7 +17,8 @@ import { alternatesFor } from "@/i18n/metadata";
 import { fmt, formatNumber } from "@/i18n/format";
 import { tradeName } from "@/i18n/terms";
 
-export const revalidate = 3600;
+// The open counts follow the board, whose version is read on every visit (the board itself stays in memory), like /for-trades.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;

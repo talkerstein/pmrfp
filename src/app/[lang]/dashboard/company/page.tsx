@@ -38,6 +38,15 @@ export default async function CompanyProfilePage({ params }: { params: Promise<o
       </div>
     );
   }
+  // Off the site: nothing here can load or save, so say where the listing stands.
+  if (!isDemoMode() && session.organization?.status !== "active") {
+    return (
+      <div>
+        <PageHeader title={t.title} description={t.description} />
+        <ListingStatusBanner org={session.organization} />
+      </div>
+    );
+  }
   const [categories, regions, propertyTypes] = await Promise.all([
     getCategories(),
     getRegions(),
@@ -114,7 +123,7 @@ export default async function CompanyProfilePage({ params }: { params: Promise<o
         title={t.title}
         description={t.description}
       />
-      {!isDemoMode() && <ListingStatusBanner status={session.organization?.profile_status} name={session.organization?.name} slug={session.organization?.slug} />}
+      {!isDemoMode() && <ListingStatusBanner org={session.organization} />}
       {shareable && (
         <ProfileShareCard
           url={`${siteBase}${localizePath(`/directory/${shareable.slug}`, getLang())}`}

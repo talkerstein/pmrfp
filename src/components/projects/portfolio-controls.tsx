@@ -131,17 +131,17 @@ export function ShareLinks({
     if (createState.token) formRef.current?.reset();
   }, [createState]);
 
-  if (!paid) {
-    return (
-      <p className="text-xs text-muted-foreground">
-        <EyeOff className="mr-1 inline size-3.5" />
-        {t.upsell}{" "}
-        <a href={localizePath("/pricing", lang)} className="font-medium text-teal-ink hover:underline">
-          {t.upsellLink}
-        </a>
-      </p>
-    );
-  }
+  const upsell = (
+    <p className="text-xs text-muted-foreground">
+      <EyeOff className="mr-1 inline size-3.5" />
+      {t.upsell}{" "}
+      <a href={localizePath("/pricing", lang)} className="font-medium text-teal-ink hover:underline">
+        {t.upsellLink}
+      </a>
+    </p>
+  );
+  // Links made on a plan keep opening after it ends, so they stay here with "Turn off". New ones need the plan.
+  if (!paid && (!published || links.length === 0)) return upsell;
 
   return (
     <div>
@@ -188,7 +188,7 @@ export function ShareLinks({
               </div>
             </div>
           )}
-          <form
+          {!paid ? <div className="mt-3">{upsell}</div> : <form
             ref={formRef}
             onSubmit={(e) => {
               e.preventDefault();
@@ -217,7 +217,7 @@ export function ShareLinks({
               {creating ? <Loader2 className="size-4 animate-spin" /> : <Link2 className="size-4" />}
               {creating ? t.creating : t.create}
             </button>
-          </form>
+          </form>}
           {createState.error && <p role="alert" className="mt-2 text-xs text-red-700">{say(createState.error)}</p>}
         </>
       )}

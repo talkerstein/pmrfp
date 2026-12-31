@@ -56,6 +56,8 @@ export function decideCheckout(ask: CheckoutAsk | null, who: CheckoutWho): Check
   if (!who.onboarded || !who.hasOrganization) {
     return { go: "redirect", to: `/onboarding?next=${encodeURIComponent(checkoutPath(ask.plan, ask.interval))}`, why: "onboarding" };
   }
+  // Suppliers hold Trade Pro too, and buy it (or fix its payment) on Billing.
+  if (who.role === "supplier") return { go: "redirect", to: `/dashboard/billing?plan=${ask.plan}&interval=${ask.interval}`, why: "wrong_role" };
   if (who.role !== "trade") return { go: "redirect", to: "/dashboard", why: "wrong_role" };
   if (who.paid) return { go: "redirect", to: "/dashboard/billing", why: "paid" };
   if (!who.stripeConfigured) return { go: "redirect", to: `/dashboard/billing?plan=${ask.plan}&interval=${ask.interval}&checkout=unavailable`, why: "unavailable" };
@@ -74,7 +76,7 @@ export function signedInSignUpRedirect(ask: CheckoutAsk | null, signedIn: boolea
 }
 
 /** Why a checkout could not be created, for the event and for the page that explains it. */
-export type CheckoutFailure = "not_configured" | "no_session" | "no_company" | "plan_unavailable" | "already_on_plan" | "stripe_error";
+export type CheckoutFailure = "not_configured" | "no_session" | "no_company" | "company_unavailable" | "plan_unavailable" | "already_on_plan" | "stripe_error";
 
 export function checkoutFailureMessage(reason: CheckoutFailure): { status: number; error: string } {
   switch (reason) {
@@ -84,6 +86,8 @@ export function checkoutFailureMessage(reason: CheckoutFailure): { status: numbe
       return { status: 401, error: "Sign in required" };
     case "no_company":
       return { status: 400, error: "Complete your company profile first." };
+    case "company_unavailable":
+      return { status: 409, error: "We can't start this plan for your company right now, so nothing was charged. Write to info@pmrfp.com and we'll sort it out." };
     case "plan_unavailable":
       return { status: 400, error: "That plan isn't available yet." };
     case "already_on_plan":

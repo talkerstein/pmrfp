@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import type { SessionContext } from "@/lib/access/access";
 import type { D1Binding } from "@/lib/d1/contracts";
 import { vpsAppDatabase } from "@/lib/d1/http-binding";
+import { planIsOnSql } from "@/lib/entitlement/plan-on";
 import { customerAppAuthority } from "../../../workers/d1-api/customer-signup";
 import { FREE_LIMIT, applyOrder, handleFromName } from "./rules";
 
@@ -10,7 +11,7 @@ const ownerRole = "u.status='active' AND u.primary_role IN ('real_estate_agent',
 const ownerScope = `EXISTS(SELECT 1 FROM users_profile u WHERE u.id=? AND ${ownerRole}) AND ${customerAppAuthority}`;
 export const approvedTrustedTrade = "o.status='active' AND o.profile_status='approved' AND o.is_demo=0 AND o.organization_type IN ('trade_company','supplier')";
 export const paidTrustedList = `EXISTS(SELECT 1 FROM subscriptions s JOIN organization_members m ON m.organization_id=s.organization_id
-  WHERE m.user_id=l.owner_id AND m.organization_id=l.organization_id AND s.tier='realtor' AND s.status IN ('active','comped'))`;
+  WHERE m.user_id=l.owner_id AND m.organization_id=l.organization_id AND s.tier='realtor' AND ${planIsOnSql})`;
 export const visibleTrustedTrade = `(${paidTrustedList} OR (SELECT count(*) FROM trusted_list_items j
   JOIN organizations t ON t.id=j.organization_id
   WHERE j.owner_id=l.owner_id AND t.status='active' AND t.profile_status='approved' AND t.is_demo=0
@@ -126,25 +127,28 @@ export async function isVpsTrustedTradeSaved(userId: string, targetId: string, d
 
 export async function recordVpsTrustedQuote(input: { handle: string; organizationId: string; name: string; email: string; phone: string; message: string },
   db: D1Binding = vpsAppDatabase()) {
-  const id = randomUUID();
-  const result = await db.batch<{ id?: string; to?: string | null; tradeName?: string; displayName?: string; brokerage?: string | null;
+  const message = `[Quote request via /trusted/${input.handle}] ${input.message}`;
+  const onPage = `FROM trusted_lists l
+    JOIN users_profile u ON u.id=l.owner_id AND ${ownerRole}
+    JOIN trusted_list_items i ON i.owner_id=l.owner_id JOIN organizations o ON o.id=i.organization_id
+    WHERE l.handle=? AND l.published=1 AND o.id=? AND ${approvedTrustedTrade} AND ${customerAppAuthority}
+      AND ${visibleTrustedTrade}`;
+  // The request is saved before it's emailed. Sent again within the hour, because the email failed, it is the same request.
+  const saved = `EXISTS(SELECT 1 FROM contact_requests c WHERE c.target_organization_id=o.id AND c.request_type='directory_intro'
+    AND c.requester_email=? AND c.requester_name=? AND c.message=? AND c.created_at>?)`;
+  const same = [input.email, input.name, message, new Date(Date.now() - 3_600_000).toISOString()];
+  const result = await db.batch<{ to?: string | null; tradeName?: string; displayName?: string; brokerage?: string | null;
     contactEmail?: string | null; ownerEmail?: string | null }>([
     db.prepare(`INSERT INTO contact_requests(id,request_type,requester_name,requester_email,requester_phone,target_organization_id,message)
-      SELECT ?,'directory_intro',?,?,?,o.id,? FROM trusted_lists l
-      JOIN users_profile u ON u.id=l.owner_id AND ${ownerRole}
-      JOIN trusted_list_items i ON i.owner_id=l.owner_id JOIN organizations o ON o.id=i.organization_id
-      WHERE l.handle=? AND l.published=1 AND o.id=? AND ${approvedTrustedTrade} AND ${customerAppAuthority}
-        AND ${visibleTrustedTrade}
-      RETURNING id`).bind(id, input.name, input.email, input.phone || null,
-      `[Quote request via /trusted/${input.handle}] ${input.message}`, input.handle, input.organizationId),
+      SELECT ?,'directory_intro',?,?,?,o.id,? ${onPage} AND NOT ${saved}`)
+      .bind(randomUUID(), input.name, input.email, input.phone || null, message, input.handle, input.organizationId, ...same),
     db.prepare(`SELECT o.email AS 'to',o.name AS tradeName,l.display_name AS displayName,l.brokerage,
       CASE WHEN ${paidTrustedList} THEN l.contact_email END AS contactEmail,u.email AS ownerEmail
-      FROM trusted_lists l JOIN users_profile u ON u.id=l.owner_id JOIN contact_requests c ON c.id=?
-      JOIN organizations o ON o.id=c.target_organization_id WHERE l.handle=? AND ${customerAppAuthority}`).bind(id, input.handle),
+      ${onPage} AND ${saved}`).bind(input.handle, input.organizationId, ...same),
   ]);
   if (result.length !== 2 || result.some(row => !row.success)) throw new Error("Quote request could not be saved");
   const row = result[1].results[0];
-  if (result[0].results[0]?.id !== id || !row?.tradeName || !row.displayName) return null;
+  if (!row?.tradeName || !row.displayName) return null;
   return { to: row.to ?? null, tradeName: row.tradeName,
     recommender: row.brokerage ? `${row.displayName} (${row.brokerage})` : row.displayName,
     cc: [...new Set([row.contactEmail, row.ownerEmail].filter((email): email is string => Boolean(email)))],

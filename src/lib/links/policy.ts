@@ -36,6 +36,7 @@ export interface LinkOrg {
   profileStatus?: string | null;
   /** organizations.status ('active' | 'suspended' | 'deleted' ...). */
   status?: string | null;
+  /** organizations.approved_at, else created_at: sign-up on the live server approves a company at once and writes no approval date. */
   approvedAt?: string | Date | null;
   /** Admin override (organizations.link_trusted). */
   linkTrusted?: boolean | null;

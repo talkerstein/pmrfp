@@ -98,13 +98,16 @@ async function startLiveTrial(session: SessionContext | null, source: TrialSourc
       WHERE o.id=? AND u.id=? AND u.status='active' AND o.organization_type='trade_company' AND o.status='active'
         AND o.profile_status NOT IN ('rejected','suspended') AND o.risk_flagged=0 AND o.is_demo=0 AND o.merged_into IS NULL
         AND NOT EXISTS(SELECT 1 FROM subscriptions s WHERE s.organization_id=o.id
-          AND s.status IN ('active','comped') AND s.tier IN ('pro','featured'))
+          AND s.status IN ('active','comped','past_due','unpaid') AND s.tier IN ('pro','featured'))
         AND ${customerAppAuthority}
       ON CONFLICT(organization_id) DO NOTHING`).bind(startedAt, endsAt, source, org.id, session.userId).run();
     if (success && meta.changes === 1) return { ok: true, trial: trialState({ startedAt, endsAt }, now) };
-    // Nothing written: the other half of a double click got there first, or the company no longer qualifies.
-    const row = await db.prepare("SELECT 1 AS used FROM trade_trials WHERE organization_id=?").bind(org.id).first<{ used: number }>();
-    return { ok: false, reason: row ? "used" : "unavailable" };
+    // Nothing written: the other half of a double click got there first, their plan's last payment
+    // failed, or the company no longer qualifies.
+    const row = await db.prepare(`SELECT EXISTS(SELECT 1 FROM trade_trials WHERE organization_id=?) AS used,
+      EXISTS(SELECT 1 FROM subscriptions WHERE organization_id=? AND status IN ('past_due','unpaid')) AS unpaid`)
+      .bind(org.id, org.id).first<{ used: number; unpaid: number }>();
+    return { ok: false, reason: row?.used ? "used" : row?.unpaid ? "unpaid" : "unavailable" };
   } catch (err) {
     console.error("[trial] start failed", err instanceof Error ? err.message : err);
     return { ok: false, reason: "unavailable" };

@@ -118,12 +118,19 @@ function text(v: unknown, max: number): string | null {
   return s ? s.slice(0, max) : null;
 }
 
-/** "$2,000,000", "2000000", "2 000 000 $", "2M" → 2000000; junk → null. */
+/**
+ * "$2,000,000", "2000000", "2 000 000 $", "2M" → 2000000; junk → null.
+ * A comma before the last one or two digits is a decimal comma ("48 500,50 $"
+ * → 48500.5), like in parseQuoteAmount (lib/pm-jobs/rules). "12.400" is
+ * 12,400 to some and 12.40 to others, so it's refused, never guessed.
+ */
 export function parseAmount(v: unknown): number | null {
   if (typeof v === "number") return Number.isFinite(v) && v >= 0 ? Math.round(v * 100) / 100 : null;
   if (typeof v !== "string") return null;
-  let s = v.trim().toLowerCase().replace(/(cad|usd|\$|\s|,)/g, "");
-  if (!s) return null;
+  let s = v.trim().toLowerCase().replace(/(cad|usd|\$|\s)/g, "");
+  if (/^(?:[\d,]+|\d{1,3}(?:\.\d{3})+),\d{1,2}[mk]?$/.test(s)) s = s.replace(/\./g, "").replace(/,(?=\d{1,2}[mk]?$)/, ".");
+  if (!s || s.startsWith(",") || /\.\d{3}$/.test(s)) return null;
+  s = s.replace(/,/g, "");
   let mult = 1;
   if (s.endsWith("m")) {
     mult = 1_000_000;

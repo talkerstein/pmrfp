@@ -287,34 +287,11 @@ export async function POST(request: Request) {
         }
         await syncSubscriptionFromStripe(sub);
 
-        // Revenue leak: nothing previously demoted a churned org out of the
-        // paid directory. listVendors()/getVendor() already exclude
-        // status='suspended' (used today for admin bans), so a canceled
-        // subscriber otherwise kept showing — ranked alongside active
-        // paying competitors — for free, forever. Demote on deletion only
-        // (not past_due — Stripe's own dunning retries run for weeks first,
-        // and a temporary card failure shouldn't unlist anyone). Does NOT
-        // auto-reactivate on a later resubscribe — that mirrors the existing
-        // "never touches a suspended org" rule on the profile_status
-        // promotion above, so an admin ban can't be silently undone by a
-        // new Stripe event. Reactivating after billing is fixed is a
-        // deliberate one-click admin action, same as lifting any other ban.
+        // The end of a plan ends the plan only. The company keeps its free
+        // listing, as the billing page promises (platformMoney.cancelNote).
         // A Founding 500 lifetime org whose old recurring sub ends keeps
-        // everything: no suspension, no "canceled" in GHL.
+        // its plan too: no "canceled" in GHL.
         if (await isOrgLifetime(sub.metadata?.organization_id)) break;
-
-        if (
-          event.type === "customer.subscription.deleted" &&
-          isServiceConfigured() &&
-          sub.metadata?.organization_id
-        ) {
-          const svc = createServiceClient();
-          await svc
-            .from("organizations")
-            .update({ status: "suspended" })
-            .eq("id", sub.metadata.organization_id)
-            .eq("status", "active");
-        }
 
         // GHL: if we have the org's email, mirror the new subscription state.
         // The deletion event also fires here → flips status to canceled.

@@ -12,8 +12,10 @@
  *                                (/admin/organizations?view=edited) without
  *                                unpublishing anything.
  *   draft / pending_review       pending_review, as before.
- *   rejected / suspended         pending_review, as before: an edit never
+ *   rejected                     pending_review, as before: an edit never
  *                                approves a company, only an admin does.
+ *   suspended                    stays suspended until an admin lifts it. Its
+ *                                edits are flagged like an approved one's.
  *
  * The flag itself is set by the database (trigger track_profile_review in
  * supabase/migrations/20261021000030_keep_approval_on_edit.sql), so it holds
@@ -35,9 +37,13 @@ export const REVIEW_FIELD_LABELS: Record<ReviewField, string> = {
   email: "Contact email",
 };
 
-/** organizations.profile_status after the company's own member saves its profile. Never 'approved' unless it already was. */
+/**
+ * organizations.profile_status after the company's own member saves its profile. Never 'approved'
+ * unless it already was. 'suspended' stays too: only an admin lifts that, and from review the
+ * company's next payment would approve it (workers/d1-api/stripe-subscription).
+ */
 export function statusAfterOwnEdit(current: ProfileStatus | string | null | undefined): ProfileStatus {
-  return current === "approved" ? "approved" : "pending_review";
+  return current === "approved" || current === "suspended" ? current : "pending_review";
 }
 
 /** The profile_status to write with a member's save, or null to leave the column alone. */

@@ -1,4 +1,11 @@
+import { isValidElement } from "react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { BadgeInstallCard } from "@/components/dashboard/badge-install-card";
+import { ActivateButton } from "@/components/dashboard/billing-actions";
+import { DashHero } from "@/components/dashboard/dash-hero";
+import { PaymentFailedNotice } from "@/components/dashboard/plan-status";
+import { WebsiteLinkCard } from "@/components/dashboard/website-link-card";
+import { TrialStartForm, TrialStatus } from "@/components/leads/trial";
 import type { RfpListItem } from "@/lib/data/types";
 
 /**
@@ -16,7 +23,7 @@ const h = vi.hoisted(() => {
     return value;
   };
   const session = {
-    userId: "u1", paid: false, hasTradeAccess: false, hasIntelAccess: false,
+    userId: "u1", paid: false, paymentFailed: false, hasTradeAccess: false, hasIntelAccess: false,
     trial: { status: "none", startedAt: null, endsAt: null, daysLeft: 0 },
     profile: { primary_role: "trade", onboarding_completed: true, status: "active" },
     organization: { id: "o1", name: "Fixture Pest", slug: "fixture-pest", organization_type: "trade_company", status: "active", profile_status: "approved", province: "Quebec", country: "Canada" },
@@ -121,4 +128,60 @@ describe("a member's pages ask for everything at once", () => {
     await openTender();
     expect(waves()).toEqual([["member", "tender"], ["changes", "checklist"]]);
   });
+});
+
+/** Is this component anywhere in what a page returned? */
+function contains(node: unknown, type: unknown): boolean {
+  if (Array.isArray(node)) return node.some((n) => contains(n, type));
+  if (!isValidElement(node)) return false;
+  return node.type === type || contains((node.props as { children?: unknown }).children, type);
+}
+
+/** Every address the page's own elements link to. */
+function links(node: unknown): string[] {
+  if (Array.isArray(node)) return node.flatMap(links);
+  if (!isValidElement(node)) return [];
+  const { href, children } = node.props as { href?: string; children?: unknown };
+  return [...(href ? [href] : []), ...links(children)];
+}
+
+it("the member home says when the last payment failed, and doesn't sell the plan again next to it", async () => {
+  const shown = async () => {
+    h.log.length = 0;
+    const page = await DashboardPage({ params: Promise.resolve({ lang: "en" }) });
+    const parts = page.props.children as { type?: unknown; props?: { stats?: { label: string }[]; paid?: boolean; paymentFailed?: boolean } }[];
+    return {
+      linkCardKnows: parts.find((c) => c?.type === WebsiteLinkCard)!.props!.paymentFailed,
+      notice: contains(page, PaymentFailedNotice),
+      calledFree: parts.find((c) => c?.type === DashHero)!.props!.stats!.some((s) => s.label === "Subscription"),
+      yourTrialEnded: !parts.find((c) => c?.type === TrialStatus)!.props!.paid,
+      bidsYouMissed: h.log.includes("start missed bids"),
+      prices: contains(page, ActivateButton),
+    };
+  };
+  expect(await shown()).toEqual({ linkCardKnows: false, notice: false, calledFree: true, yourTrialEnded: true, bidsYouMissed: true, prices: true });
+  h.session.paymentFailed = true;
+  try {
+    expect(await shown()).toEqual({ linkCardKnows: true, notice: true, calledFree: false, yourTrialEnded: false, bidsYouMissed: false, prices: false });
+  } finally {
+    h.session.paymentFailed = false;
+  }
+});
+
+it("the member home of a company that is off the site offers nothing that cannot work", async () => {
+  const offers = async () => {
+    const page = await DashboardPage({ params: Promise.resolve({ lang: "en" }) });
+    const hero = (page.props.children as { type?: unknown; props?: { secondary?: { href: string } } }[]).find((c) => c?.type === DashHero);
+    return [
+      hero?.props?.secondary?.href, ...[BadgeInstallCard, WebsiteLinkCard, TrialStartForm].map((card) => contains(page, card)),
+      links(page).includes("/dashboard/projects/new"),
+    ];
+  };
+  expect(await offers()).toEqual(["/directory/fixture-pest", true, true, true, true]);
+  h.session.organization.status = "suspended"; // hidden when its plan ended: no public page, and a trial or a photo is refused
+  try {
+    expect(await offers()).toEqual([undefined, false, false, false, false]);
+  } finally {
+    h.session.organization.status = "active";
+  }
 });

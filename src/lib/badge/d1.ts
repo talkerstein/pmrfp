@@ -1,5 +1,6 @@
 import "server-only";
 import { vpsAppDatabase } from "@/lib/d1/http-binding";
+import { planIsOnSql } from "@/lib/entitlement/plan-on";
 import { inList, readD1, readD1ByIds } from "@/lib/lifecycle/d1";
 import { customerAppAuthority } from "../../../workers/d1-api/customer-signup";
 import { INSTALL_KINDS, type BadgeHitRow, type BadgeInstall } from "./install";
@@ -55,8 +56,8 @@ export async function applyNativeBadgeReward(
       SELECT 1 FROM organizations o WHERE o.id=? AND o.website IS ? AND o.slug=?
         AND o.organization_type='trade_company' AND o.status='active' AND o.profile_status='approved' AND o.is_demo=0
         AND NOT EXISTS(SELECT 1 FROM badge_rewards WHERE organization_id=o.id)
-        AND NOT EXISTS(SELECT 1 FROM subscriptions WHERE organization_id=o.id AND status IN ('active','comped') AND
-          (tier IN ('pro','featured') OR stripe_subscription_id GLOB 'lifetime_*'))
+        AND NOT EXISTS(SELECT 1 FROM subscriptions s WHERE s.organization_id=o.id AND ${planIsOnSql} AND
+          (s.tier IN ('pro','featured') OR s.stripe_subscription_id GLOB 'lifetime_*'))
         AND NOT EXISTS(SELECT 1 FROM organization_members m LEFT JOIN users_profile u ON u.id=m.user_id
           WHERE m.organization_id=o.id AND NOT EXISTS(SELECT 1 FROM json_each(?) expected
             WHERE json_extract(expected.value,'$.id')=u.id AND json_extract(expected.value,'$.email')=u.email

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeDb, type FakeDb } from "./fake-supabase";
 
 /**
@@ -15,6 +15,7 @@ const h = vi.hoisted(() => ({
   isAdmin: false,
   audits: [] as { action: string; entityId?: string | null; metadata?: Record<string, unknown> }[],
   karma: [] as unknown[],
+  saved: null as unknown,
 }));
 
 vi.mock("server-only", () => ({}));
@@ -33,6 +34,7 @@ vi.mock("@/lib/gc/data", () => ({ getLinkableAward: async () => null }));
 vi.mock("@/lib/email/send", () => ({ sendAdminNewRfp: vi.fn() }));
 vi.mock("@/lib/karma/sync", () => ({ karmaSyncAfter: async (x: unknown) => void h.karma.push(x) }));
 vi.mock("@/lib/audit", () => ({ logAudit: async (e: (typeof h.audits)[number]) => void h.audits.push(e) }));
+vi.mock("@/lib/d1/vps-company-profile", () => ({ updateVpsCompanyProfile: async () => h.saved, readVpsCompanySelections: vi.fn() }));
 vi.mock("@/lib/access/access", () => ({
   getSession: async () => h.session,
   isAdminRole: (r: string) => r === "admin" || r === "super_admin",
@@ -135,15 +137,20 @@ beforeEach(() => {
   h.karma = [];
   h.isAdmin = false;
 });
+afterEach(() => vi.unstubAllEnvs());
 
 // ── Status rule ──────────────────────────────────────────────────────
 
 describe("status after a company edits its own profile", () => {
   it("approved stays approved; nothing else ever becomes approved", () => {
     expect(statusAfterOwnEdit("approved")).toBe("approved");
-    for (const s of ["draft", "pending_review", "rejected", "suspended", null, undefined]) {
+    for (const s of ["draft", "pending_review", "rejected", null, undefined]) {
       expect(statusAfterOwnEdit(s)).toBe("pending_review");
     }
+  });
+
+  it("a company an admin suspended stays suspended: back in review, its next payment would approve it", () => {
+    expect(statusAfterOwnEdit("suspended")).toBe("suspended");
   });
 
   it("writes profile_status only when it changes (never for an approved company)", () => {
@@ -151,7 +158,7 @@ describe("status after a company edits its own profile", () => {
     expect(profileStatusPatch("pending_review")).toBeNull();
     expect(profileStatusPatch("draft")).toBe("pending_review");
     expect(profileStatusPatch("rejected")).toBe("pending_review");
-    expect(profileStatusPatch("suspended")).toBe("pending_review");
+    expect(profileStatusPatch("suspended")).toBeNull();
   });
 
   it("diffs only the trust fields, treating empty and missing alike", () => {
@@ -211,13 +218,30 @@ describe("updateCompanyProfileAction", () => {
     ]);
   });
 
-  it.each(["rejected", "suspended"])("a %s company's edit goes to pending_review, never approved", async (status) => {
-    setup(status);
+  it("a rejected company's edit goes to pending_review, never approved", async () => {
+    setup("rejected");
     const res = await updateCompanyProfileAction({}, profileForm({ name: "Brand New Name" }));
     expect(res).toEqual({ success: "Profile saved. It will be reviewed before going live." });
     expect(orgUpdates()[0].patch).toMatchObject({ profile_status: "pending_review" });
     expect(h.db.tables.organizations[0].profile_status).toBe("pending_review");
     expect(h.audits).toEqual([]);
+  });
+
+  it("a suspended company's edit is saved and it stays suspended: nobody is asked to review it, so nothing says so", async () => {
+    setup("suspended");
+    expect(await updateCompanyProfileAction({}, profileForm({ name: "Brand New Name" }))).toEqual({ success: "Profile saved." });
+    expect(h.db.tables.organizations[0]).toMatchObject({ name: "Brand New Name", profile_status: "suspended" });
+  });
+
+  it.each([
+    ["approved", "Profile saved. Your listing stays live."],
+    ["pending_review", "Profile saved. It will be reviewed before going live."],
+    ["suspended", "Profile saved."],
+  ])("on the live server, a save that leaves the company %s says so", async (status, success) => {
+    vi.stubEnv("PMRFP_VPS_LIVE_AUTH", "enabled");
+    h.saved = { status, rejected: null };
+    setup("approved");
+    expect(await updateCompanyProfileAction({}, profileForm())).toEqual({ success });
   });
 
   it("draft submits for review and pending stays pending, as before", async () => {

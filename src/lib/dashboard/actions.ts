@@ -70,6 +70,11 @@ function messagesFor(lang: Locale) {
   return getDictionary(lang).dash.actions;
 }
 
+/** What a save led to. A suspended company is in no review queue, so it is only told that it is saved. */
+function savedMessage(t: ReturnType<typeof messagesFor>, status: string): string {
+  return status === "approved" ? t.savedLive : status === "suspended" ? t.savedOnly : t.saved;
+}
+
 /** A zod message from src/lib/validations.ts in the form's language (unknown ones stay as they are). */
 function validationMessage(lang: Locale, message: string | undefined, fallback: string): string {
   if (!message) return fallback;
@@ -246,7 +251,7 @@ export async function updateCompanyProfileAction(_prev: ActionState, formData: F
             score, reasons: reasons.map(reason => reason.detail) }).catch(() => undefined);
         });
       }
-      return { success: result.stayedLive ? t.savedLive : t.saved };
+      return { success: savedMessage(t, result.status) };
     } catch {
       return { error: t.saveFailed };
     }
@@ -258,8 +263,8 @@ export async function updateCompanyProfileAction(_prev: ActionState, formData: F
   // Approved stays approved: an edit no longer takes a company out of the
   // directory, PM job alerts or free responses. Trust-field edits are flagged
   // for an admin's look by the database (lib/organizations/profile-review).
-  // Draft, pending, rejected and suspended companies go to pending_review as
-  // before, so an edit never approves anyone.
+  // Draft, pending and rejected companies go to pending_review as before and a
+  // suspended one stays suspended, so an edit never approves anyone.
   const before = session.organization;
   const nextStatus = profileStatusPatch(before.profile_status);
   const patch = {
@@ -290,8 +295,6 @@ export async function updateCompanyProfileAction(_prev: ActionState, formData: F
 
   await afterProfileEdit(session, before, patch, nextStatus);
 
-  const stayedLive = before.profile_status === "approved";
-
   // Replace taxonomy links.
   const [{ data: catRows }, { data: regRows }, { data: ptRows }] = await Promise.all([
     supabase.from("trade_categories").select("id,slug").in("slug", categories.length ? categories : ["__"]),
@@ -311,7 +314,7 @@ export async function updateCompanyProfileAction(_prev: ActionState, formData: F
     await supabase.from("organization_property_types").insert(ptRows.map((p: { id: string }) => ({ organization_id: orgId, property_type_id: p.id })));
 
   revalidatePath("/dashboard/company");
-  return { success: stayedLive ? t.savedLive : t.saved };
+  return { success: savedMessage(t, nextStatus ?? before.profile_status) };
 }
 
 /**

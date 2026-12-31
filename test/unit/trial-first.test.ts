@@ -64,6 +64,8 @@ describe("who can start a trial (refusals)", () => {
   it("orgIsHeld", () => {
     expect(orgIsHeld({ status: "active", profileStatus: "approved" })).toBe(false);
     expect(orgIsHeld({ profileStatus: "rejected" })).toBe(true);
+    // Hidden when its paid plan ended (until Dec 24, 2026): the server refuses it a trial, so no button may offer one.
+    expect(orgIsHeld({ status: "suspended", profileStatus: "approved" })).toBe(true);
   });
   it("every trial source passes the table's source check (a-z0-9_-, 2 to 30 characters)", () => {
     for (const s of TRIAL_SOURCES) expect(s).toMatch(/^[a-z0-9_-]{2,30}$/);
@@ -115,6 +117,11 @@ describe("the upgrade CTA matrix (gateMode / gateOffer)", () => {
     expect(whoFromSession({ organization: { ...tradeOrg, risk_flagged: true }, profile: { onboarding_completed: true } }, true).riskFlagged).toBe(true);
     expect(gateMode(whoFromSession({ paid: false, trial: trialState(null), profile: { onboarding_completed: true }, organization: { ...tradeOrg, risk_flagged: true } }, true))).toBe("paid");
     expect(whoFromSession(null, true).signedIn).toBe(false);
+  });
+  it("a plan that is off because its last payment failed: the way to Billing, not a trial the server refuses", () => {
+    const member = { paid: false, trial: trialState(null), profile: { onboarding_completed: true }, organization: tradeOrg };
+    expect(gateMode(whoFromSession(member, true))).toBe("trial");
+    expect(gateMode(whoFromSession({ ...member, paymentFailed: true }, true))).toBe("paid");
   });
 });
 
@@ -234,6 +241,11 @@ describe("banner words in en, fr and es", () => {
     const view = trialBannerView({ paid: false, trial: trialStartedDaysAgo(20) }, NOW)!;
     expect(bannerCopy(view, used, "fr").upgradeLabel).toBe("Passer au payant");
     expect(bannerCopy(view, used, "es").lost[0]).toContain("alertas diarias");
+  });
+  it("names the day in Toronto: a trial begun in the evening doesn't end a day later", () => {
+    const at = "2026-10-29T01:30:00.000Z"; // 9:30 PM on October 28
+    expect(bannerCopy({ kind: "active", day: 12, total: 14, daysLeft: 3, tone: "three", endsAt: at }, used, "en").detail).toContain("Pro access ends on Oct 28, 2026");
+    expect(bannerCopy({ kind: "expired", endedAt: at }, used, "en").title).toBe("Your trial ended on Oct 28, 2026.");
   });
 });
 

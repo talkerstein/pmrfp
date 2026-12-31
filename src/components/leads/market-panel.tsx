@@ -31,6 +31,8 @@ export function MarketPanel({ market, session, country }: { market: MemberMarket
   const thin = isThinMarket(counts);
   const nameBySlug = market.profile.nameBySlug;
   const tiles = marketTiles(t, counts, country);
+  const org = session.organization;
+  const trialOffer = canStartTrial({ paid: session.paid || session.paymentFailed, trial: session.trial, organizationType: org?.organization_type, organizationStatus: org?.status, organizationProfileStatus: org?.profile_status, riskFlagged: org?.risk_flagged });
 
   if (market.missing.trades || market.missing.areas) {
     return (
@@ -83,11 +85,9 @@ export function MarketPanel({ market, session, country }: { market: MemberMarket
           <div className="max-w-2xl">
             <p className="font-semibold text-foreground">{plural(leads.length, t.market.freeMore, { n: num(leads.length), total: num(counts.total) })}</p>
             <p className="mt-1 text-sm text-muted-foreground">{t.market.freePitch}</p>
-            {canStartTrial({ paid: session.paid, trial: session.trial, organizationType: session.organization?.organization_type, organizationStatus: session.organization?.status, organizationProfileStatus: session.organization?.profile_status, riskFlagged: session.organization?.risk_flagged }) && (
-              <p className="mt-1 text-xs text-muted-foreground">{t.trial.note}</p>
-            )}
+            {trialOffer && <p className="mt-1 text-xs text-muted-foreground">{t.trial.note}</p>}
           </div>
-          {canStartTrial({ paid: session.paid, trial: session.trial, organizationType: session.organization?.organization_type, organizationStatus: session.organization?.status, organizationProfileStatus: session.organization?.profile_status, riskFlagged: session.organization?.risk_flagged }) ? (
+          {trialOffer ? (
             <TrialStartForm source="leads" label={getT("trialFirst").cta.start} lang={lang} returnTo="/dashboard" />
           ) : (
             <Link href="/dashboard/billing?plan=pro&interval=annual" className={buttonVariants()}>

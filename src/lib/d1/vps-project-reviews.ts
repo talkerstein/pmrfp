@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { planIsOnSql } from "@/lib/entitlement/plan-on";
 import type { ProjectSession } from "@/lib/projects/server";
 import { hashReviewToken, isWellFormedToken } from "@/lib/projects/tokens";
 import { nativeProjectHero, nativeStoredProjectPhotos } from "@/lib/projects/photos";
@@ -14,7 +15,7 @@ export async function reserveVpsReviewInvite(session:ProjectSession, input:{case
   const row=await vpsAppDatabase().prepare(`INSERT INTO review_invites(id,token_hash,case_study_id,organization_id,client_name,client_email,created_by_user_id)
     SELECT ?,?,c.id,c.organization_id,?,?,? FROM case_studies c
     WHERE c.id=? AND c.organization_id=? AND c.status='published' AND ${vpsProjectAuthority} AND ${vpsProjectActiveMember}
-      AND (EXISTS(SELECT 1 FROM subscriptions s WHERE s.organization_id=c.organization_id AND s.status IN ('active','comped') AND s.tier IN ('pro','featured'))
+      AND (EXISTS(SELECT 1 FROM subscriptions s WHERE s.organization_id=c.organization_id AND ${planIsOnSql} AND s.tier IN ('pro','featured'))
         OR EXISTS(SELECT 1 FROM trade_trials t WHERE t.organization_id=c.organization_id AND julianday(t.started_at)<=julianday('now') AND julianday(t.ends_at)>julianday('now')))
       AND NOT EXISTS(SELECT 1 FROM review_invites i WHERE i.case_study_id=c.id AND lower(i.client_email)=?)
       AND NOT EXISTS(SELECT 1 FROM email_suppressions e WHERE e.email_key=?)

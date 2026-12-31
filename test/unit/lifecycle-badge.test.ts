@@ -401,6 +401,12 @@ describe("badge emails: copy", () => {
     expect(us.text).not.toContain("northline");
   });
 
+  it("names the last day in Toronto, as Billing does: days begun in the evening don't end a day later", () => {
+    const sample = sampleCopyData("badge_thanks", "en", "CA", "specialty", { reward: true });
+    const badge = { ...sample.badge!, reward: { ...sample.badge!.reward!, endsAt: "2027-01-08T01:30:00.000Z" } };
+    expect(renderStep("badge_thanks", { ...sample, badge }, CTX).text).toContain("Trade Pro is on for you through January 7.");
+  });
+
   it("is the /badge page's own snippet, not a second copy of it", async () => {
     const { badgeHtml } = await import("@/lib/badge/snippet");
     const code = badgeHtml({ kind: "listed", base: "https://pmrfp.com", slug: "northline-roofing", pageUrl: "https://pmrfp.com/directory/northline-roofing", name: "Northline Roofing", lang: "en" });

@@ -147,6 +147,8 @@ export async function deliverD1Billing(
   const sub = await stripe.subscriptions.retrieve(subscriptionId);
   if (sub.metadata?.product === SUPPLIER_AD_PRODUCT) return { received: true, applied: false, duplicate: false };
   const item = sub.items.data[0];
+  // Cancelling on Stripe's own page sets cancel_at and leaves this flag false (flexible billing).
+  if (item && sub.cancel_at && sub.cancel_at <= item.current_period_end) sub.cancel_at_period_end = true;
   const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
   const organizationId = sub.metadata?.organization_id ?? "";
   const userId = sub.metadata?.user_id ?? "";
@@ -200,8 +202,7 @@ export async function deliverD1Billing(
       priceId: item.price.id, periodEnd: new Date(item.current_period_end * 1000).toISOString(),
       ...(!session && { observedEventTime: event.created, status: sub.status,
         ...(legacySeo && { unitAmount: item.price.unit_amount }),
-        cancelAtPeriodEnd: sub.cancel_at_period_end,
-        suspendOrganization: event.type === "customer.subscription.deleted" && sub.status === "canceled" }) },
+        cancelAtPeriodEnd: sub.cancel_at_period_end }) },
     env, fetcher, live ? async (receipt) => {
       if (!receipt.applied || receipt.duplicate) return;
       const { sendSubscriptionCheckoutUpdates, syncSubscriptionContact } = await import("./subscription-delivery");

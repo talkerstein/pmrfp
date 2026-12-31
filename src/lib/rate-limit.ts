@@ -7,9 +7,10 @@
  *   UPSTASH_REDIS_REST_URL
  *   UPSTASH_REDIS_REST_TOKEN
  *
- * If either is missing, it falls back to a fixed-window counter in Supabase
- * (see checkWithPostgres). With neither available it FAILS OPEN — dev and the
- * demo deploy keep working with no limiter at all.
+ * If either is missing, the live server counts in its own memory, and other
+ * places fall back to a fixed-window counter in Supabase (checkWithPostgres).
+ * With none of these it FAILS OPEN — dev and the demo deploy keep working with
+ * no limiter at all.
  *
  * Limits per bucket (per IP, sliding window):
  *   - default: 30 / 60s
@@ -174,6 +175,11 @@ export async function checkRateLimitByIp(
     if (result.success) return null;
     return { limit: result.limit, remaining: result.remaining, reset: result.reset };
   }
+  // The live server is one app process behind nginx, which writes the visitor's address itself.
+  // "public-read" stays out: a page of photos asks for dozens, and the image resizer asks on the app's own behalf.
+  if (isVpsLiveCustomerAuth()) {
+    return bucket === "public-read" || !ip || ip === "unknown" ? null : countInMemory(formWindows, bucket, ip, Date.now());
+  }
   return checkWithPostgres(ip, bucket);
 }
 
@@ -211,9 +217,29 @@ async function checkWithPostgres(ip: string, bucket: BucketName): Promise<RateLi
   }
 }
 
-/** In-memory fallback for the beacon: per instance, fixed window, bounded. */
-const beaconWindows = new Map<string, { start: number; hits: number }>();
-const BEACON_KEYS_MAX = 10_000;
+/** Counters in the app's own memory: fixed window, bounded. */
+type Windows = Map<string, { until: number; hits: number }>;
+const KEYS_MAX = 10_000;
+const beaconWindows: Windows = new Map();
+// Pages, server actions and API routes can each get their own copy of this module, so the forms count in one shared place.
+const shared = globalThis as typeof globalThis & { pmrfpFormWindows?: Windows };
+const formWindows: Windows = (shared.pmrfpFormWindows ??= new Map());
+
+function countInMemory(windows: Windows, bucket: BucketName, ip: string, now: number): RateLimitInfo | null {
+  const { tokens, window } = BUCKETS[bucket];
+  const key = createHash("sha256").update(`${bucket}:${ip}`).digest("hex");
+  let w = windows.get(key);
+  if (!w || now >= w.until) {
+    if (!w && windows.size >= KEYS_MAX) {
+      for (const [k, old] of windows) if (now >= old.until) windows.delete(k);
+      if (windows.size >= KEYS_MAX) windows.clear();
+    }
+    w = { until: now + windowSeconds(window) * 1000, hits: 0 };
+    windows.set(key, w);
+  }
+  w.hits += 1;
+  return w.hits > tokens ? { limit: tokens, remaining: 0, reset: w.until } : null;
+}
 
 /**
  * Upstash when configured; otherwise a per-instance counter in memory. Never
@@ -232,16 +258,7 @@ async function lightLimit(bucket: "beacon" | "out-click", ip: string, now: numbe
       // Redis unavailable: fall through to the in-memory counter.
     }
   }
-  const { tokens, window } = BUCKETS[bucket];
-  const span = windowSeconds(window) * 1000;
-  let w = beaconWindows.get(key);
-  if (!w || now - w.start >= span) {
-    if (!w && beaconWindows.size >= BEACON_KEYS_MAX) beaconWindows.clear();
-    w = { start: now, hits: 0 };
-    beaconWindows.set(key, w);
-  }
-  w.hits += 1;
-  return w.hits > tokens ? { limit: tokens, remaining: 0, reset: w.start + span } : null;
+  return countInMemory(beaconWindows, bucket, ip, now);
 }
 
 /** The /api/t beacon's limit (60 a minute per IP). */
@@ -257,6 +274,7 @@ export async function checkOutLimit(ip: string, now = Date.now()): Promise<RateL
 /** Tests only. */
 export function resetBeaconLimit(): void {
   beaconWindows.clear();
+  formWindows.clear();
 }
 
 /** Best-effort client IP for a request (the beacon's rate-limit key). */

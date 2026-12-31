@@ -88,4 +88,8 @@ describe("freeTradeOnly: who sees a Trade Pro nudge", () => {
     expect(freeTradeOnly({ ...trade, organization: { organization_type: "supplier" } })).toBe(false);
     expect(freeTradeOnly({ ...trade, organization: null })).toBe(false);
   });
+
+  it("not one whose plan is off until its last payment goes through: it has a plan already", () => {
+    expect(freeTradeOnly({ ...trade, paymentFailed: true })).toBe(false);
+  });
 });

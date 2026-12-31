@@ -30,6 +30,7 @@ import {
   type ProjectAlertRow,
 } from "@/lib/major-projects/alerts";
 import { compactDollars } from "@/lib/data/fomo";
+import { planIsOnSql } from "@/lib/entitlement/plan-on";
 import { activeTrialOrgIds } from "@/lib/entitlement/server";
 import { leadAlertsEnabled } from "@/lib/leads/alerts";
 
@@ -58,7 +59,7 @@ type LegacyDb = ReturnType<typeof createServiceClient>;
 type Db = LegacyDb | D1Binding;
 function isD1(db: Db): db is D1Binding { return "prepare" in db; }
 const allowedMailbox = allowedAlertMailbox;
-const paidTradeSubscription = "s.status IN ('active','comped') AND s.tier IN ('pro','featured') AND o.organization_type IN ('trade_company','supplier')";
+const paidTradeSubscription = `${planIsOnSql} AND s.tier IN ('pro','featured') AND o.organization_type IN ('trade_company','supplier')`;
 const activeTradeTrial = "o.organization_type='trade_company' AND julianday(t.started_at)<=julianday('now') AND julianday(t.ends_at)>julianday('now')";
 
 async function read<T>(db: Db, sql: string, params: string[], legacy: (db: LegacyDb) => PromiseLike<{ data: unknown }>) {

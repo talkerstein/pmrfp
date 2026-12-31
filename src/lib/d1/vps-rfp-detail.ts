@@ -1,4 +1,5 @@
 import { customerAppAuthority } from "../../../workers/d1-api/customer-signup";
+import { planIsOnSql } from "../entitlement/plan-on";
 import { D1ApiError, RFP_SLUG, UUID, type D1Binding } from "./contracts";
 import { DETAIL_IDS, DETAIL_TEXT, detailRow } from "./detail-contracts";
 import { vpsAppDatabase } from "./http-binding";
@@ -11,7 +12,7 @@ const actorAccess = `(r.posted_by_user_id=p.id OR p.primary_role IN ('admin','su
     LEFT JOIN subscriptions s ON s.organization_id=o.id
     LEFT JOIN trade_trials t ON t.organization_id=o.id
     WHERE m.user_id=p.id AND o.status='active' AND o.organization_type IN ('trade_company','supplier') AND (
-      (s.status IN ('active','comped') AND s.tier IN ('pro','featured'))
+      (${planIsOnSql} AND s.tier IN ('pro','featured'))
       OR (o.organization_type='trade_company' AND julianday(t.started_at)<=julianday('now') AND julianday(t.ends_at)>julianday('now'))
     ))))`;
 

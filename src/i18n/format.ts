@@ -15,6 +15,14 @@ export function formatDate(d: string | Date, lang: Locale, opts: Intl.DateTimeFo
   return new Date(d).toLocaleDateString(LOCALE_TAG[lang], { timeZone: "UTC", ...opts });
 }
 
+/**
+ * The day a plan or a free trial ends. Both stop at the minute they began, not at midnight, so the day
+ * is Toronto's: in UTC one that began in the evening would end a day later.
+ */
+export function formatEndDay(d: string | Date, lang: Locale, opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", year: "numeric" }): string {
+  return formatDate(d, lang, { ...opts, timeZone: "America/Toronto" });
+}
+
 export function formatNumber(n: number, lang: Locale, opts?: Intl.NumberFormatOptions): string {
   return n.toLocaleString(LOCALE_TAG[lang], opts);
 }

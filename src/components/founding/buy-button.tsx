@@ -35,7 +35,7 @@ export function FoundingBuyButton({ className }: { className?: string }) {
         window.location.href = localizePath(data.redirect, lang);
         return;
       }
-      setError(data.error ?? t.failed);
+      setError(data.reason === "company_unavailable" ? t.company : (data.error ?? t.failed));
     } catch {
       setError(t.failed);
     }

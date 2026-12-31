@@ -216,7 +216,8 @@ it("stores re-encoded draft JPEGs privately and rejects altered bytes and revoke
   expect(resolved).toMatchObject({ case_study_id: id, organization_id: org });
   expect((await handleNativeProjectPhoto(binding(), permanent, permanentRequest, null, link!.token)).status).toBe(200);
   await expect(handleNativeProjectPhoto(binding(), permanent, request(), null, link!.token)).rejects.toMatchObject({ status: 404 });
-  expect(await revokeVpsShareLink(session, resolved!.id, binding())).toMatchObject({ id: resolved!.id });
+  // Making a link needs the plan. Turning one off never does.
+  expect(await revokeVpsShareLink({ ...session, hasTradeAccess: false }, resolved!.id, binding())).toMatchObject({ id: resolved!.id });
   expect(await resolveVpsShareLink(binding(), link!.token)).toBeNull();
   await expect(handleNativeProjectPhoto(binding(), permanent, permanentRequest, null, link!.token)).rejects.toMatchObject({ status: 404 });
   fetcher.mockClear();

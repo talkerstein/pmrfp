@@ -4,6 +4,7 @@ import { loadBuyers } from "@/lib/buyers/load";
 import { findBuyerPage } from "@/lib/buyers/model";
 import { sendFollowAlert, sendTownJobEmail } from "@/lib/email/send";
 import { unsubscribeUrl } from "@/lib/email/unsubscribe";
+import { planIsOnSql } from "@/lib/entitlement/plan-on";
 import { isMissingTableError } from "@/lib/entitlement/trial";
 import { optedOutUsers, weeklyUsers } from "@/lib/pm-jobs/alerts";
 import { proOrgIds, recipientLangs } from "@/lib/pm-jobs/server";
@@ -205,7 +206,7 @@ async function proUsers(db: Db, userIds: readonly string[]): Promise<Set<string>
 }
 
 const activePro = `(EXISTS (SELECT 1 FROM subscriptions s WHERE s.organization_id=o.id
-    AND s.status IN ('active','comped') AND s.tier IN ('pro','featured'))
+    AND ${planIsOnSql} AND s.tier IN ('pro','featured'))
   OR EXISTS (SELECT 1 FROM trade_trials t WHERE t.organization_id=o.id AND o.organization_type='trade_company'
     AND julianday(t.started_at)<=julianday('now') AND julianday(t.ends_at)>julianday('now')))`;
 

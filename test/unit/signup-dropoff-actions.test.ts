@@ -369,6 +369,14 @@ describe("Stripe checkout events", () => {
     expect(h.stripeCreate).not.toHaveBeenCalled();
   });
 
+  it("a buyer on Realtor Pro is never moved onto a trade plan, which the billing writer would ignore", async () => {
+    h.currentSub = { status: "active", stripe_customer_id: "cus_1", stripe_subscription_id: "sub_1", stripe_price_id: "price_realtor" };
+    const buyer = { ...session, profile: { ...session.profile, primary_role: "property_manager" }, organization: { id: "org-2", organization_type: "property_manager" } };
+    expect(await createTradeCheckout(buyer as never, { plan: "pro", interval: "monthly" }, "api")).toEqual({ ok: false, reason: "plan_unavailable" });
+    expect(h.portalCreate).not.toHaveBeenCalled();
+    expect(h.stripeCreate).not.toHaveBeenCalled();
+  });
+
   it("Featured monthly with no monthly price set is refused, never sold at another price", async () => {
     delete process.env.STRIPE_PRICE_FEATURED_MONTHLY;
     // A Stripe test key gets no built-in live prices.
@@ -429,5 +437,13 @@ describe("/checkout (the upgrade link) in the visitor's language", () => {
     h.session = ready;
     expect(await page({ plan: "platinum" })).toBe("/dashboard/billing");
     expect(h.stripeCreate).not.toHaveBeenCalled();
+  });
+
+  it("a member whose card failed lands on the Billing page, which fixes it, in their language", async () => {
+    h.session = ready;
+    h.currentSub = { status: "past_due", stripe_customer_id: "cus_1", stripe_subscription_id: "sub_1", stripe_price_id: "price_annual" };
+    expect(await page({ plan: "pro", interval: "annual" }, "fr")).toBe("/fr/dashboard/billing");
+    expect(await page({ plan: "pro", interval: "annual" })).toBe("/dashboard/billing");
+    expect([h.stripeCreate, h.portalCreate].flatMap((made) => made.mock.calls)).toEqual([]);
   });
 });

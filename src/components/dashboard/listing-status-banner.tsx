@@ -1,5 +1,5 @@
 import Link from "@/i18n/link";
-import type { ProfileStatus } from "@/types/db";
+import type { Organization } from "@/types/db";
 import { getT } from "@/i18n/server";
 import { fmt } from "@/i18n/format";
 import { SITE } from "@/lib/site";
@@ -8,19 +8,19 @@ import { SITE } from "@/lib/site";
  * Where a company's listing stands, in one line at the top of the trade
  * dashboard: under review, turned down or suspended stay until that changes.
  * `welcome` (?welcome=1, right after onboarding) also confirms a listing
- * that's already live. A spam hold reads as an ordinary review.
+ * that's already live. A spam hold reads as an ordinary review. A company that
+ * is off the site isn't showing, whatever its review said.
  */
 export function ListingStatusBanner({
-  status,
-  name,
-  slug,
+  org,
   welcome = false,
 }: {
-  status: ProfileStatus | null | undefined;
-  name: string | null | undefined;
-  slug: string | null | undefined;
+  org: Pick<Organization, "status" | "profile_status" | "name" | "slug"> | null | undefined;
   welcome?: boolean;
 }) {
+  if (!org) return null;
+  const { name, slug } = org;
+  const status = org.status === "active" ? org.profile_status : "suspended";
   const t = getT("dash").listingStatus;
   const company = name?.trim() || t.yourCompany;
   const title = (s: string) => fmt(s, { name: company });

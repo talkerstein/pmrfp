@@ -4,6 +4,7 @@ import type { z } from "zod";
 import type { SessionContext } from "../access/access";
 import { sendAdminNewInterest, sendInterestConfirmation, sendPmNewInterest } from "../email/send";
 import { escHtml } from "../email/parts";
+import { planIsOnSql } from "../entitlement/plan-on";
 import { isUsState } from "../geo";
 import { posterKindOf, type JobForDecision } from "../pm-jobs/decisions";
 import { responsesPath } from "../pm-jobs/email-copy";
@@ -19,7 +20,7 @@ import { vpsAppDatabase } from "./http-binding";
 type Input = z.infer<typeof interestSchema>;
 type Job = JobForDecision & { updated_at: string; sealed: number; pm_email: string | null };
 const eligiblePro = `(EXISTS(SELECT 1 FROM subscriptions s WHERE s.organization_id=o.id
-  AND s.status IN ('active','comped') AND s.tier IN ('pro','featured')) OR
+  AND ${planIsOnSql} AND s.tier IN ('pro','featured')) OR
   (o.organization_type='trade_company' AND EXISTS(SELECT 1 FROM trade_trials t WHERE t.organization_id=o.id
   AND julianday(t.started_at)<=julianday('now') AND julianday(t.ends_at)>julianday('now'))))`;
 const monthCount = `(SELECT count(*) FROM rfp_interests i WHERE i.trade_organization_id=o.id

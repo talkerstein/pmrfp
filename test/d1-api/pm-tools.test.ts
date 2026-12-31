@@ -5,7 +5,7 @@ import type { SessionContext } from "@/lib/access/access";
 import type { D1Binding, D1Statement } from "@/lib/d1/contracts";
 import { awardVpsBidComparison, importVpsBidResponses, readVpsBidShare, setVpsBidShare } from "@/lib/d1/vps-bid-comparisons";
 import { buildSheet } from "@/lib/bid-compare/view";
-import { insertD1Tools, renewD1Contract } from "@/lib/d1/pm-tools";
+import { insertD1Tools, renewD1Contract, saveD1ToolBid } from "@/lib/d1/pm-tools";
 
 it("imports and renews property-manager records only for current company members", async () => {
   const sqlite = new DatabaseSync(":memory:");
@@ -94,6 +94,24 @@ it("imports and renews property-manager records only for current company members
     const imported = String(sqlite.prepare("SELECT id FROM bid_comparison_bids WHERE comparison_id=?").get(linkedSheet)?.id);
     expect(await awardVpsBidComparison(session,linkedSheet,imported,false,"en",db)).toMatchObject({ok:true,rfpRecorded:true});
     expect(sqlite.prepare("SELECT status FROM rfp_posts WHERE id=?").get(rfp)).toMatchObject({status:"awarded"});
+
+    // A bid keeps its tax percent, new and changed: the live table compares it as text.
+    const taxed = "00000000-0000-4000-8000-000000000099";
+    sqlite.prepare("INSERT INTO bid_comparisons(id,organization_id,title) VALUES(?,?,'Taxed bids')").run(taxed,org);
+    await expect(saveD1ToolBid(session,taxed,null,{company_name:"Tax vendor",total_price:1000,tax_percent:13},db)).resolves.toBe(true);
+    const saved = String(sqlite.prepare("SELECT id FROM bid_comparison_bids WHERE comparison_id=?").get(taxed)?.id);
+    const sheetTax = () => {
+      const row = sqlite.prepare("SELECT * FROM bid_comparison_bids WHERE id=?").get(saved) as never;
+      return buildSheet({scopeItems:"[]",bids:[row],certs:[],orgs:new Map(),shared:false}).bids[0].taxPercent;
+    };
+    expect(sheetTax()).toBe(13);
+    for (const percent of [0,0.001,5,8.25,9.975,14.975,15,99.5,100]) {
+      await expect(saveD1ToolBid(session,taxed,saved,{tax_percent:percent},db)).resolves.toBe(true);
+      expect(sheetTax()).toBe(percent);
+    }
+    await expect(saveD1ToolBid(session,taxed,saved,{tax_percent:null},db)).resolves.toBe(true);
+    expect(sheetTax()).toBeNull();
+    await expect(saveD1ToolBid(stranger,taxed,saved,{tax_percent:5},db)).resolves.toBe(false);
 
   } finally {
     sqlite.close();

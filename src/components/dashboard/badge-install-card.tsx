@@ -10,7 +10,7 @@ import { BADGE_STRINGS, mailtoUrl } from "@/lib/lifecycle/badge-copy";
 import { SITE } from "@/lib/site";
 import { getT } from "@/i18n/server";
 import { localizePath, type Locale } from "@/i18n/config";
-import { fmt, formatDate } from "@/i18n/format";
+import { fmt, formatEndDay } from "@/i18n/format";
 
 /**
  * "Add your badge" on the trade dashboard: whether the PMRFP badge is
@@ -91,7 +91,7 @@ export async function BadgeInstallCard({
         </p>
       )}
       {rewardOn && !detected && <p className="mt-2 text-sm font-medium text-teal-700">{fmt(t.rewardOffer, { days: REWARD_DAYS })}</p>}
-      {status?.reward && <p className="mt-2 text-sm font-medium text-teal-700">{fmt(t.rewardGranted, { date: formatDate(status.reward.endsAt, lang, { month: "long", day: "numeric" }) })}</p>}
+      {status?.reward && <p className="mt-2 text-sm font-medium text-teal-700">{fmt(t.rewardGranted, { date: formatEndDay(status.reward.endsAt, lang, { month: "long", day: "numeric" }) })}</p>}
 
       {!detected && (
         <div className="mt-4 space-y-2">

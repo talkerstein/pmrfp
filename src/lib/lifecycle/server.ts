@@ -3,7 +3,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { isServiceConfigured } from "@/lib/supabase/config";
 import { chunk, selectIn, type Db } from "@/lib/supabase/select-in";
 import { detectBadgeInstall, groupBySlug, INSTALL_KINDS, websiteDomain, type BadgeHitRow } from "@/lib/badge/install";
-import { badgeRewardEnabled, isPayingSubscription, REWARD_DAYS } from "@/lib/badge/reward";
+import { badgeRewardEnabled, hasTradeProPlan, REWARD_DAYS } from "@/lib/badge/reward";
 import { loadHitRows, loadRewards } from "@/lib/badge/server";
 import { listRfps } from "@/lib/data/rfps";
 import { getTaxonomyRows } from "@/lib/data/taxonomy";
@@ -359,7 +359,7 @@ async function loadMembers(
       (c, legacy) => legacy.from("signup_attribution").select("user_id,lang").in("user_id", c)),
     readByIds<{ author_id: string }>(db, userIds, `SELECT author_id FROM forum_posts WHERE author_id ${inList} ORDER BY id LIMIT 5000`,
       (c, legacy) => legacy.from("forum_posts").select("author_id").in("author_id", c).limit(5000)),
-    readByIds<{ organization_id: string; status: string; tier: string | null; stripe_subscription_id: string | null }>(db, tradeOrgIds, `SELECT organization_id,status,tier,stripe_subscription_id FROM subscriptions WHERE organization_id ${inList}`,
+    readByIds<{ organization_id: string; status: string; tier: string | null; stripe_subscription_id: string | null; updated_at?: string }>(db, tradeOrgIds, `SELECT organization_id,status,tier,stripe_subscription_id,updated_at FROM subscriptions WHERE organization_id ${inList}`,
       (c, legacy) => legacy.from("subscriptions").select("organization_id,status,tier,stripe_subscription_id").in("organization_id", c),
     ),
     readByIds<{ organization_id: string; started_at: string; ends_at: string }>(db, tradeOrgIds, `SELECT organization_id,started_at,ends_at FROM trade_trials WHERE organization_id ${inList}`,
@@ -406,7 +406,7 @@ async function loadMembers(
   const langById = new Map(attrib.rows.map((a) => [a.user_id, a.lang]));
   const postsBy = new Map<string, number>();
   for (const p of posts.rows) postsBy.set(p.author_id, (postsBy.get(p.author_id) ?? 0) + 1);
-  const paidOrgs = new Set(subs.rows.filter(isPayingSubscription).map((s) => s.organization_id));
+  const paidOrgs = new Set(subs.rows.filter(hasTradeProPlan).map((s) => s.organization_id));
   const trialByOrg = new Map(trialRows.rows.map((t) => [t.organization_id, { startedAt: t.started_at, endsAt: t.ends_at }]));
   const tradesByOrg = new Map<string, string[]>();
   for (const r of cats.rows) {

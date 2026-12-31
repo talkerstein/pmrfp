@@ -17,8 +17,10 @@ export interface SessionContext {
   organization: Organization | null;
   /** Trade Pro right now: paying, or a 14-day trial that hasn't ended. */
   hasTradeAccess: boolean;
-  /** Paying for Trade Pro (or Featured). False during a trial. */
+  /** Has Trade Pro (or Featured) as a plan, not as a trial. Still true while Stripe retries a failed card (lib/entitlement/plan-on). */
   paid?: boolean;
+  /** The last payment for the company's plan failed, whether or not the plan is still on. Live site only. */
+  paymentFailed?: boolean;
   /** The organization's trial, if it ever started one (lib/entitlement/trial). */
   trial?: TrialState;
   /** Award Intelligence (lib/entitlement/intel): its own paid add-on, separate from Trade Pro. */

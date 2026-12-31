@@ -88,18 +88,21 @@ export function nudgeDecision(o: {
 
 /**
  * Audience check for Trade Pro nudges: a trade company on the free plan.
- * Not Pro, not comped (both are `paid`), not on a running trial.
+ * Not Pro, not comped (both are `paid`), not on a running trial, and not one
+ * whose plan is off until its last payment goes through.
  */
 export function freeTradeOnly(s: {
   organization: { organization_type: string } | null;
   hasTradeAccess: boolean;
   paid?: boolean;
+  paymentFailed?: boolean;
   trial?: { status: string } | null;
 }): boolean {
   return (
     s.organization?.organization_type === "trade_company" &&
     !s.hasTradeAccess &&
     !s.paid &&
+    !s.paymentFailed &&
     s.trial?.status !== "active"
   );
 }

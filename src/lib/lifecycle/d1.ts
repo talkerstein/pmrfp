@@ -1,6 +1,7 @@
 import "server-only";
 import { UUID, type D1Binding } from "@/lib/d1/contracts";
 import { vpsAppDatabase, vpsDatabase } from "@/lib/d1/http-binding";
+import { planIsOnSql } from "@/lib/entitlement/plan-on";
 import { chunk, type Db, type SelectError } from "@/lib/supabase/select-in";
 import { customerAppAuthority } from "../../../workers/d1-api/customer-signup";
 
@@ -79,7 +80,7 @@ export async function claimD1Lifecycle(db: D1Binding, p: DeliveryClaim, window: 
             WHERE m.user_id=u.id AND o.id=? AND o.organization_type='trade_company' AND o.status='active'
               AND o.is_demo=0 AND o.profile_status NOT IN ('rejected','suspended')
               AND NOT EXISTS(SELECT 1 FROM subscriptions s WHERE s.organization_id=o.id
-                AND s.status IN ('active','comped')
+                AND ${planIsOnSql}
                 AND (s.tier IN ('pro','featured') OR s.stripe_subscription_id GLOB 'lifetime_*'))))
       ON CONFLICT(user_id,step) DO NOTHING RETURNING id`).bind(
       crypto.randomUUID(), p.orgId, p.step, p.lang, window.now, p.userId, p.to,

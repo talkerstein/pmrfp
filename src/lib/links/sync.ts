@@ -35,6 +35,7 @@ interface OrgRow {
   profile_status: string;
   status: string;
   approved_at: string | null;
+  created_at: string;
   logo_url: string | null;
   short_description: string | null;
   full_description: string | null;
@@ -48,7 +49,7 @@ interface OrgRow {
 }
 
 const COLS =
-  "id,slug,name,website,email,profile_status,status,approved_at,logo_url,short_description,full_description,link_trusted,link_paid,link_badge,link_earned_at,risk_flagged,email_domain_verified,profile_indexable";
+  "id,slug,name,website,email,profile_status,status,approved_at,created_at,logo_url,short_description,full_description,link_trusted,link_paid,link_badge,link_earned_at,risk_flagged,email_domain_verified,profile_indexable";
 
 export interface LinkSyncReport {
   dry: boolean;
@@ -140,7 +141,7 @@ function linkSignalPatch(o: OrgRow, hits: BadgeHitRow[], link_paid: boolean, mem
     website: o.website,
     profileStatus: o.profile_status,
     status: o.status,
-    approvedAt: o.approved_at,
+    approvedAt: o.approved_at ?? o.created_at,
     linkTrusted: o.link_trusted,
     paid: link_paid,
     badgeInstalled: link_badge,

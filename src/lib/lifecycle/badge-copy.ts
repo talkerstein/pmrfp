@@ -16,7 +16,7 @@
  * names no currency, province, state or postal term.
  */
 import { localizePath, type Locale } from "@/i18n/config";
-import { formatDate } from "@/i18n/format";
+import { formatEndDay } from "@/i18n/format";
 import { badgeHtml } from "@/lib/badge/snippet";
 import type { Block } from "./blocks";
 import type { CopyData } from "./copy";
@@ -254,7 +254,7 @@ export function badgeBody(step: BadgeBodyStep, d: CopyData, env: BadgeEnv): { su
       const domain = b.detectedDomain ?? b.website ?? "your website";
       const granted =
         b.reward?.state === "granted" && b.reward.endsAt
-          ? ([{ p: x.granted(formatDate(b.reward.endsAt, d.lang, { month: "long", day: "numeric" })) }] as Block[])
+          ? ([{ p: x.granted(formatEndDay(b.reward.endsAt, d.lang, { month: "long", day: "numeric" })) }] as Block[])
           : [];
       return {
         subject: x.subject(domain),

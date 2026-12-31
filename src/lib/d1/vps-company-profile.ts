@@ -1,6 +1,7 @@
 import type { SessionContext } from "../access/access";
 import { websiteDomain } from "../dedupe/company";
 import { escapeLike } from "../dedupe/email";
+import { planIsOnSql } from "../entitlement/plan-on";
 import { isUsState } from "../geo";
 import { isInternalEmail } from "../lifecycle/rescue";
 import { INSURED } from "../organizations/insurance";
@@ -41,7 +42,7 @@ export async function readVpsCompanySelections(session: Identity, db: D1Binding 
     ...taxonomies.map(({ table, join, column }) => db.prepare(`SELECT t.slug FROM ${join} j
       JOIN ${table} t ON t.id=j.${column} JOIN organizations o ON o.id=j.organization_id
       WHERE o.id=? AND ${eligible} AND ${customerAppAuthority}`).bind(id, session.userId)),
-    db.prepare(`SELECT EXISTS (SELECT 1 FROM subscriptions s WHERE s.organization_id=o.id AND s.status IN ('active','comped')) AS paid,
+    db.prepare(`SELECT EXISTS (SELECT 1 FROM subscriptions s WHERE s.organization_id=o.id AND ${planIsOnSql}) AS paid,
       (SELECT policy_number FROM _organization_insurance_policies WHERE organization_id=o.id) AS policy_number
       FROM organizations o WHERE o.id=? AND ${eligible} AND ${customerAppAuthority}`).bind(id, session.userId),
   ]);
@@ -86,6 +87,9 @@ export async function updateVpsCompanyProfile(session: Pick<SessionContext, "use
     full_description: (step && step !== "full" ? before.full_description : data.fullDescription) || null };
   const changes = reviewChanges(before, patch);
   const approved = before.profile_status === "approved";
+  const suspended = before.profile_status === "suspended";
+  // Neither goes back to review, so what changed is kept for an admin's look ("Edited since approval").
+  const tracked = approved || suspended;
   const reviewedStatus = profileStatusPatch(before.profile_status) ?? before.profile_status;
   const site = websiteDomain(patch.website);
   const countryChanged = country !== before.country;
@@ -101,7 +105,7 @@ export async function updateVpsCompanyProfile(session: Pick<SessionContext, "use
   const review = Object.fromEntries(parseReviewChanges(JSON.parse(before.review_changes ?? "{}"))
     .map(({ field, from, to }) => [field, { from, to }]));
   const previousReview = JSON.stringify(review);
-  if (approved) {
+  if (tracked) {
     for (const change of changes) {
       const from = review[change.field] ? review[change.field].from : change.from;
       if (from === change.to) delete review[change.field];
@@ -110,7 +114,9 @@ export async function updateVpsCompanyProfile(session: Pick<SessionContext, "use
   }
   const flagged = JSON.stringify(review);
   const reviewChanged = flagged !== previousReview;
-  const status = risk?.reject ? "rejected" : reviewedStatus;
+  // A suspended company stays suspended: "rejected" goes back to review with the save after it.
+  const rejected = risk?.reject && !suspended ? risk : null;
+  const status = rejected ? "rejected" : reviewedStatus;
   const newWebsite = websiteDomain(before.website) !== site;
   const policyNumber = !step || step === "insurance" ? data.insurancePolicyNumber : undefined;
   let publicInsuranceStatus = before.insurance_status;
@@ -173,10 +179,10 @@ export async function updateVpsCompanyProfile(session: Pick<SessionContext, "use
   const audit = (action: string, metadata: object) => db.prepare(`INSERT INTO audit_logs
     (id,actor_user_id,action,entity_type,entity_id,metadata) VALUES(?,?,?,'organization',?,?)`)
     .bind(crypto.randomUUID(), session.userId, action, id, JSON.stringify(metadata));
-  if (approved && changes.length) writes.push(audit("organization.profile_edited", { changes }));
-  if (risk?.hold) writes.push(audit(risk.reject ? "organization.spam_rejected" : "organization.spam_held",
+  if (tracked && changes.length) writes.push(audit("organization.profile_edited", { changes }));
+  if (risk?.hold) writes.push(audit(rejected ? "organization.spam_rejected" : "organization.spam_held",
     { score: risk.score, reasons: risk.reasons.map(reason => reason.detail) }));
   const results = await db.batch(writes);
   if (results.length !== writes.length || results.some(row => !row.success)) throw new D1ApiError(503, "company_edit_unavailable");
-  return { stayedLive: status === "approved", rejected: risk?.reject ? risk : null };
+  return { status, rejected };
 }

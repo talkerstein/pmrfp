@@ -132,6 +132,7 @@ export function gateOffer(who: GateWho, opts: { source: TrialSource; returnPath?
 export function whoFromSession(
   session: {
     paid?: boolean;
+    paymentFailed?: boolean;
     trial?: TrialState;
     profile?: { onboarding_completed?: boolean | null } | null;
     organization?: { organization_type?: string | null; status?: string | null; profile_status?: string | null; risk_flagged?: boolean | null } | null;
@@ -145,7 +146,8 @@ export function whoFromSession(
     organizationStatus: session?.organization?.status ?? null,
     organizationProfileStatus: session?.organization?.profile_status ?? null,
     riskFlagged: Boolean(session?.organization?.risk_flagged),
-    paid: Boolean(session?.paid),
+    // A plan that is off until its last payment goes through is no reason for a trial: the server refuses it.
+    paid: Boolean(session?.paid || session?.paymentFailed),
     trial: session?.trial,
     trialsOpen,
   };
