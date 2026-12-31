@@ -79,6 +79,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/for-agencies", priority: 0.6, freq: "monthly" },
     { path: "/for-public-buyers", priority: 0.6, freq: "monthly" },
     { path: "/resources/contractor-directories", priority: 0.6, freq: "monthly" },
+    { path: "/resources/only-one-quote", priority: 0.6, freq: "monthly" },
     { path: "/trades", priority: 0.8, freq: "weekly" },
     { path: "/regions", priority: 0.8, freq: "weekly" },
     ...Object.values(PROVINCES).map((p) => ({ path: `/${p.slug}`, priority: 0.8, freq: "daily" as const })),

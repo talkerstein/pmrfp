@@ -101,6 +101,10 @@ export default async function VerticalPage({ params }: { params: Promise<{ verti
               <PilotPanel />
             </div>
             <BoardTools writerHref={localizePath("/rfp-writer", lang)} calendarHref={localizePath("/contract-renewal-calendar", lang)} />
+            <div className="mt-6 text-[15px] text-[#1B1D3A]">
+              Only got one quote?{" "}
+              <a className="font-bold text-[#282B59] underline" href="/resources/only-one-quote">See when that is reasonable, and record who you asked</a>.
+            </div>
           </div>
         </section>
       )}

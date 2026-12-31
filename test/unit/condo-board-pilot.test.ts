@@ -183,8 +183,14 @@ describe("third-party analytics never record board quotes", () => {
   });
 
   it("masks the print-only report, which renders outside the block", () => {
-    const report = read("components", "condo-board", "board-report.tsx");
-    const root = report.match(/<div className="board-print-root"[^>]*>/)?.[0] ?? "";
+    const wrapper = read("components", "condo-board", "print-root.tsx");
+    const root = wrapper.match(/<div className="board-print-root"[^>]*>/)?.[0] ?? "";
     expect(root).toContain('data-clarity-mask="True"');
+    // Both printed sheets go through that wrapper, never a portal of their own.
+    for (const file of ["board-report.tsx", "one-quote-record.tsx"]) {
+      const sheet = read("components", "condo-board", file);
+      expect(sheet).toContain("<PrintRoot>");
+      expect(sheet).not.toContain("createPortal");
+    }
   });
 });
