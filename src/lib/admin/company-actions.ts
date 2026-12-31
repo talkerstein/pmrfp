@@ -10,7 +10,8 @@ import { createVpsCompanyForMember } from "@/lib/d1/vps-admin-company";
 /**
  * Staff: "Create company" on /admin/users/[id], for a trade or supplier
  * account that has none (lib/d1/vps-admin-company). Lands back on the account
- * with ?company=created | already | invalid | error. No email is sent.
+ * with ?company=created | created_detached | has_company | pending_join |
+ * already | invalid | error. No email is sent.
  */
 export async function adminCreateCompanyAction(formData: FormData): Promise<void> {
   const staff = await requireRole(["admin", "super_admin"]);
@@ -37,6 +38,8 @@ export async function adminCreateCompanyAction(formData: FormData): Promise<void
   if (result.state === "created") {
     revalidatePath("/[lang]/admin/users", "page");
     revalidatePath("/[lang]/directory", "page");
+    // It also cleared a leftover link to a merged-away or removed listing.
+    if (result.detached > 0) redirect(`${back}?company=created_detached`);
   }
   redirect(`${back}?company=${result.state}`);
 }

@@ -12,6 +12,7 @@ import { LEAD_ID, loadLeadRecord, type LeadDetail } from "@/lib/registration/rec
 import { getCategories, getRegions } from "@/lib/data/taxonomy";
 import { regionCountry } from "@/lib/visitor-geo";
 import { adminCreateCompanyAction } from "@/lib/admin/company-actions";
+import { readVpsCompanyBlockers } from "@/lib/d1/vps-admin-company";
 import { leadFacts, missingLabel, qualifyLead, stageLabel, type LeadStage } from "@/lib/registration/lead";
 
 export const metadata: Metadata = { title: "Account · Admin · PMRFP", robots: { index: false, follow: false } };
@@ -42,7 +43,10 @@ const STAGE_TONE: Record<LeadStage, string> = {
  */
 const COMPANY_NOTE: Record<string, { tone: string; text: string }> = {
   created: { tone: "border-teal-200 bg-teal-50 text-teal-900", text: "Company created. The member can now sign in and edit it on their Company Profile page." },
-  already: { tone: "border-slate-200 bg-slate-50 text-slate-800", text: "Nothing changed: this account already has a company, or has asked to join one." },
+  created_detached: { tone: "border-teal-200 bg-teal-50 text-teal-900", text: "Company created, and the account's leftover link to a merged-away or removed listing was cleared. The member can now sign in and edit it on their Company Profile page." },
+  has_company: { tone: "border-slate-200 bg-slate-50 text-slate-800", text: "Nothing changed: this account already belongs to a live company." },
+  pending_join: { tone: "border-slate-200 bg-slate-50 text-slate-800", text: "Nothing changed: this account asked to join a company. Approve or decline that on Duplicates first." },
+  already: { tone: "border-slate-200 bg-slate-50 text-slate-800", text: "Nothing changed: the account changed while saving (they may have finished set-up themselves). Refresh to see it." },
   invalid: { tone: "border-amber-200 bg-amber-50 text-amber-950", text: "Not created: check the company name, trade and region, and that this is a trade or supplier account." },
   error: { tone: "border-red-200 bg-red-50 text-red-900", text: "Not created: the save did not go through. Refresh this page and try again." },
 };
@@ -86,8 +90,11 @@ export default async function AdminUserRecordPage({ params, searchParams }: {
   // A trade or supplier account with no company: staff can create it here
   // (lib/d1/vps-admin-company), for members who got stuck in set-up.
   const note = COMPANY_NOTE[(await searchParams)?.company ?? ""];
-  const canCreateCompany = isVpsLiveCustomerAuth() && lead.status === "active" && !lead.orgId && !lead.company &&
+  const noCompany = isVpsLiveCustomerAuth() && lead.status === "active" && !lead.orgId && !lead.company &&
     (lead.role === "trade" || lead.role === "supplier");
+  // What the create step would refuse on, so the form only shows when it can work.
+  const blockers = noCompany && !isDemoMode() ? await readVpsCompanyBlockers(lead.userId, admin.userId).catch(() => null) : null;
+  const canCreateCompany = noCompany && !blockers?.pendingJoin;
   const [categories, regions] = canCreateCompany ? await Promise.all([getCategories(), getRegions()]) : [[], []];
 
   return (
@@ -127,6 +134,38 @@ export default async function AdminUserRecordPage({ params, searchParams }: {
       </p>
 
       {note && <p role="status" className={`mb-6 rounded-lg border p-4 text-sm ${note.tone}`}>{note.text}</p>}
+
+      {blockers?.pendingJoin && (
+        <section className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+          <h2 className="mb-1 font-semibold">Waiting on a request to join a company</h2>
+          <p>
+            On {fmtDate(blockers.pendingJoin.createdAt)} this account asked to join{" "}
+            {blockers.pendingJoin.name ? <strong>{blockers.pendingJoin.name}</strong> : "a company that is gone"}.
+            Their own company can&apos;t be made while that is open: approve or decline it on{" "}
+            <Link href="/admin/duplicates" className="font-medium underline">Duplicates</Link>, then come back here.
+          </p>
+        </section>
+      )}
+
+      {noCompany && blockers && blockers.dead.length > 0 && (
+        <section className="mb-6 rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm text-slate-800">
+          <h2 className="mb-1 font-semibold">Still attached to a listing that is no longer live</h2>
+          <ul className="list-disc pl-5">
+            {blockers.dead.map((d, i) => (
+              <li key={i}>
+                <strong>{d.name}</strong>
+                {d.mergedInto ? <>, merged into {d.mergedInto.listed
+                  ? <Link href={`/directory/${d.mergedInto.slug}`} className="font-medium underline">{d.mergedInto.name}</Link>
+                  : d.mergedInto.name}</> : ", removed"}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2">
+            The site ignores that link, so their set-up could never make a company. Creating the company below clears it.
+            {blockers.dead.some((d) => d.mergedInto?.listed) && " If the listing it was merged into is their business, a new company makes a second listing for them."}
+          </p>
+        </section>
+      )}
 
       {canCreateCompany && (
         <section className="mb-6 rounded-lg border border-border p-4">
