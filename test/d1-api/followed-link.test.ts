@@ -56,7 +56,7 @@ function d1(db: DatabaseSync): D1Binding {
 }
 
 /** A company that joined through the live sign-up `joined` days ago. */
-async function signUp(name: string, joined: number): Promise<Company> {
+async function signUp(name: string, joined: number, publicContactVisibility = "show_contact"): Promise<Company> {
   const user = crypto.randomUUID();
   const host = `${name.toLowerCase().replace(" ", "-")}.example`;
   app.prepare("INSERT INTO _auth_users VALUES(?)").run(user);
@@ -65,7 +65,7 @@ async function signUp(name: string, joined: number): Promise<Company> {
     lang: "en", marketing: false, browsing: false, buyerKind: null, acknowledged: [],
     company: {
       name, website: `https://${host}/`, email: `owner@${host}`, city: "Toronto", province: "Ontario",
-      publicContactVisibility: "show_contact", categories: ["roofing"], regions: ["toronto"],
+      publicContactVisibility, categories: ["roofing"], regions: ["toronto"],
     },
   })).toEqual({ ok: true, alreadyComplete: false });
   const org = app.prepare(`SELECT o.id,o.slug,o.profile_status,o.approved_at FROM organizations o
@@ -94,6 +94,13 @@ async function buyFounding({ id, user }: Company) {
     eventId: `evt_${n}`, checkoutId: `cs_live_${n}`, organizationId: id, userId: user, customerId: null,
     amount: FOUNDING.priceCad, currency: "CAD",
   }), { APP_DB: binding, STRIPE_BILLING_GATEWAY_SECRET: secret })).toMatchObject({ applied: true });
+}
+
+/** The member's own card, from their real session. */
+async function card({ user }: Company) {
+  const { organization, paid } = await readCustomerSession(binding, user);
+  if (!organization) throw new Error("Missing fixture company");
+  return renderToStaticMarkup(await WebsiteLinkCard({ org: organization, lang: "en", paid: Boolean(paid) }));
 }
 
 beforeEach(async () => {
@@ -161,13 +168,20 @@ describe("the followed link a paying member is promised, for companies that sign
   });
 
   it("the member's own card says so, and counts the days for one still waiting", async () => {
-    const card = async ({ user }: Company) => {
-      const { organization, paid } = await readCustomerSession(binding, user);
-      if (!organization) throw new Error("Missing fixture company");
-      return renderToStaticMarkup(await WebsiteLinkCard({ org: organization, lang: "en", paid: Boolean(paid) }));
-    };
     for (const company of [pro, lifetime]) expect(await card(company), company.slug).toContain('data-status="followed"');
     for (const company of [free, young, cleared, suspended]) expect(await card(company), company.slug).toContain('data-status="nofollow"');
     for (const company of [young, cleared]) expect(await card(company), company.slug).toContain("Your profile has been live 5 of 14 days.");
+  });
+
+  it("a paying member who keeps the contact setting sign-up starts with: no link on the page, and the card says it is hidden", async () => {
+    const quiet = await signUp("Quiet Flooring", 15, "request_intro");
+    await buyTradePro(quiet);
+    await syncD1LinkSignals(binding);
+    // The link is earned all the same: only the setting keeps it off the page.
+    expect(app.prepare("SELECT link_earned_at FROM organizations WHERE id=?").get(quiet.id)?.link_earned_at).toBeTruthy();
+    const page = await getVendor(quiet.slug);
+    expect(page).toMatchObject({ slug: quiet.slug, contactVisibility: "request_intro" });
+    expect(page?.website).toBeFalsy();
+    expect(await card(quiet)).toContain('data-status="hidden"');
   });
 });

@@ -133,7 +133,8 @@ export function CompanyProfileForm({
         <CheckboxGroup label={t.propertyTypes} name="propertyTypes" options={shown(propertyTypes, propertyTypeName)} selected={selectedPropertyTypes} />
       </Section>
 
-      <Section title={t.visibility}>
+      {/* #visibility: the dashboard's "Your website link" card lands here when the public profile hides the website. */}
+      <Section id="visibility" title={t.visibility}>
         <Field label={t.visibilityLabel}>
           <select name="publicContactVisibility" defaultValue={defaults.publicContactVisibility ?? "request_intro"} className="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm">
             <option value="show_contact">{t.showContact}</option>

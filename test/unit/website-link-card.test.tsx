@@ -6,7 +6,9 @@ import type { Organization } from "@/types/db";
  * The dashboard "Your website link" card: what each member sees about PMRFP's
  * link to their site (lib/links/policy). A paid plan (after 14 days live) or a
  * trusted mark makes it followed; our badge no longer does, so the card never
- * points to the badge as a way there.
+ * points to the badge as a way there. The public profile prints the website
+ * only under "Show contact details publicly", which is not what sign-up starts
+ * with: for everyone else the card says the website is hidden.
  */
 const h = vi.hoisted(() => ({
   lang: "en" as "en" | "fr" | "es",
@@ -27,8 +29,14 @@ vi.mock("@/i18n/link", () => ({
     </a>
   ),
 }));
+vi.mock("@/lib/dashboard/actions", () => ({ updateCompanyProfileAction: async () => ({}) }));
+vi.mock("@/components/forms/logo-uploader", () => ({ LogoUploader: () => null }));
+vi.mock("@/components/forms/portfolio-uploader", () => ({ PortfolioUploader: () => null }));
 
 import { WebsiteLinkCard } from "@/components/dashboard/website-link-card";
+import { CompanyProfileForm } from "@/components/forms/company-profile-form";
+import { clientMessages, getDictionary } from "@/i18n/dictionaries";
+import { I18nProvider } from "@/i18n/provider";
 
 const org = (over: Record<string, unknown> = {}) =>
   ({
@@ -36,6 +44,7 @@ const org = (over: Record<string, unknown> = {}) =>
     slug: "acme-paving",
     name: "Acme Paving",
     website: "https://acmepaving.ca",
+    public_contact_visibility: "show_contact",
     profile_status: "approved",
     status: "active",
     approved_at: h.daysAgo(40),
@@ -131,5 +140,77 @@ describe("the dashboard 'Your website link' card", () => {
     const es = await render(org({ link_badge: true }), false, "es");
     expect(es).toContain("con un plan de pago activo (Trade Pro).");
     expect(es).not.toMatch(/insignia/i);
+  });
+});
+
+describe("the card when the public profile hides the website", () => {
+  const hidden = (over: Record<string, unknown> = {}) => org({ public_contact_visibility: "request_intro", ...over });
+  const earned = { link_paid: true, link_earned_at: "2026-11-02T12:00:00Z" };
+
+  it("a paying member who earned the link reads that it is hidden, not that it is followed", async () => {
+    for (const public_contact_visibility of ["request_intro", "hide_contact"]) {
+      const html = await render(hidden({ ...earned, public_contact_visibility }), true);
+      expect(status(html), public_contact_visibility).toBe("hidden");
+      expect(html).toContain(">Hidden on your public profile<");
+      expect(html).toContain("Your public profile doesn&#x27;t show acmepaving.ca or link to it.");
+      expect(html).not.toMatch(/>Followed link<|is a normal followed link|Followed since/);
+      // The reason a member may say no, said before they change it.
+      expect(html).toContain("Your phone and email will show too.");
+      // The plan has done its part: the public pages follow the link from the moment it shows.
+      expect(html).toContain("Once it shows, it&#x27;s a followed link.");
+      expect(html).toContain("We can&#x27;t promise search rankings.");
+    }
+    // A listing an admin trusts has it earned too, with no plan to buy.
+    const trusted = await render(hidden({ link_trusted: true }), false);
+    expect(status(trusted)).toBe("hidden");
+    expect(trusted).toContain("Once it shows, it&#x27;s a followed link.");
+    expect(trusted).not.toContain('href="/pricing"');
+  });
+
+  it("no followed link yet, whatever the reason: hidden comes first, with no promise and no plan to buy for it", async () => {
+    const cases: [string, Record<string, unknown>, boolean, boolean][] = [
+      ["free", {}, false, false],
+      ["paid since the last daily sync", {}, true, false],
+      ["5 days old", { link_paid: true, approved_at: h.daysAgo(5) }, true, false],
+      ["flagged by the spam check", { link_paid: true, risk_flagged: true }, true, false],
+      ["last payment failed", {}, true, true],
+    ];
+    for (const [name, over, paid, paymentFailed] of cases) {
+      const html = await render(hidden(over), paid, "en", paymentFailed);
+      expect(status(html), name).toBe("hidden");
+      expect(html, name).toContain(">Hidden on your public profile<");
+      expect(html, name).not.toMatch(/followed|search rankings/i);
+      expect(html, name).not.toContain('href="/pricing"');
+    }
+  });
+
+  it("no website yet: that still comes first", async () => {
+    expect(status(await render(hidden({ website: null }), false))).toBe("no-website");
+  });
+
+  it("names the setting and the choice as the Company Profile form does, in all three languages", async () => {
+    for (const lang of ["en", "fr", "es"] as const) {
+      const { visibility, showContact } = getDictionary(lang).dashClient.company;
+      const html = await render(hidden(earned), true, lang);
+      expect(status(html), lang).toBe("hidden");
+      expect(html, lang).toContain(visibility);
+      expect(html, lang).toContain(showContact);
+      expect(html, lang).toContain("acmepaving.ca");
+      expect(html, lang).not.toContain("{");
+    }
+  });
+
+  it("its button opens the Company Profile form at that setting", async () => {
+    const html = await render(hidden(), false);
+    const anchor = html.match(/href="\/dashboard\/company#([^"]+)"/)?.[1];
+    expect(anchor).toBeTruthy();
+    const form = renderToStaticMarkup(
+      <I18nProvider lang="en" messages={clientMessages("en")}>
+        <CompanyProfileForm defaults={{}} organizationId="org-1" categories={[]} regions={[]} propertyTypes={[]} />
+      </I18nProvider>,
+    );
+    // The one section with that id, from its heading up to the next section's.
+    const section = form.slice(form.indexOf(`id="${anchor}"`)).split("<h2")[1];
+    expect(section).toContain('name="publicContactVisibility"');
   });
 });
