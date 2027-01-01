@@ -1,5 +1,5 @@
 import Link from "@/i18n/link";
-import { CircleDashed, Globe, Link2 } from "lucide-react";
+import { CircleDashed, EyeOff, Globe, Link2 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { getOrgClickStats } from "@/lib/links/clicks";
 import { LINK_MIN_AGE_DAYS, daysLive, linkStatus, type LinkOrg } from "@/lib/links/policy";
@@ -21,12 +21,17 @@ import type { Organization } from "@/types/db";
  * already meets the rule, it says the link switches over at the next daily
  * update. After a failed payment the link is on hold, even while the plan is
  * on (lib/entitlement/plan-on): the card says so, and sells nobody the plan
- * they have.
+ * they have. The public profile prints a website only under "Show contact
+ * details publicly" (workers/d1-api/directory), which is not what sign-up
+ * starts with: for everyone else the card says the website is hidden there,
+ * and how to show it.
  */
 export async function WebsiteLinkCard({ org, lang, paid, paymentFailed = false }: { org: Organization; lang: Locale; paid: boolean; paymentFailed?: boolean }) {
   const t = getT("dash").linkCard;
+  const form = getT("dashClient").company;
   const clicks = await getOrgClickStats(org.id);
   const domain = websiteDomain(org.website);
+  const hidden = Boolean(domain) && org.public_contact_visibility !== "show_contact";
 
   const published: LinkOrg = {
     profileStatus: org.profile_status,
@@ -45,7 +50,7 @@ export async function WebsiteLinkCard({ org, lang, paid, paymentFailed = false }
   const reasonText = shown.reason === "trusted" ? t.reasonTrusted : shown.reason === "paid" ? t.reasonPaid : "";
 
   return (
-    <section className="mt-6 rounded-lg border border-border bg-card p-6" data-section="website-link" data-status={!domain ? "no-website" : shown.earned ? "followed" : "nofollow"}>
+    <section className="mt-6 rounded-lg border border-border bg-card p-6" data-section="website-link" data-status={!domain ? "no-website" : hidden ? "hidden" : shown.earned ? "followed" : "nofollow"}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
           <Link2 className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
@@ -56,6 +61,11 @@ export async function WebsiteLinkCard({ org, lang, paid, paymentFailed = false }
                 <>
                   <Globe className="size-4 text-amber-600" aria-hidden />
                   <span className="text-amber-700">{t.statusNoSite}</span>
+                </>
+              ) : hidden ? (
+                <>
+                  <EyeOff className="size-4 text-amber-600" aria-hidden />
+                  <span className="text-amber-700">{t.statusHidden}</span>
                 </>
               ) : shown.earned ? (
                 <span className="text-teal-700">{t.statusFollowed}</span>
@@ -68,15 +78,20 @@ export async function WebsiteLinkCard({ org, lang, paid, paymentFailed = false }
             </p>
           </div>
         </div>
-        {!domain && (
-          <Link href="/dashboard/company" className={buttonVariants({ variant: "outline" })}>
-            {t.addWebsite}
+        {(!domain || hidden) && (
+          <Link href={hidden ? "/dashboard/company#visibility" : "/dashboard/company"} className={buttonVariants({ variant: "outline" })}>
+            {hidden ? t.changeVisibility : t.addWebsite}
           </Link>
         )}
       </div>
 
       {!domain ? (
         <p className="mt-3 text-sm text-muted-foreground">{t.noSiteBody}</p>
+      ) : hidden ? (
+        <p className="mt-3 text-sm text-muted-foreground">
+          {fmt(t.hiddenBody, { domain, choice: form.showContact, setting: form.visibility })}
+          {shown.earned ? ` ${t.hiddenEarned}` : ""}
+        </p>
       ) : shown.earned ? (
         <div className="mt-3 space-y-1 text-sm text-muted-foreground">
           <p>{fmt(t.followedBody, { domain })}</p>
@@ -103,7 +118,7 @@ export async function WebsiteLinkCard({ org, lang, paid, paymentFailed = false }
           </p>
         </div>
       )}
-      {domain && <p className="mt-2 text-xs text-muted-foreground">{t.note}</p>}
+      {domain && (!hidden || shown.earned) && <p className="mt-2 text-xs text-muted-foreground">{t.note}</p>}
 
       {domain && (
         <div className="mt-4 border-t border-border pt-3 text-sm" data-clicks={clicks ? clicks.last30 : "n/a"}>
@@ -115,7 +130,7 @@ export async function WebsiteLinkCard({ org, lang, paid, paymentFailed = false }
           ) : (
             <p className="text-muted-foreground">{t.clicksNone}</p>
           )}
-          {!paid && !paymentFailed && (
+          {!paid && !paymentFailed && !hidden && (
             <p className="mt-1 text-muted-foreground">
               {t.upgrade}{" "}
               <Link href="/pricing" className="font-medium text-teal-700 hover:underline">
