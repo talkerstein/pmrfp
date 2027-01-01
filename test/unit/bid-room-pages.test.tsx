@@ -1,6 +1,6 @@
 import { createElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AwardRow } from "@/lib/data/award-intel";
 import type { RfpDetail, RfpListItem } from "@/lib/data/types";
 import type { BidCheck } from "@/lib/bid-check/schema";
@@ -317,7 +317,7 @@ describe("the last day", () => {
   beforeEach(() => { h.session = session(PRO); });
 
   it("is open until midnight in Toronto, whatever the board's shared copy says", async () => {
-    // The board counts its days in UTC: from 7 or 8 in the evening it calls today's jobs closed.
+    // The shared copy can be up to half an hour old, or wrong about the day.
     h.listed = tender({ deadline: day(0), status: "closed" });
     h.room = page({ tender: row({ deadline: day(0) }) });
     const html = draw(await openRoom());
@@ -326,6 +326,52 @@ describe("the last day", () => {
     expect(html).toContain("/api/bid-room/calendar");
     h.session = session();
     expect(words(draw(await openRoom()))).toMatch(/Closes today.*Open the Bid Room for this job/);
+  });
+
+  describe("on the closing evening, after midnight in Toronto", () => {
+    const DAY = "2026-12-31";
+    const BC = { city: "Victoria", province: "British Columbia", regionName: "British Columbia", deadline: DAY };
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2027-01-01T05:30:00Z")); // 9:30 pm on December 31 in Victoria
+    });
+    afterEach(() => vi.useRealTimers());
+
+    it("a western job is still open, as on the board", async () => {
+      h.listed = tender(BC);
+      h.room = page({ tender: row(BC) });
+      const html = draw(await openRoom());
+      expect(words(html)).toContain("Closes today");
+      expect(words(html)).toContain("Should you bid?");
+      expect(words(html)).not.toContain("This job has closed.");
+      expect(html).toContain("/api/bid-room/calendar");
+      // Off the board, from their own record.
+      h.listed = null;
+      expect(words(draw(await openRoom()))).toContain("Closes today");
+    });
+
+    it("a listing made from their own record is open or closed by the same clock", async () => {
+      const { listingFromRoom } = await import("@/lib/bid-room/facts");
+      expect(listingFromRoom("x", row(BC)).status).toBe("open");
+      expect(listingFromRoom("x", row({ deadline: DAY })).status).toBe("closed");
+      expect(listingFromRoom("x", row({ ...BC, open: false })).status).toBe("closed");
+    });
+
+    it("an Ontario job has closed, and the page gives the day", async () => {
+      h.listed = tender({ deadline: DAY, status: "closed" });
+      h.room = page({ saved: true, stored: notes(), tender: row({ deadline: DAY }) });
+      const text = words(draw(await openRoom()));
+      expect(text).toContain("This job has closed.");
+      expect(text).toContain("December 31, 2026");
+    });
+
+    it("a western job that ended early never shows its date as the day it closed", async () => {
+      h.listed = null;
+      h.room = page({ saved: true, stored: notes(), tender: row({ ...BC, sourceType: "property_manager_direct", open: false }) });
+      const text = words(draw(await openRoom()));
+      expect(text).toContain("This job has closed.");
+      expect(text).not.toContain("December 31, 2026");
+    });
   });
 
   it("is over the day after, also when nobody has closed the job yet", async () => {
@@ -595,6 +641,22 @@ describe("My bids", () => {
     const html = await show();
     expect(groups(html)).toEqual({ working: ["today-tor-1"], finished: ["given-away", "yesterday-tor-2"] });
     expect(card(html, "today-tor-1")).toContain("Closes today");
+  });
+
+  it("counts a western job's last day by its own clock, like the room and the board", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date("2027-01-01T05:30:00Z")); // 12:30 am in Toronto, 9:30 pm on December 31 in Vancouver
+      h.session = session(PRO);
+      h.rooms = new Map();
+      h.saved = [saved("west", { deadline: "2026-12-31" }), saved("east-tor-1", { deadline: "2026-12-31" })];
+      h.board = [tender({ slug: "west", province: "British Columbia", deadline: "2026-12-31" }), tender({ slug: "east-tor-1", deadline: "2026-12-31", status: "closed" })];
+      const html = await show();
+      expect(groups(html)).toEqual({ working: ["west"], finished: ["east-tor-1"] });
+      expect(card(html, "west")).toContain("Closes today");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("a free member keeps the list and the tender links; the rooms are Trade Pro", async () => {

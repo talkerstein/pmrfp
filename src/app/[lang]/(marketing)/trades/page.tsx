@@ -14,7 +14,8 @@ import { tradeName } from "@/i18n/terms";
 import { frTradeOf } from "@/lib/seo/phrases.fr";
 import { esTradeOf } from "@/lib/seo/phrases.es";
 
-export const revalidate = 3600;
+// The trade list is live data: a build copy holds only the built-in trades (test/unit/vps-live-data-pages).
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;

@@ -180,10 +180,10 @@ const BIDS_AND_TENDERS_HOST =
 const OVERRIDES: Record<string, { status: SourceStatus; note: string; replacedBy?: string }> = {
   "SRC-001": {
     status: "manual",
-    note: "OGL-Canada data, but canadabuys.canada.ca robots.txt allows only Googlebot and bingbot (re-checked 2026-10-16, src/lib/tenders/canadabuys-access.ts). Files are uploaded at /admin/canadabuys; permission ask drafted (perm-2026-11-30-03), not sent.",
+    note: "OGL-Canada data, but canadabuys.canada.ca robots.txt allows only Googlebot and bingbot (re-checked 2026-10-16, src/lib/tenders/canadabuys-access.ts). Owner's decision of Dec 7, 2026: one daily download of the open-tender file when CANADABUYS_DIRECT_FETCH=open. Without it, files are uploaded at /admin/canadabuys.",
   },
-  "SRC-002": { status: "manual", note: "Same host and robots rule as CanadaBuys tender notices; would arrive through the same upload once wired to project intelligence." },
-  "SRC-003": { status: "manual", note: "Same host and robots rule as CanadaBuys tender notices." },
+  "SRC-002": { status: "manual", note: "Same host and robots rule as CanadaBuys tender notices. The Dec 7, 2026 decision does not cover this file; it would arrive through the admin upload once wired to project intelligence." },
+  "SRC-003": { status: "manual", note: "Same host and robots rule as CanadaBuys tender notices. The Dec 7, 2026 decision does not cover this file." },
   "SRC-011": { status: "blocked", note: PLATFORM_TERMS },
   "SRC-012": { status: "blocked", note: PLATFORM_TERMS },
   "SRC-019": { status: "blocked", note: PLATFORM_TERMS },

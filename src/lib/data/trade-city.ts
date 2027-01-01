@@ -8,6 +8,8 @@ import { DEMO_VENDORS } from "@/lib/demo-data";
 import { getCategories, getRegions, getTaxonomyRows, type CategoryOption, type RegionOption } from "@/lib/data/taxonomy";
 import { listRfps } from "@/lib/data/rfps";
 import { isPastContract } from "@/lib/data/fomo";
+import { getNoindexSlugs } from "@/lib/links/data";
+import { decideTradePlaces, type IndexDecision } from "@/lib/seo/place-pages";
 import type { RfpListItem } from "@/lib/data/types";
 
 /**
@@ -29,6 +31,11 @@ import type { RfpListItem } from "@/lib/data/types";
  * country (a Toronto tender is also a GTA and an Ontario tender). A parent
  * page with exactly the same tenders as one of its children (GTA = Toronto
  * today) is dropped as a duplicate; the most specific place keeps the page.
+ *
+ * Existing and being in Google are two questions. This gate decides whether the
+ * page opens; lib/seo/place-pages decides whether search engines may list it
+ * (`index`). Companies alone can open a page, but a page that repeats another
+ * place's list stays out of the sitemap and carries noindex.
  */
 export const MIN_VENDORS = 2;
 export const MIN_LISTINGS = 3;
@@ -37,6 +44,8 @@ export interface TradeCityCombo {
   category: CategoryOption;
   region: RegionOption;
   vendorCount: number;
+  /** May search engines list this page? Same answer for its robots tag and the sitemap. */
+  index: IndexDecision;
   /** Open tenders/RFPs in this trade and place, soonest deadline first. */
   open: RfpListItem[];
   /** Past public contracts (award notices), most recent first. */
@@ -56,30 +65,33 @@ export interface RegionNodeLite {
 }
 
 interface ComboRow {
+  slug: string;
   organization_categories: { trade_categories: { slug: string } | null }[];
   organization_regions: { regions: { slug: string } | null }[];
 }
 
-/** Count approved, active trade vendors per (category, region) pair. */
-async function vendorComboCounts(): Promise<Map<string, number>> {
-  const counts = new Map<string, number>();
-  const bump = (cat: string, reg: string) => {
+/** Approved, active trade companies per (category, region) pair: "hvac|toronto" → their slugs. */
+async function vendorsByCombo(): Promise<Map<string, string[]>> {
+  const found = new Map<string, string[]>();
+  const add = (cat: string, reg: string, slug: string) => {
     const k = `${cat}|${reg}`;
-    counts.set(k, (counts.get(k) ?? 0) + 1);
+    const list = found.get(k);
+    if (list) list.push(slug);
+    else found.set(k, [slug]);
   };
 
   const d1Directory = usesD1CustomerAuth();
   if (!d1Directory && !isSupabaseConfigured()) {
     for (const v of DEMO_VENDORS)
-      for (const c of v.categories) for (const r of v.regions) bump(c, r);
-    return counts;
+      for (const c of v.categories) for (const r of v.regions) add(c, r, v.slug);
+    return found;
   }
 
   const data = d1Directory
     ? await readD1Directory({ type: "trade_company" })
     : (await createReadClient()
       .from("organizations")
-      .select("organization_categories(trade_categories(slug)),organization_regions(regions(slug))")
+      .select("slug,organization_categories(trade_categories(slug)),organization_regions(regions(slug))")
       .eq("organization_type", "trade_company")
       .eq("profile_status", "approved")
       .eq("status", "active")
@@ -89,9 +101,9 @@ async function vendorComboCounts(): Promise<Map<string, number>> {
   for (const row of (data as unknown as ComboRow[]) ?? []) {
     const cats = row.organization_categories.map((c) => c.trade_categories?.slug).filter(Boolean) as string[];
     const regs = row.organization_regions.map((r) => r.regions?.slug).filter(Boolean) as string[];
-    for (const c of cats) for (const r of regs) bump(c, r);
+    for (const c of cats) for (const r of regs) add(c, r, row.slug);
   }
-  return counts;
+  return found;
 }
 
 export async function regionTree(): Promise<RegionNodeLite[]> {
@@ -112,9 +124,12 @@ export function buildTradeCityIndex(input: {
   categories: CategoryOption[];
   regions: RegionOption[];
   tree: RegionNodeLite[];
-  vendorCounts: Map<string, number>;
+  /** "hvac|toronto" → slugs of the trade companies serving it. */
+  vendors: ReadonlyMap<string, readonly string[]>;
+  /** Companies whose own profile is kept out of search. */
+  thinCompanies?: ReadonlySet<string>;
 }): TradeCityCombo[] {
-  const { rfps, categories, regions, tree, vendorCounts } = input;
+  const { rfps, categories, regions, tree, vendors, thinCompanies = new Set<string>() } = input;
   const catByName = new Map(categories.map((c) => [c.name, c]));
   const catBySlug = new Map(categories.map((c) => [c.slug, c]));
   const regBySlug = new Map(regions.map((r) => [r.slug, r]));
@@ -150,15 +165,15 @@ export function buildTradeCityIndex(input: {
     }
   }
 
-  const keys = new Set([...listings.keys(), ...vendorCounts.keys()]);
-  const combos: TradeCityCombo[] = [];
+  const keys = new Set([...listings.keys(), ...vendors.keys()]);
+  const combos: Omit<TradeCityCombo, "index">[] = [];
   for (const key of keys) {
     const [catSlug, regSlug] = key.split("|");
     if (NATIONAL.has(regSlug)) continue;
     const category = catBySlug.get(catSlug);
     const region = regBySlug.get(regSlug);
     if (!category || !region) continue;
-    const vendorCount = vendorCounts.get(key) ?? 0;
+    const vendorCount = vendors.get(key)?.length ?? 0;
     const { open = [], past = [] } = listings.get(key) ?? {};
     const byVendors = vendorCount >= MIN_VENDORS && !NON_CITY_REGIONS.has(regSlug);
     const byListings = open.length + past.length >= MIN_LISTINGS;
@@ -174,7 +189,7 @@ export function buildTradeCityIndex(input: {
 
   // Drop a parent page whose tenders are exactly a child's (GTA = Toronto),
   // unless its own vendors qualify it. Deepest place wins.
-  const sigKey = (c: TradeCityCombo) =>
+  const sigKey = (c: Omit<TradeCityCombo, "index">) =>
     `${c.category.slug}|${[...c.open, ...c.past].map((r) => r.slug).sort().join(",")}`;
   const depth = (slug: string) => ancestry(slug).length;
   const deepest = new Map<string, number>();
@@ -189,7 +204,22 @@ export function buildTradeCityIndex(input: {
     return depth(c.region.slug) === deepest.get(sigKey(c));
   });
 
-  return kept.sort(
+  const decisions = decideTradePlaces(
+    kept.map((c) => ({
+      trade: c.category.slug,
+      place: c.region.slug,
+      companies: vendors.get(`${c.category.slug}|${c.region.slug}`) ?? [],
+      listings: [...c.open, ...c.past].map((r) => r.slug),
+    })),
+    {
+      thinCompanies,
+      // A region directly under a country is a province or state, whatever its name.
+      isProvince: (slug) => NON_CITY_REGIONS.has(slug) || NATIONAL.has(node.get(slug)?.parentSlug ?? ""),
+      ancestry,
+    },
+  );
+
+  return kept.map((c, i): TradeCityCombo => ({ ...c, index: decisions[i] })).sort(
     (a, b) =>
       b.open.length + b.past.length - (a.open.length + a.past.length) ||
       b.vendorCount - a.vendorCount ||
@@ -201,16 +231,20 @@ export function buildTradeCityIndex(input: {
 /** The whole board, once per request (the page also needs it for winner links). */
 export const listAllRfpsCached = cache(() => listRfps());
 
+/** Profiles kept out of search: one list for the whole render. getNoindexSlugs holds it between requests and through a failed read. */
+export const thinCompanySlugs = cache(() => getNoindexSlugs());
+
 /** Every page that clears the gate — the ONLY pages that exist. Cached per request. */
 export const listQualifyingCombos = cache(async (): Promise<TradeCityCombo[]> => {
-  const [vendorCounts, categories, regions, tree, rfps] = await Promise.all([
-    vendorComboCounts(),
+  const [vendors, categories, regions, tree, rfps, thinCompanies] = await Promise.all([
+    vendorsByCombo(),
     getCategories(),
     getRegions(),
     regionTree(),
     listAllRfpsCached(),
+    thinCompanySlugs(),
   ]);
-  return buildTradeCityIndex({ rfps, categories, regions, tree, vendorCounts });
+  return buildTradeCityIndex({ rfps, categories, regions, tree, vendors, thinCompanies });
 });
 
 /** Gate check for one combo (runtime guard behind generateStaticParams). */

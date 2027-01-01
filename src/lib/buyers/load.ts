@@ -8,7 +8,6 @@ import { allTowns } from "@/lib/towns/data";
 import { mergeTownsWithDirectory, type TownMerge } from "@/lib/towns/merge";
 import { getTownPostsSnapshot } from "@/lib/town-jobs/posts-data";
 import { mergeTownPosts } from "@/lib/town-jobs/merge";
-import { todayToronto } from "@/lib/town-jobs/rules";
 import { DIRECTORY, buildBuyerPages, type BuyerPage } from "./model";
 
 export interface BuyerData {
@@ -69,5 +68,5 @@ export const loadBuyers = cache(async (): Promise<BuyerData> => {
     shareBuild("public-buyer-directory", buildBuyerSnapshot),
     getTownPostsSnapshot().catch(() => []),
   ]);
-  return { pages: mergeTownPosts(pages, townPosts, todayToronto()), categories };
+  return { pages: mergeTownPosts(pages, townPosts), categories };
 });

@@ -43,12 +43,11 @@ export default async function TorontoSupplierPage({ params }: { params: Promise<
   const { slug } = await params;
   const s = await getTorontoSupplier(slug);
   if (!s) notFound();
-  const disclosed = s.awards.filter((a) => a.lines.length);
-  const average = disclosed.length ? s.total / s.count : null;
-  const largest = disclosed.reduce<number>((m, a) => Math.max(m, ...a.lines), 0);
+  // Over all awards, not the 25 listed. Awards with no amount, or several, are left out of the average, and it says so.
+  const average = s.valuedCount > 1 ? s.valuedTotal / s.valuedCount : null;
   const years = s.first && s.latest && s.first.slice(0, 4) !== s.latest.slice(0, 4) ? `, ${s.first.slice(0, 4)} to ${s.latest.slice(0, 4)}` : "";
   const lead = `${s.count} award${s.count === 1 ? "" : "s"} from the City of Toronto${years}${
-    s.divisions.length ? `, across ${s.divisions.length} division${s.divisions.length === 1 ? "" : "s"}` : ""
+    s.divisionCount ? `, across ${s.divisionCount} division${s.divisionCount === 1 ? "" : "s"}` : ""
   }.`;
   let no = 0;
 
@@ -80,9 +79,12 @@ export default async function TorontoSupplierPage({ params }: { params: Promise<
           <div><div className="k">Total awarded</div><div className="v">{s.total ? compactDollars(s.total) : "Not disclosed"}</div></div>
           <div><div className="k">Most recent</div><div className="v">{day(s.latest)}</div></div>
         </div>
-        {(largest > 0 || average) && (
+        {s.largest && (
           <p className="small muted">
-            {[largest > 0 ? `Largest award: ${compactDollars(largest)}` : null, average ? `Average award: ${compactDollars(average)}` : null]
+            {[
+              `Largest published amount: ${compactDollars(s.largest)}`,
+              average ? `Average of ${s.valuedCount.toLocaleString("en-CA")} awards with one published amount: ${compactDollars(average)}` : null,
+            ]
               .filter(Boolean)
               .join(" · ")}
           </p>
@@ -149,6 +151,9 @@ export default async function TorontoSupplierPage({ params }: { params: Promise<
         {s.divisions.length > 0 && (
           <>
             <SH2 no={++no} id="divisions">Divisions served</SH2>
+            {s.divisionCount > s.divisions.length && (
+              <p className="small muted">The {s.divisions.length} with the most awards, out of {s.divisionCount}.</p>
+            )}
             <div className="s-dtw">
               <table className="s-dt" data-list="divisions">
                 <thead>

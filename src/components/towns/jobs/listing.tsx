@@ -4,12 +4,12 @@ import { SealedQuoteBox } from "@/components/towns/jobs/sealed-forms";
 import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
 import { isServiceConfigured } from "@/lib/supabase/config";
 import { createServiceClient } from "@/lib/supabase/service";
-import { isClosed } from "@/lib/town-jobs/sealed";
+import { isClosed, townToday } from "@/lib/town-jobs/sealed";
 import { closingLabel } from "@/lib/town-jobs/sealed-email-copy";
 import { ownSealedQuote } from "@/lib/town-jobs/sealed-server";
 import type { RespondState } from "@/lib/pm-jobs/server";
 import type { TownListing } from "@/lib/town-jobs/public-data";
-import { askDecision, townCta, townLabel, todayToronto } from "@/lib/town-jobs/rules";
+import { askDecision, townCta, townLabel } from "@/lib/town-jobs/rules";
 import { getLang, getT } from "@/i18n/server";
 import { localizePath, type Locale } from "@/i18n/config";
 import { fmt, formatDate } from "@/i18n/format";
@@ -39,9 +39,9 @@ export function townTag(listing: TownListing): string {
   return fmt(l.verified ? t.posted : t.postedUnverified, { buyer: l.buyer || t.kind.quote_request });
 }
 
-/** A listing's call to action; a sealed box closes at its own instant (the end of the closing day in the town's zone). */
+/** A listing's call to action, open until the closing day ends in the town's zone; a sealed box carries that instant itself. */
 function ctaOf(listing: TownListing): "respond" | "official" | "closed" {
-  const cta = townCta(listing.post, todayToronto());
+  const cta = townCta(listing.post, townToday(listing.post.buyer_key));
   if (!listing.sealed || cta === "official") return cta;
   return listing.post.status === "published" && !isClosed(listing.sealed.closesAt) ? "respond" : "closed";
 }
@@ -150,6 +150,7 @@ export function TownListingBody({
     job: { source_type: "public_buyer_direct", post_kind: p.post_kind, status: p.status, deadline: p.deadline, question_deadline: p.question_deadline, posted_by_user_id: null, posted_by_organization_id: null },
     userId: viewer.userId,
     organizationId: viewer.organizationId,
+    today: townToday(p.buyer_key),
   });
 
   return (

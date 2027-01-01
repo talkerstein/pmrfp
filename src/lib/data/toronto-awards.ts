@@ -37,6 +37,7 @@ const CSV_URL =
 export const INDEX_MIN_SINGLE_AWARD = 250_000;
 const DESC_MAX = 260;
 const AWARDS_PER_SUPPLIER = 25;
+const DIVISIONS_PER_SUPPLIER = 8;
 
 /** One award: a supplier's win on one City document, however often the source repeats it (see groupAwards). */
 export interface TorontoAward {
@@ -66,6 +67,15 @@ export interface TorontoSupplierSummary {
 }
 
 export interface TorontoSupplier extends TorontoSupplierSummary {
+  /**
+   * Awards the record gives exactly one amount, and the sum of those amounts: what the page averages, so
+   * the average never passes `largest`. Counted over every award, before `awards` is cut to length.
+   */
+  valuedCount: number;
+  valuedTotal: number;
+  /** The biggest single amount the City states for this supplier; null when it states none. */
+  largest: number | null;
+  divisionCount: number;
   divisions: { name: string; count: number; total: number }[];
   categories: { name: string; count: number }[];
   awards: TorontoAward[];
@@ -79,7 +89,7 @@ export interface TorontoRecentAward extends TorontoAward {
 export interface TorontoIndex {
   suppliers: TorontoSupplierSummary[];
   recent: TorontoRecentAward[];
-  /** Awards on record: one per supplier per document, not the source's row count. */
+  /** Awards to companies on record: one per supplier per document, not the source's row count. */
   rows: number;
   total: number;
   divisions: { name: string; count: number; total: number }[];
@@ -373,6 +383,7 @@ export function aggregateSuppliers(rows: TorontoRow[]): TorontoSupplier[] {
     // left out of the sitemap.
     const building = awards.filter(isTorontoBuildingAward);
     const buildingTotal = building.reduce((s, a) => s + statedValue(a), 0);
+    const single = awards.filter((a) => a.amount !== null);
     return {
       key,
       name: pickName(g.variants),
@@ -382,7 +393,11 @@ export function aggregateSuppliers(rows: TorontoRow[]): TorontoSupplier[] {
       first: dates[0] ?? null,
       topDivision: divisions[0]?.name ?? null,
       indexable: building.length >= 2 || buildingTotal >= INDEX_MIN_SINGLE_AWARD,
-      divisions: divisions.slice(0, 8),
+      valuedCount: single.length,
+      valuedTotal: single.reduce((s, a) => s + (a.amount ?? 0), 0),
+      largest: awards.reduce<number | null>((m, a) => a.lines.reduce<number | null>((n, v) => Math.max(n ?? 0, v), m), null),
+      divisionCount: divisions.length,
+      divisions: divisions.slice(0, DIVISIONS_PER_SUPPLIER),
       categories: tally(awards.map((a) => ({ key: a.category, amount: statedValue(a) }))).map(({ name, count }) => ({ name, count })),
       awards: awards.slice(0, AWARDS_PER_SUPPLIER).map(({ supplier: _s, ...a }) => ({ ...a, description: trim(a.description) })),
     };
@@ -405,11 +420,12 @@ export function aggregateSuppliers(rows: TorontoRow[]): TorontoSupplier[] {
 
 export function buildIndex(rows: TorontoRow[], suppliers: TorontoSupplier[]): TorontoIndex {
   const slugByKey = new Map(suppliers.map((s) => [supplierKey(s.name), s.slug]));
-  const awards = groupAwards(rows);
+  // Companies only, like the supplier list, so the totals and the list describe the same awards.
+  const awards = groupAwards(rows.filter((r) => isPublishableSupplier(r.supplier)));
   const recent: TorontoRecentAward[] = [];
   for (const r of [...awards].sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""))) {
     if (recent.length >= 15) break;
-    const slug = isPublishableSupplier(r.supplier) ? slugByKey.get(supplierKey(r.supplier)) : undefined;
+    const slug = slugByKey.get(supplierKey(r.supplier));
     if (!slug || !r.amount) continue;
     // /ontario shows these as "recent City of Toronto awards" on a building board:
     // building, maintenance and property-service work only (the supplier pages' own
@@ -419,7 +435,7 @@ export function buildIndex(rows: TorontoRow[], suppliers: TorontoSupplier[]): To
     recent.push({ ...a, description: trim(a.description), supplier: tidySupplierName(supplier), slug });
   }
   return {
-    suppliers: suppliers.map(({ divisions: _d, categories: _c, awards: _a, ...s }) => s),
+    suppliers: suppliers.map(({ divisions: _d, categories: _c, awards: _a, valuedCount: _v, valuedTotal: _t, largest: _l, divisionCount: _n, ...s }) => s),
     recent,
     rows: awards.length,
     total: Math.round(awards.reduce((s, a) => s + statedValue(a), 0)),
@@ -518,13 +534,13 @@ export const getTorontoIndex = unstable_cache(
     const { rows, suppliers } = await loadAll();
     return buildIndex(rows, suppliers);
   },
-  ["toronto-awards-index-v7"],
+  ["toronto-awards-index-v8"],
   { revalidate: DAY, tags: ["toronto-awards"] },
 );
 
 const getShard = unstable_cache(
   async (shard: string): Promise<TorontoSupplier[]> => (await loadAll()).suppliers.filter((s) => shardOf(s.slug) === shard),
-  ["toronto-awards-shard-v6"],
+  ["toronto-awards-shard-v7"],
   { revalidate: DAY, tags: ["toronto-awards"] },
 );
 

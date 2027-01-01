@@ -54,7 +54,7 @@ const en = {
     faqs: [
       {
         q: "How do I find commercial {lower} RFP opportunities in Canada?",
-        a: "{site} aggregates commercial property {lower} RFPs from property managers, builders, and owners across Canada. Browse open opportunities and, with a Trade Pro membership, view full details and express interest.",
+        a: "Browse the {lower} listings on {site}. They are mostly public tenders from official notices, plus RFPs that property managers and owners post on {site}. With a Trade Pro membership, you can view full details and express interest.",
       },
       {
         q: "How do I get my {lower} company listed?",
@@ -73,6 +73,7 @@ const en = {
     listCompany: "List your {lower} company",
     viewRfps: "View {lower} RFPs",
     openTitle: "Open {trade} opportunities",
+    recentTitle: "Recent {trade} RFPs and contracts",
     emptyRfps: {
       title: "No open {lower} RFPs right now",
       description: "New opportunities are added regularly — check back soon or get listed to be ready.",
@@ -111,12 +112,15 @@ const en = {
       },
       partNoOpen: "{lower} RFPs and tenders in {place}",
       partPast: {
-        one: "{n} past contracts with the winner{median}",
-        other: "{n} past contracts with the winner{median}",
+        priced: {
+          one: "{n} past contract with a published value",
+          other: "{n} past contracts, {valued} with a published value{median}",
+        },
+        unpriced: { one: "{n} past contract with no published value", other: "{n} past contracts, none with a published value" },
       },
       median: " (median {money})",
       join: ", plus ",
-      description: "{parts}. Updated every morning on {site}.",
+      description: "{parts}. See the list on {site}.",
     },
     eyebrow: "{trade} · {place}",
     title: "{trade} RFPs & contracts in {place}",
@@ -124,12 +128,20 @@ const en = {
       one: "{n} {lower} tender is open for bids in {place} right now",
       other: "{n} {lower} tenders are open for bids in {place} right now",
     },
-    leadNoOpen: "No {lower} tenders are open in {place} today",
+    leadNoOpen: "We found no open {lower} tenders in {place} in the sources we read",
     leadPast: {
-      one: ", and {n} past contract shows who won the work and for how much",
-      other: ", and {n} past contracts show who won the work and for how much",
+      priced: {
+        one: "{site} has {n} past contract on record here, with a published value.",
+        other: "{site} has {n} past contracts on record here, {valued} with a published value.",
+      },
+      unpriced: {
+        one: "{site} has {n} past contract on record here, with no published value.",
+        other: "{site} has {n} past contracts on record here, none with a published value.",
+      },
     },
-    leadTail: ". Updated every morning.",
+    medianNote: "The median covers the {count} past contracts with a published value of {floor} or more.",
+    awardDates: { one: "Award dates: {from}.", range: "Award dates: {from} to {to}." },
+    multiYear: "Multi-year contracts are counted at their full value.",
     stats: {
       open: "Open now",
       past: "Past contracts",
@@ -145,10 +157,18 @@ const en = {
     },
     postFree: "Post a {lower} RFP — free",
     openTitle: "Open {lower} RFPs in {place}",
-    allRfps: "All {lower} RFPs →",
+    allRfps: "All {lower} RFPs in {place} →",
     more: { before: "+{n} more on the ", link: "RFP board", after: "." },
+    sources: {
+      title: "Sources we read for work in {area}",
+      what: { open: "open tenders", past: "past contracts", both: "open tenders and past contracts" },
+      readOn: "{what}, last read {date}",
+      limits: "Other buyers may have {lower} tenders that are not listed here. The official notice governs, so check it before you bid.",
+      benchmark: "Price benchmark for {lower} contracts in {area} →",
+    },
     pastTitle: "Past {lower} contracts in {place}",
-    pastLead: "Awarded public contracts: what the work was, who won it and the published value.",
+    pastLead: "Awarded public contracts: what the work was, and the winning company and value where the notice gives them.",
+    pastShown: "The table shows the {shown} most recent.",
     table: { contract: "Contract", wonBy: "Won by", value: "Value", awarded: "Awarded" },
     topWinners: "Most frequent winners here:",
     companiesTitle: "{trade} companies serving {place}",
@@ -168,15 +188,18 @@ const en = {
       wherePm: "Property managers and owners",
       wherePlusPm: ", and property managers posting on {site}",
       whereTail:
-        ". {site} checks the official open-data feeds every morning and lists the {lower} work, so you have fewer portals to check. Bids go directly to the buyer.",
+        ". {site} reads official public sources and lists the {lower} work it finds there, so you have fewer portals to check. Other buyers may have tenders that are not listed here. Bids go directly to the buyer.",
       payQ: "How much do {lower} contracts in {place} pay?",
-      payA: "Across the last {count} awarded {lower} contracts here with a published value, the median was {median} CAD, ranging from {min} to {max}. Each past contract below shows who won it and for how much.",
+      payA: "Across the {count} past {lower} contracts here with a published value of {floor} or more, the median was {median} CAD, ranging from {min} to {max}.",
+      payTable: "The table on this page shows the most recent contracts, with the value where the buyer published it.",
       firstQ: "How do I hear about new {lower} RFPs in {place} first?",
       firstA:
         "Trade Pro (${annual} CAD a year, or ${monthly} a month) emails you the morning a matching {lower} tender or RFP posts in your regions, with the full scope, documents and the buyer's contact.",
       hiringQ: "Hiring for {lower} work in {place}?",
       hiringA:
         "Write the RFP free with the {site} RFP Writer, then post it free. {trade} companies serving {place} see it and express interest.",
+      hiringNoCompany:
+        "Write the RFP free with the {site} RFP Writer, then post it free. Trade companies can find it on the {site} board and respond.",
       quotesQ: "How do I get quotes from {lower} contractors in {place}?",
       quotesA:
         "Post your project as an RFP on {site} — free for property managers and owners. {trade} contractors serving {place} see it and express interest, and you compare respondents in one place instead of chasing quotes by email.",
@@ -224,7 +247,7 @@ const en = {
     faqs: [
       {
         q: "How do I find commercial property RFPs in {place}?",
-        a: "{site} aggregates commercial property RFPs from property managers, builders, and owners in {place}. Browse opportunities and, with Trade Pro, view full details and express interest.",
+        a: "Browse the {place} listings on {site}. They are mostly public tenders from official notices, plus RFPs that property managers and owners post on {site}. With Trade Pro, you can view full details and express interest.",
       },
       {
         q: "How do I find vendors in {place}?",
@@ -415,12 +438,12 @@ const fr: typeof en = {
     meta: {
       title: "Entrepreneurs {of} pour immeubles commerciaux au Canada | Répertoire et appels d'offres",
       description:
-        "Trouvez des entrepreneurs {of} pour immeubles commerciaux partout au Canada et suivez chaque appel d'offre {of} ouvert. Inscrivez votre entreprise {of} sur {site}.",
+        "Trouvez des entrepreneurs {of} pour immeubles commerciaux partout au Canada et suivez chaque appel d'offres {of} ouvert. Inscrivez votre entreprise {of} sur {site}.",
     },
     faqs: [
       {
         q: "Comment trouver des appels d'offres commerciaux {of} au Canada?",
-        a: "{site} regroupe les appels d'offres immobiliers commerciaux {of} des gestionnaires immobiliers, constructeurs et propriétaires de partout au Canada. Parcourez les occasions ouvertes et, avec un abonnement Trade Pro, consultez tous les détails et manifestez votre intérêt.",
+        a: "Parcourez les appels d'offres {of} sur {site}. Ce sont surtout des appels d'offres publics tirés d'avis officiels, auxquels s'ajoutent ceux que des gestionnaires immobiliers et des propriétaires publient sur {site}. Avec un abonnement Trade Pro, vous pouvez consulter tous les détails et manifester votre intérêt.",
       },
       {
         q: "Comment inscrire mon entreprise {of}?",
@@ -439,6 +462,7 @@ const fr: typeof en = {
     listCompany: "Inscrire votre entreprise {of}",
     viewRfps: "Voir les appels d'offres {of}",
     openTitle: "Occasions ouvertes {of}",
+    recentTitle: "Appels d'offres et contrats récents {of}",
     emptyRfps: {
       title: "Aucun appel d'offres {of} ouvert pour le moment",
       description: "De nouvelles occasions s'ajoutent régulièrement. Revenez bientôt ou inscrivez-vous pour être prêt.",
@@ -477,12 +501,15 @@ const fr: typeof en = {
       },
       partNoOpen: "appels d'offres {of} {in}",
       partPast: {
-        one: "{n} contrat passé avec son adjudicataire{median}",
-        other: "{n} contrats passés avec leur adjudicataire{median}",
+        priced: {
+          one: "{n} contrat passé avec une valeur publiée",
+          other: "{n} contrats passés, dont {valued} avec une valeur publiée{median}",
+        },
+        unpriced: { one: "{n} contrat passé sans valeur publiée", other: "{n} contrats passés, tous sans valeur publiée" },
       },
       median: " (médiane : {money})",
       join: ", plus ",
-      description: "{parts}. Chaque appel d'offre se consulte gratuitement. Mis à jour chaque matin sur {site}.",
+      description: "{parts}. Consultez la liste sur {site}.",
     },
     eyebrow: "{trade} · {place}",
     title: "Appels d'offres et contrats {of} {in}",
@@ -490,12 +517,20 @@ const fr: typeof en = {
       one: "{n} appel d'offres {of} est ouvert aux soumissions {in} en ce moment",
       other: "{n} appels d'offres {of} sont ouverts aux soumissions {in} en ce moment",
     },
-    leadNoOpen: "Aucun appel d'offres {of} n'est ouvert {in} aujourd'hui",
+    leadNoOpen: "Nous n'avons trouvé aucun appel d'offres {of} ouvert {in} dans les sources que nous lisons",
     leadPast: {
-      one: ", et {n} contrat passé montre qui a remporté les travaux et pour combien",
-      other: ", et {n} contrats passés montrent qui a remporté les travaux et pour combien",
+      priced: {
+        one: "{site} compte {n} contrat passé ici, avec une valeur publiée.",
+        other: "{site} compte {n} contrats passés ici, dont {valued} avec une valeur publiée.",
+      },
+      unpriced: {
+        one: "{site} compte {n} contrat passé ici, sans valeur publiée.",
+        other: "{site} compte {n} contrats passés ici, tous sans valeur publiée.",
+      },
     },
-    leadTail: ". Mis à jour chaque matin.",
+    medianNote: "La médiane porte sur les {count} contrats passés dont la valeur publiée est de {floor} ou plus.",
+    awardDates: { one: "Période d'octroi : {from}.", range: "Période d'octroi : {from} à {to}." },
+    multiYear: "Les contrats de plusieurs années sont comptés à leur pleine valeur.",
     stats: {
       open: "Ouverts",
       past: "Contrats passés",
@@ -511,10 +546,18 @@ const fr: typeof en = {
     },
     postFree: "Publier un appel d'offres {of} — gratuit",
     openTitle: "Appels d'offres {of} ouverts {in}",
-    allRfps: "Tous les appels d'offres {of} →",
+    allRfps: "Tous les appels d'offres {of} {in} →",
     more: { before: "+{n} autres sur le ", link: "tableau des appels d'offres", after: "." },
+    sources: {
+      title: "Sources que nous lisons pour les travaux {areaIn}",
+      what: { open: "appels d'offres ouverts", past: "contrats passés", both: "appels d'offres ouverts et contrats passés" },
+      readOn: "{what}, dernière lecture le {date}",
+      limits: "D'autres acheteurs peuvent avoir des appels d'offres {of} qui ne figurent pas ici. L'avis officiel fait foi : consultez-le avant de soumissionner.",
+      benchmark: "Repères de prix pour les contrats {of} {areaIn} →",
+    },
     pastTitle: "Contrats passés {of} {in}",
-    pastLead: "Contrats publics octroyés : la nature des travaux, l'adjudicataire et la valeur publiée.",
+    pastLead: "Contrats publics octroyés : la nature des travaux, ainsi que l'entreprise adjudicataire et la valeur lorsque l'avis les indique.",
+    pastShown: "Le tableau montre les {shown} plus récents.",
     table: { contract: "Contrat", wonBy: "Adjudicataire", value: "Valeur", awarded: "Octroyé" },
     topWinners: "Adjudicataires les plus fréquents ici :",
     companiesTitle: "Entreprises {of} actives {in}",
@@ -534,15 +577,18 @@ const fr: typeof en = {
       wherePm: "Des gestionnaires immobiliers et des propriétaires",
       wherePlusPm: ", ainsi que des gestionnaires immobiliers qui publient sur {site}",
       whereTail:
-        ". Chaque matin, {site} vérifie les sources officielles de données ouvertes et affiche les travaux {of}, pour que vous ayez moins de portails à consulter. Les soumissions sont envoyées directement à l'acheteur.",
+        ". {site} lit des sources publiques officielles et affiche les travaux {of} qu'il y trouve, pour que vous ayez moins de portails à consulter. D'autres acheteurs peuvent avoir des appels d'offres qui ne figurent pas ici. Les soumissions sont envoyées directement à l'acheteur.",
       payQ: "Combien rapportent les contrats {of} {in}?",
-      payA: "Sur les {count} derniers contrats {of} octroyés ici dont la valeur a été publiée, la médiane était de {median} CAD, pour une fourchette allant de {min} à {max}. Chaque contrat passé ci-dessous indique qui l'a remporté et pour combien.",
+      payA: "Sur les {count} contrats passés {of} octroyés ici dont la valeur publiée est de {floor} ou plus, la médiane était de {median} CAD, pour une fourchette allant de {min} à {max}.",
+      payTable: "Le tableau de cette page montre les contrats les plus récents, avec la valeur lorsque l'acheteur l'a publiée.",
       firstQ: "Comment être informé en premier des nouveaux appels d'offres {of} {in}?",
       firstA:
         "Trade Pro ({annual} $ CAD par année, ou {monthly} $ par mois) vous envoie un courriel le matin même où un appel d'offres {of} correspondant est publié dans vos régions, avec la portée complète, les documents et les coordonnées de l'acheteur.",
       hiringQ: "Vous embauchez pour des travaux {of} {in}?",
       hiringA:
         "Rédigez votre appel d'offres gratuitement avec le Rédacteur d'appels d'offres de {site}, puis publiez-le gratuitement. Les entreprises {of} actives {in} le voient et manifestent leur intérêt.",
+      hiringNoCompany:
+        "Rédigez votre appel d'offres gratuitement avec le Rédacteur d'appels d'offres de {site}, puis publiez-le gratuitement. Les entreprises de métier peuvent le trouver sur le tableau de {site} et y répondre.",
       quotesQ: "Comment obtenir des prix d'entrepreneurs {of} {in}?",
       quotesA:
         "Publiez votre projet sous forme d'appel d'offres sur {site}, gratuitement pour les gestionnaires immobiliers et les propriétaires. Les entrepreneurs {of} actifs {in} le voient et manifestent leur intérêt, et vous comparez les répondants au même endroit au lieu de courir après les prix par courriel.",
@@ -590,7 +636,7 @@ const fr: typeof en = {
     faqs: [
       {
         q: "Comment trouver des appels d'offres immobiliers commerciaux {in}?",
-        a: "{site} regroupe les appels d'offres immobiliers commerciaux des gestionnaires immobiliers, constructeurs et propriétaires {in}. Parcourez les occasions et, avec Trade Pro, consultez tous les détails et manifestez votre intérêt.",
+        a: "Parcourez les appels d'offres {in} sur {site}. Ce sont surtout des appels d'offres publics tirés d'avis officiels, auxquels s'ajoutent ceux que des gestionnaires immobiliers et des propriétaires publient sur {site}. Avec Trade Pro, vous pouvez consulter tous les détails et manifester votre intérêt.",
       },
       {
         q: "Comment trouver des fournisseurs {in}?",
@@ -792,7 +838,7 @@ const es: typeof en = {
     faqs: [
       {
         q: "¿Cómo encuentro licitaciones comerciales {of} en Canadá?",
-        a: "{site} reúne las solicitudes de propuestas (RFP) {of} para propiedades comerciales de administradores de propiedades, constructores y propietarios de todo Canadá. Explore las oportunidades abiertas y, con una membresía Trade Pro, vea todos los detalles y exprese su interés.",
+        a: "Explore las licitaciones {of} en {site}. Son sobre todo licitaciones públicas tomadas de avisos oficiales, además de las RFP que administradores de propiedades y propietarios publican en {site}. Con una membresía Trade Pro, puede ver todos los detalles y expresar su interés.",
       },
       {
         q: "¿Cómo registro mi empresa {of}?",
@@ -811,6 +857,7 @@ const es: typeof en = {
     listCompany: "Registre su empresa {of}",
     viewRfps: "Ver licitaciones {of}",
     openTitle: "Oportunidades abiertas {of}",
+    recentTitle: "Licitaciones y contratos recientes {of}",
     emptyRfps: {
       title: "No hay licitaciones {of} abiertas en este momento",
       description: "Se agregan nuevas oportunidades con regularidad. Vuelva pronto o regístrese para estar listo.",
@@ -849,12 +896,15 @@ const es: typeof en = {
       },
       partNoOpen: "licitaciones {of} {in}",
       partPast: {
-        one: "{n} contrato anterior con su adjudicatario{median}",
-        other: "{n} contratos anteriores con sus adjudicatarios{median}",
+        priced: {
+          one: "{n} contrato anterior con valor publicado",
+          other: "{n} contratos anteriores, {valued} con valor publicado{median}",
+        },
+        unpriced: { one: "{n} contrato anterior sin valor publicado", other: "{n} contratos anteriores, ninguno con valor publicado" },
       },
       median: " (mediana: {money})",
       join: ", además de ",
-      description: "{parts}. Actualizado cada mañana en {site}.",
+      description: "{parts}. Vea la lista en {site}.",
     },
     eyebrow: "{trade} · {place}",
     title: "Licitaciones y contratos {of} {in}",
@@ -862,12 +912,20 @@ const es: typeof en = {
       one: "{n} licitación {of} está abierta a ofertas {in} en este momento",
       other: "{n} licitaciones {of} están abiertas a ofertas {in} en este momento",
     },
-    leadNoOpen: "Hoy no hay licitaciones {of} abiertas {in}",
+    leadNoOpen: "No encontramos licitaciones {of} abiertas {in} en las fuentes que consultamos",
     leadPast: {
-      one: ", y {n} contrato anterior muestra quién ganó el trabajo y por cuánto",
-      other: ", y {n} contratos anteriores muestran quién ganó el trabajo y por cuánto",
+      priced: {
+        one: "{site} registra {n} contrato anterior aquí, con valor publicado.",
+        other: "{site} registra {n} contratos anteriores aquí, {valued} con valor publicado.",
+      },
+      unpriced: {
+        one: "{site} registra {n} contrato anterior aquí, sin valor publicado.",
+        other: "{site} registra {n} contratos anteriores aquí, ninguno con valor publicado.",
+      },
     },
-    leadTail: ". Se actualiza cada mañana.",
+    medianNote: "La mediana abarca los {count} contratos anteriores con un valor publicado de {floor} o más.",
+    awardDates: { one: "Período de adjudicación: {from}.", range: "Período de adjudicación: {from} a {to}." },
+    multiYear: "Los contratos de varios años se cuentan por su valor total.",
     stats: {
       open: "Abiertas ahora",
       past: "Contratos anteriores",
@@ -883,10 +941,18 @@ const es: typeof en = {
     },
     postFree: "Publicar una RFP {of} — gratis",
     openTitle: "Licitaciones {of} abiertas {in}",
-    allRfps: "Todas las licitaciones {of} →",
+    allRfps: "Todas las licitaciones {of} {in} →",
     more: { before: "+{n} más en el ", link: "tablero de licitaciones", after: "." },
+    sources: {
+      title: "Fuentes que consultamos para trabajos {areaIn}",
+      what: { open: "licitaciones abiertas", past: "contratos anteriores", both: "licitaciones abiertas y contratos anteriores" },
+      readOn: "{what}, última consulta: {date}",
+      limits: "Otros compradores pueden tener licitaciones {of} que no aparecen aquí. El aviso oficial es el que rige: consúltelo antes de presentar su oferta.",
+      benchmark: "Precios de referencia para contratos {of} {areaIn} →",
+    },
     pastTitle: "Contratos anteriores {of} {in}",
-    pastLead: "Contratos públicos adjudicados: en qué consistió el trabajo, quién lo ganó y el valor publicado.",
+    pastLead: "Contratos públicos adjudicados: en qué consistió el trabajo, y la empresa adjudicataria y el valor cuando el aviso los indica.",
+    pastShown: "La tabla muestra los {shown} más recientes.",
     table: { contract: "Contrato", wonBy: "Adjudicatario", value: "Valor", awarded: "Adjudicado" },
     topWinners: "Adjudicatarios más frecuentes aquí:",
     companiesTitle: "Empresas {of} que dan servicio {in}",
@@ -906,15 +972,18 @@ const es: typeof en = {
       wherePm: "De administradores de propiedades y propietarios",
       wherePlusPm: ", y de administradores de propiedades que publican en {site}",
       whereTail:
-        ". Cada mañana, {site} revisa las fuentes oficiales de datos abiertos y publica los trabajos {of}, para que usted tenga menos portales que revisar. Las ofertas se presentan directamente al comprador.",
+        ". {site} consulta fuentes públicas oficiales y publica los trabajos {of} que encuentra en ellas, para que usted tenga menos portales que revisar. Otros compradores pueden tener licitaciones que no aparecen aquí. Las ofertas se presentan directamente al comprador.",
       payQ: "¿Cuánto pagan los contratos {of} {in}?",
-      payA: "En los últimos {count} contratos {of} adjudicados aquí con valor publicado, la mediana fue de {median} CAD, con un rango de {min} a {max}. Cada contrato anterior de abajo muestra quién lo ganó y por cuánto.",
+      payA: "En los {count} contratos anteriores {of} adjudicados aquí con un valor publicado de {floor} o más, la mediana fue de {median} CAD, con un rango de {min} a {max}.",
+      payTable: "La tabla de esta página muestra los contratos más recientes, con el valor cuando el comprador lo publicó.",
       firstQ: "¿Cómo me entero primero de las nuevas licitaciones {of} {in}?",
       firstA:
         "Trade Pro (${annual} CAD al año, o ${monthly} al mes) le envía un correo la misma mañana en que se publica una licitación o RFP {of} que le corresponde en sus regiones, con el alcance completo, los documentos y el contacto del comprador.",
       hiringQ: "¿Va a contratar trabajos {of} {in}?",
       hiringA:
         "Redacte la RFP gratis con el Redactor de RFP de {site} y luego publíquela gratis. Las empresas {of} que dan servicio {in} la verán y expresarán su interés.",
+      hiringNoCompany:
+        "Redacte la RFP gratis con el Redactor de RFP de {site} y luego publíquela gratis. Las empresas de oficios pueden encontrarla en el tablero de {site} y responder.",
       quotesQ: "¿Cómo obtengo cotizaciones de contratistas {of} {in}?",
       quotesA:
         "Publique su proyecto como RFP en {site}, gratis para administradores de propiedades y propietarios. Los contratistas {of} que dan servicio {in} lo verán y expresarán su interés, y usted comparará a quienes respondan en un solo lugar en vez de perseguir cotizaciones por correo.",
@@ -962,7 +1031,7 @@ const es: typeof en = {
     faqs: [
       {
         q: "¿Cómo encuentro licitaciones de propiedades comerciales {in}?",
-        a: "{site} reúne las RFP de propiedades comerciales de administradores de propiedades, constructores y propietarios {in}. Explore las oportunidades y, con Trade Pro, vea todos los detalles y exprese su interés.",
+        a: "Explore en {site} las licitaciones {in}. Son sobre todo licitaciones públicas tomadas de avisos oficiales, además de las RFP que administradores de propiedades y propietarios publican en {site}. Con Trade Pro, puede ver todos los detalles y expresar su interés.",
       },
       {
         q: "¿Cómo encuentro proveedores {in}?",

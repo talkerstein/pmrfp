@@ -7,7 +7,7 @@ import { customerAppAuthority } from "../../../workers/d1-api/customer-signup";
 import { canonicalRoom, roomSlugCandidates, type ForumCategorySlug } from "./categories";
 import { COOLDOWN_SECONDS, LIMITS, isNewMember } from "./rules";
 import { AUTO_HIDE_REPORTS } from "./rules";
-import { handleFrom, shortId, wordCount } from "./text";
+import { newHandle, postingName, shortId, wordCount } from "./text";
 import type { ModOp } from "./actions";
 import type { ForumImage } from "./photos";
 
@@ -32,12 +32,12 @@ export async function vpsForumActor(session: SessionContext, db: D1Binding = vps
     if (org?.website) websiteHost = new URL(/^https?:\/\//i.test(org.website) ? org.website : `https://${org.website}`).hostname.replace(/^www\./, "");
   } catch { /* An invalid website cannot verify a company mailbox. */ }
   const verified = approved && Boolean(websiteHost) && websiteHost === email.split("@").at(-1)?.toLowerCase();
-  const base = handleFrom(session.profile.full_name || email);
-  for (const handle of [base, `${base.slice(0, 24)}_${shortId(4)}`]) {
+  const name = postingName(session.profile.full_name);
+  for (const handle of [newHandle(name), newHandle(name, true)]) {
     const created = await db.prepare(`INSERT INTO forum_profiles(user_id,handle,display_name,organization_id,region,verified_business,last_seen_at)
       SELECT ?,?,?,?,?,?,? WHERE ${active} AND ${customerAppAuthority} ON CONFLICT DO NOTHING
       RETURNING user_id AS userId,handle,post_count,banned,created_at,is_staff`)
-      .bind(session.userId, handle, (session.profile.full_name || handle).slice(0, 60), approved ? org.id : null,
+      .bind(session.userId, handle, (name ?? handle).slice(0, 60), approved ? org.id : null,
         org?.province ?? null, Number(verified), new Date().toISOString(), session.userId).first<ForumActor>();
     if (created) return created;
     const existing = await get();

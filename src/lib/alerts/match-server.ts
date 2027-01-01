@@ -5,6 +5,7 @@ import { customerAppAuthority } from "@/lib/d1/contracts";
 import { vpsAppDatabase } from "@/lib/d1/http-binding";
 import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
 import { getBoardRows } from "@/lib/data/board-snapshot";
+import { closingDayPassed, localDays } from "@/lib/data/closing-day";
 import { listRfps } from "@/lib/data/rfps";
 import { getTaxonomyRows } from "@/lib/data/taxonomy";
 import type { RfpListItem } from "@/lib/data/types";
@@ -82,9 +83,11 @@ export async function loadCompanyMatches(
     const byRegion = regionCountryMap(source.regions);
     const profile = matchProfile(saved.categoryIds, saved.regionIds, source.regions, byRegion);
     const tenders = source.tenders.map((t) => ({ ...t, country: listingCountry(t, byRegion) }));
+    const dayIn = localDays(now);
     const matched = companyMatches(tenders, profile, {
       country,
-      today: now.toISOString().slice(0, 10),
+      // The latest clock there is: nothing that is still open somewhere is dropped here.
+      today: dayIn("Hawaii"),
       ownRegionIds: new Set(saved.regionIds),
       parentOf: new Map(source.regions.map((r) => [r.id, r.parent_id ?? null])),
     });
@@ -96,6 +99,8 @@ export async function loadCompanyMatches(
       const item = itemBySlug.get(m.tender.slug);
       // Both come from the same board snapshot; a card we can't draw isn't counted either.
       if (!item) continue;
+      // Over where the job is: the board calls it closed too (the same rule as lib/data/rfps).
+      if (closingDayPassed(m.tender.deadline, m.tender.province, dayIn)) continue;
       matches.push({
         item,
         trades: m.tradeIds.map((id) => source.tradeNames.get(id)).filter((n): n is string => Boolean(n)),

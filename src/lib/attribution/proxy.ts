@@ -29,7 +29,8 @@ export function withAttribution(request: NextRequest, response: NextResponse, la
       referer: request.headers.get("referer"),
       params: request.nextUrl.searchParams,
       lang,
-      country: request.headers.get("x-vercel-ip-country"),
+      // Our server sends the country as cf-ipcountry (deploy/vps/render-country-nginx.py).
+      country: request.headers.get("x-vercel-ip-country") || request.headers.get("cf-ipcountry"),
     });
     response.cookies.set(FT_COOKIE, serializeFirstTouch(ft), { ...opts, maxAge: remainingMaxAge(ft.first) });
     countLanding(classifyChannel(ft, [request.nextUrl.hostname]), ft.path);

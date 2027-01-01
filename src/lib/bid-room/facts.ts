@@ -13,7 +13,7 @@ import { loadBuyers } from "@/lib/buyers/load";
 import { buyerPageForRfp, type BuyerPage } from "@/lib/buyers/model";
 import { getAwardIndex } from "@/lib/data/award-intel";
 import { getBoardIndex } from "@/lib/data/board-snapshot";
-import { daysUntil } from "@/lib/data/fomo";
+import { closingDayPassed } from "@/lib/data/closing-day";
 import { buyerFromSummary as awardBuyerFromSummary } from "@/lib/data/monthly-winners";
 import { torontoToday } from "@/lib/data/monthly-winners-load";
 import { canonicalProvince } from "@/lib/data/price-benchmarks";
@@ -69,7 +69,6 @@ export interface TenderFacts {
  * exactly when a member comes back to mark it won or lost.
  */
 export function listingFromRoom(slug: string, t: RoomTender): RfpListItem {
-  const days = daysUntil(t.deadline);
   return {
     slug,
     ...displayTitle(t.title, t.sourceType, { summary: t.summary }),
@@ -82,7 +81,7 @@ export function listingFromRoom(slug: string, t: RoomTender): RfpListItem {
     deadline: t.deadline,
     isDemo: false,
     photoUrls: [],
-    status: t.open && (days === null || days >= 0) ? "open" : "closed",
+    status: t.open && !closingDayPassed(t.deadline, t.province) ? "open" : "closed",
     sourceType: t.sourceType,
   };
 }

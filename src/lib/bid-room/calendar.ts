@@ -47,7 +47,7 @@ function fold(line: string): string {
 
 /**
  * The .ics text, or null when the tender has no closing date or it has
- * passed. `today` is the bidder's day, YYYY-MM-DD (Toronto): a heads-up that
+ * passed. `today` is the day where the job is, YYYY-MM-DD: a heads-up that
  * would fall today or earlier is left out.
  */
 export function closingCalendar(a: { slug: string; title: string; deadline: string | null; url: string; today: string; copy: CalendarCopy }): string | null {

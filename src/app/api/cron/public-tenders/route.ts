@@ -12,7 +12,7 @@ import {
   torontoToRfpInsert,
 } from "@/lib/tenders/toronto";
 import { classifyNsAward, fetchNsAwards, nsAwardToRfpInsert } from "@/lib/tenders/nova-scotia";
-import { classifyYukon, fetchYukonOpenTenders, yukonToRfpInsert } from "@/lib/tenders/yukon";
+import { classifyYukon, fetchYukonOpenTenders, yukonTitle, yukonToRfpInsert } from "@/lib/tenders/yukon";
 import { syncPublicSources, tenderSyncDatabase, type Source } from "@/lib/tenders/sync";
 import { publicTenderSource } from "@/lib/tenders/sources";
 import { CRON_CAP, CRON_DAYS, autoThreadsEnabled } from "@/lib/forum/auto-threads";
@@ -51,7 +51,7 @@ const SOURCES: Source[] = [
     // Same files, two outputs: open calls, and past contracts (who won,
     // for how much) from award releases.
     collect: async (today) => {
-      const { releases, archiveHold } = await fetchSeaoReleases(today);
+      const { releases, archiveHold, endedUrls } = await fetchSeaoReleases(today);
       const candidates = releases.flatMap((r) => {
         const open = classifySeao(r, today);
         if (open.length) {
@@ -62,7 +62,7 @@ const SOURCES: Source[] = [
         const insert = past.length ? seaoAwardToRfpInsert(r, today) : null;
         return insert ? [{ insert, categories: past, regionSlug: regionForSeao(r) }] : [];
       });
-      return Object.assign(candidates, { archiveHold });
+      return Object.assign(candidates, { archiveHold, endedUrls });
     },
   },
   {
@@ -93,6 +93,7 @@ const SOURCES: Source[] = [
     // Yukon open tenders — tiny but live and biddable.
     key: "yukon",
     minMatchesToArchive: 1,
+    cleanTitle: yukonTitle,
     collect: async (today) =>
       (await fetchYukonOpenTenders()).flatMap((row) => {
         const categories = classifyYukon(row, today);

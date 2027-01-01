@@ -227,6 +227,17 @@ describe("site counters", () => {
     expect(countClosingWithinDays(rows, "US", 7, now)).toBe(1);
   });
 
+  it("still counts a western job on its closing evening, after midnight in Toronto", () => {
+    const evening = new Date("2027-01-01T05:30:00Z"); // 9:30 pm on December 31 in Vancouver
+    const list = [
+      base({ province: "British Columbia", deadline: "2026-12-31" }),
+      base({ province: "Ontario", deadline: "2026-12-31", status: "closed" }),
+      base({ province: "Ontario", deadline: "2027-01-20" }),
+    ];
+    expect(countClosingWithinDays(list, "CA", 7, evening)).toBe(1);
+    expect(boardStatsByCountry(list, evening).CA).toMatchObject({ open: 2, closingThisWeek: 1 });
+  });
+
   it("posted in the last N days: by posting date, no demos, no award notices", () => {
     expect(countPostedLastNDays(rows, "CA", 30, now)).toBe(2);
     expect(countPostedLastNDays(rows, "CA", 90, now)).toBe(3);

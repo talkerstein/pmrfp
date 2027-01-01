@@ -1,5 +1,6 @@
 import { createServiceClient } from "@/lib/supabase/service";
 import { isServiceConfigured, isSupabaseConfigured } from "@/lib/supabase/config";
+import { closingDayPassed, localDays } from "@/lib/data/closing-day";
 import { displayTitle } from "@/lib/tenders/title";
 import { isVpsLiveCustomerAuth } from "@/lib/d1/staging-config";
 import { vpsAppDatabase } from "@/lib/d1/http-binding";
@@ -59,6 +60,9 @@ interface BidRow {
   rfp_categories: { trade_categories: { name: string } | null }[] | null;
 }
 
+/** Most bids one poster's widget returns. */
+const BIDS_LIMIT = 20;
+
 /**
  * A poster's open bids for its own website. Only RFPs posted with public
  * contact details are listed: those already name the poster on the RFP page,
@@ -68,16 +72,20 @@ interface BidRow {
 export async function getOrgBids(slug: string): Promise<{ org: EmbedOrg; bids: EmbedBid[] } | null> {
   const org = await getActiveOrg(slug);
   if (!org || !POSTER_TYPES.includes(org.type)) return null;
-  const today = new Date().toISOString().slice(0, 10);
+  // The query keeps anything still open somewhere (Hawaii's day ends last); each job is then judged where it is.
+  const dayIn = localDays();
+  const earliest = dayIn("Hawaii");
+  const stillOpen = <T extends Pick<BidRow, "deadline" | "province">>(rows: T[]): T[] =>
+    rows.filter((r) => !closingDayPassed(r.deadline, r.province, dayIn)).slice(0, BIDS_LIMIT);
   if (isVpsLiveCustomerAuth()) {
     const { results } = await vpsAppDatabase().prepare(`SELECT r.slug,r.title,r.city,r.province,r.deadline,r.source_type,
       (SELECT json_group_array(t.name) FROM rfp_categories c JOIN trade_categories t ON t.id=c.category_id
         WHERE c.rfp_id=r.id) AS categoryNames FROM rfp_posts r
       WHERE r.posted_by_organization_id=? AND r.status='published' AND r.contact_visibility='public_contact'
         AND r.is_demo=0 AND r.source_type<>'public_source' AND (r.deadline IS NULL OR r.deadline>=?)
-        AND ${customerAppAuthority} ORDER BY r.deadline IS NULL,r.deadline,r.id LIMIT 20`)
-      .bind(org.id, today).all<Omit<BidRow, "rfp_categories"> & { categoryNames: string }>();
-    return { org, bids: results.map((row) => {
+        AND ${customerAppAuthority} ORDER BY r.deadline IS NULL,r.deadline,r.id LIMIT ${BIDS_LIMIT * 2}`)
+      .bind(org.id, earliest).all<Omit<BidRow, "rfp_categories"> & { categoryNames: string }>();
+    return { org, bids: stillOpen(results).map((row) => {
       const { title, reference } = displayTitle(row.title, row.source_type);
       return { slug: row.slug, title, reference: reference ?? null, city: row.city, province: row.province,
         deadline: row.deadline, categories: JSON.parse(row.categoryNames) as string[] };
@@ -93,11 +101,11 @@ export async function getOrgBids(slug: string): Promise<{ org: EmbedOrg; bids: E
     .eq("contact_visibility", "public_contact")
     .eq("is_demo", false)
     .neq("source_type", "public_source")
-    .or(`deadline.is.null,deadline.gte.${today}`)
+    .or(`deadline.is.null,deadline.gte.${earliest}`)
     .order("deadline", { ascending: true, nullsFirst: false })
-    .limit(20);
+    .limit(BIDS_LIMIT * 2);
 
-  const bids = ((data as unknown as BidRow[] | null) ?? []).map((r) => {
+  const bids = stillOpen((data as unknown as BidRow[] | null) ?? []).map((r) => {
     const { title, reference } = displayTitle(r.title, r.source_type);
     return {
       slug: r.slug,

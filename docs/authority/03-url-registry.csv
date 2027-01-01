@@ -1,0 +1,26 @@
+url_pattern,status,entity_key,intent,canonical,publication_rule,source_coverage,languages,owner
+/rfps,existing,board,Find open tenders,self (filters point here),always; filtered views noindex,all tender feeds,en fr es,PMRFP
+/rfps/[slug],existing,tender:slug,Read one tender,self,open only (src/lib/seo/rfp-indexing.ts),the tender's own source,en fr es per src/i18n/translated.ts,PMRFP
+/trades,existing,trades,Pick a trade,self,always,n/a,en fr es,PMRFP
+/trades/[category],existing,trade:slug,Tenders and companies in a trade,self,a company or a listing in the trade,tender feeds and directory,en fr es,PMRFP
+/trades/[category]/[city],existing,trade:slug + region:slug,A trade's work in one place,self even when noindexed,src/lib/seo/place-pages.ts decideTradePlaces,feedsCovering(country; province) and directory,en fr es,PMRFP
+/regions/[slug],existing,region:slug,Work and companies in a place,self,src/lib/seo/place-pages.ts decideRegion,feedsCovering(country; province) and directory,en fr es,PMRFP
+/ontario and /alberta,existing,province,Province overview of tenders and awards,self,always,province feeds and federal,en,PMRFP
+/buyers,existing,buyers,Where public buyers post bids,self,always,buyer directory and board,en fr es per src/i18n/translated.ts,PMRFP
+/buyers/[province]/[slug],existing,buyer:slug,One public buyer,self,data or verified buyer or permission,board and award history,en fr es per src/i18n/translated.ts,PMRFP
+/directory/[slug],existing,company:slug,One company,self,profile above the quality bar,member and imported profiles,en fr es per src/i18n/translated.ts,the company
+/contract-winners/[slug],existing,winner:slug,What a company won,self,2 or more awards,past contract feeds (Canada),en fr es per src/i18n/translated.ts,PMRFP
+/toronto-contracts/[slug],existing,toronto-supplier:slug,City of Toronto awards to one supplier,self,isTorontoSupplierIndexable,City of Toronto awards,en,PMRFP
+/insights/[trade]/[province],existing,trade + province + month,Market view for a trade,self,enough records (src/lib/insights),board and awards,en and Quebec fr,PMRFP
+/benchmarks/[trade]/[province],existing,trade + province,What contracts sold for,self,5 or more valued awards,past contract feeds,en fr es,PMRFP
+/reports/contract-winners/[month],existing,month,Who won work that month,self,10 or more awards,past contract feeds,en fr es per src/i18n/translated.ts,PMRFP
+/reports/public-building-contracts,existing,report,All-time public awards,self,always,past contract feeds,en fr es per src/i18n/translated.ts,PMRFP
+/building-permits/[city],existing,city,Recent permits with a company contractor,self,isPermitCityIndexable,city open data,en,PMRFP
+/major-projects/[slug],existing,project:slug,One major project,self,not thin (isThinProject),major project sources,en fr es per src/i18n/translated.ts,PMRFP
+/council-agendas,existing,agendas,Building work on council agendas,self,10 or more items,eScribe portals,en,PMRFP
+/rfp-templates/[slug],existing,template:slug,Write an RFP,self,always,n/a,en fr es,PMRFP
+/project-intel/*,existing,project,Project intelligence,self,never (owner's decision),project-intel sources,en,PMRFP
+/intel/*,existing,intel,Paid analysis,self,never except /intel,award history,en,PMRFP
+/admin/search-pages,new,admin,Which place pages are in search and why,none,never (admin only),n/a,en,PMRFP
+/methodology,proposed,methodology,Sources; coverage; refresh and definitions,self,owner approval,source registry,en fr,PMRFP
+/reports/ontario-tender-activity,proposed,report,Ontario tenders by month; trade and buyer,self,owner approval and enough closed tenders kept,Ontario and federal feeds,en fr,PMRFP

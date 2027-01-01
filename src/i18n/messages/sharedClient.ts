@@ -86,18 +86,6 @@ const en = {
     decline: "Decline",
     privacy: "Privacy",
   },
-  capture: {
-    label: "Tender alerts by email",
-    title: "Get new {what} tenders by email",
-    fallback: "commercial property",
-    email: "Email address",
-    placeholder: "you@company.com",
-    submit: "Notify me",
-    sending: "Sending…",
-    done: "You're on the list. We'll email you when new tenders match.",
-    error: "Something went wrong. Please try again.",
-    dismiss: "Dismiss",
-  },
 };
 
 const fr: typeof en = {
@@ -180,18 +168,6 @@ const fr: typeof en = {
     decline: "Refuser",
     privacy: "Confidentialité",
   },
-  capture: {
-    label: "Alertes d'appels d'offres par courriel",
-    title: "Recevez les nouveaux appels d'offres {what} par courriel",
-    fallback: "en immobilier commercial",
-    email: "Adresse courriel",
-    placeholder: "vous@entreprise.com",
-    submit: "M'aviser",
-    sending: "Envoi…",
-    done: "Vous êtes inscrit. Nous vous écrirons quand de nouveaux appels d'offres correspondront.",
-    error: "Un problème est survenu. Veuillez réessayer.",
-    dismiss: "Fermer",
-  },
 };
 
 const es: typeof en = {
@@ -273,18 +249,6 @@ const es: typeof en = {
     accept: "Aceptar",
     decline: "Rechazar",
     privacy: "Privacidad",
-  },
-  capture: {
-    label: "Alertas de licitaciones por correo",
-    title: "Reciba nuevas licitaciones de {what} por correo",
-    fallback: "propiedades comerciales",
-    email: "Correo electrónico",
-    placeholder: "usted@empresa.com",
-    submit: "Avisarme",
-    sending: "Enviando…",
-    done: "Ya está en la lista. Le escribiremos cuando haya nuevas licitaciones que coincidan.",
-    error: "Algo salió mal. Inténtelo de nuevo.",
-    dismiss: "Cerrar",
   },
 };
 

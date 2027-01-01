@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { localDays } from "@/lib/data/closing-day";
 import { UPLOAD_LIMIT_BYTES, buildPayload, type UploadKind } from "@/lib/tenders/canadabuys-upload";
 
 async function gzip(text: string): Promise<ArrayBuffer> {
@@ -34,7 +35,8 @@ export function CanadabuysUpload({ kind, files, label }: { kind: UploadKind; fil
     setBusy(true);
     setLog([`Reading ${picked.length} file(s)…`]);
     try {
-      const today = new Date().toISOString().slice(0, 10);
+      // The same day the server goes by (Toronto's), or rows are dropped here before they are sent.
+      const today = localDays()(null);
       const texts = await Promise.all(picked.map(async (f) => ({ name: f.name, text: await f.text() })));
       const payload = buildPayload(kind, texts, today);
       const body = await gzip(JSON.stringify(payload));

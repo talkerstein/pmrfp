@@ -3,7 +3,7 @@ import { ArrowLeft, CalendarPlus, CircleAlert, CircleCheck, ExternalLink, Lock }
 import Link from "@/i18n/link";
 import { buttonVariants } from "@/components/ui/button";
 import { PROFILE_SERVICES_HREF } from "@/components/dashboard/matches-section";
-import { daysUntil } from "@/lib/data/fomo";
+import { closingDayPassed } from "@/lib/data/closing-day";
 import { deadlineTone } from "@/lib/platform/deadline";
 import { insuranceText } from "@/lib/organizations/insurance";
 import { money } from "@/lib/rfp-detail/format";
@@ -47,6 +47,7 @@ export function RoomTop({
   titleLang,
   line,
   deadline,
+  province,
   days,
   closed,
   calendarHref,
@@ -59,6 +60,8 @@ export function RoomTop({
   /** Buyer, place and trade. */
   line: string;
   deadline: string | null;
+  /** Where the job is: its closing date ends on that place's clock. */
+  province: string | null;
   days: number | null;
   closed: boolean;
   calendarHref: string | null;
@@ -70,7 +73,7 @@ export function RoomTop({
   const t = getT("bidRoom");
   const lang = getLang();
   // A job can end before its closing date (filled, or withdrawn): then that date says nothing true.
-  const endedEarly = closed && (daysUntil(deadline) ?? 0) >= 0;
+  const endedEarly = closed && !closingDayPassed(deadline, province);
   const date = deadline && !endedEarly ? formatDate(deadline.slice(0, 10), lang, { weekday: "long", month: "long", day: "numeric", year: "numeric" }) : null;
   return (
     <>

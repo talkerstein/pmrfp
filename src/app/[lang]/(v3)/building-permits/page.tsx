@@ -67,7 +67,7 @@ export default async function BuildingPermitsPage({ params, searchParams }: { pa
         tabs={false}
         aside={false}
         title={country === "US" ? "Who's building in the US, city by city" : "Who's building, city by city"}
-        lead={`Every building permit of ${minValue} or more from the last ${PERMIT_WINDOW_MONTHS} months${total ? ` (${total.toLocaleString("en-CA")} so far${recent ? `, ${recent.toLocaleString("en-CA")} new in the last ${RECENT_DAYS} days` : ""})` : ""}, with the contractor company behind it. Pick a city to see who is pulling permits, for how much, and for what kind of work.`}
+        lead={`Building permits of ${minValue} or more where the contractor is a company, from the last ${PERMIT_WINDOW_MONTHS} months${total ? ` (${total.toLocaleString("en-CA")} so far${recent ? `, ${recent.toLocaleString("en-CA")} new in the last ${RECENT_DAYS} days` : ""})` : ""}. Pick a city to see who is pulling permits, for how much, and for what kind of work.`}
       >
         {provinces.map((province) => (
           <div key={province}>

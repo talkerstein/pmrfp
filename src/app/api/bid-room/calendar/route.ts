@@ -1,7 +1,7 @@
 import { closingCalendar } from "@/lib/bid-room/calendar";
 import { RFP_SLUG } from "@/lib/d1/contracts";
+import { localDays } from "@/lib/data/closing-day";
 import { isPastContract } from "@/lib/data/fomo";
-import { torontoToday } from "@/lib/data/monthly-winners-load";
 import { getRfpTeaser } from "@/lib/data/rfps";
 import { checkPublicReadLimit, rateLimitResponse } from "@/lib/rate-limit";
 import { cleanTenderTitle } from "@/lib/seo/rfp-meta";
@@ -33,7 +33,7 @@ export async function GET(request: Request) {
     title: cleanTenderTitle(tender.title),
     deadline: tender.deadline,
     url: `${SITE.url.replace(/\/$/, "")}${localizePath(`/rfps/${tender.slug}`, lang)}`,
-    today: torontoToday(),
+    today: localDays()(tender.province),
     copy: tender.sourceType === "public_source" ? copy : { ...copy, note: noteHere },
   });
   if (!file) return missing();

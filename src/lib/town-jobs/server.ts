@@ -8,7 +8,7 @@ import { emailLang, type EmailLang } from "@/lib/pm-jobs/email-copy";
 import { langOf, loadAlertAudience, loadJob, pendingReviewCount, recipientLangs, runPmJobAlerts } from "@/lib/pm-jobs/server";
 import { answerEmail, addendumEmail, emailInviteEmail, questionWaitingEmail, tradeInviteEmail } from "./email-copy";
 import { getBuyerFollowerIds } from "./followers";
-import { isClosed, townClosesAt } from "./sealed";
+import { isClosed, townClosesAt, townToday } from "./sealed";
 import { sealedCounts, sealedResponderIds } from "./sealed-server";
 import {
   askDecision,
@@ -235,7 +235,7 @@ export async function askQuestion(
   db: Db,
   p: { job: TownJob; userId: string; organizationId: string | null; question: unknown; lang: EmailLang },
 ): Promise<{ ok: true; id: string } | { ok: false; error: QuestionError }> {
-  const refusal = askDecision({ signedIn: true, job: p.job, userId: p.userId, organizationId: p.organizationId });
+  const refusal = askDecision({ signedIn: true, job: p.job, userId: p.userId, organizationId: p.organizationId, today: townToday(p.job.buyer_key) });
   if (refusal) return { ok: false, error: refusal };
   const question = cleanQuestion(p.question);
   if (!question) return { ok: false, error: "invalid" };

@@ -223,6 +223,15 @@ describe("weekly email sign-up (double opt-in)", () => {
     expect(e.bodyHtml).toContain("https://pmrfp.com/api/digest/confirm?s=1&amp;t=2");
     expect(e.footnoteHtml).toContain(DIGEST_ADDRESS);
   });
+
+  it("the confirmation email asks for a yes, and never says the click starts the weekly email (it may not be going out yet)", () => {
+    const asks = { en: "to confirm you want the free PMRFP weekly email for Ontario", fr: "pour confirmer que vous voulez recevoir le courriel hebdomadaire gratuit de PMRFP pour Ontario", es: "para confirmar que quiere recibir el correo semanal gratuito de PMRFP para Ontario" };
+    for (const l of ["en", "fr", "es"] as const) {
+      const { bodyHtml } = renderConfirmEmail(l, { confirmUrl: "https://pmrfp.com/c", placeName: "Ontario", contactEmail: "info@pmrfp.com" });
+      expect(bodyHtml).toContain(asks[l]);
+      expect(bodyHtml).not.toMatch(/to start the/i);
+    }
+  });
 });
 
 const rfp = (over: Partial<RfpListItem>): RfpListItem => ({

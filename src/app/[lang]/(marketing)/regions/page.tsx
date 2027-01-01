@@ -14,7 +14,8 @@ import { regionName } from "@/i18n/terms";
 import { frPlace } from "@/lib/seo/phrases.fr";
 import { esPlace } from "@/lib/seo/phrases.es";
 
-export const revalidate = 3600;
+// The region list is live data: a build copy holds only the built-in regions (test/unit/vps-live-data-pages).
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;

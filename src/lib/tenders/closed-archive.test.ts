@@ -134,6 +134,7 @@ describe("Yukon closed tenders", () => {
     expect(
       yukonTitle("Community: Carmacks Traditional Territory: Little Salmon/Carmacks First Nation  This project consists of the removal and replacement of two (2) outhouses at the Columbian Disaster/Eagle Rock Rest Area.   "),
     ).toBe("Removal and replacement of two (2) outhouses at the Columbian Disaster/Eagle Rock Rest Area.");
+    expect(yukonTitle("The scope of work outlined in this RFB focuses on structural rehabilitation activities")).toBe("Structural rehabilitation activities");
     expect(yukonTitle("Phase 6 Park &amp; Greenstreet landscaping")).toBe("Phase 6 Park & Greenstreet landscaping");
   });
 

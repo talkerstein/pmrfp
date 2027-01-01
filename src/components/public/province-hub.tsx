@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SH2, SimplePage } from "@/components/v3/simple";
 import { TorontoAttribution } from "@/components/public/toronto-attribution";
 import { JsonLd, breadcrumbSchema, faqSchema } from "@/lib/seo/jsonld";
-import { getProvinceHub, type ProvinceDef, type ProvinceHubData } from "@/lib/data/province-hub";
+import { getProvinceHub, torontoRepeatWinners, type ProvinceDef, type ProvinceHubData } from "@/lib/data/province-hub";
 import { getTorontoIndexSafe, type TorontoIndex } from "@/lib/data/toronto-awards";
 import { compactDollars } from "@/lib/data/fomo";
 import { signUpHrefForPlan } from "@/lib/billing/plan-intent";
@@ -36,7 +36,7 @@ export async function provinceMetadata(def: ProvinceDef): Promise<Metadata> {
     title: provinceTitle(def),
     description: `${hub.open.length} open ${def.name} RFPs and public tenders for commercial property work${
       trades ? ` (${trades} and more)` : ""
-    }, plus who won past contracts, active buyers and ${hub.places.length} cities and regions. Updated daily.`,
+    }, plus who won past contracts and ${hub.places.length} cities and regions. Updated daily.`,
     alternates: { canonical: `/${def.slug}` },
   };
 }
@@ -53,9 +53,11 @@ function faqs(def: ProvinceDef, hub: ProvinceHubData, toronto: TorontoIndex | nu
     },
     {
       q: `Where do ${def.name} public tenders come from?`,
-      a: hub.buyers.length
-        ? `Recent ${def.name} listings come from ${hub.buyers.slice(0, 4).map((b) => b.name).join(", ")} and other public buyers, plus private property managers. Each listing links to the official source so you bid through the buyer's own process.`
-        : `Listings come from public buyers' open-data tender feeds and from property managers who post directly. Each listing links to the official source so you bid through the buyer's own process.`,
+      a: hub.sources.length
+        ? `The ${def.name} listings here come from public notices published by ${hub.sources.slice(0, 4).map((s) => s.name).join(", ")}${
+            hub.sources.length > 4 ? " and others" : ""
+          }. Property managers can also post directly. Each public tender links to the official notice so you bid through the buyer's own process.`
+        : `Listings come from public tender feeds and from property managers who post directly. Each public tender links to the official notice so you bid through the buyer's own process.`,
     },
     {
       q: `Which ${def.name} cities have the most tenders?`,
@@ -66,7 +68,7 @@ function faqs(def: ProvinceDef, hub: ProvinceHubData, toronto: TorontoIndex | nu
     {
       q: `Can I see who won past ${def.name} contracts?`,
       a: toronto && toronto.suppliers.length
-        ? `Yes. ${SITE.name} shows past award notices with winners and amounts, including ${toronto.rows.toLocaleString("en-CA")} City of Toronto contract awards since 2012 from Toronto Open Data, grouped by supplier.`
+        ? `Yes. ${SITE.name} shows past award notices with the winner, and the amount where the buyer publishes it. That includes ${toronto.rows.toLocaleString("en-CA")} City of Toronto contract awards from Toronto Open Data, grouped by supplier.`
         : `Yes. Where buyers publish award notices, ${SITE.name} shows the winner and amount, and companies with repeat wins get their own contract-winner page.`,
     },
     {
@@ -80,14 +82,15 @@ function faqs(def: ProvinceDef, hub: ProvinceHubData, toronto: TorontoIndex | nu
 /**
  * Province / state hub (/ontario, /alberta) on the simple-page template of the
  * new site: facts, open RFPs, trades, places, recent awards, repeat winners,
- * buyers and an FAQ. Every number is computed from the live board.
+ * sources and an FAQ. Every number is computed from the live board, except the
+ * City of Toronto tables, which come from the City's own award data.
  */
 export async function ProvinceHub({ def }: { def: ProvinceDef }) {
   const lang = getLang();
   const L = (path: string) => localizePath(path, lang);
   const { hub, toronto } = await load(def);
   const qa = faqs(def, hub, toronto);
-  const torontoTop = toronto?.suppliers.filter((s) => s.indexable).slice(0, 8) ?? [];
+  const torontoTop = torontoRepeatWinners(toronto?.suppliers ?? [], hub.winners);
   const torontoRecent = toronto?.recent.slice(0, 8) ?? [];
   const boardHref = `/rfps?region=${def.slug}`;
   let no = 0;
@@ -110,13 +113,13 @@ export async function ProvinceHub({ def }: { def: ProvinceDef }) {
         tabs={false}
         aside={false}
         title={provinceTitle(def)}
-        lead={`Open public tenders across ${def.name}, ${def.country}, plus private RFPs when property managers post them: who has been winning the work, and the buyers putting it out. Updated daily.`}
+        lead={`Open public tenders across ${def.name}, ${def.country}, plus private RFPs when property managers post them, and who has been winning the work. Updated daily.`}
         heroImage={def.heroImage ? { src: def.heroImage, alt: "" } : null}
       >
         <div className="s-facts">
           <div><div className="k">Open now</div><div className="v" data-stat="open">{n(hub.open.length)}</div></div>
           <div><div className="k">Past awards</div><div className="v">{n(hub.past.length)}</div></div>
-          <div><div className="k">Public buyers</div><div className="v">{n(hub.buyers.length)}</div></div>
+          <div><div className="k">Sources listed</div><div className="v">{n(hub.sources.length)}</div></div>
         </div>
         <div className="g-acts">
           <a href={L(boardHref)} className="btn mint lg">Browse {def.name} RFPs</a>
@@ -272,55 +275,85 @@ export async function ProvinceHub({ def }: { def: ProvinceDef }) {
         {(hub.winners.length > 0 || torontoTop.length > 0) && (
           <>
             <SH2 no={++no} id="winners">Repeat winners</SH2>
-            <div className="s-dtw">
-              <table className="s-dt" data-list="winners">
-                <thead>
-                  <tr>
-                    <th scope="col">Company</th>
-                    <th scope="col" className="r">Wins</th>
-                    <th scope="col" className="r">Total</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {hub.winners.map((w) => (
-                    <tr key={`w-${w.slug}`}>
-                      <td><a href={L(`/contract-winners/${w.slug}`)}>{w.name}</a></td>
-                      <td className="r">{n(w.count)}</td>
-                      <td className="r">{w.total ? compactDollars(w.total) : "—"}</td>
-                    </tr>
-                  ))}
-                  {torontoTop.map((s) => (
-                    <tr key={`t-${s.slug}`}>
-                      <td>
-                        <a href={L(`/toronto-contracts/${s.slug}`)}>{s.name}</a>
-                        <span className="sub">City of Toronto</span>
-                      </td>
-                      <td className="r">{n(s.count)}</td>
-                      <td className="r">{compactDollars(s.total)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            {hub.winners.length > 0 && (
+              <>
+                <p className="small muted">
+                  Companies with two or more {def.name} awards on {SITE.name}. Wins and totals count {def.name} awards only
+                  {hub.winnersPeriod && `, dated ${day(hub.winnersPeriod.from)} to ${day(hub.winnersPeriod.to)}`}.
+                </p>
+                <div className="s-dtw">
+                  <table className="s-dt" data-list="winners">
+                    <thead>
+                      <tr>
+                        <th scope="col">Company</th>
+                        <th scope="col" className="r">Wins</th>
+                        <th scope="col" className="r">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {hub.winners.map((w) => (
+                        <tr key={w.slug}>
+                          <td><a href={L(`/contract-winners/${w.slug}`)}>{w.name}</a></td>
+                          <td className="r">{n(w.count)}</td>
+                          <td className="r">{w.total ? compactDollars(w.total) : "—"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
+            {torontoTop.length > 0 && (
+              <>
+                <SH2 sm>City of Toronto records</SH2>
+                <p className="small muted">
+                  From the City&apos;s own award data, which covers different dates. Each company&apos;s first and last award are shown.
+                  {hub.winners.length > 0 && " Companies listed above are not repeated here."}
+                </p>
+                <div className="s-dtw">
+                  <table className="s-dt" data-list="toronto-winners">
+                    <thead>
+                      <tr>
+                        <th scope="col">Company</th>
+                        <th scope="col" className="r">Wins</th>
+                        <th scope="col" className="r">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {torontoTop.map((s) => (
+                        <tr key={s.slug}>
+                          <td>
+                            <a href={L(`/toronto-contracts/${s.slug}`)}>{s.name}</a>
+                            {s.first && s.latest && <span className="sub">{day(s.first)} to {day(s.latest)}</span>}
+                          </td>
+                          <td className="r">{n(s.count)}</td>
+                          <td className="r">{s.total ? compactDollars(s.total) : "—"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
           </>
         )}
 
-        {hub.buyers.length > 0 && (
+        {hub.sources.length > 0 && (
           <>
-            <SH2 no={++no} id="buyers">Buyers tendering in {def.name}</SH2>
+            <SH2 no={++no} id="sources">Sources with {def.name} listings</SH2>
             <div className="s-dtw">
-              <table className="s-dt" data-list="buyers">
+              <table className="s-dt" data-list="sources">
                 <thead>
                   <tr>
-                    <th scope="col">Buyer</th>
+                    <th scope="col">Source</th>
                     <th scope="col" className="r">Listings</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {hub.buyers.map((b) => (
-                    <tr key={b.name}>
-                      <td>{b.name}</td>
-                      <td className="r">{n(b.count)}</td>
+                  {hub.sources.map((s) => (
+                    <tr key={s.name}>
+                      <td>{s.name}</td>
+                      <td className="r">{n(s.count)}</td>
                     </tr>
                   ))}
                 </tbody>

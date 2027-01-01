@@ -119,7 +119,10 @@ describe("aggregateSuppliers", () => {
 
   it("builds a compact index with recent awards linked to supplier slugs", () => {
     const idx = buildIndex(rows, suppliers);
-    expect(idx.rows).toBe(5);
+    // John Smith's $5,000 is in no total, as he is in no list.
+    expect(idx.rows).toBe(4);
+    expect(idx.total).toBe(suppliers.reduce((sum, s) => sum + s.total, 0));
+    expect(idx.divisions.find((d) => d.name === "Parks")).toEqual({ name: "Parks", count: 1, total: 900 });
     expect(idx.recent[0].slug).toBe("guild-electric-limited");
     expect(idx.suppliers[0]).not.toHaveProperty("awards");
   });
@@ -194,6 +197,29 @@ describe("awards the City's CSV repeats", () => {
     expect(applewood.awards).toHaveLength(1);
     expect(applewood.awards[0]).toMatchObject({ doc: "3903185060", amount: null, lines: [2_059_463, 991_593] });
     expect(applewood.total).toBe(2_059_463 + 991_593);
+  });
+
+  it("counts value, largest amount and divisions over every award, not only the listed ones", () => {
+    const base = { type: "RFQ", category: "", description: "Roof repair", wards: 0, supplier: "Long Record Roofing Ltd." };
+    // 30 awards in 10 divisions, newest first. Only the two oldest state a value, and they fall outside the 25 listed.
+    const many = Array.from({ length: 30 }, (_, i) => ({
+      ...base, doc: `D-${i}`, division: `Division ${i % 10}`, amount: i === 28 ? 100_000 : i === 29 ? 900_000 : null,
+      date: `2026-${String(12 - Math.floor(i / 3)).padStart(2, "0")}-01`,
+    }));
+    const [s] = aggregateSuppliers(many);
+    expect(s).toMatchObject({ count: 30, total: 1_000_000, valuedCount: 2, valuedTotal: 1_000_000, largest: 900_000, divisionCount: 10 });
+    expect(s.awards).toHaveLength(25);
+    expect(s.awards.some((a) => a.lines.length)).toBe(false);
+    expect(s.divisions).toHaveLength(8);
+    // The index stays compact.
+    const [summary] = buildIndex(many, [s]).suppliers;
+    for (const key of ["valuedCount", "valuedTotal", "largest", "divisionCount", "divisions", "awards"]) expect(summary).not.toHaveProperty(key);
+  });
+
+  it("states no largest amount when the City gives none", () => {
+    expect(bySlug("anacond-contracting-inc")).toMatchObject({ valuedCount: 0, largest: null });
+    // Two line amounts on one award: the larger line, not a sum the record doesn't give, and nothing to average.
+    expect(bySlug("applewood-roofing-sheet-metal-ltd")).toMatchObject({ valuedCount: 0, valuedTotal: 0, largest: 2_059_463 });
   });
 
   it("gives each winner on a shared document its own award date", () => {

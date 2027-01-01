@@ -4,6 +4,7 @@ import { DigestSignupBlock } from "@/components/growth/digest-signup-block";
 import { V3Price, V3PriceParts } from "@/components/home-v3/chrome";
 import { SponsorSlot } from "@/components/sponsors/sponsor-slot";
 import { JsonLd, breadcrumbSchema } from "@/lib/seo/jsonld";
+import { isAgendaPageIndexable, loadAgendaPage } from "@/lib/agendas/store";
 import { getMajorProjects } from "@/lib/major-projects/data";
 import { collapseLinked, filterProjects, frozenSourceDate, parseProjectFilters, provinceCounts, sortProjects } from "@/lib/major-projects/filters";
 import { MAJOR_PROJECT_CATEGORIES, MAJOR_PROJECT_STATUSES, VALUE_BANDS, provinceName } from "@/lib/major-projects/model";
@@ -57,10 +58,12 @@ export default async function MajorProjectsPage({ searchParams, params }: { sear
   const { country, province: visitorProvince } = await getVisitorCountry({ param: sp.country });
   const proHref = signUpHrefForPlan("pro", "monthly");
   const n = (x: number) => formatNumber(x, lang);
-  const [projects, categories, counts] = await Promise.all([
+  const [projects, categories, counts, agendaItems] = await Promise.all([
     country === "CA" ? getMajorProjects() : Promise.resolve([]),
     getCategories().catch(() => []),
     getVisitorListCounts("CA"),
+    // Shared copy, read from the database at most once a day. The page is a 404 without rows, so no link then.
+    country === "CA" ? loadAgendaPage().then((a) => a.count).catch(() => 0) : Promise.resolve(0),
   ]);
 
   const usView = country === "US";
@@ -156,6 +159,7 @@ export default async function MajorProjectsPage({ searchParams, params }: { sear
         sub={t.sub}
         links={[
           { href: "/contract-winners", label: `${getT("gcHub").links.hub} →` },
+          ...(isAgendaPageIndexable(agendaItems) ? [{ href: "/council-agendas", label: `${t.agendasLink} →` }] : []),
           ...(projects.length > live.length && !f.showStale ? [{ href: listHref(LIST_PATH.projects, { ...keep, q: sp.q, stale: "1" }), label: `${t.staleToggle} →` }] : []),
         ]}
         stats={

@@ -110,11 +110,12 @@ describe("list page text", () => {
     }
   });
 
-  it("French list and trade pages say 'appel d'offre' naturally", () => {
+  it("French list and trade pages spell 'appel d'offres' with its s, in the singular too", () => {
     const d = getDictionary("fr");
-    expect(d.board.meta.description).toContain("appel d'offre ");
-    expect(d.seo.trade.meta.description).toContain("appel d'offre ");
-    expect(d.seo.tradeCity.meta.description).toContain("appel d'offre ");
+    for (const text of [d.board.meta.description, d.seo.trade.meta.description]) {
+      expect(text).toContain("appel d'offres ");
+      expect(text).not.toMatch(/d'offre\b/);
+    }
   });
 
   it("a single open tender reads in the singular", () => {

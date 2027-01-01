@@ -23,7 +23,7 @@ import { checkVote, parsePoll } from "./polls";
 import { notifyThreadAuthor, notifyVpsThreadAuthor } from "./notify";
 import { checkPost, shouldAutoHide } from "./rules";
 import { karmaSyncAfter } from "@/lib/karma/sync";
-import { handleFrom, normalizeBody, normalizeTitle, shortId, slugify, wordCount } from "./text";
+import { newHandle, normalizeBody, normalizeTitle, postingName, shortId, slugify, wordCount } from "./text";
 import { turnstileEnabled, verifyTurnstile } from "./turnstile";
 import { sessionCanPostInCurrentBackend, sessionCanPost } from "./eligibility";
 import { acceptVpsForumAnswer, moderateVpsForumTarget, rateVpsForumThread, reportVpsForumTarget, storeVpsForumReply,
@@ -101,13 +101,13 @@ async function ensureProfile(admin: SupabaseClient, session: SessionContext, ema
   const orgOk = org && org.profile_status === "approved" && org.status === "active";
   const emailHost = email.split("@")[1]?.toLowerCase() ?? "";
   const verified = Boolean(orgOk && hostOf(org!.website) && hostOf(org!.website) === emailHost);
-  const base = handleFrom(session.profile.full_name || email);
+  const name = postingName(session.profile.full_name);
   for (let i = 0; i < 5; i++) {
-    const handle = i === 0 ? base : `${base.slice(0, 24)}_${shortId(4)}`;
+    const handle = newHandle(name, i > 0);
     const row = {
       user_id: session.userId,
       handle,
-      display_name: (session.profile.full_name || handle).slice(0, 60),
+      display_name: (name ?? handle).slice(0, 60),
       organization_id: orgOk ? org!.id : null,
       region: org?.province ?? null,
       verified_business: verified,

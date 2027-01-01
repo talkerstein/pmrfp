@@ -221,6 +221,34 @@ describe("tender refresh on D1", () => {
     });
   });
 
+  it("reports a run that marks most open calls ended early as partial, and a single one as an ordinary removal", async () => {
+    const sqlite = productionDb();
+    const db = d1(sqlite);
+    const calls = Array.from({ length: 12 }, (_, i) => tender("tor", `c${i}`));
+    const ended = (n: number): Source => ({
+      ...source("toronto", () => calls),
+      archiveMissingBefore: today => today,
+      collect: async () => Object.assign(
+        // Past contracts keep the match count up, as they do in the Quebec files.
+        [...calls.slice(n), tender("tor", "w1", "2026-11-20"), tender("tor", "w2", "2026-11-20")],
+        { endedUrls: calls.slice(0, n).map(call => call.insert.source_url) },
+      ),
+    });
+    const open = () => count(sqlite, "SELECT count(*) AS n FROM rfp_posts WHERE status='published' AND slug LIKE '%-tor-c%'");
+    await run(db, [ended(0)]);
+    expect(open()).toBe(12);
+
+    expect(await run(db, [ended(12)])).toMatchObject({ status: 200, body: { archived: 0 } });
+    expect(open()).toBe(12);
+    expect(healthOf(sqlite, "toronto")).toMatchObject({
+      last_status: "partial", last_note: "12 calls marked ended before closing: held for review", rows_removed: 0,
+    });
+
+    expect(await run(db, [ended(1)])).toMatchObject({ status: 200, body: { archived: 1 } });
+    expect(open()).toBe(11);
+    expect(healthOf(sqlite, "toronto")).toMatchObject({ last_status: "ok", last_note: null, rows_removed: 1 });
+  });
+
   it("leaves a failed source's rows alone while the others refresh, and reports switched-off feeds", async () => {
     const sqlite = productionDb();
     const db = d1(sqlite);
