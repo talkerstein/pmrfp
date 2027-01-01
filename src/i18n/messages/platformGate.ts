@@ -79,6 +79,24 @@ const en = {
     tailorBody: "Pick your trades and area once. We won't ask again.",
     tailorCta: "Pick trades and area",
   },
+  freeMonth: {
+    metaTitle: "Your first month of Trade Pro is free",
+    eyebrow: "Your listing is in",
+    title: "{name} is on PMRFP. Now go get the work.",
+    titleNoName: "You're on PMRFP. Now go get the work.",
+    sub: "Your first month of Trade Pro is on us.",
+    perks: [
+      { t: "Every open tender in your trade", b: "Full details, documents and who to contact." },
+      { t: "Leads before they go to tender", b: "Projects we spot early, while there is still time to get known." },
+      { t: "What similar contracts sold for", b: "Past award prices, so you bid with a number in mind." },
+    ],
+    today: "Today",
+    then: "Then {price} {currency} a month, from {date}.",
+    cancel: "Cancel any time before then and you pay nothing.",
+    cta: "Start my free month",
+    card: "A card is needed to start. It is not charged today.",
+    skip: "Not now, finish my listing",
+  },
 };
 
 const fr: typeof en = {
@@ -155,6 +173,24 @@ const fr: typeof en = {
     tailorBody: "Choisissez vos métiers et votre région une seule fois. Nous ne le redemanderons pas.",
     tailorCta: "Choisir métiers et région",
   },
+  freeMonth: {
+    metaTitle: "Votre premier mois de Trade Pro est gratuit",
+    eyebrow: "Votre fiche est en ligne",
+    title: "{name} est sur PMRFP. Allez chercher les contrats.",
+    titleNoName: "Vous êtes sur PMRFP. Allez chercher les contrats.",
+    sub: "Votre premier mois de Trade Pro, c'est nous qui l'offrons.",
+    perks: [
+      { t: "Tous les appels d'offres ouverts dans votre métier", b: "Les détails complets, les documents et la personne à joindre." },
+      { t: "Des pistes avant l'appel d'offres", b: "Des projets repérés tôt, quand il est encore temps de se faire connaître." },
+      { t: "Le prix des contrats semblables", b: "Les montants déjà attribués, pour soumissionner avec un chiffre en tête." },
+    ],
+    today: "Aujourd'hui",
+    then: "Ensuite {price} {currency} par mois, à partir du {date}.",
+    cancel: "Annulez avant cette date et vous ne payez rien.",
+    cta: "Commencer mon mois gratuit",
+    card: "Une carte est requise pour commencer. Elle n'est pas débitée aujourd'hui.",
+    skip: "Pas maintenant, terminer ma fiche",
+  },
 };
 
 const es: typeof en = {
@@ -230,6 +266,24 @@ const es: typeof en = {
     tailorTitle: "Ajusta este muro a tu empresa",
     tailorBody: "Elige tus oficios y tu zona una sola vez. No volvemos a preguntar.",
     tailorCta: "Elegir oficios y zona",
+  },
+  freeMonth: {
+    metaTitle: "Tu primer mes de Trade Pro es gratis",
+    eyebrow: "Tu ficha ya está dentro",
+    title: "{name} ya está en PMRFP. Ahora ve por el trabajo.",
+    titleNoName: "Ya estás en PMRFP. Ahora ve por el trabajo.",
+    sub: "Tu primer mes de Trade Pro corre por nuestra cuenta.",
+    perks: [
+      { t: "Todas las licitaciones abiertas de tu oficio", b: "Detalles completos, documentos y a quién contactar." },
+      { t: "Pistas antes de la licitación", b: "Proyectos que vemos pronto, cuando aún hay tiempo de darte a conocer." },
+      { t: "Cuánto costaron contratos parecidos", b: "Precios ya adjudicados, para ofertar con una cifra en mente." },
+    ],
+    today: "Hoy",
+    then: "Después {price} {currency} al mes, desde el {date}.",
+    cancel: "Cancela antes de esa fecha y no pagas nada.",
+    cta: "Empezar mi mes gratis",
+    card: "Hace falta una tarjeta para empezar. Hoy no se cobra.",
+    skip: "Ahora no, terminar mi ficha",
   },
 };
 
