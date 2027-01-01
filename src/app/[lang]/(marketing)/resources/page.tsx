@@ -7,7 +7,7 @@ import { ReferBanner } from "@/components/public/refer-banner";
 import { buttonVariants } from "@/components/ui/button";
 import { listResources } from "@/lib/data/resources";
 import { cn } from "@/lib/utils";
-import { getT, setLangFrom } from "@/i18n/server";
+import { getLang, getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
 import { hasLocale } from "@/i18n/config";
 import { alternatesFor } from "@/i18n/metadata";
@@ -29,6 +29,7 @@ export default async function ResourcesPage({ params }: { params: Promise<object
   const dg = getT("agencies").resourcesCard;
   // Articles are database content (English); only the page around them is translated.
   const resources = await listResources();
+  const english = getLang() === "en";
   return (
     <Container className="py-14">
       <Eyebrow>{t.eyebrow}</Eyebrow>
@@ -97,6 +98,25 @@ export default async function ResourcesPage({ params }: { params: Promise<object
           {dg.cta} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
         </span>
       </Link>
+
+      {/* One-quote guide: written in English only */}
+      {english && (
+        <Link
+          href="/resources/only-one-quote"
+          className="group mt-4 flex items-center justify-between gap-4 rounded-2xl border border-border bg-card p-6 transition-all hover:border-teal-400 hover:shadow-sm"
+        >
+          <div className="max-w-2xl">
+            <span className="eyebrow text-teal-600">Condo boards</span>
+            <h2 className="mt-2 text-xl font-semibold tracking-tight group-hover:text-teal-700">Only got one quote?</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              When one quote is reasonable, how to get a second, and a free sheet that records who the board asked.
+            </p>
+          </div>
+          <span className="hidden shrink-0 items-center gap-1 text-sm font-medium text-teal-700 sm:flex">
+            Read the guide <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+          </span>
+        </Link>
+      )}
 
       {resources.length === 0 ? (
         <div className="mt-8">

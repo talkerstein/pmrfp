@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
 import { BOARD_SCOPE, type QuoteComparison, type QuoteReading } from "@/lib/condo-board/quote-math";
 import { BASIS, COVERAGE_WORD, money } from "@/lib/condo-board/report-text";
+import { PrintRoot } from "./print-root";
 
 export type ReportData =
   | { mode: "check"; reading: QuoteReading; questions: string[]; scope: string }
@@ -143,10 +143,7 @@ function Report({ data }: { data: ReportData }) {
 }
 
 /**
- * Rendered at the end of <body> and only visible when printing: the print
- * rule hides everything else on the page, so "Print" gives just this report.
- * It sits outside the masked pilot block, so it carries its own
- * data-clarity-mask: Clarity records hidden text too, and this holds prices.
+ * "Print" gives just this report (see PrintRoot).
  */
 export function PrintableReport({ data }: { data: ReportData | null }) {
   const [mounted, setMounted] = useState(false);
@@ -154,18 +151,5 @@ export function PrintableReport({ data }: { data: ReportData | null }) {
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setMounted(true), []);
   if (!mounted || !data) return null;
-  return createPortal(
-    <div className="board-print-root" data-clarity-mask="True">
-      <style>{`
-        .board-print-root { display: none; }
-        @media print {
-          @page { size: letter; margin: 0.55in; }
-          body > *:not(.board-print-root) { display: none !important; }
-          .board-print-root { display: block !important; }
-        }
-      `}</style>
-      <Report data={data} />
-    </div>,
-    document.body,
-  );
+  return <PrintRoot><Report data={data} /></PrintRoot>;
 }
