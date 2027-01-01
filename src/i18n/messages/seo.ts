@@ -93,7 +93,7 @@ const en = {
     inPlace: "{trade} in {place}",
     cta: {
       title: "Win more commercial {lower} work",
-      description: "Get listed and monitor {lower} RFPs across Canada — ${price} CAD/year for Trade Pro.",
+      description: "List your company free. Trade Pro adds the full {lower} RFPs across Canada for ${price} CAD a year.",
     },
   },
 
@@ -148,7 +148,8 @@ const en = {
       median: "Median award",
       companies: "Companies listed",
     },
-    byEmail: "Get {lower} RFPs by email",
+    byEmail: "Get {lower} RFPs by email with Trade Pro",
+    byEmailPrice: "Trade Pro is ${annual} {currency} a year or ${monthly} a month.",
     hiring: "Hiring? Write an RFP free",
     vendorTitle: "Commercial {trade} Contractors in {place}",
     vendorLead: {
@@ -482,7 +483,7 @@ const fr: typeof en = {
     inPlace: "{trade} {in}",
     cta: {
       title: "Décrochez plus de contrats commerciaux {of}",
-      description: "Inscrivez-vous et suivez les appels d'offres {of} partout au Canada : {price} $ CAD/an pour Trade Pro.",
+      description: "Inscrivez votre entreprise gratuitement. Trade Pro ajoute les appels d'offres {of} complets partout au Canada pour {price} $ CAD par année.",
     },
   },
 
@@ -537,7 +538,8 @@ const fr: typeof en = {
       median: "Valeur médiane",
       companies: "Entreprises inscrites",
     },
-    byEmail: "Recevoir les appels d'offres {of} par courriel",
+    byEmail: "Recevoir les appels d'offres {of} par courriel avec Trade Pro",
+    byEmailPrice: "Trade Pro coûte {annual} $ {currency} par année ou {monthly} $ par mois.",
     hiring: "Vous embauchez? Rédigez un appel d'offres gratuitement",
     vendorTitle: "Entrepreneurs {of} pour immeubles commerciaux {in}",
     vendorLead: {
@@ -877,7 +879,7 @@ const es: typeof en = {
     inPlace: "{trade} {in}",
     cta: {
       title: "Gane más trabajos comerciales {of}",
-      description: "Regístrese y siga las licitaciones {of} en todo Canadá: ${price} CAD al año con Trade Pro.",
+      description: "Registre su empresa gratis. Trade Pro agrega las licitaciones {of} completas en todo Canadá por ${price} CAD al año.",
     },
   },
 
@@ -932,7 +934,8 @@ const es: typeof en = {
       median: "Valor mediano",
       companies: "Empresas registradas",
     },
-    byEmail: "Reciba por correo las licitaciones {of}",
+    byEmail: "Reciba por correo las licitaciones {of} con Trade Pro",
+    byEmailPrice: "Trade Pro cuesta ${annual} {currency} al año o ${monthly} al mes.",
     hiring: "¿Va a contratar? Redacte una RFP gratis",
     vendorTitle: "Contratistas {of} para edificios comerciales {in}",
     vendorLead: {

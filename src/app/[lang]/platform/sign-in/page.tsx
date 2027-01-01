@@ -6,6 +6,7 @@ import { DemoNotice } from "@/components/forms/demo-notice";
 import { ContinueWithGoogle } from "@/components/forms/google-button";
 import { getSession } from "@/lib/access/access";
 import { isGoogleAuthEnabled } from "@/lib/auth/google";
+import { ForgetMeOnLeave } from "@/lib/auth/me-client";
 import { safeNextPath } from "@/lib/auth/next";
 import { nativeGoogleConfigured } from "@/lib/auth/vps-google";
 import { authTurnstileSiteKey, isIsolatedD1Staging, isVpsLiveCustomerAuth, isVpsNativeAccountRecovery } from "@/lib/d1/staging-config";
@@ -41,6 +42,7 @@ export default async function PlatformSignInPage({ params, searchParams }: { par
 
   return (
     <div className="pf-navy pf-setwrap">
+      <ForgetMeOnLeave />
       <section className="pf-dialog" style={{ maxWidth: 440, padding: 0, overflow: "hidden", borderRadius: 24 }}>
         <Image src={PHOTOS.roof.src} alt={PHOTOS.roof.alt} width={440} height={150} style={{ width: "100%", height: 150, objectFit: "cover" }} />
         <div className="pf-stack" style={{ padding: 28, gap: 12 }}>

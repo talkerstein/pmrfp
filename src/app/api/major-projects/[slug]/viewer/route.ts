@@ -22,7 +22,7 @@ export const dynamic = "force-dynamic";
  * The page itself is ISR and renders the signed-out version for everybody.
  * Reading the session there (cookies()) throws DYNAMIC_SERVER_USAGE and the page
  * returns 500 (incident 2026-10-26), so signed-in browsers ask this route once,
- * and only when a sign-in cookie exists. Private, never cached.
+ * and only once /api/me says they are signed in. Private, never cached.
  */
 export async function GET(_req: Request, ctx: { params: Promise<{ slug: string }> }) {
   const headers = { "Cache-Control": "private, no-store" };

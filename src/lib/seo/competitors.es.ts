@@ -89,7 +89,7 @@ export const COMPETITORS_ES: Record<string, CompetitorCopy> = {
       { feature: "Enfoque en propiedades comerciales", pmrfp: "Sí", them: "Sí" },
     ],
     faqs: [
-      { q: "¿En qué se diferencia PMRFP de VendorPM?", a: "VendorPM es principalmente una herramienta de cumplimiento y gestión de proveedores para grandes administradores de propiedades. PMRFP se centra en el descubrimiento: un directorio público y un tablero de RFP abiertas con una tarifa fija de $249 al año, para que los contratistas sean encontrados y ganen trabajo nuevo." },
+      { q: "¿En qué se diferencia PMRFP de VendorPM?", a: "VendorPM es principalmente una herramienta de cumplimiento y gestión de proveedores para grandes administradores de propiedades. PMRFP se centra en el descubrimiento: un directorio público donde los contratistas aparecen gratis y se dan a conocer, y un tablero de RFP abiertas. Trade Pro, con las RFP completas, cuesta $249 al año, tarifa fija." },
       { q: "Ya estoy en VendorPM. ¿Por qué agregar PMRFP?", a: "Hacen trabajos distintos. VendorPM lo mantiene en regla en los edificios que ya lo contratan; PMRFP hace que lo descubran los que todavía no, con un directorio público y un tablero de RFP abiertas. Muchos contratistas usan ambos: VendorPM para las cuentas existentes y PMRFP para ganar nuevas." },
     ],
   },
@@ -262,7 +262,7 @@ export const COMPETITORS_ES: Record<string, CompetitorCopy> = {
       { feature: "Acceso a RFP", pmrfp: "Sí", them: "No" },
     ],
     faqs: [
-      { q: "¿PMRFP es como HomeStars, pero para lo comercial?", a: "La idea es parecida (que lo descubran), pero PMRFP atiende a compradores de propiedades comerciales, agrega un tablero de RFP y cobra una tarifa fija de $249 al año en lugar de cobrar por cliente potencial." },
+      { q: "¿PMRFP es como HomeStars, pero para lo comercial?", a: "La idea es parecida (que lo descubran), pero PMRFP atiende a compradores de propiedades comerciales y agrega un tablero de RFP. La ficha es gratis, y Trade Pro cuesta $249 al año, tarifa fija, en lugar de cobrar por cliente potencial." },
     ],
   },
   angi: {

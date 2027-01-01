@@ -5,6 +5,7 @@ import Link from "@/i18n/link";
 import { FinishSignInLinkForm, SignInForm } from "@/components/forms/auth-forms";
 import { ContinueWithGoogle } from "@/components/forms/google-button";
 import { DemoNotice } from "@/components/forms/demo-notice";
+import { ForgetMeOnLeave } from "@/lib/auth/me-client";
 import { safeNextPath } from "@/lib/auth/next";
 import { nativeGoogleConfigured } from "@/lib/auth/vps-google";
 import { isGoogleAuthEnabled } from "@/lib/auth/google";
@@ -36,6 +37,7 @@ export default async function SignInPage({
 
   return (
     <div className="rounded-xl border border-border bg-card p-8 shadow-sm">
+      <ForgetMeOnLeave />
       <h1 className="text-2xl font-semibold tracking-tight">{t.heading}</h1>
       <p className="mt-1 text-sm text-muted-foreground">{t.intro}</p>
       {/* Sign-up found an account for this mailbox (lib/dedupe). Same words whatever method it uses. */}

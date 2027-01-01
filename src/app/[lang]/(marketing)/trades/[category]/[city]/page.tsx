@@ -7,6 +7,7 @@ import { DirectoryCard } from "@/components/public/directory-card";
 import { RfpCard } from "@/components/public/rfp-card";
 import { CTASection } from "@/components/public/section";
 import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import {
   Accordion,
   AccordionContent,
@@ -57,6 +58,9 @@ import { esIn, esTradeOf } from "@/lib/seo/phrases.es";
 
 // Evaluate the content gate against the live company directory and taxonomy.
 export const dynamic = "force-dynamic";
+
+/** Lets a long button label take two lines on a phone instead of widening the page. */
+const WRAPS = "h-auto min-h-9 max-w-full shrink py-1.5 text-center whitespace-normal";
 
 const hasListings = (c: TradeCityCombo) => c.open.length + c.past.length > 0;
 
@@ -352,13 +356,16 @@ export default async function TradeCityPage({
                 </p>
               )}
               <div className="mt-6 flex flex-wrap gap-3">
-                <Link href={proHref} className={buttonVariants()}>
+                <Link href={proHref} className={cn(buttonVariants(), WRAPS)}>
                   {fmt(t.byEmail, vars)}
                 </Link>
-                <Link href="/rfp-writer" className={buttonVariants({ variant: "outline" })}>
+                <Link href="/rfp-writer" className={cn(buttonVariants({ variant: "outline" }), WRAPS)}>
                   {t.hiring}
                 </Link>
               </div>
+              <p className="mt-2 text-xs text-muted-foreground">
+                {fmt(t.byEmailPrice, { annual: PRICING.proAnnual, monthly: PRICING.proMonthly, currency: place.country === "US" ? "USD" : "CAD" })}
+              </p>
             </>
           ) : (
             <>

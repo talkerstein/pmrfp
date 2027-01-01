@@ -92,7 +92,7 @@ export const VERTICALS: Vertical[] = [
     who: "Electricians, HVAC, roofers, cleaners, snow & more",
     headline: "Stop waiting for the phone to ring.",
     positioning:
-      "PMRFP is Canada's commercial trade directory — your $249/yr listing puts your company in front of property managers, developers, and builders actively looking for your trade in your city.",
+      "PMRFP is Canada's commercial trade directory. A free listing puts your company in front of property managers, developers, and builders looking for your trade in your city. Trade Pro adds the full RFPs and matching alerts for $249 a year.",
     pains: [
       "Government tender platforms are bureaucratic and mostly public-sector work",
       "HomeStars and TrustedPros only send residential leads — wrong buyer, wrong deal size",
@@ -102,7 +102,7 @@ export const VERTICALS: Vertical[] = [
     valueProps: [
       { title: "Get discovered", desc: "Property managers, builders, and owners browse the directory by trade + city — be there when they do." },
       { title: "Real commercial RFPs", desc: "Access the recurring maintenance, renovation, and fit-out work that pays steadily." },
-      { title: "Flat $249/yr — not pay-per-lead", desc: "Unlimited visibility for one predictable annual fee." },
+      { title: "No pay-per-lead", desc: "Your directory listing is free. Trade Pro, with the full RFPs, is a flat $249 a year." },
       { title: "Show your credentials", desc: "Your profile highlights insurance, WSIB, service area, specialties, and project types." },
       { title: "Express interest directly", desc: "Respond to opportunities yourself — no intermediary, no shared-lead scramble." },
     ],
@@ -111,11 +111,11 @@ export const VERTICALS: Vertical[] = [
       { q: "I get enough work from word of mouth.", a: "For now. PMRFP is your insurance policy — a second channel when referrals dry up." },
       { q: "Does PMRFP guarantee contracts?", a: "No. PMRFP provides visibility and opportunity access — not guaranteed awards, responses, or revenue." },
     ],
-    cta: { label: "List your company — $249/yr", href: "/sign-up" },
+    cta: { label: "List your company free", href: "/sign-up" },
     secondaryCta: { label: "See pricing", href: "/pricing" },
     metaTitle: "PMRFP for Trade Contractors — Win Commercial Property Work in Canada",
     metaDescription:
-      "Trade contractors: get listed where property managers search, access commercial RFPs, and win recurring work. Flat $249 CAD/year — not pay-per-lead.",
+      "Trade contractors: list your company free where property managers search. Trade Pro adds the full commercial RFPs for a flat $249 CAD a year, not pay-per-lead.",
   },
   {
     slug: "sales-teams",
@@ -265,7 +265,7 @@ export const VERTICALS: Vertical[] = [
     valueProps: [
       { title: "Get discovered by buyers", desc: "Trades, builders, and property managers browse the directory by category and region — be there when they source." },
       { title: "See live project demand", desc: "Monitor commercial RFPs to spot projects that will need your products." },
-      { title: "Flat annual pricing", desc: "Predictable cost — not pay-per-lead or per-impression ad spend." },
+      { title: "A free listing", desc: "No fee to be in the directory, no pay-per-lead and no per-impression ad spend." },
       { title: "Showcase your catalog & terms", desc: "Your profile highlights product categories, service area, and contractor-account details." },
       { title: "Build the supplier side of the network", desc: "Sit alongside the trades and builders you already serve, in one Canadian commercial marketplace." },
     ],
@@ -278,7 +278,7 @@ export const VERTICALS: Vertical[] = [
     secondaryCta: { label: "Browse the supplier directory", href: "/suppliers" },
     metaTitle: "PMRFP for Suppliers — Reach Canadian Commercial Trades & Builders",
     metaDescription:
-      "Building product and material suppliers: get listed where Canadian commercial trades, builders, and property managers source products, and track project demand. Flat annual pricing.",
+      "Building product and material suppliers: get listed free where Canadian commercial trades, builders, and property managers source products, and track project demand.",
   },
 ];
 

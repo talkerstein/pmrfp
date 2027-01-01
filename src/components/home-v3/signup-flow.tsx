@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { audienceForRole, rememberAudience } from "@/lib/audience/pm";
 import { signUpAction, type ActionState } from "@/lib/auth/actions";
+import { useForgetMeOnLeave } from "@/lib/auth/me-client";
 import { onboardingPath, parseRoleChoice } from "@/lib/auth/oauth";
 import { planPrice, type PlanId, type PlanInterval } from "@/lib/billing/plan-intent";
 import { checkoutPath } from "@/lib/billing/checkout-flow";
@@ -70,6 +71,7 @@ export function SignUpFlow(p: SignupProps) {
   const L = (path: string) => localizePath(path, lang);
   const num = (n: number) => formatNumber(n, lang);
   const m = useV3Money(lang);
+  useForgetMeOnLeave();
   const [state, action, pending] = useActionState(signUpAction, {} as ActionState);
   const [turnstileToken, setTurnstileToken] = useState("");
   const locked = !!p.intent;

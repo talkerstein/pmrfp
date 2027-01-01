@@ -3,6 +3,7 @@ import "@/components/platform/platform-core.css";
 import "./dashboard-v3.css";
 import { InstallApp, type InstallAudience } from "@/components/pwa/install-app";
 import { signOutAction } from "@/lib/auth/actions";
+import { ForgetMeOnLeave } from "@/lib/auth/me-client";
 import { AccountCountrySync } from "@/components/geo/account-country-sync";
 import { PlatformHeader, PlatformSideNav, PlatformTabBar, PfIcon, type ChromeGroup, type ChromeLink } from "@/components/platform/platform-chrome";
 import { DASH_ICONS } from "@/lib/platform/nav";
@@ -121,6 +122,7 @@ export function DashboardShell({
 
   const signOut = (
     <form action={signOutAction} className="dash-out">
+      <ForgetMeOnLeave />
       <button type="submit">
         <PfIcon name="out" />
         <span>{t.signOut}</span>

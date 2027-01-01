@@ -61,7 +61,7 @@ export function FollowButton({
   /** BCP 47 tag for the count (same on the server and in the browser). */
   locale?: string;
 }) {
-  const { state, toggle } = useFollows(buyerKey);
+  const { state, toggle, ready } = useFollows(buyerKey);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ kind: ToggleResult; text: string } | null>(null);
   const [count, setCount] = useState(followers);
@@ -72,17 +72,25 @@ export function FollowButton({
   const shown = note ?? (arrived === "done" && following ? { kind: "followed" as const, text: t.followed } : null);
 
   async function onClick() {
-    if (state.signedIn === false) {
+    if (busy) return;
+    let who = state;
+    if (who.signedIn === null) {
+      setBusy(true);
+      who = await ready();
+      setBusy(false);
+      // They asked to follow, and it turns out they already do.
+      if (who.keys.has(buyerKey)) return;
+    }
+    if (!who.signedIn) {
       window.location.assign(signUpHref);
       return;
     }
-    if (state.signedIn !== true || busy) return;
-    if (!state.canFollow) {
+    if (!who.canFollow) {
       setNote({ kind: "role", text: t.role });
       return;
     }
     setBusy(true);
-    const r = await toggle(buyerKey, !following);
+    const r = await toggle(buyerKey, !who.keys.has(buyerKey));
     setBusy(false);
     if (r === "sign-up") {
       window.location.assign(signUpHref);

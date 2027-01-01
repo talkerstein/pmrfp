@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { fetchMe } from "@/lib/auth/me-client";
 
 /**
  * The signed-in person's follows, for the Follow buttons on public (cached)
  * pages. A page doesn't know who's looking, so the browser asks
- * /api/follows once, and only when a sign-in cookie is there: anonymous
- * visitors and crawlers never cause a request.
+ * /api/follows once, and only once /api/me says someone is signed in (the
+ * page's header asks that anyway): a visitor's browser never asks for follows.
  */
 
 export interface FollowUsageView {
@@ -27,36 +28,42 @@ export interface FollowState {
 
 export type ToggleResult = "followed" | "unfollowed" | "limit" | "sign-up" | "role" | "unavailable" | "error";
 
-/** A Supabase session cookie ("sb-<ref>-auth-token", maybe chunked) is present. */
-export function hasSessionCookie(cookie: string): boolean {
-  return /(?:^|;\s*)sb-[^=;]+-auth-token(?:\.\d+)?=/.test(cookie);
-}
-
 const INITIAL: FollowState = { signedIn: null, canFollow: false, keys: new Set(), usage: null };
+const SIGNED_OUT: FollowState = { ...INITIAL, signedIn: false };
+
+async function loadFollows(buyerKey?: string): Promise<FollowState> {
+  if (!(await fetchMe()).signedIn) return SIGNED_OUT;
+  try {
+    const r = await fetch(`/api/follows${buyerKey ? `?buyer=${encodeURIComponent(buyerKey)}` : ""}`, { credentials: "same-origin", cache: "no-store" });
+    const j = (await r.json()) as { signedIn?: boolean; canFollow?: boolean; keys?: string[]; usage?: FollowUsageView; unavailable?: boolean };
+    return {
+      signedIn: Boolean(j.signedIn),
+      canFollow: Boolean(j.canFollow),
+      keys: new Set(j.keys ?? []),
+      usage: j.usage ?? null,
+      unavailable: j.unavailable,
+    };
+  } catch {
+    return SIGNED_OUT;
+  }
+}
 
 export function useFollows(buyerKey?: string) {
   const [state, setState] = useState<FollowState>(INITIAL);
+  const loading = useRef<Promise<FollowState> | null>(null);
 
   useEffect(() => {
     let live = true;
-    const signedOut: FollowState = { ...INITIAL, signedIn: false };
-    const load: Promise<FollowState> = hasSessionCookie(document.cookie)
-      ? fetch(`/api/follows${buyerKey ? `?buyer=${encodeURIComponent(buyerKey)}` : ""}`, { credentials: "same-origin", cache: "no-store" })
-          .then((r) => r.json())
-          .then((j: { signedIn?: boolean; canFollow?: boolean; keys?: string[]; usage?: FollowUsageView; unavailable?: boolean }) => ({
-            signedIn: Boolean(j.signedIn),
-            canFollow: Boolean(j.canFollow),
-            keys: new Set(j.keys ?? []),
-            usage: j.usage ?? null,
-            unavailable: j.unavailable,
-          }))
-          .catch(() => signedOut)
-      : Promise.resolve(signedOut);
-    load.then((s) => live && setState(s));
+    const load = loadFollows(buyerKey);
+    loading.current = load;
+    void load.then((s) => live && setState(s));
     return () => {
       live = false;
     };
   }, [buyerKey]);
+
+  /** The state once it is known, for a click that came before the answer. */
+  const ready = useCallback(async (): Promise<FollowState> => (loading.current ? await loading.current : SIGNED_OUT), []);
 
   const toggle = useCallback(async (key: string, follow: boolean): Promise<ToggleResult> => {
     let res: Response;
@@ -88,5 +95,5 @@ export function useFollows(buyerKey?: string) {
     return follow ? "followed" : "unfollowed";
   }, []);
 
-  return { state, toggle };
+  return { state, toggle, ready };
 }

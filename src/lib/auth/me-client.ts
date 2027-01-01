@@ -39,9 +39,25 @@ export function fetchMe(): Promise<Me> {
   return mePromise;
 }
 
-/** Tests only: forget the shared answer. */
-export function resetMeForTests() {
+/** Forget the shared answer, so the next component to ask gets a fresh one. */
+export function forgetMe() {
   mePromise = null;
+}
+
+export const resetMeForTests = forgetMe;
+
+/**
+ * For screens where people sign in or out. Those finish without a full page
+ * load, so the answer kept from before would still be the old one.
+ */
+export function useForgetMeOnLeave() {
+  useEffect(() => forgetMe, []);
+}
+
+/** useForgetMeOnLeave for a server-rendered page or layout. Draws nothing. */
+export function ForgetMeOnLeave() {
+  useForgetMeOnLeave();
+  return null;
 }
 
 /**

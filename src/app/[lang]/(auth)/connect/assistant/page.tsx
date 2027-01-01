@@ -8,6 +8,7 @@ import { assistantOpenTo } from "@/lib/assistant/apps";
 import { assistantDb, memberOf } from "@/lib/assistant/gate";
 import { allowPageFor, readWaiting, REQUEST_COOKIE, requestFields } from "@/lib/assistant/request";
 import { signOutAction } from "@/lib/auth/actions";
+import { ForgetMeOnLeave } from "@/lib/auth/me-client";
 import { hasLocale, localizePath } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { fmt } from "@/i18n/format";
@@ -26,6 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="space-y-4 rounded-xl border border-border bg-card p-6 text-sm break-words shadow-sm sm:p-8" data-clarity-mask="True">
+      <ForgetMeOnLeave />
       <h1 className="text-2xl font-semibold tracking-tight text-balance">{title}</h1>
       {children}
     </div>
