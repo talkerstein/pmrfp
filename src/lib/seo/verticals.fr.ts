@@ -83,7 +83,7 @@ const FR: Record<string, VerticalCopy> = {
     who: "les électriciens, techniciens en CVC, couvreurs, entreprises d'entretien ménager, déneigeurs et plus",
     headline: "Arrêtez d'attendre que le téléphone sonne.",
     positioning:
-      "PMRFP est le répertoire canadien des entrepreneurs en immobilier commercial. Votre inscription à 249 $/an place votre entreprise devant les gestionnaires immobiliers, promoteurs et constructeurs qui cherchent activement votre corps de métier dans votre ville.",
+      "PMRFP est le répertoire canadien des entrepreneurs en immobilier commercial. L'inscription gratuite place votre entreprise devant les gestionnaires immobiliers, promoteurs et constructeurs qui cherchent votre corps de métier dans votre ville. Trade Pro ajoute les appels d'offres complets et les alertes de correspondance pour 249 $ par année.",
     pains: [
       "Les plateformes d'appels d'offres gouvernementaux sont bureaucratiques et surtout axées sur le secteur public",
       "HomeStars et TrustedPros n'envoient que des demandes résidentielles : mauvais acheteur, mauvaise taille de contrat",
@@ -93,7 +93,7 @@ const FR: Record<string, VerticalCopy> = {
     valueProps: [
       { title: "Faites-vous découvrir", desc: "Les gestionnaires immobiliers, constructeurs et propriétaires parcourent le répertoire par corps de métier et par ville. Soyez-y quand ils cherchent." },
       { title: "De vrais appels d'offres commerciaux", desc: "Accédez aux travaux récurrents d'entretien, de rénovation et d'aménagement qui paient de façon régulière." },
-      { title: "249 $/an, prix fixe — pas de paiement par demande", desc: "Une visibilité illimitée pour des frais annuels prévisibles." },
+      { title: "Pas de paiement par demande", desc: "Votre inscription au répertoire est gratuite. Trade Pro, avec les appels d'offres complets, coûte 249 $ par année, prix fixe." },
       { title: "Montrez vos qualifications", desc: "Votre profil met en valeur vos assurances, la CNESST / WSIB, votre territoire desservi, vos spécialités et vos types de projets." },
       { title: "Manifestez votre intérêt directement", desc: "Répondez vous-même aux occasions : sans intermédiaire, sans course aux demandes partagées." },
     ],
@@ -102,11 +102,11 @@ const FR: Record<string, VerticalCopy> = {
       { q: "J'ai assez de travail grâce au bouche-à-oreille.", a: "Pour l'instant. PMRFP est votre police d'assurance : un deuxième canal quand les recommandations se tarissent." },
       { q: "PMRFP garantit-il des contrats?", a: "Non. PMRFP offre de la visibilité et un accès à des occasions, pas de contrats, de réponses ni de revenus garantis." },
     ],
-    cta: "Inscrivez votre entreprise — 249 $/an",
+    cta: "Inscrivez votre entreprise gratuitement",
     secondaryCta: "Voir les tarifs",
     metaTitle: "PMRFP pour les entrepreneurs spécialisés — Décrochez des contrats immobiliers commerciaux au Canada",
     metaDescription:
-      "Entrepreneurs spécialisés : inscrivez-vous là où les gestionnaires immobiliers cherchent, accédez aux appels d'offres commerciaux et décrochez des contrats récurrents. 249 $ CAD/an, prix fixe, pas de paiement par demande.",
+      "Entrepreneurs spécialisés : inscrivez-vous gratuitement là où les gestionnaires immobiliers cherchent. Trade Pro ajoute les appels d'offres commerciaux complets pour 249 $ CAD par année, prix fixe, sans paiement par demande.",
   },
   "sales-teams": {
     name: "Équipes de vente",
@@ -251,7 +251,7 @@ const FR: Record<string, VerticalCopy> = {
     valueProps: [
       { title: "Faites-vous découvrir par les acheteurs", desc: "Les entrepreneurs, constructeurs et gestionnaires immobiliers parcourent le répertoire par catégorie et région. Soyez-y quand ils s'approvisionnent." },
       { title: "Voyez la demande en temps réel", desc: "Suivez les appels d'offres commerciaux pour repérer les projets qui auront besoin de vos produits." },
-      { title: "Tarif annuel fixe", desc: "Un coût prévisible, pas de paiement par demande ni de publicité payée à l'impression." },
+      { title: "Une inscription gratuite", desc: "Aucuns frais pour figurer au répertoire, pas de paiement par demande ni de publicité payée à l'impression." },
       { title: "Mettez en valeur votre catalogue et vos conditions", desc: "Votre profil présente vos catégories de produits, votre territoire desservi et les détails de vos comptes entrepreneurs." },
       { title: "Bâtissez le volet fournisseurs du réseau", desc: "Côtoyez les entrepreneurs et les constructeurs que vous servez déjà, dans une seule place de marché commerciale canadienne." },
     ],
@@ -264,7 +264,7 @@ const FR: Record<string, VerticalCopy> = {
     secondaryCta: "Parcourir le répertoire des fournisseurs",
     metaTitle: "PMRFP pour les fournisseurs — Joignez les entrepreneurs et constructeurs commerciaux canadiens",
     metaDescription:
-      "Fournisseurs de produits et de matériaux de construction : inscrivez-vous là où les entrepreneurs, constructeurs et gestionnaires immobiliers commerciaux canadiens s'approvisionnent, et suivez la demande des projets. Tarif annuel fixe.",
+      "Fournisseurs de produits et de matériaux de construction : inscrivez-vous gratuitement là où les entrepreneurs, constructeurs et gestionnaires immobiliers commerciaux canadiens s'approvisionnent, et suivez la demande des projets.",
   },
 };
 

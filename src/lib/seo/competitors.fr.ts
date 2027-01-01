@@ -96,7 +96,7 @@ const FR: Record<string, CompetitorCopy> = {
       { feature: "Axé sur l'immobilier commercial", pmrfp: "Oui", them: "Oui" },
     ],
     faqs: [
-      { q: "En quoi PMRFP diffère-t-il de VendorPM?", a: "VendorPM est avant tout un outil de conformité et de gestion des fournisseurs pour les grands gestionnaires immobiliers. PMRFP est axé sur la découverte : un répertoire public et un tableau d'appels d'offres ouverts, à prix fixe de 249 $/an, pour que les entrepreneurs soient trouvés et décrochent de nouveaux contrats." },
+      { q: "En quoi PMRFP diffère-t-il de VendorPM?", a: "VendorPM est avant tout un outil de conformité et de gestion des fournisseurs pour les grands gestionnaires immobiliers. PMRFP est axé sur la découverte : un répertoire public où les entrepreneurs s'inscrivent gratuitement et se font trouver, et un tableau d'appels d'offres ouverts. Trade Pro, avec les appels d'offres complets, coûte 249 $/an, prix fixe." },
       { q: "Je suis déjà sur VendorPM. Pourquoi ajouter PMRFP?", a: "Ils ne font pas le même travail. VendorPM vous garde conforme dans les immeubles qui font déjà appel à vous; PMRFP vous fait découvrir par ceux qui ne le font pas encore, grâce à un répertoire public et à un tableau d'appels d'offres ouverts. Beaucoup d'entrepreneurs utilisent les deux : VendorPM pour les comptes existants, PMRFP pour en gagner de nouveaux." },
     ],
   },
@@ -269,7 +269,7 @@ const FR: Record<string, CompetitorCopy> = {
       { feature: "Accès aux appels d'offres", pmrfp: "Oui", them: "Non" },
     ],
     faqs: [
-      { q: "PMRFP, c'est comme HomeStars pour le commercial?", a: "L'idée est semblable (se faire découvrir), mais PMRFP sert les acheteurs de l'immobilier commercial, ajoute un tableau d'appels d'offres et facture un prix fixe de 249 $/an au lieu de frais par demande." },
+      { q: "PMRFP, c'est comme HomeStars pour le commercial?", a: "L'idée est semblable (se faire découvrir), mais PMRFP sert les acheteurs de l'immobilier commercial et ajoute un tableau d'appels d'offres. L'inscription est gratuite, et Trade Pro coûte 249 $/an, prix fixe, au lieu de frais par demande." },
     ],
   },
   angi: {

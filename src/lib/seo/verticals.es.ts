@@ -80,7 +80,7 @@ export const VERTICALS_ES: Record<string, VerticalCopy> = {
     who: "los electricistas, técnicos de HVAC, techadores, empresas de limpieza, de remoción de nieve y más",
     headline: "Deje de esperar a que suene el teléfono.",
     positioning:
-      "PMRFP es el directorio canadiense de contratistas comerciales: su ficha de $249 al año pone a su empresa frente a administradores de propiedades, promotores y constructores que buscan activamente su oficio en su ciudad.",
+      "PMRFP es el directorio canadiense de contratistas comerciales. Una ficha gratis pone a su empresa frente a administradores de propiedades, promotores y constructores que buscan su oficio en su ciudad. Trade Pro agrega las RFP completas y las alertas de coincidencias por $249 al año.",
     pains: [
       "Las plataformas de licitaciones gubernamentales son burocráticas y casi todo es trabajo del sector público",
       "HomeStars y TrustedPros solo envían clientes potenciales residenciales: comprador equivocado, contrato del tamaño equivocado",
@@ -90,7 +90,7 @@ export const VERTICALS_ES: Record<string, VerticalCopy> = {
     valueProps: [
       { title: "Haga que lo descubran", desc: "Administradores de propiedades, constructores y propietarios exploran el directorio por oficio y ciudad: esté ahí cuando lo hagan." },
       { title: "RFP comerciales reales", desc: "Acceda al trabajo recurrente de mantenimiento, renovación y adecuación de interiores que paga con regularidad." },
-      { title: "$249 al año, tarifa fija, no pago por cliente potencial", desc: "Visibilidad ilimitada por una tarifa anual predecible." },
+      { title: "Sin pago por cliente potencial", desc: "Su ficha en el directorio es gratis. Trade Pro, con las RFP completas, cuesta $249 al año, tarifa fija." },
       { title: "Muestre sus credenciales", desc: "Su perfil destaca seguros, compensación laboral (WSIB), zona de servicio, especialidades y tipos de proyecto." },
       { title: "Exprese interés directamente", desc: "Responda usted mismo a las oportunidades: sin intermediarios, sin pelear por clientes potenciales compartidos." },
     ],
@@ -99,11 +99,11 @@ export const VERTICALS_ES: Record<string, VerticalCopy> = {
       { q: "Me llega suficiente trabajo por recomendación.", a: "Por ahora. PMRFP es su póliza de seguro: un segundo canal para cuando se agoten las recomendaciones." },
       { q: "¿PMRFP garantiza contratos?", a: "No. PMRFP ofrece visibilidad y acceso a oportunidades, no adjudicaciones, respuestas ni ingresos garantizados." },
     ],
-    cta: "Registre su empresa — $249 al año",
+    cta: "Registre su empresa gratis",
     secondaryCta: "Ver precios",
     metaTitle: "PMRFP para contratistas de oficios — Gane trabajo en propiedades comerciales en Canadá",
     metaDescription:
-      "Contratistas de oficios: aparezca donde buscan los administradores de propiedades, acceda a RFP comerciales y gane trabajo recurrente. $249 CAD al año, tarifa fija, no pago por cliente potencial.",
+      "Contratistas de oficios: aparezca gratis donde buscan los administradores de propiedades. Trade Pro agrega las RFP comerciales completas por $249 CAD al año, tarifa fija, sin pago por cliente potencial.",
   },
   "sales-teams": {
     name: "Equipos de ventas",
@@ -248,7 +248,7 @@ export const VERTICALS_ES: Record<string, VerticalCopy> = {
     valueProps: [
       { title: "Que los compradores lo descubran", desc: "Contratistas, constructores y administradores de propiedades exploran el directorio por categoría y región: esté ahí cuando busquen." },
       { title: "Vea la demanda de proyectos en vivo", desc: "Siga las RFP comerciales para detectar proyectos que necesitarán sus productos." },
-      { title: "Tarifa anual fija", desc: "Un costo predecible, no pago por cliente potencial ni publicidad por impresión." },
+      { title: "Una ficha gratis", desc: "Sin costo por estar en el directorio, sin pago por cliente potencial ni publicidad por impresión." },
       { title: "Muestre su catálogo y sus condiciones", desc: "Su perfil destaca categorías de productos, zona de servicio y detalles de cuentas para contratistas." },
       { title: "Construya el lado de proveedores de la red", desc: "Esté junto a los contratistas y constructores que ya atiende, en un solo mercado comercial canadiense." },
     ],
@@ -261,6 +261,6 @@ export const VERTICALS_ES: Record<string, VerticalCopy> = {
     secondaryCta: "Explorar el directorio de proveedores",
     metaTitle: "PMRFP para proveedores — Llegue a contratistas y constructores comerciales en Canadá",
     metaDescription:
-      "Proveedores de productos y materiales de construcción: aparezca donde los contratistas, constructores y administradores de propiedades comerciales de Canadá buscan productos, y siga la demanda de proyectos. Tarifa anual fija.",
+      "Proveedores de productos y materiales de construcción: aparezca gratis donde los contratistas, constructores y administradores de propiedades comerciales de Canadá buscan productos, y siga la demanda de proyectos.",
   },
 };

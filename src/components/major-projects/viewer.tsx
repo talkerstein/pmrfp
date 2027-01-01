@@ -5,6 +5,7 @@ import Link from "@/i18n/link";
 import { useLang } from "@/i18n/provider";
 import { fmt, formatDate } from "@/i18n/format";
 import { tradeName } from "@/i18n/terms";
+import { fetchMe } from "@/lib/auth/me-client";
 import { startTrialAction } from "@/lib/entitlement/actions";
 import type { ProjectMemberDetails } from "@/lib/growth/gate";
 
@@ -15,7 +16,8 @@ import type { ProjectMemberDetails } from "@/lib/growth/gate";
  * everybody. It must not read cookies()/headers(): that throws
  * DYNAMIC_SERVER_USAGE on a static page and the route returns 500. A signed-in
  * browser asks /api/major-projects/[slug]/viewer once per page load (shared by
- * every island below), and only when a sign-in cookie exists, like the trial banner.
+ * every island below), and only once /api/me says it is signed in (the page's
+ * header asks that anyway; the sign-in cookie itself can't be read here).
  */
 export interface ViewerData {
   signedIn: boolean;
@@ -24,30 +26,34 @@ export interface ViewerData {
   offer?: { mode: "trial" | "signup_trial" | "resume" | "paid"; href: string };
 }
 
-const AUTH_COOKIE = /(?:^|;\s*)sb-[^=;]*-auth-token/;
-const loads = new Map<string, Promise<ViewerData | null>>();
+const loads = new Map<string, { started: boolean; answer: Promise<ViewerData | null> }>();
 
 function load(slug: string): Promise<ViewerData | null> {
-  let p = loads.get(slug);
-  if (!p) {
-    p = fetch(`/api/major-projects/${encodeURIComponent(slug)}/viewer`, { credentials: "same-origin", cache: "no-store" })
-      .then((r) => (r.ok ? (r.json() as Promise<ViewerData>) : null))
-      .catch(() => null);
-    loads.set(slug, p);
-    // A fresh answer on the next page view (sign-in, trial start, upgrade).
-    setTimeout(() => loads.delete(slug), 30_000);
-  }
-  return p;
+  // Back from starting the trial on this page: an answer from before that still says "locked".
+  const started = new URLSearchParams(window.location.search).get("trial") === "started";
+  const kept = loads.get(slug);
+  if (kept && (kept.started || !started)) return kept.answer;
+  const answer = fetch(`/api/major-projects/${encodeURIComponent(slug)}/viewer`, { credentials: "same-origin", cache: "no-store" })
+    .then((r) => (r.ok ? (r.json() as Promise<ViewerData>) : null))
+    .catch(() => null);
+  const entry = { started, answer };
+  loads.set(slug, entry);
+  // A fresh answer on the next page view (sign-in, upgrade).
+  setTimeout(() => {
+    if (loads.get(slug) === entry) loads.delete(slug);
+  }, 30_000);
+  return answer;
 }
 
 function useViewer(slug: string): ViewerData | null {
   const [data, setData] = useState<ViewerData | null>(null);
   useEffect(() => {
-    if (typeof document === "undefined" || !AUTH_COOKIE.test(document.cookie)) return;
     let live = true;
-    load(slug).then((d) => {
-      if (live && d?.signedIn) setData(d);
-    });
+    void fetchMe()
+      .then((me) => (live && me.signedIn ? load(slug) : null))
+      .then((d) => {
+        if (live && d?.signedIn) setData(d);
+      });
     return () => {
       live = false;
     };

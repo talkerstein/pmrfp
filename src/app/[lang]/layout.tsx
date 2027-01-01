@@ -1,6 +1,7 @@
 import { isCustomerD1Staging, isIsolatedD1Staging } from "@/lib/d1/staging-config";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { RegisterServiceWorker } from "@/components/pwa/register-sw";
 import { SiteAnalytics } from "@/components/site-analytics";
@@ -83,7 +84,9 @@ export default async function RootLayout({
         <JsonLd data={websiteSchema()} />
         <I18nProvider lang={lang} messages={clientMessages(lang)}>
           {/* Trial countdown / "your trial ended" note; draws nothing unless a signed-in company has a trial. */}
-          <TrialBanner />
+          <Suspense fallback={null}>
+            <TrialBanner />
+          </Suspense>
           {isIsolatedD1Staging() && !isCustomerD1Staging() && (
             <div className="bg-amber-100 px-4 py-2 text-center text-sm font-medium text-amber-950">
               PMRFP staging · Test accounts and test changes only

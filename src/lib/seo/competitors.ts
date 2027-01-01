@@ -124,7 +124,7 @@ export const COMPETITORS: Competitor[] = [
       { feature: "Commercial property focus", pmrfp: "Yes", them: "Yes" },
     ],
     faqs: [
-      { q: "How is PMRFP different from VendorPM?", a: "VendorPM is primarily a compliance and vendor-management tool for large property managers. PMRFP is discovery-first: a public directory and open RFP board priced flat at $249/yr so trades can be found and win new work." },
+      { q: "How is PMRFP different from VendorPM?", a: "VendorPM is primarily a compliance and vendor-management tool for large property managers. PMRFP is discovery-first: a public directory where trades list free and get found, plus an open RFP board. Trade Pro, with the full RFPs, is a flat $249/yr." },
       { q: "I'm already on VendorPM — why add PMRFP?", a: "They do different jobs. VendorPM keeps you compliant on the buildings that already use you; PMRFP gets you discovered by the ones that don't, through a public directory and open RFP board. Many trades run both — VendorPM for existing accounts, PMRFP to win new ones." },
     ],
   },
@@ -307,7 +307,7 @@ export const COMPETITORS: Competitor[] = [
       { feature: "RFP access", pmrfp: "Yes", them: "No" },
     ],
     faqs: [
-      { q: "Is PMRFP like HomeStars for commercial?", a: "Similar idea — get discovered — but PMRFP serves commercial property buyers, adds an RFP board, and charges a flat $249/yr instead of per lead." },
+      { q: "Is PMRFP like HomeStars for commercial?", a: "Similar idea — get discovered — but PMRFP serves commercial property buyers and adds an RFP board. Listing is free, and Trade Pro is a flat $249/yr instead of a charge per lead." },
     ],
   },
   {

@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * What the trial banner shows for whoever is signed in (the browser asks
- * once per page load, only when a sign-in cookie exists). Read-only; a
+ * once per page load, only once /api/me says so). Read-only; a
  * visitor, a paying member, a non-trade account or a company that never
  * started a trial gets { banner: null }. The words come back already in the
  * page language so the banner needs no client translations.

@@ -1,9 +1,9 @@
 # PMRFP — Property Management RFP
 
-> PMRFP is a two-sided B2B platform for commercial and residential property work. Property managers, owners, and builders post RFPs (requests for proposals) for their buildings — free. Trade and supplier companies pay an annual or monthly membership to get listed in the vendor directory and to see and express interest in property RFP opportunities, matched by category and region. The RFP board covers Canada and the United States, shown country by country: public tenders from government and institutional buyers, plus RFPs that property managers post on PMRFP directly. PMRFP is a vendor-discovery and RFP-visibility platform — it does not guarantee contracts, bid success, payment, or property-manager response.
+> PMRFP is a two-sided B2B platform for commercial and residential property work. Property managers, owners, and builders post RFPs (requests for proposals) for their buildings — free. Trade and supplier companies get listed in the vendor directory free. A paid membership, Trade Pro, lets them see full RFPs and express interest, with alerts matched by category and region. The RFP board covers Canada and the United States, shown country by country: public tenders from government and institutional buyers, plus RFPs that property managers post on PMRFP directly. PMRFP is a vendor-discovery and RFP-visibility platform — it does not guarantee contracts, bid success, payment, or property-manager response.
 
 ## For trades & suppliers
-- [For Trades](https://pmrfp.com/for-trades): Get listed where commercial buyers search, monitor RFPs matched to your trade and region, and express interest. Trade Pro is $249/yr or $29/mo (CAD).
+- [For Trades](https://pmrfp.com/for-trades): Get listed free where commercial buyers search. With Trade Pro, monitor RFPs matched to your trade and region, and express interest. Trade Pro is $249/yr or $29/mo (CAD in Canada, USD in the United States).
 - [For Suppliers](https://pmrfp.com/for/suppliers): Distributors and material suppliers reach the trades, builders, and property managers who buy what they sell.
 - [Vendor Directory](https://pmrfp.com/directory): Browse trade and service companies by category, region, and property type.
 - [Supplier Directory](https://pmrfp.com/suppliers): Browse suppliers and distributors.

@@ -71,7 +71,7 @@ export function ProvinceBuyerList({
     for (const i of shown) by.set(i.g, [...(by.get(i.g) ?? []), i]);
     return [...by.entries()];
   }, [shown]);
-  const { state, toggle } = useFollows();
+  const { state, toggle, ready } = useFollows();
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<{ text: string; limit?: boolean } | null>(null);
   const num = (n: number) => n.toLocaleString(locale);
@@ -80,17 +80,25 @@ export function ProvinceBuyerList({
   async function onFollow(i: CompactBuyer) {
     const key = keyOf(i.s);
     const signUp = localizePath(followSignUpHref(localizePath(followIntentPath(key), lang), regionSlug), lang);
-    if (state.signedIn === false) {
+    if (busy) return;
+    let who = state;
+    if (who.signedIn === null) {
+      setBusy(key);
+      who = await ready();
+      setBusy(null);
+      // They asked to follow, and it turns out they already do.
+      if (who.keys.has(key)) return;
+    }
+    if (!who.signedIn) {
       window.location.assign(signUp);
       return;
     }
-    if (state.signedIn !== true || busy) return;
-    if (!state.canFollow) {
+    if (!who.canFollow) {
       setNote({ text: t.role });
       return;
     }
     setBusy(key);
-    const r = await toggle(key, !state.keys.has(key));
+    const r = await toggle(key, !who.keys.has(key));
     setBusy(null);
     if (r === "sign-up") window.location.assign(signUp);
     else if (r === "limit") setNote({ text: t.limit, limit: true });

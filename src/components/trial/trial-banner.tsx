@@ -1,44 +1,51 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import Link from "@/i18n/link";
 import { useLang } from "@/i18n/provider";
+import { fetchMe, forgetMe, type Me } from "@/lib/auth/me-client";
 import type { BannerCopy } from "@/lib/entitlement/banner-copy";
 
 /**
  * "Trial day 3 of 14 · 11 days left · what you've used" with an Upgrade
  * button, in every page's frame while a company is on its free trial, and a
  * calm "your trial ended" note after. It asks /api/trial/state once per page
- * load, and only when a sign-in cookie exists, so public pages stay static
- * and visitors cost nothing. After a trial starts, the page it returns to
- * carries ?trial=started, which makes the banner ask again right away.
+ * load, and only once /api/me says someone is signed in, so public pages stay
+ * static and a visitor's browser asks only what the header asks anyway. After
+ * a trial starts, the page it returns to carries ?trial=started, which makes
+ * the banner ask again right away.
  */
-const AUTH_COOKIE = /(?:^|;\s*)sb-[^=;]*-auth-token/;
 const FRESH_MS = 60_000;
-let cache: { at: number; lang: string; banner: BannerCopy | null } | null = null;
+/** `me` is the /api/me answer it was read under: once that is forgotten (sign-in, sign-out, trial start), so is this. */
+let cache: { at: number; me: Me; lang: string; banner: BannerCopy | null } | null = null;
 
+/** Reads the address bar, so a page built once for everyone needs it inside <Suspense>. */
 export function TrialBanner() {
   const lang = useLang();
   const pathname = usePathname();
+  const started = useSearchParams().get("trial") === "started";
   const [banner, setBanner] = useState<BannerCopy | null>(cache?.banner ?? null);
 
   useEffect(() => {
     if (!pathname || pathname.includes("/embed/")) return;
-    if (typeof document === "undefined" || !AUTH_COOKIE.test(document.cookie)) {
-      setBanner(null);
-      return;
-    }
-    const forced = new URLSearchParams(window.location.search).get("trial") === "started";
-    if (!forced && cache && cache.lang === lang && Date.now() - cache.at < FRESH_MS) {
-      setBanner(cache.banner);
-      return;
-    }
+    if (started) forgetMe(); // they have Trade Pro access now: nothing kept from before counts
     let live = true;
-    fetch(`/api/trial/state?lang=${lang}`, { credentials: "same-origin", cache: "no-store" })
-      .then((r) => (r.ok ? (r.json() as Promise<{ banner: BannerCopy | null }>) : { banner: null }))
-      .then((d) => {
-        cache = { at: Date.now(), lang, banner: d.banner };
+    void fetchMe()
+      .then(async (me) => {
+        if (!live) return;
+        if (!me.signedIn) {
+          cache = null;
+          setBanner(null);
+          return;
+        }
+        if (cache && cache.me === me && cache.lang === lang && Date.now() - cache.at < FRESH_MS) {
+          setBanner(cache.banner);
+          return;
+        }
+        const r = await fetch(`/api/trial/state?lang=${lang}`, { credentials: "same-origin", cache: "no-store" });
+        const d: { banner: BannerCopy | null } = r.ok ? await r.json() : { banner: null };
+        cache = { at: Date.now(), me, lang, banner: d.banner };
         if (live) setBanner(d.banner);
       })
       .catch(() => {
@@ -47,7 +54,7 @@ export function TrialBanner() {
     return () => {
       live = false;
     };
-  }, [pathname, lang]);
+  }, [pathname, lang, started]);
 
   if (!banner) return null;
   const urgent = banner.tone !== "normal";

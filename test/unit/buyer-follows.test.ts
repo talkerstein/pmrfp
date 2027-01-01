@@ -50,7 +50,6 @@ import { onboardingPath, postOAuthRedirect } from "@/lib/auth/oauth";
 import { magicLinkRedirect } from "@/lib/auth/magic-link";
 import { localizePath } from "@/i18n/config";
 import { publicTenderSource } from "@/lib/tenders/sources";
-import { hasSessionCookie } from "@/components/follows/use-follows";
 import { getBuyerFollowerIds } from "@/lib/town-jobs/followers";
 
 type Row = Record<string, unknown>;
@@ -197,12 +196,6 @@ describe("a signed-out follow survives sign-up and onboarding", () => {
     expect(followIntentFrom("/follow?buyer=../../admin")).toBeNull();
     expect(followIntentFrom("/es/follow?buyer=ontario%2Fcobourg")).toBe(COBOURG);
     expect(followIntentFrom(null)).toBeNull();
-  });
-
-  it("only asks the API when a sign-in cookie is there", () => {
-    expect(hasSessionCookie("sb-abcd-auth-token=xyz; other=1")).toBe(true);
-    expect(hasSessionCookie("a=1; sb-abcd-auth-token.0=xyz")).toBe(true);
-    expect(hasSessionCookie("NEXT_LOCALE=fr; pmrfp_geo=CA-ON")).toBe(false);
   });
 });
 
