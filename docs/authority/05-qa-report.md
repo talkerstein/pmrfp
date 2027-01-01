@@ -1,6 +1,6 @@
 # Project Authority 05: what was tested
 
-Last run: Thu Dec 31, 2026, on the code as it stands on this branch. Only documents changed after that run. Everything ran on the owner's Windows PC, in a clean copy. Nothing has been seen on pmrfp.com, because none of this is released.
+Last run: Thu Dec 31, 2026, on the code as it stands on this branch. After that run only documents, comments, one source note and two test files changed. Everything ran on the owner's Windows PC, in a clean copy. Nothing has been seen on pmrfp.com, because none of this is released.
 
 ## Results
 
@@ -12,9 +12,13 @@ Last run: Thu Dec 31, 2026, on the code as it stands on this branch. Only docume
 | Sign-in service tests | `npm test --prefix scripts/d1-auth` | 34 of 35 (see below) |
 | Storage worker tests | `node --test workers/storage-preview/worker.test.mjs` | 4 of 4 |
 | Production build | `npm run build`, standalone as on the server | Pass |
-| Joins with the 10 open pull requests | `git merge-tree` | No conflicts. Types and tests of the joined code were not run |
+| Joins with the 10 open pull requests | `git merge-tree` | No conflicts. Types and tests of the joined code: see below |
 
 **The failures are not from this work.** The 12 are in four `test/d1-api` capture files. They fail the same way on this PC on a clean `master` and pass on GitHub. The one sign-in failure checks owner-only file permissions, which Windows doesn't have.
+
+**First GitHub run (Jan 1, 2027): one test failed, 6,034 passed.** The rule was right and the test was wrong: it assumed Vancouver is 8 hours behind UTC in winter. British Columbia stopped changing its clocks in 2026, and GitHub's Node knows that while this PC's older one does not. The test is fixed, and a new one checks the B.C. and Alberta clocks wherever Node is new enough.
+
+**Joined with the 10 open pull requests (Jan 1, 2027):** types pass. Four tests fail beyond the 12 above. Three come from PR 282 and fail on `master` without this work. The fourth is this work's source list asking for an entry for the new source in PR 336, which is its job: whichever of the two merges second adds it.
 
 ## The built site, on made-up data
 

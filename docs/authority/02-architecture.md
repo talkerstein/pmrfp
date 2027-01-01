@@ -22,7 +22,7 @@ page  +  sitemap  +  /admin/search-pages    (the same answers in all three)
 
 ## The shared rules
 
-**Open or closed.** A listing stays open until its closing date ends in its own province or state. Before, everything closed at midnight UTC: 7 pm in Toronto, 4 pm in Vancouver. A listing with no province goes by Toronto's day. Sources give a closing time, but only the date is stored, so pages tell bidders to check the time on the notice.
+**Open or closed.** A listing stays open until its closing date ends in its own province or state. Before, everything closed at midnight UTC: 7 pm in Toronto, 5 pm in Vancouver (winter). Node's own clock data decides the hour: B.C. and Alberta stopped changing clocks in 2026, so the server needs a Node version that knows it. A listing with no province goes by Toronto's day. Sources give a closing time, but only the date is stored, so pages tell bidders to check the time on the notice.
 
 **Last read.** `publicFeedDates()` returns two columns: the feed and its last good run. Error text and counts stay on the admin page. When the dates can't be read, pages say nothing about freshness. They never guess.
 

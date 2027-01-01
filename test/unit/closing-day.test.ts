@@ -25,7 +25,7 @@ describe("days left, where the job is", () => {
 
 describe("closing day, where the job is", () => {
   it("keeps a listing open until its own day ends (winter)", () => {
-    // 00:00:18 UTC Jan 1 = 7 pm Dec 31 in Toronto, 4 pm in Vancouver, 8:30 pm in St. John's.
+    // 00:00:18 UTC Jan 1 = 7 pm Dec 31 in Toronto, 5 pm in Vancouver, 8:30 pm in St. John's.
     const now = at("2027-01-01T00:00:18Z");
     for (const p of ["Quebec", "Ontario", "British Columbia", "Newfoundland and Labrador", "California", null]) {
       expect(closingDayPassed("2026-12-31", p, now), String(p)).toBe(false);
@@ -48,6 +48,16 @@ describe("closing day, where the job is", () => {
     // The night the clocks go back (Nov 1, 2026) still has one midnight.
     expect(closingDayPassed("2026-10-31", "Ontario", at("2026-11-01T03:59:00Z"))).toBe(false);
     expect(closingDayPassed("2026-10-31", "Ontario", at("2026-11-01T04:00:00Z"))).toBe(true);
+  });
+
+  // B.C. (UTC-7) and Alberta (UTC-6) stopped changing their clocks in 2026. Node learns it from its
+  // own clock data, 2026c or later. GitHub and the server run the same Node version, so a skip there
+  // would mean the server closes western jobs an hour late all winter.
+  it.skipIf((process.versions.tz ?? "") < "2026c")("knows B.C. and Alberta keep one clock all year", () => {
+    expect(closingDayPassed("2026-12-31", "British Columbia", at("2027-01-01T06:59:00Z"))).toBe(false);
+    expect(closingDayPassed("2026-12-31", "British Columbia", at("2027-01-01T07:00:00Z"))).toBe(true);
+    expect(closingDayPassed("2026-12-31", "Alberta", at("2027-01-01T05:59:00Z"))).toBe(false);
+    expect(closingDayPassed("2026-12-31", "Alberta", at("2027-01-01T06:00:00Z"))).toBe(true);
   });
 
   it("uses U.S. state zones, by name or code", () => {

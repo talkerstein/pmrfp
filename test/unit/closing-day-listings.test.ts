@@ -55,16 +55,20 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-/** [place, the last minute of Dec 31 there, the first minute after it], in UTC. */
+/**
+ * [place, closing day, its last minute there, the first minute after it], in UTC.
+ * British Columbia is checked in summer, when old and new clock data agree on
+ * UTC-7. Its winter clock is in closing-day.test.ts.
+ */
 const PLACES = [
-  ["Newfoundland and Labrador", "2027-01-01T03:29:00Z", "2027-01-01T03:30:00Z"], // St. John's, UTC-3:30
-  ["Ontario", "2027-01-01T04:59:00Z", "2027-01-01T05:00:00Z"], // Toronto, UTC-5
-  ["British Columbia", "2027-01-01T07:59:00Z", "2027-01-01T08:00:00Z"], // Vancouver, UTC-8
+  ["Newfoundland and Labrador", DAY, "2027-01-01T03:29:00Z", "2027-01-01T03:30:00Z"], // St. John's, UTC-3:30
+  ["Ontario", DAY, "2027-01-01T04:59:00Z", "2027-01-01T05:00:00Z"], // Toronto, UTC-5
+  ["British Columbia", "2027-07-15", "2027-07-16T06:59:00Z", "2027-07-16T07:00:00Z"], // Vancouver, UTC-7
 ] as const;
 
 describe("a closing date ends where the job is", () => {
-  it.each(PLACES)("%s: open to the last minute of the day, closed after it", async (province, lastMinute, after) => {
-    h.board = new Map([["job", listing("job", province)]]);
+  it.each(PLACES)("%s: open to the last minute of the day, closed after it", async (province, day, lastMinute, after) => {
+    h.board = new Map([["job", listing("job", province, day)]]);
     const both = async () => [(await listRfps())[0].status, (await getRfpTeaser("job"))?.status];
     at(lastMinute);
     expect(await both()).toEqual(["open", "open"]);

@@ -4,7 +4,7 @@
  *
  * Sources give us a closing DATE (the time of day is not stored), so a listing
  * stays open until that date ends in its own province or state. Deciding it on
- * the UTC date closed every listing early: 7 pm in Toronto, 4 pm in Vancouver,
+ * the UTC date closed every listing early: 7 pm in Toronto, 5 pm in Vancouver,
  * on the closing day itself.
  *
  * A listing that names no province (a federal notice) uses Toronto, the same
