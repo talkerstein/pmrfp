@@ -96,7 +96,8 @@ export function FollowButton({
       window.location.assign(signUpHref);
       return;
     }
-    if (r === "followed") setCount((c) => c + 1);
+    // When their follows couldn't be read, they may have been counted already.
+    if (r === "followed" && !who.unavailable) setCount((c) => c + 1);
     if (r === "unfollowed") setCount((c) => Math.max(0, c - 1));
     const text = { followed: t.followed, unfollowed: t.unfollowed, limit: t.limit, role: t.role, unavailable: t.unavailable, error: t.error, "sign-up": "" }[r];
     setNote(text ? { kind: r, text } : null);

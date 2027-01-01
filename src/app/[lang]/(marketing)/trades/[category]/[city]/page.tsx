@@ -39,6 +39,7 @@ import { listCaseStudies } from "@/lib/data/case-studies";
 import { heroUrlsBySlug } from "@/lib/data/projects";
 import { getTemplatesForTrade } from "@/lib/seo/rfp-templates";
 import { localizeRfpTemplate } from "@/lib/seo/rfp-templates.fr";
+import { MARKETS } from "@/lib/markets";
 import { PRICING, SITE } from "@/lib/site";
 import { SponsorSlot } from "@/components/sponsors/sponsor-slot";
 import { AdSlot } from "@/components/ads/ad-slot";
@@ -224,6 +225,8 @@ export default async function TradeCityPage({
   const guide = costGuidesFor(lang).find((g) => g.tradeSlug === cat.slug);
   const templates = getTemplatesForTrade(cat.slug).map((tpl) => localizeRfpTemplate(tpl, lang));
   const proHref = signUpHrefForPlan("pro", "annual");
+  // Companies pay the same numbers in their own country's dollars.
+  const price = { annual: PRICING.proAnnual, monthly: PRICING.proMonthly, currency: MARKETS[place.country].currency };
   const otherPlaces = sameTrade.filter((c) => c.region.slug !== region.slug).slice(0, 10);
   const otherTrades = sameRegion.filter((c) => c.category.slug !== cat.slug).slice(0, 10);
 
@@ -259,7 +262,7 @@ export default async function TradeCityPage({
           : []),
         {
           q: fmt(f.firstQ, vars),
-          a: fmt(f.firstA, { ...vars, annual: PRICING.proAnnual, monthly: PRICING.proMonthly }),
+          a: fmt(f.firstA, { ...vars, ...price }),
         },
         {
           q: fmt(f.hiringQ, vars),
@@ -364,7 +367,7 @@ export default async function TradeCityPage({
                 </Link>
               </div>
               <p className="mt-2 text-xs text-muted-foreground">
-                {fmt(t.byEmailPrice, { annual: PRICING.proAnnual, monthly: PRICING.proMonthly, currency: place.country === "US" ? "USD" : "CAD" })}
+                {fmt(t.byEmailPrice, price)}
               </p>
             </>
           ) : (
@@ -690,7 +693,7 @@ export default async function TradeCityPage({
       {hasListings(combo) ? (
         <CTASection
           title={fmt(t.ctaPro.title, vars)}
-          description={fmt(t.ctaPro.description, { annual: PRICING.proAnnual })}
+          description={fmt(t.ctaPro.description, price)}
           primaryHref={proHref}
           primaryLabel={seo.startPro}
           secondaryHref={`/trades/${cat.slug}`}

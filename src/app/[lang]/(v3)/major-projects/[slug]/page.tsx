@@ -175,7 +175,7 @@ export default async function MajorProjectPage({ params }: { params: Promise<{ s
             Major projects are Canadian; one with no province asks for the visitor's own. */}
         <BidAlertBox source="project" province={p.province} country="CA" trades={p.tradesNeeded} />
 
-        <div className="g-cta">
+        <div className="g-cta" data-panel="trade-pro">
           <h3 className="hd">{t.ctaHead}</h3>
           <p>{t.ctaBody}</p>
           <div className="acts">

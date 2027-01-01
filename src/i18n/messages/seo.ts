@@ -195,7 +195,7 @@ const en = {
       payTable: "The table on this page shows the most recent contracts, with the value where the buyer published it.",
       firstQ: "How do I hear about new {lower} RFPs in {place} first?",
       firstA:
-        "Trade Pro (${annual} CAD a year, or ${monthly} a month) emails you the morning a matching {lower} tender or RFP posts in your regions, with the full scope, documents and the buyer's contact.",
+        "Trade Pro (${annual} {currency} a year, or ${monthly} a month) emails you the morning a matching {lower} tender or RFP posts in your regions, with the full scope, documents and the buyer's contact.",
       hiringQ: "Hiring for {lower} work in {place}?",
       hiringA:
         "Write the RFP free with the {site} RFP Writer, then post it free. {trade} companies serving {place} see it and express interest.",
@@ -213,7 +213,7 @@ const en = {
     },
     ctaPro: {
       title: "Get {lower} RFPs in {place} the morning they post",
-      description: "Trade Pro: daily email alerts, full scopes, documents and buyer contacts. ${annual} CAD a year.",
+      description: "Trade Pro: daily email alerts, full scopes, documents and buyer contacts. ${annual} {currency} a year.",
     },
     ctaHire: {
       title: "Need a {lower} contractor in {place}?",
@@ -344,7 +344,7 @@ const en = {
     compare: "Compare",
     cta: {
       title: "See why trades choose PMRFP",
-      description: "Commercial & residential property focused, $249 CAD/year flat.",
+      description: "Commercial & residential property focused. Free to list; Trade Pro is $249 CAD/year flat.",
     },
   },
 
@@ -585,7 +585,7 @@ const fr: typeof en = {
       payTable: "Le tableau de cette page montre les contrats les plus récents, avec la valeur lorsque l'acheteur l'a publiée.",
       firstQ: "Comment être informé en premier des nouveaux appels d'offres {of} {in}?",
       firstA:
-        "Trade Pro ({annual} $ CAD par année, ou {monthly} $ par mois) vous envoie un courriel le matin même où un appel d'offres {of} correspondant est publié dans vos régions, avec la portée complète, les documents et les coordonnées de l'acheteur.",
+        "Trade Pro ({annual} $ {currency} par année, ou {monthly} $ par mois) vous envoie un courriel le matin même où un appel d'offres {of} correspondant est publié dans vos régions, avec la portée complète, les documents et les coordonnées de l'acheteur.",
       hiringQ: "Vous embauchez pour des travaux {of} {in}?",
       hiringA:
         "Rédigez votre appel d'offres gratuitement avec le Rédacteur d'appels d'offres de {site}, puis publiez-le gratuitement. Les entreprises {of} actives {in} le voient et manifestent leur intérêt.",
@@ -603,7 +603,7 @@ const fr: typeof en = {
     },
     ctaPro: {
       title: "Recevez les appels d'offres {of} {in} le matin même de leur publication",
-      description: "Trade Pro : alertes quotidiennes par courriel, portées complètes, documents et coordonnées des acheteurs. {annual} $ CAD par année.",
+      description: "Trade Pro : alertes quotidiennes par courriel, portées complètes, documents et coordonnées des acheteurs. {annual} $ {currency} par année.",
     },
     ctaHire: {
       title: "Besoin d'un entrepreneur {of} {in}?",
@@ -735,7 +735,7 @@ const fr: typeof en = {
     compare: "Comparer",
     cta: {
       title: "Découvrez pourquoi les entrepreneurs choisissent PMRFP",
-      description: "Axé sur l'immobilier commercial et résidentiel, 249 $ CAD/an, prix fixe.",
+      description: "Axé sur l'immobilier commercial et résidentiel. Inscription gratuite; Trade Pro à 249 $ CAD/an, prix fixe.",
     },
   },
 
@@ -981,7 +981,7 @@ const es: typeof en = {
       payTable: "La tabla de esta página muestra los contratos más recientes, con el valor cuando el comprador lo publicó.",
       firstQ: "¿Cómo me entero primero de las nuevas licitaciones {of} {in}?",
       firstA:
-        "Trade Pro (${annual} CAD al año, o ${monthly} al mes) le envía un correo la misma mañana en que se publica una licitación o RFP {of} que le corresponde en sus regiones, con el alcance completo, los documentos y el contacto del comprador.",
+        "Trade Pro (${annual} {currency} al año, o ${monthly} al mes) le envía un correo la misma mañana en que se publica una licitación o RFP {of} que le corresponde en sus regiones, con el alcance completo, los documentos y el contacto del comprador.",
       hiringQ: "¿Va a contratar trabajos {of} {in}?",
       hiringA:
         "Redacte la RFP gratis con el Redactor de RFP de {site} y luego publíquela gratis. Las empresas {of} que dan servicio {in} la verán y expresarán su interés.",
@@ -999,7 +999,7 @@ const es: typeof en = {
     },
     ctaPro: {
       title: "Reciba las licitaciones {of} {in} la misma mañana en que se publican",
-      description: "Trade Pro: alertas diarias por correo, alcances completos, documentos y contactos de los compradores. ${annual} CAD al año.",
+      description: "Trade Pro: alertas diarias por correo, alcances completos, documentos y contactos de los compradores. ${annual} {currency} al año.",
     },
     ctaHire: {
       title: "¿Necesita un contratista {of} {in}?",
@@ -1130,7 +1130,7 @@ const es: typeof en = {
     compare: "Comparar",
     cta: {
       title: "Vea por qué los contratistas eligen PMRFP",
-      description: "Enfocado en propiedades comerciales y residenciales, $249 CAD al año, tarifa fija.",
+      description: "Enfocado en propiedades comerciales y residenciales. Ficha gratis; Trade Pro a $249 CAD al año, tarifa fija.",
     },
   },
 

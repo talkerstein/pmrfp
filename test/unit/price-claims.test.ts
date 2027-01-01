@@ -46,6 +46,7 @@ describe("other pages that tie being found to a price", () => {
         answer("vendorpm", /VendorPM/),
         answer("homestars", /PMRFP/),
         seo[lang].trade.cta.description,
+        seo[lang].vsIndex.cta.description,
         getVerticalFor("suppliers", lang)!.metaDescription,
       ]) expect(text).toMatch(FREE[lang]);
       expect(JSON.stringify(getVerticalFor("suppliers", lang))).not.toMatch(/flat annual pricing|tarif annuel fixe|tarifa anual fija/i);
@@ -85,9 +86,5 @@ describe("the email button on trade and city pages", () => {
       expect(t.byEmailPrice).toContain("{currency}");
     });
   }
-
-  it("the page prints that price line", () => {
-    const page = readFileSync(join(process.cwd(), "src/app/[lang]/(marketing)/trades/[category]/[city]/page.tsx"), "utf8");
-    expect(page).toMatch(/fmt\(t\.byEmailPrice, \{ annual: PRICING\.proAnnual, monthly: PRICING\.proMonthly, currency: place\.country === "US" \? "USD" : "CAD" \}\)/);
-  });
+  // trade-place-facts.test.tsx renders the page and reads the filled-in prices, in Canada and the U.S.
 });

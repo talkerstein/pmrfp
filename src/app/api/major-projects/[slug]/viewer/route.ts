@@ -9,6 +9,7 @@ import { relatedWork, type RelatedCandidate } from "@/lib/major-projects/filters
 import { majorProjectView } from "@/lib/growth/gate";
 import { gateOffer, whoFromSession } from "@/lib/entitlement/gate";
 import { trialsOpen } from "@/lib/entitlement/server";
+import { BUSINESS_ROLES, VISITOR_UPGRADE_PATH } from "@/lib/auth/visitor-upgrade";
 import { upgradeInterval } from "@/lib/billing/checkout-flow";
 
 export const dynamic = "force-dynamic";
@@ -64,7 +65,14 @@ export async function GET(_req: Request, ctx: { params: Promise<{ slug: string }
       returnPath: `/major-projects/${p.slug}`,
       paidHref: `/dashboard/billing?plan=pro&interval=${interval}`,
     });
-    return out({ signedIn: true, member, pro, offer: { mode: offer.mode, href: offer.href } });
+    // Trade Pro is for trade and supplier accounts that don't already pay for it. A "just looking"
+    // account lists its company first; nobody else gets a button to it.
+    const role = session.profile.primary_role;
+    const shown =
+      !session.paid && (BUSINESS_ROLES as readonly string[]).includes(role) ? { mode: offer.mode, href: offer.href }
+      : role === "visitor" ? { mode: "paid", href: VISITOR_UPGRADE_PATH }
+      : null;
+    return out({ signedIn: true, member, pro, offer: shown });
   } catch {
     return out({ signedIn: false });
   }

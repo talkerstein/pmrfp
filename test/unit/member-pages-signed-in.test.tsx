@@ -25,7 +25,7 @@ vi.mock("@/lib/entitlement/actions", () => ({ startTrialAction: async () => {} }
 import { I18nProvider } from "@/i18n/provider";
 import { clientMessages } from "@/i18n/dictionaries";
 import { fetchMe, forgetMe, useForgetMeOnLeave } from "@/lib/auth/me-client";
-import { ViewerAbout, ViewerPro, type ViewerLabels } from "@/components/major-projects/viewer";
+import { ViewerAbout, ViewerCta, ViewerPro, type ViewerLabels } from "@/components/major-projects/viewer";
 import { FollowButton, type FollowButtonLabels } from "@/components/follows/follow-button";
 import { TrialBanner } from "@/components/trial/trial-banner";
 
@@ -93,6 +93,28 @@ describe("a major project page", () => {
     window.history.replaceState(null, "", "/");
   });
 
+  it("offers Trade Pro only to someone who can use it and doesn't have it", async () => {
+    const cta = () => <ViewerCta slug={`p-${slug}`} source="projects" returnTo="/" href="/sign-up" trialLabel="Start free trial" paidLabel="Start Trade Pro" plansHref="/pricing" plansLabel="See plans" trialsOpen={false} />;
+    const button = () => render(wrap(
+      <><div data-panel="locked">The contractor is for Trade Pro</div><div data-panel="trade-pro">Get told when it moves {cta()}</div><p>The rest of the page</p></>,
+    ));
+    const visible = (text: RegExp) => getComputedStyle(screen.getByText(text)).display !== "none";
+    const answer = (offer: object | null) => ({ "/api/me": MEMBER, [path()]: { signedIn: true, member: null, pro: null, offer } });
+    server(answer(null));
+    const first = button();
+    expect(screen.getByText("Start Trade Pro")).toBeTruthy(); // the page as built, before anyone is recognised
+    expect(visible(/contractor is for Trade Pro/) && visible(/Get told/)).toBe(true);
+    await waitFor(() => expect(screen.queryByText("Start Trade Pro")).toBeNull());
+    expect(visible(/contractor is for Trade Pro/) || visible(/Get told/)).toBe(false);
+    expect(visible(/rest of the page/)).toBe(true);
+    first.unmount();
+    slug++;
+    server(answer({ mode: "paid", href: "/dashboard/billing" }));
+    button();
+    await waitFor(() => expect(screen.getByText("Start Trade Pro").getAttribute("href")).toBe("/dashboard/billing"));
+    expect(document.querySelector("style")).toBeNull(); // nothing hides the panels (jsdom keeps the first page's removed rule)
+  });
+
   it("asks a visitor's browser nothing beyond /api/me", async () => {
     const calls = server({ "/api/me": VISITOR });
     page();
@@ -117,6 +139,33 @@ describe("the Follow button", () => {
     button();
     expect(await screen.findByText("signUp")).toBeTruthy();
     expect(calls("/api/follows")).toBe(0);
+  });
+
+  it("still treats a member as a member when their follows can't be read", async () => {
+    // No answer listed for reading /api/follows, so it fails; following still works.
+    const calls = server({ "/api/me": MEMBER, "POST /api/follows": { ok: true, following: true, usage: null } });
+    const labels = { ...Object.fromEntries(["follow", "following", "unfollow", "followAria", "unfollowAria", "followed", "signUp", "manage"].map((k) => [k, k])), followers: { one: "{n} follower", other: "{n} followers" } } as unknown as FollowButtonLabels;
+    render(<FollowButton buyerKey="ontario/cobourg" signUpHref="#sign-up" manageHref="/m" upgradeHref="/u" labels={labels} followers={4} />);
+    await waitFor(() => expect(calls("/api/follows")).toBe(1));
+    await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+    expect(screen.queryByText("signUp")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "followAria" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "unfollowAria" })).toBeTruthy());
+    expect(window.location.hash).toBe("");
+    expect(screen.getByText("4 followers")).toBeTruthy(); // they may be one of the 4 already
+  });
+
+  it("doesn't unfollow when someone who already follows taps before the answer arrives", async () => {
+    let answer!: (v: unknown) => void;
+    const calls = server({
+      "/api/me": new Promise((r) => { answer = r; }),
+      "/api/follows": { signedIn: true, canFollow: true, keys: ["ontario/cobourg"], usage: null },
+    });
+    button();
+    fireEvent.click(screen.getByRole("button", { name: "followAria" }));
+    await act(async () => { answer(MEMBER); });
+    await waitFor(() => expect(screen.getByRole("button", { name: "unfollowAria" })).toBeTruthy());
+    expect(calls("/api/follows")).toBe(1); // the read only, nothing changed
   });
 
   it("keeps a visitor's click made before /api/me answers", async () => {
