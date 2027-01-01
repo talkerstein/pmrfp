@@ -23,7 +23,8 @@ export interface ViewerData {
   signedIn: boolean;
   member?: ProjectMemberDetails | null;
   pro?: { generalContractor: string | null; bidListUrl: string | null; bidRoute: string | null } | null;
-  offer?: { mode: "trial" | "signup_trial" | "resume" | "paid"; href: string };
+  /** null: nothing to offer this person (already paying, or not an account Trade Pro is for). */
+  offer?: { mode: "trial" | "signup_trial" | "resume" | "paid"; href: string } | null;
 }
 
 const loads = new Map<string, { started: boolean; answer: Promise<ViewerData | null> }>();
@@ -234,6 +235,7 @@ export function ViewerCta({
 }) {
   const lang = useLang();
   const offer = useViewer(slug)?.offer;
+  if (offer === null) return null;
   const mode = offer?.mode ?? (trialsOpen === false ? "paid" : "signup_trial");
   const track = { "data-track": "trial_cta_clicked", "data-source": source } as const;
   return (

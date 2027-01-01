@@ -279,6 +279,19 @@ describe("what the page says", () => {
     expect(await answer()).toContain("companies serving Toronto see it");
   });
 
+  it("prices Trade Pro in the country's own dollars everywhere on the page", async () => {
+    for (const lang of LANGS) {
+      show({ open: [open(1)] });
+      const ca = await html(lang);
+      expect(ca.match(/249(?: \$)? CAD/g)?.length, lang).toBeGreaterThanOrEqual(3);
+      expect(ca, lang).not.toContain("USD");
+      show({ region: TEXAS, open: [open(1)] });
+      const us = await html(lang);
+      expect(us.match(/249(?: \$)? USD/g)?.length, lang).toBeGreaterThanOrEqual(3);
+      expect(us, lang).not.toMatch(/249(?: \$)? CAD/);
+    }
+  });
+
   it("carries no daily-update claim and no unfilled placeholder in any language", async () => {
     h.dates = new Map([["toronto", "2026-12-31T15:00:00Z"]]);
     for (const region of [TORONTO, TEXAS]) {

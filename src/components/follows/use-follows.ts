@@ -30,11 +30,14 @@ export type ToggleResult = "followed" | "unfollowed" | "limit" | "sign-up" | "ro
 
 const INITIAL: FollowState = { signedIn: null, canFollow: false, keys: new Set(), usage: null };
 const SIGNED_OUT: FollowState = { ...INITIAL, signedIn: false };
+/** Signed in, but their follows could not be read: a tap still goes to the server, which has the last word. */
+const UNREAD: FollowState = { ...INITIAL, signedIn: true, canFollow: true, unavailable: true };
 
 async function loadFollows(buyerKey?: string): Promise<FollowState> {
   if (!(await fetchMe()).signedIn) return SIGNED_OUT;
   try {
     const r = await fetch(`/api/follows${buyerKey ? `?buyer=${encodeURIComponent(buyerKey)}` : ""}`, { credentials: "same-origin", cache: "no-store" });
+    if (!r.ok) return UNREAD;
     const j = (await r.json()) as { signedIn?: boolean; canFollow?: boolean; keys?: string[]; usage?: FollowUsageView; unavailable?: boolean };
     return {
       signedIn: Boolean(j.signedIn),
@@ -44,7 +47,7 @@ async function loadFollows(buyerKey?: string): Promise<FollowState> {
       unavailable: j.unavailable,
     };
   } catch {
-    return SIGNED_OUT;
+    return UNREAD;
   }
 }
 

@@ -9,6 +9,7 @@ import { relatedWork, type RelatedCandidate } from "@/lib/major-projects/filters
 import { majorProjectView } from "@/lib/growth/gate";
 import { gateOffer, whoFromSession } from "@/lib/entitlement/gate";
 import { trialsOpen } from "@/lib/entitlement/server";
+import { BUSINESS_ROLES } from "@/lib/auth/visitor-upgrade";
 import { upgradeInterval } from "@/lib/billing/checkout-flow";
 
 export const dynamic = "force-dynamic";
@@ -64,7 +65,9 @@ export async function GET(_req: Request, ctx: { params: Promise<{ slug: string }
       returnPath: `/major-projects/${p.slug}`,
       paidHref: `/dashboard/billing?plan=pro&interval=${interval}`,
     });
-    return out({ signedIn: true, member, pro, offer: { mode: offer.mode, href: offer.href } });
+    // Trade Pro is for trade and supplier accounts that don't already pay for it: nobody else gets a button to it.
+    const forThem = !session.paid && (BUSINESS_ROLES as readonly string[]).includes(session.profile.primary_role);
+    return out({ signedIn: true, member, pro, offer: forThem ? { mode: offer.mode, href: offer.href } : null });
   } catch {
     return out({ signedIn: false });
   }
