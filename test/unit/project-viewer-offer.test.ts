@@ -52,8 +52,16 @@ describe("the project page's answer for whoever is looking", () => {
     expect((await ask()).offer).toMatchObject({ mode: "paid" });
   });
 
-  it("a property manager, a public buyer and a just-looking account get no Trade Pro button", async () => {
-    for (const [role, org] of [["property_manager", "property_manager"], ["public_buyer", "public_buyer"], ["visitor", null]] as const) {
+  it("a just-looking account is sent to list its company first, trial or not", async () => {
+    for (const trials of [true, false]) {
+      h.trials = trials;
+      h.session = account("visitor", null);
+      expect(await ask()).toMatchObject({ signedIn: true, pro: null, offer: { mode: "paid", href: "/account/list-business" } });
+    }
+  });
+
+  it("a property manager and a public buyer get no Trade Pro button", async () => {
+    for (const [role, org] of [["property_manager", "property_manager"], ["public_buyer", "public_buyer"]] as const) {
       h.session = account(role, org);
       const a = await ask();
       expect(a.signedIn, role).toBe(true);

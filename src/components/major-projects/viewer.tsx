@@ -235,7 +235,8 @@ export function ViewerCta({
 }) {
   const lang = useLang();
   const offer = useViewer(slug)?.offer;
-  if (offer === null) return null;
+  // Nothing to offer: the panels that sell Trade Pro go with their buttons.
+  if (offer === null) return <Hide selector='[data-panel="locked"], [data-panel="trade-pro"]' />;
   const mode = offer?.mode ?? (trialsOpen === false ? "paid" : "signup_trial");
   const track = { "data-track": "trial_cta_clicked", "data-source": source } as const;
   return (

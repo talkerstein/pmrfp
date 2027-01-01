@@ -94,19 +94,25 @@ describe("a major project page", () => {
   });
 
   it("offers Trade Pro only to someone who can use it and doesn't have it", async () => {
+    const cta = () => <ViewerCta slug={`p-${slug}`} source="projects" returnTo="/" href="/sign-up" trialLabel="Start free trial" paidLabel="Start Trade Pro" plansHref="/pricing" plansLabel="See plans" trialsOpen={false} />;
     const button = () => render(wrap(
-      <ViewerCta slug={`p-${slug}`} source="projects" returnTo="/" href="/sign-up" trialLabel="Start free trial" paidLabel="Start Trade Pro" plansHref="/pricing" plansLabel="See plans" trialsOpen={false} />,
+      <><div data-panel="locked">The contractor is for Trade Pro</div><div data-panel="trade-pro">Get told when it moves {cta()}</div><p>The rest of the page</p></>,
     ));
+    const visible = (text: RegExp) => getComputedStyle(screen.getByText(text)).display !== "none";
     const answer = (offer: object | null) => ({ "/api/me": MEMBER, [path()]: { signedIn: true, member: null, pro: null, offer } });
     server(answer(null));
     const first = button();
     expect(screen.getByText("Start Trade Pro")).toBeTruthy(); // the page as built, before anyone is recognised
-    await waitFor(() => expect(first.container.textContent).toBe(""));
+    expect(visible(/contractor is for Trade Pro/) && visible(/Get told/)).toBe(true);
+    await waitFor(() => expect(screen.queryByText("Start Trade Pro")).toBeNull());
+    expect(visible(/contractor is for Trade Pro/) || visible(/Get told/)).toBe(false);
+    expect(visible(/rest of the page/)).toBe(true);
     first.unmount();
     slug++;
     server(answer({ mode: "paid", href: "/dashboard/billing" }));
     button();
     await waitFor(() => expect(screen.getByText("Start Trade Pro").getAttribute("href")).toBe("/dashboard/billing"));
+    expect(document.querySelector("style")).toBeNull(); // nothing hides the panels (jsdom keeps the first page's removed rule)
   });
 
   it("asks a visitor's browser nothing beyond /api/me", async () => {
@@ -138,13 +144,15 @@ describe("the Follow button", () => {
   it("still treats a member as a member when their follows can't be read", async () => {
     // No answer listed for reading /api/follows, so it fails; following still works.
     const calls = server({ "/api/me": MEMBER, "POST /api/follows": { ok: true, following: true, usage: null } });
-    button();
+    const labels = { ...Object.fromEntries(["follow", "following", "unfollow", "followAria", "unfollowAria", "followed", "signUp", "manage"].map((k) => [k, k])), followers: { one: "{n} follower", other: "{n} followers" } } as unknown as FollowButtonLabels;
+    render(<FollowButton buyerKey="ontario/cobourg" signUpHref="#sign-up" manageHref="/m" upgradeHref="/u" labels={labels} followers={4} />);
     await waitFor(() => expect(calls("/api/follows")).toBe(1));
     await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
     expect(screen.queryByText("signUp")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "followAria" }));
     await waitFor(() => expect(screen.getByRole("button", { name: "unfollowAria" })).toBeTruthy());
     expect(window.location.hash).toBe("");
+    expect(screen.getByText("4 followers")).toBeTruthy(); // they may be one of the 4 already
   });
 
   it("doesn't unfollow when someone who already follows taps before the answer arrives", async () => {
