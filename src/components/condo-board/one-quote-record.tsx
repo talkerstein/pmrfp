@@ -10,6 +10,7 @@ import {
   blankAsked,
   gaps,
   quoteCount,
+  reasonHeading,
   recordText,
   usedRows,
   type Answer,
@@ -64,7 +65,7 @@ function Sheet({ r }: { r: OneQuoteRecord }) {
           ))}
         </tbody>
       </table>
-      <h2 className={h2}>Why the board is considering one quote</h2>
+      <h2 className={h2}>{reasonHeading(r.asked)}</h2>
       <div className="mt-1 space-y-0.5">
         {REASONS.map((x) => <div key={x.v}>{r.reasons.includes(x.v) ? "[x]" : "[  ]"} {x.t}</div>)}
         <div className="min-h-7 whitespace-pre-line border-b border-black/30 pt-1">{r.reasonNote.trim()}</div>
@@ -75,7 +76,7 @@ function Sheet({ r }: { r: OneQuoteRecord }) {
       </div>
       <h2 className={h2}>Decision</h2>
       <div className="h-7 border-b border-black/30" />
-      <div className="mt-4 grid grid-cols-3 gap-6 text-[9pt]">
+      <div className="mt-10 grid grid-cols-3 gap-6 text-[9pt]">
         {["Date", "Moved by", "Seconded by"].map((t) => <div key={t} className="border-t border-black/50 pt-1">{t}</div>)}
       </div>
     </div>
@@ -117,31 +118,54 @@ export function OneQuoteRecordTool({ compareHref }: { compareHref: string }) {
     reasonNote: "",
     checks: [],
   });
-  const [printing, setPrinting] = useState(false);
+  /** Counts presses, so every press prints again; 0 means no sheet on the page. */
+  const [printNo, setPrintNo] = useState(0);
+  const [printFailed, setPrintFailed] = useState(false);
+  /** True once the current answers were printed or copied. */
+  const [kept, setKept] = useState(false);
   const [copied, setCopied] = useState<"" | "yes" | "no">("");
   const set = <K extends keyof OneQuoteRecord>(k: K, v: OneQuoteRecord[K]) => {
     setCopied("");
+    setKept(false);
     setR((x) => ({ ...x, [k]: v }));
   };
   const setRow = (id: number, patch: Partial<Asked>) => set("asked", r.asked.map((a) => (a.id === id ? { ...a, ...patch } : a)));
 
   // The sheet is only on the page while printing, so the browser's own Print still prints the article.
+  // Phones can fire afterprint while their preview is still open, so it goes on the next tap or key after that.
   useEffect(() => {
-    if (!printing) return;
-    const done = () => setPrinting(false);
-    window.addEventListener("afterprint", done);
+    if (!printNo) return;
+    const remove = () => setPrintNo(0);
+    const after = () => {
+      window.addEventListener("pointerdown", remove);
+      window.addEventListener("keydown", remove);
+    };
+    window.addEventListener("afterprint", after);
     // Let React put the sheet in the page before the print dialog opens.
-    const t = setTimeout(() => window.print(), 60);
+    const t = setTimeout(() => {
+      try {
+        window.print();
+        setKept(true);
+      } catch {
+        setPrintFailed(true);
+        setPrintNo(0);
+      }
+    }, 60);
     return () => {
       clearTimeout(t);
-      window.removeEventListener("afterprint", done);
+      window.removeEventListener("afterprint", after);
+      window.removeEventListener("pointerdown", remove);
+      window.removeEventListener("keydown", remove);
     };
-  }, [printing]);
+  }, [printNo]);
 
   async function copy() {
+    setCopied("");
+    setPrintFailed(false);
     try {
       await navigator.clipboard.writeText(recordText(r));
       setCopied("yes");
+      setKept(true);
     } catch {
       setCopied("no");
     }
@@ -149,6 +173,15 @@ export function OneQuoteRecordTool({ compareHref }: { compareHref: string }) {
 
   const missing = gaps(r);
   const started = !!(r.building.trim() || r.job.trim() || usedRows(r.asked).length || r.reasons.length || r.reasonNote.trim() || r.checks.length);
+
+  // Nothing is saved, so ask before the page closes on answers that were never printed or copied.
+  const atRisk = started && !kept;
+  useEffect(() => {
+    if (!atRisk) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [atRisk]);
 
   return (
     <div data-clarity-mask="True" className="mt-6 space-y-6 rounded-2xl border border-[#D5D7E6] bg-white p-4 leading-normal sm:p-6">
@@ -197,11 +230,13 @@ export function OneQuoteRecordTool({ compareHref }: { compareHref: string }) {
         )}
       </fieldset>
 
-      {quoteCount(r.asked) > 1 && (
-        <div role="status" className="rounded-xl bg-[#DDFBF0] p-3 text-[15px] text-[#1B1D3A]">
-          You have more than one quote. <a className="font-bold underline" href={compareHref}>Compare them side by side</a>.
-        </div>
-      )}
+      <div role="status">
+        {quoteCount(r.asked) > 1 && (
+          <div className="rounded-xl bg-[#DDFBF0] p-3 text-[15px] text-[#1B1D3A]">
+            You have more than one quote. <a className="font-bold! underline!" href={compareHref} target="_blank" rel="noopener">Compare them side by side (opens in a new tab)</a>.
+          </div>
+        )}
+      </div>
 
       <CheckList legend="Why one quote" options={REASONS} value={r.reasons} onChange={(v) => set("reasons", v)} />
       <label className={lbl}>
@@ -218,14 +253,21 @@ export function OneQuoteRecordTool({ compareHref }: { compareHref: string }) {
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" className={primary} onClick={() => setPrinting(true)}>{started ? "Print or save as PDF" : "Print a blank sheet"}</button>
+        <button type="button" className={primary} onClick={() => { setPrintFailed(false); setPrintNo((n) => n + 1); }}>{started ? "Print or save as PDF" : "Print a blank sheet"}</button>
         {started && <button type="button" className={secondary} onClick={copy}>Copy as text</button>}
-        {copied === "yes" && <span role="status" className="text-sm text-[#1B1D3A]">Copied. Paste it into your minutes.</span>}
-        {copied === "no" && <span role="alert" className="text-sm text-red-700">Your browser blocked the copy. Use Print instead.</span>}
+        <span role="status" className={`text-sm ${copied === "no" || printFailed ? "text-red-700" : "text-[#1B1D3A]"}`}>
+          {printFailed
+            ? "This browser cannot print. Use Copy as text, or open the page in Safari or Chrome."
+            : copied === "yes"
+              ? "Copied. Paste it into your minutes."
+              : copied === "no"
+                ? "Your browser blocked the copy. Use Print instead."
+                : ""}
+        </span>
       </div>
       <div className="text-sm text-[#4B4F6B]">What you type stays in this browser tab. It is not saved or sent to PMRFP, and it clears when you reload or close the page.</div>
 
-      {printing && <PrintRoot><Sheet r={r} /></PrintRoot>}
+      {printNo > 0 && <PrintRoot><Sheet r={r} /></PrintRoot>}
     </div>
   );
 }

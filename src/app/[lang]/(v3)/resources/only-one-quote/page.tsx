@@ -30,7 +30,7 @@ const OK_WHEN: [string, string][] = [
   ["The contractor already knows the fault", "They diagnosed it or look after the equipment, and a new company would charge to start again."],
   ["Few companies do the work", "Elevators and some controls are often serviced by a short list of companies."],
   ["You asked, and nobody else quoted", "Write down who you asked and when. That is what the sheet below is for."],
-  ["The job is small", "More quotes can cost more time than they save. Many boards set a dollar limit for this in a policy."],
+  ["The job is small", "More quotes can cost more time than they save. Check whether your purchasing policy sets a dollar limit for this."],
 ];
 
 const SECOND_QUOTE: [string, string][] = [
@@ -46,7 +46,7 @@ const LOOK_FOR: [string, string][] = [
   ["The warranty", "How long, on parts and on labour, and who to call."],
   ["Permits", "Whether one is needed, who gets it, and whether the fee is in the price."],
   ["Insurance", "A current certificate. Ask your broker what limits fit the job."],
-  ["Workers' compensation", "Look up the clearance yourself, using your province's board. Links are at the bottom of this page."],
+  ["Workers' compensation", "Look up the clearance yourself, using your province's board. Links for Ontario, Alberta and British Columbia are at the bottom of this page."],
 ];
 
 const SOURCES: [string, string][] = [
@@ -56,6 +56,9 @@ const SOURCES: [string, string][] = [
   ["Alberta: WCB clearance letters", "https://www.wcb.ab.ca/insurance-and-premiums/clearance-letters/"],
   ["British Columbia: WorkSafeBC clearance letters", "https://www.worksafebc.com/en/insurance/clearance-letters"],
 ];
+
+// `!`: the site shell strips link styles outside any CSS layer.
+const link = "font-bold! underline! underline-offset-4";
 
 function Points({ items }: { items: [string, string][] }) {
   return (
@@ -103,10 +106,12 @@ export default async function OnlyOneQuotePage({ params }: { params: Promise<obj
         tabs={false}
         crumbs={[{ label: "Resources", href: "/resources" }]}
         title={TITLE}
-        lead="A short guide for condo boards, with a free sheet that records who you asked."
+        titleLang="en"
+        lead={<span lang="en">A short guide for condo boards, with a free sheet that records who you asked.</span>}
       >
-        <p className="intro">One quote can be enough, if your own rules allow it and the board can show who it asked, why it did not wait, and what it checked.</p>
-        <p><a href="#record">Go straight to the record sheet</a></p>
+        <div lang="en">
+        <p className="intro">One quote can be enough, if your own rules allow it and the board can show who it asked, why it went ahead with one, and what it checked.</p>
+        <p><a className={link} href="#record">Go straight to the record sheet</a></p>
 
         <SH2 no={1}>Check your own rules first</SH2>
         <p>Look in your bylaws, your purchasing policy and your management agreement. Some set a minimum number of quotes, or a dollar limit above which you need more. If yours does, follow it.</p>
@@ -123,7 +128,7 @@ export default async function OnlyOneQuotePage({ params }: { params: Promise<obj
         <Points items={SECOND_QUOTE} />
         <div className="s-callout">
           <p><strong>PMRFP can help with this part.</strong> Write the job up once, post it free, and send every company the same page.</p>
-          <p><a href={L("/rfp-writer")}>Write up the job</a> or <a href={L("/directory")}>find companies by trade and area</a></p>
+          <p><a className={link} href={L("/rfp-writer")}>Write up the job</a> or <a className={link} href={L("/directory")}>find companies by trade and area</a></p>
         </div>
 
         <SH2 no={4}>What to check in the quote you have</SH2>
@@ -137,7 +142,7 @@ export default async function OnlyOneQuotePage({ params }: { params: Promise<obj
         <ul className="s-table">
           {SOURCES.map(([name, url]) => (
             <li key={url} style={{ display: "block" }}>
-              <a href={url} target="_blank" rel="noopener noreferrer">{name}</a>
+              <a className="underline! underline-offset-4" href={url} target="_blank" rel="noopener noreferrer">{name}</a>
             </li>
           ))}
         </ul>
@@ -146,6 +151,7 @@ export default async function OnlyOneQuotePage({ params }: { params: Promise<obj
         <div className="s-links">
           <a href={L("/for/condo-boards")}>PMRFP for condo boards →</a>
           <a href={L("/resources")}>Resources →</a>
+        </div>
         </div>
       </SimplePage>
     </>

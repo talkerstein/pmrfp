@@ -40,6 +40,7 @@ export async function SimplePage({
   current,
   group,
   title,
+  titleLang,
   lead,
   aside = true,
   crumbs,
@@ -51,6 +52,8 @@ export async function SimplePage({
   current: SimpleTab | null;
   group: "company" | "legal";
   title: string;
+  /** For pages written in one language only: marks the title's language on the /fr and /es copies. */
+  titleLang?: Locale;
   lead?: ReactNode;
   aside?: boolean;
   /** Middle breadcrumbs, replacing the Company/Legal crumb (pages outside those groups). */
@@ -93,11 +96,11 @@ export async function SimplePage({
                   <span aria-hidden>/</span>
                 </Fragment>
               ))}
-              <span aria-current="page">{title}</span>
+              <span aria-current="page" lang={titleLang}>{title}</span>
             </nav>
             <div className="s-hero-row">
               <div>
-                <h1 className="s-h1">{title}</h1>
+                <h1 className="s-h1" lang={titleLang}>{title}</h1>
                 {lead && <p className="s-lead">{lead}</p>}
               </div>
               {tabs && <nav aria-label={t.pages} className="s-tabs">

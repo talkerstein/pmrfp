@@ -8,6 +8,7 @@
 export const ANSWERS = [
   { v: "quoted", t: "Gave a quote" },
   { v: "declined", t: "Said no" },
+  { v: "replied", t: "Replied, no price yet" },
   { v: "no_reply", t: "No reply" },
 ] as const;
 export type Answer = (typeof ANSWERS)[number]["v"];
@@ -22,7 +23,7 @@ export const REASONS = [
 export type Reason = (typeof REASONS)[number]["v"];
 
 export const CHECKS = [
-  { v: "rules", t: "Our bylaws and purchasing policy allow one quote for this job" },
+  { v: "rules", t: "We checked our bylaws, any purchasing policy and our management agreement, and nothing requires more quotes for this job" },
   { v: "scope", t: "The work, parts and timeline are in writing" },
   { v: "price", t: "The price says what is included, what is extra, and how tax is handled" },
   { v: "warranty", t: "The warranty on parts and labour is in writing" },
@@ -65,6 +66,7 @@ export function askedSummary(asked: Asked[]): string {
   const parts = [
     [n("quoted"), "gave a quote"],
     [n("declined"), "said no"],
+    [n("replied"), "replied with no price yet"],
     [n("no_reply"), "did not reply"],
     [n(""), "with no answer recorded"],
   ]
@@ -75,6 +77,9 @@ export function askedSummary(asked: Asked[]): string {
 
 export const quoteCount = (asked: Asked[]) => usedRows(asked).filter((a) => a.answer === "quoted").length;
 
+/** With a second quote in hand, the record is no longer about having only one. */
+export const reasonHeading = (asked: Asked[]) => (quoteCount(asked) > 1 ? "Notes on the decision" : "Why the board is considering one quote");
+
 /** What is still missing, or does not add up, before this goes in the minutes. */
 export function gaps(r: OneQuoteRecord): string[] {
   const rows = usedRows(r.asked);
@@ -84,19 +89,24 @@ export function gaps(r: OneQuoteRecord): string[] {
   if (!rows.length) out.push("List the companies you asked, including the one that quoted.");
   else {
     if (rows.some((a) => !a.company.trim())) out.push("Name every company on the list.");
+    if (rows.some((a) => !a.date)) out.push("Add the date you asked each company.");
     if (rows.some((a) => !a.answer)) out.push("Add an answer for every company.");
     if (!quoted.length) out.push("Mark which company gave the quote.");
   }
   if (quoted.some((a) => !a.note.trim())) out.push("Add the price quoted.");
+  if (quoted.length > 1) {
+    if (r.reasons.includes("no_others")) out.push("You ticked that no other company quoted, but more than one is marked as \"Gave a quote\".");
+    return out;
+  }
   if (!r.reasons.length && !r.reasonNote.trim()) out.push("Give the reason for going ahead with one quote.");
-  if (r.reasons.includes("no_others") && !rows.some((a) => a.answer === "declined" || a.answer === "no_reply"))
-    out.push("You said other companies did not quote, but none is on the list as \"Said no\" or \"No reply\".");
-  if (!r.checks.includes("rules")) out.push("Check that your bylaws and purchasing policy allow one quote.");
+  if (r.reasons.includes("no_others") && !rows.some((a) => a.answer && a.answer !== "quoted"))
+    out.push("You ticked that other companies did not quote, but none of them is on the list.");
+  if (!r.checks.includes("rules")) out.push("Check your bylaws, any purchasing policy and your management agreement for a minimum number of quotes.");
   return out;
 }
 
 export function rowLine(a: Asked): string {
-  const bits = [a.company.trim() || BLANK, a.date ? `asked ${a.date}` : "", answerWord(a), a.note.trim()];
+  const bits = [a.company.trim() || BLANK, `asked ${a.date || BLANK}`, answerWord(a), a.note.trim()];
   return bits.filter(Boolean).join(" | ");
 }
 
@@ -113,7 +123,7 @@ export function recordText(r: OneQuoteRecord): string {
     askedSummary(r.asked),
     ...rows.map((a) => `- ${rowLine(a)}`),
     "",
-    "Why the board is considering one quote:",
+    `${reasonHeading(r.asked)}:`,
     ...(reasons.length ? reasons : [`- ${BLANK}`]),
     "",
     "Checked before deciding:",

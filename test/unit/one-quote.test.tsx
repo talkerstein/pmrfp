@@ -13,8 +13,8 @@ const FULL: OneQuoteRecord = {
   job: "Garage door spring",
   asked: [
     row(1, { company: "Company A", date: "2027-01-04", answer: "quoted", note: "$1,900 plus tax" }),
-    row(2, { company: "Company B", answer: "declined", note: "Too far" }),
-    row(3, { company: "Company C", answer: "no_reply" }),
+    row(2, { company: "Company B", date: "2027-01-04", answer: "declined", note: "Too far" }),
+    row(3, { company: "Company C", date: "2027-01-05", answer: "no_reply" }),
     blankAsked(4),
   ],
   reasons: ["no_others"],
@@ -36,23 +36,42 @@ describe("one-quote record", () => {
 
   it("names what is missing", () => {
     expect(gaps(EMPTY)).toHaveLength(4);
-    expect(gaps({ ...FULL, checks: [] })).toEqual(["Check that your bylaws and purchasing policy allow one quote."]);
-    expect(gaps({ ...FULL, asked: [row(1, { company: "Company A", answer: "quoted" })], reasons: ["urgent"] })).toEqual(["Add the price quoted."]);
+    expect(gaps({ ...FULL, checks: [] })).toEqual(["Check your bylaws, any purchasing policy and your management agreement for a minimum number of quotes."]);
+    expect(gaps({ ...FULL, asked: [row(1, { company: "Company A", date: "2027-01-04", answer: "quoted" })], reasons: ["urgent"] })).toEqual(["Add the price quoted."]);
   });
 
   it("catches \"nobody else quoted\" when no one else is on the list", () => {
     const g = gaps({ ...FULL, asked: [FULL.asked[0]] });
     expect(g).toHaveLength(1);
-    expect(g[0]).toContain("none is on the list");
+    expect(g[0]).toContain("none of them is on the list");
+  });
+
+  it("asks for a missing date, and shows the blank in the copied text", () => {
+    const r = { ...FULL, asked: [FULL.asked[0], row(2, { company: "Company B", answer: "declined" })] };
+    expect(gaps(r)).toEqual(["Add the date you asked each company."]);
+    expect(recordText(r)).toContain(`- Company B | asked ${BLANK} | Said no`);
+  });
+
+  it("has an honest answer for a company that replied without a price", () => {
+    const r = { ...FULL, asked: [FULL.asked[0], row(2, { company: "Company B", date: "2027-01-04", answer: "replied" })] };
+    expect(gaps(r)).toEqual([]);
+    expect(askedSummary(r.asked)).toBe("We asked 2 companies: 1 gave a quote, 1 replied with no price yet.");
+  });
+
+  it("stops asking why there is only one quote once there are two", () => {
+    const two = [FULL.asked[0], row(2, { company: "Company B", date: "2027-01-04", answer: "quoted", note: "$2,100" })];
+    expect(gaps({ ...FULL, asked: two, reasons: [], checks: [] })).toEqual([]);
+    expect(gaps({ ...FULL, asked: two })[0]).toContain("more than one is marked");
+    expect(recordText({ ...FULL, asked: two })).not.toContain("one quote:");
   });
 
   it("copies what was typed and leaves blanks visible", () => {
     const t = recordText(FULL);
     expect(t).toContain("- Company A | asked 2027-01-04 | Gave a quote | $1,900 plus tax");
-    expect(t).toContain("- Company C | No reply");
+    expect(t).toContain("- Company C | asked 2027-01-05 | No reply");
     expect(t).not.toContain(BLANK);
     expect(recordText(EMPTY)).toContain(`Job: ${BLANK}`);
-    expect(recordText({ ...FULL, checks: ["scope"] })).toContain("- [ ] Our bylaws");
+    expect(recordText({ ...FULL, checks: ["scope"] })).toContain("- [ ] We checked our bylaws");
   });
 });
 
