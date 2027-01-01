@@ -79,7 +79,11 @@ export function isOpenTender(t: Pick<OpenTender, "slug" | "deadline" | "sourceTy
 export interface CompanyScope {
   /** One country only: Canada and the U.S. are never mixed on one screen. */
   country: CountryCode;
-  /** YYYY-MM-DD (UTC, like the email's date check). */
+  /**
+   * YYYY-MM-DD. The email passes its UTC date. The dashboard passes the
+   * earliest day on the continent and then drops what has closed where the job
+   * is (match-server.ts).
+   */
   today: string;
   /** The regions the company picked itself (not expanded). */
   ownRegionIds: ReadonlySet<string>;

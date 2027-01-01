@@ -53,6 +53,11 @@ export function townTimeZone(buyerKey: string | null | undefined): string {
   }
 }
 
+/** Today (YYYY-MM-DD) in the town: an unsealed job and its questions close when that day is over, like a sealed box. */
+export function townToday(buyerKey: string | null | undefined, now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: townTimeZone(buyerKey), year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}
+
 /** Minutes `tz` is ahead of UTC at `at` (Toronto: -240 in summer). */
 function offsetMinutes(at: Date, tz: string): number {
   const parts = new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }).formatToParts(at);

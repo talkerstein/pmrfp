@@ -1,4 +1,5 @@
 import { unstable_cache, revalidateTag } from "next/cache";
+import { createSingleFlight } from "@/lib/concurrency";
 import { createReadClient } from "@/lib/supabase/read";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { vpsAppDatabase } from "@/lib/d1/http-binding";
@@ -70,26 +71,54 @@ export async function getOrgLinkOrg(slug: string | null | undefined): Promise<Li
   }
 }
 
+const NOINDEX_KEEP_MS = 10 * 60_000;
+/** After a failed read, leave the database alone for a minute instead of asking on every request. */
+const NOINDEX_RETRY_MS = 60_000;
+
+let heldNoindex: { slugs: ReadonlySet<string>; until: number } | null = null;
+const singleFlight = createSingleFlight();
+
+/** Throws when the list can't be read. */
+async function queryNoindexSlugs(native: boolean): Promise<ReadonlySet<string>> {
+  if (native) {
+    // Written the way the partial index organizations_not_indexable_idx is, so SQLite can use it.
+    const rows = await vpsAppDatabase().prepare(`SELECT slug FROM organizations WHERE NOT profile_indexable AND ${customerAppAuthority}
+      ORDER BY slug LIMIT 5000`).all<{ slug: string }>();
+    return new Set(rows.results.map((row) => row.slug));
+  }
+  const { data, error } = await createReadClient().from("organizations").select("slug").eq("profile_indexable", false).limit(5000);
+  if (error || !data) throw new Error(error?.message ?? "no data");
+  return new Set((data as { slug: string }[]).map((r) => r.slug));
+}
+
 /**
  * Slugs of approved profiles below the quality bar (organizations.profile_indexable
- * = false, kept by lib/links/sync): the sitemap leaves them out. Empty when the
- * column isn't there yet or the read fails (everything stays listed, as before).
+ * = false, kept by lib/links/sync): the sitemap leaves them out, and they don't
+ * count toward a place page's own content (lib/seo/place-pages).
+ *
+ * Held in memory for ten minutes per server process, so every place page and
+ * the sitemap share one read. When a read fails the last good list stays in
+ * use; it is empty only when there has never been one. Never throws.
  */
-export async function getNoindexSlugs(): Promise<Set<string>> {
+export async function getNoindexSlugs(): Promise<ReadonlySet<string>> {
   const native = isVpsLiveCustomerAuth();
   if (!native && !isSupabaseConfigured()) return new Set();
-  try {
-    if (native) {
-      const rows = await vpsAppDatabase().prepare(`SELECT slug FROM organizations WHERE profile_indexable=0 AND ${customerAppAuthority}
-        ORDER BY slug LIMIT 5000`).all<{ slug: string }>();
-      return new Set(rows.results.map((row) => row.slug));
+  if (heldNoindex && heldNoindex.until > Date.now()) return heldNoindex.slugs;
+  return singleFlight("noindex-slugs", async () => {
+    try {
+      const slugs = await queryNoindexSlugs(native);
+      heldNoindex = { slugs, until: Date.now() + NOINDEX_KEEP_MS };
+    } catch (err) {
+      console.error("[links] noindex list read failed:", err instanceof Error ? err.message : err);
+      heldNoindex = { slugs: heldNoindex?.slugs ?? new Set(), until: Date.now() + NOINDEX_RETRY_MS };
     }
-    const { data, error } = await createReadClient().from("organizations").select("slug").eq("profile_indexable", false).limit(5000);
-    if (error || !data) return new Set();
-    return new Set((data as { slug: string }[]).map((r) => r.slug));
-  } catch {
-    return new Set();
-  }
+    return heldNoindex.slugs;
+  });
+}
+
+/** Tests only. */
+export function forgetNoindexSlugs(): void {
+  heldNoindex = null;
 }
 
 /* ------------------------------------------------------------------ click-out targets */

@@ -44,7 +44,7 @@ export function yukonTitle(raw: string): string {
   const description = raw
     .replace(/&amp;/g, "&")
     .replace(/^[Cc]ommunity(?: where work will occur)?:[\s\S]*?[Tt]raditional (?:[Tt]erritory|[Ll]ocation)(?: where work will occur)?:[\s\S]*?(?=\b(?:This|The|To|Yukon|Government|Supply|Provide)\b)/, "")
-    .replace(/^(?:this (?:project|scope of this project) (?:consists of|is to)|the scope of work includes|the contractor is to|the work consists of|to)\s+(?:the\s+)?/i, "")
+    .replace(/^(?:this (?:project|scope of this project) (?:consists of|is to)|the scope of work includes|the scope of work outlined in this rfb focuses on|the contractor is to|the work consists of|to)\s+(?:the\s+)?/i, "")
     .trim() || raw;
   const so = description.match(/standing offer arrangement with qualified\s+contractors\s+(?:for|to provide)\s+(.+)/i);
   const work = (so ? so[1] : description)

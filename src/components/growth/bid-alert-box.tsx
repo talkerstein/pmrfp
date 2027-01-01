@@ -1,17 +1,17 @@
 import { getCategories } from "@/lib/data/taxonomy";
-import { bidAlertPlace, placesOf, type DigestCountry } from "@/lib/digest/config";
+import { bidAlertPlace, placesOf, weeklyDigestEnabled, type DigestCountry } from "@/lib/digest/config";
 import { getLang, getT } from "@/i18n/server";
 import { localizePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { regionName, tradeName } from "@/i18n/terms";
 import { BidAlertForm } from "./bid-alert-form";
 
-export type BidAlertSource = "rfp" | "winner" | "insights" | "benchmark" | "supplier" | "trade" | "project";
+export type BidAlertSource = "rfp" | "winner" | "insights" | "benchmark" | "supplier" | "trade" | "project" | "board";
 
 /**
- * The one-field "Email me bids like this, free" box for RFP, contract-winner,
- * insights and benchmark pages, Toronto supplier pages, trade × city pages and
- * major-project pages. The visitor types only an email; the trade(s)
+ * The one-field "Email me bids like this, free" box for the RFP board, RFP,
+ * contract-winner, insights and benchmark pages, Toronto supplier pages,
+ * trade × city pages and major-project pages. The visitor types only an email; the trade(s)
  * and province/state come from the page. It is a double opt-in weekly-email
  * sign-up (digest_subscribers, pending until confirmed) that links to the
  * account once the same address signs up (lib/digest/link).
@@ -71,6 +71,7 @@ export async function BidAlertBox({
         privacy={t.digest.privacy}
         accountHref={signedIn ? null : localizePath("/sign-up?role=trade", lang)}
         accountLabel={t.bidAlert.account}
+        started={weeklyDigestEnabled()}
       />
     </div>
   );

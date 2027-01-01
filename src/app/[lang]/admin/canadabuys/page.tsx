@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { requireRole } from "@/lib/access/access";
 import { PageHeader } from "@/components/dashboard/stat-card";
 import { CanadabuysUpload } from "@/components/admin/canadabuys-upload";
+import { localDays } from "@/lib/data/closing-day";
 import { filesFor } from "@/lib/tenders/canadabuys-upload";
 import { canadabuysFetchMode } from "@/lib/tenders/canadabuys-access";
 import { setLangFrom } from "@/i18n/server";
@@ -19,7 +20,8 @@ export const dynamic = "force-dynamic";
 export default async function AdminCanadabuysPage({ params }: { params: Promise<object> }) {
   await setLangFrom(params);
   await requireRole(["admin", "super_admin"]);
-  const today = new Date().toISOString().slice(0, 10);
+  // The day the upload itself goes by (Toronto's), or the list can name another fiscal year's files.
+  const today = localDays()(null);
   const mode = canadabuysFetchMode();
   const direct = mode !== "off";
 

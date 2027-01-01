@@ -140,9 +140,8 @@ describe("bars at the bottom of a page sit above the line", () => {
   });
 
   it("in the components", () => {
-    // The email box waits for the cookie answer (consentPending), so the two are never up together.
     // The side panel opens over the whole page, the line included.
-    const exempt = ["components/analytics-consent.tsx", "components/public/email-capture.tsx", "components/ui/sheet.tsx"];
+    const exempt = ["components/analytics-consent.tsx", "components/ui/sheet.tsx"];
     const under = files(".tsx").filter(([f]) => !exempt.includes(f)).flatMap(([f, code]) => (code.match(/"[^"\n]*\b(?:fixed|sticky)\b[^"\n]*\bbottom-\d[^"\n]*"/g) ?? []).map((c) => `${f}: ${c.slice(0, 80)}`));
     expect(under).toEqual([]);
   });

@@ -6,12 +6,15 @@ import { notFound } from "next/navigation";
 import { JsonLd, breadcrumbSchema } from "@/lib/seo/jsonld";
 import { listRfps } from "@/lib/data/rfps";
 import { isWinnerIndexable, winnerProfiles, type Winner } from "@/lib/data/winners";
-import { compactDollars, daysUntil } from "@/lib/data/fomo";
+import { compactDollars } from "@/lib/data/fomo";
 import { money } from "@/lib/data/monthly-winners-load";
 import { listPackagesForAwardSlugs } from "@/lib/gc/data";
 import { officialNotices } from "@/lib/gc/official";
 import { gcPostPath } from "@/lib/gc/packages";
-import { publicTenderSource } from "@/lib/tenders/sources";
+import { pmJobAlertsEnabled } from "@/lib/pm-jobs/alerts";
+import { publicTenderCountry, publicTenderSource } from "@/lib/tenders/sources";
+import { countryOf, type CountryCode } from "@/lib/visitor-geo";
+import type { RfpListItem } from "@/lib/data/types";
 import { signUpHrefForPlan } from "@/lib/billing/plan-intent";
 import { PRICING, SITE } from "@/lib/site";
 import { getLang, getT, setLangFrom } from "@/i18n/server";
@@ -65,6 +68,17 @@ function lowerTrades(names: string[], lang: Locale): string {
     .split(" ")
     .map((w) => (w.length > 1 && w === w.toUpperCase() ? w : w.toLocaleLowerCase(lang)))
     .join(" ");
+}
+
+/** The country this company wins in, from the sources of its award notices (the one with more of them). */
+function winnerCountry(w: Winner): CountryCode {
+  const from = w.awards.map((a) => publicTenderCountry(a.slug));
+  return from.filter((c) => c === "US").length > from.filter((c) => c === "CA").length ? "US" : "CA";
+}
+
+/** A notice's source names its country even when the notice names no province or state. */
+function listingCountry(r: RfpListItem): CountryCode {
+  return (r.sourceType === "public_source" ? publicTenderCountry(r.slug) : null) ?? countryOf(r);
 }
 
 /**
@@ -132,9 +146,10 @@ export default async function WinnerPage({ params }: { params: Promise<{ slug: s
   const site = claim ? websiteLink({ ...(claimLink ?? {}), website: claim.website, slug: claim.orgSlug }) : null;
   // Reputation level of the company behind each package (level 2+, poster stays anonymous).
   const pkgLevels = await packageLevels(packages.map((pk) => pk.slug));
-  // Open work in the same trades — the "you could be bidding on this" hook.
+  // Open work in the same trades and the company's own country: the "you could be bidding on this" hook.
+  const country = winnerCountry(w);
   const open = rfps
-    .filter((r) => r.status === "open" && (daysUntil(r.deadline) ?? 0) >= 0 && r.categories.some((c) => w.categories.includes(c)))
+    .filter((r) => r.status === "open" && r.categories.some((c) => w.categories.includes(c)) && listingCountry(r) === country)
     .sort((a, b) => (a.deadline ?? "").localeCompare(b.deadline ?? ""));
   const proHref = signUpHrefForPlan("pro", "monthly");
   // "What similar contracts sold for" in the trade and province this company wins most.
@@ -253,7 +268,7 @@ export default async function WinnerPage({ params }: { params: Promise<{ slug: s
 
         <div className="g-gc" data-panel="gc">
           <h2 className="hd">{p.gcTitle}</h2>
-          <p>{p.gcBody}</p>
+          <p>{pmJobAlertsEnabled() ? p.gcBody : p.gcBodyBoard}</p>
           <div className="g-acts">
             <a href={L(gcPostPath(w.awards[0]?.slug))} className="btn navy lg">{p.gcCta}</a>
           </div>

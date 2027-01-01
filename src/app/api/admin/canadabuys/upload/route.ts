@@ -3,6 +3,7 @@ import { getSession, isAdminRole } from "@/lib/access/access";
 import { isServiceConfigured, isSupabaseConfigured } from "@/lib/supabase/config";
 import { createServiceClient } from "@/lib/supabase/service";
 import { logAudit } from "@/lib/audit";
+import { localDays } from "@/lib/data/closing-day";
 import { readUploadBody, uploadText } from "@/lib/major-projects/upload";
 import { payloadError, type UploadPayload } from "@/lib/tenders/canadabuys-upload";
 import { closedTendersSource, openTendersSource, pastAwardsSource } from "@/lib/tenders/canadabuys-feeds";
@@ -45,7 +46,8 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ error: "Could not read the upload" }, { status: 400 });
   }
-  const today = new Date().toISOString().slice(0, 10);
+  // Toronto's day, not UTC's: an evening upload must not archive what closes today.
+  const today = localDays()(null);
   const problem = payloadError(payload, today);
   if (problem) return NextResponse.json({ error: problem }, { status: 400 });
 

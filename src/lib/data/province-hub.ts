@@ -2,6 +2,8 @@ import { getCategories, getRegions } from "@/lib/data/taxonomy";
 import { listAllRfpsCached, listQualifyingCombos, regionTree, type RegionNodeLite } from "@/lib/data/trade-city";
 import { isPastContract, parseAward } from "@/lib/data/fomo";
 import { winnersFromRfps, isPublishableWinner } from "@/lib/data/winners";
+import { closingDayPassed, localDays, type DayIn } from "@/lib/data/closing-day";
+import { supplierKey, type TorontoSupplierSummary } from "@/lib/data/toronto-awards";
 import { publicTenderSource } from "@/lib/tenders/sources";
 import type { RfpListItem } from "@/lib/data/types";
 
@@ -36,9 +38,13 @@ export interface ProvinceHubData {
   trades: { slug: string; name: string; open: number; total: number; href: string }[];
   places: { slug: string; name: string; open: number; total: number }[];
   tradeCity: { href: string; trade: string; place: string; count: number }[];
-  buyers: { name: string; count: number }[];
+  /** The public feeds these listings came from. One feed can carry many buyers, so this is never a count of buyers. */
+  sources: { name: string; count: number }[];
   awards: { slug: string; title: string; winner: string; amount: number | null; date: string | null }[];
+  /** Companies with 2+ wins in this place; `count` and `total` cover those wins only. */
   winners: { slug: string; name: string; count: number; total: number }[];
+  /** First and last award date behind `winners`. */
+  winnersPeriod: { from: string; to: string } | null;
 }
 
 /** Region slugs/names under (and including) the province. Pure. */
@@ -80,14 +86,14 @@ export function buildProvinceHub(input: {
   regions: { slug: string; name: string; province: string | null }[];
   categories: { slug: string; name: string }[];
   combos: { category: { slug: string; name: string }; region: { slug: string; name: string }; open: unknown[]; past: unknown[] }[];
-  today?: string;
+  dayIn?: DayIn;
 }): ProvinceHubData {
   const { def, rfps, tree, regions, categories, combos } = input;
-  const today = input.today ?? new Date().toISOString().slice(0, 10);
+  const dayIn = input.dayIn ?? localDays();
   const { slugs, names } = provincePlaces(def, tree, regions);
   const local = rfps.filter((r) => inProvince(r, def, names));
   const open = local
-    .filter((r) => r.status === "open" && !isPastContract(r) && (!r.deadline || r.deadline.slice(0, 10) >= today))
+    .filter((r) => r.status === "open" && !isPastContract(r) && !closingDayPassed(r.deadline, r.province ?? def.name, dayIn))
     .sort((a, b) => (a.deadline ?? "9999").localeCompare(b.deadline ?? "9999"));
   const past = local.filter(isPastContract).sort((a, b) => (b.deadline ?? "").localeCompare(a.deadline ?? ""));
 
@@ -128,10 +134,9 @@ export function buildProvinceHub(input: {
     .sort((a, b) => b.count - a.count)
     .slice(0, 24);
 
-  const buyers = [...count(local.filter((r) => r.sourceType === "public_source").map((r) => publicTenderSource(r.slug).issuer)).entries()]
+  const sources = [...count(local.filter((r) => r.sourceType === "public_source").map((r) => publicTenderSource(r.slug).issuer)).entries()]
     .map(([name, n]) => ({ name, count: n }))
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 12);
+    .sort((a, b) => b.count - a.count);
 
   const awards = past
     .map((r) => ({ r, ...parseAward(r.summary) }))
@@ -139,12 +144,30 @@ export function buildProvinceHub(input: {
     .slice(0, 8)
     .map(({ r, winner, amount }) => ({ slug: r.slug, title: r.title, winner: winner!, amount, date: r.deadline }));
 
-  const winners = winnersFromRfps(rfps)
-    .filter((w) => w.awards.some((a) => a.regionName && names.has(a.regionName)))
-    .slice(0, 10)
-    .map((w) => ({ slug: w.slug, name: w.name, count: w.awards.length, total: w.totalValue }));
+  // Counted from this place's own awards. The name and address come from the
+  // whole board, because that is the list /contract-winners pages are built from.
+  const boardWinner = new Map(winnersFromRfps(rfps).flatMap((w) => w.awards.map((a) => [a.slug, w] as const)));
+  const repeat = winnersFromRfps(local).slice(0, 10);
+  const winners = repeat.map((w) => {
+    const page = boardWinner.get(w.awards[0].slug) ?? w;
+    return { slug: page.slug, name: page.name, count: w.awards.length, total: w.totalValue };
+  });
+  const dates = repeat.flatMap((w) => w.awards.map((a) => a.date?.slice(0, 10))).filter((d): d is string => Boolean(d)).sort();
+  const winnersPeriod = dates.length ? { from: dates[0], to: dates[dates.length - 1] } : null;
 
-  return { open, past, trades, places, tradeCity, buyers, awards, winners };
+  return { open, past, trades, places, tradeCity, sources, awards, winners, winnersPeriod };
+}
+
+/**
+ * City of Toronto suppliers for the "Repeat winners" section. A second dataset
+ * with its own dates, so it gets its own table: same 2+ wins rule, and no
+ * company the province table already shows.
+ */
+export function torontoRepeatWinners(
+  suppliers: readonly TorontoSupplierSummary[], shown: readonly { name: string }[], limit = 8,
+): TorontoSupplierSummary[] {
+  const taken = new Set(shown.map((w) => supplierKey(w.name)));
+  return suppliers.filter((s) => s.indexable && s.count >= 2 && !taken.has(supplierKey(s.name))).slice(0, limit);
 }
 
 export async function getProvinceHub(def: ProvinceDef): Promise<ProvinceHubData> {

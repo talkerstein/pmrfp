@@ -19,13 +19,13 @@ import {
 } from "@/lib/demo-data";
 import type { RfpDetail, RfpFilters, RfpListItem } from "@/lib/data/types";
 import { displayText, displayTitle } from "@/lib/tenders/title";
+import { closingDayPassed, localDays, type DayIn } from "./closing-day";
 import { getTaxonomyRows } from "./taxonomy";
 import { countryOf } from "@/lib/visitor-geo";
 import { getBoardIndex, getBoardRows, type BoardRow } from "./board-snapshot";
 import { buildRegionIndex, matchesRegion, type RegionIndex } from "@/lib/regions/rollup";
 
-function demoToList(r: DemoRfp): RfpListItem {
-  const today = new Date().toISOString().slice(0, 10);
+function demoToList(r: DemoRfp, dayIn: DayIn = localDays()): RfpListItem {
   return {
     slug: r.slug,
     title: r.title,
@@ -38,7 +38,7 @@ function demoToList(r: DemoRfp): RfpListItem {
     deadline: r.deadline,
     isDemo: true,
     photoUrls: [],
-    status: r.deadline && r.deadline < today ? "closed" : "open",
+    status: closingDayPassed(r.deadline, r.province, dayIn) ? "closed" : "open",
     sourceType: null,
   };
 }
@@ -64,8 +64,6 @@ function demoToDetail(r: DemoRfp): RfpDetail {
   };
 }
 
-const todayUtc = () => new Date().toISOString().slice(0, 10);
-
 /** id → display-name lookups for the board, from the hour-cached taxonomy. */
 const boardLookups = cache(async () => {
   const [regions, props, trades] = await Promise.all([
@@ -86,7 +84,7 @@ const boardLookups = cache(async () => {
 });
 type Lookups = Awaited<ReturnType<typeof boardLookups>>;
 
-function toListItem(r: BoardRow, m: Lookups, today: string): RfpListItem {
+function toListItem(r: BoardRow, m: Lookups, dayIn: DayIn): RfpListItem {
   return {
     slug: r.slug,
     ...displayTitle(r.title, r.sourceType, { summary: r.summary }),
@@ -102,7 +100,9 @@ function toListItem(r: BoardRow, m: Lookups, today: string): RfpListItem {
     photoUrls: [],
     // The view exposes only published RFPs. Past-deadline ones still show, but
     // as "closed" → the card grays them out as social proof of real activity.
-    status: r.deadline && r.deadline < today ? "closed" : "open",
+    // A listing closes when its closing date ends where the job is (closing-day.ts).
+    // One that names no province goes by Toronto's day, here and everywhere else that asks.
+    status: closingDayPassed(r.deadline, r.province, dayIn) ? "closed" : "open",
     sourceType: r.sourceType,
     gcProjectName: r.gcProjectName,
     awardedRfpId: r.awardedRfpId,
@@ -114,8 +114,8 @@ function toListItem(r: BoardRow, m: Lookups, today: string): RfpListItem {
 /** The whole board as list items, built once per request from the shared snapshot. */
 const boardItems = cache(async (): Promise<RfpListItem[]> => {
   const [rows, m] = await Promise.all([getBoardRows(), boardLookups()]);
-  const today = todayUtc();
-  return rows.map((r) => toListItem(r, m, today));
+  const dayIn = localDays();
+  return rows.map((r) => toListItem(r, m, dayIn));
 });
 
 /**
@@ -139,7 +139,8 @@ export async function listRfps(filters: RfpFilters = {}): Promise<RfpListItem[]>
     }
     if (filters.sort === "newest") out.sort((a, b) => b.slug.localeCompare(a.slug));
     else out.sort((a, b) => (a.deadline ?? "").localeCompare(b.deadline ?? ""));
-    return out.map(demoToList);
+    const dayIn = localDays();
+    return out.map((r) => demoToList(r, dayIn));
   }
 
   const [all, m] = await Promise.all([boardItems(), boardLookups()]);
@@ -217,7 +218,7 @@ const archivedTeaser = cache(async (slug: string): Promise<RfpListItem | null> =
   try {
     const { nativeArchivedTender } = await import("@/lib/d1/board-server");
     const row = await nativeArchivedTender(slug);
-    return row ? { ...toListItem(row, await boardLookups(), todayUtc()), status: "closed" } : null;
+    return row ? { ...toListItem(row, await boardLookups(), localDays()), status: "closed" } : null;
   } catch (error) {
     unstable_rethrow(error);
     console.error("archived tender read failed", { slug, error: error instanceof Error ? error.message : String(error) });
@@ -240,7 +241,7 @@ export async function getRfpTeaser(slug: string, opts: { archived?: boolean } = 
     };
     const row = await boardRowFor(slug);
     if (!row) return liveAuth && opts.archived ? archivedTeaser(slug) : null;
-    const teaser = toListItem(row, await boardLookups(), todayUtc());
+    const teaser = toListItem(row, await boardLookups(), localDays());
     if ((!isHostingerCloudflareStaging() && !liveAuth) || row.sourceType === "public_source") return teaser;
     const { d1PublicPhotos } = await import("@/lib/d1/photos-server");
     const photos = await d1PublicPhotos([row.id]);
@@ -259,7 +260,7 @@ export async function getRfpTeaser(slug: string, opts: { archived?: boolean } = 
       // Imported public tenders never carry uploaded photos.
       snap.sourceType === "public_source" ? new Map<string, string[]>() : publicPhotosByRfp(supabase, [snap.id], true),
     ]);
-    return { ...toListItem(snap, m, todayUtc()), photoUrls: photos.get(snap.id) ?? [] };
+    return { ...toListItem(snap, m, localDays()), photoUrls: photos.get(snap.id) ?? [] };
   }
   // A D1 preview stays pinned to its validated checkpoint, including absent slugs.
   if (d1BoardEnabled()) return null;
@@ -287,7 +288,7 @@ export async function getRfpTeaser(slug: string, opts: { archived?: boolean } = 
     photoUrls: photos.get(r.id) ?? [],
     // Was hardcoded "open" regardless of deadline — every RFP detail page
     // reported itself as open even after closing. Compute it for real.
-    status: r.deadline && r.deadline < todayUtc() ? ("closed" as const) : ("open" as const),
+    status: closingDayPassed(r.deadline, r.province) ? ("closed" as const) : ("open" as const),
     sourceType: r.source_type ?? null,
     gcProjectName: r.gc_project_name ?? null,
     awardedRfpId: r.awarded_rfp_id ?? null,

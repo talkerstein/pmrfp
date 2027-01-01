@@ -7,6 +7,7 @@
  * town page, its widget and its "shown in Google" rule (a page with open bids
  * is indexable) all see them.
  */
+import { townToday } from "./sealed";
 
 export interface TownPostLite {
   slug: string;
@@ -24,11 +25,11 @@ interface OpenBid {
 
 const MAX_OPEN = 12;
 
-export function mergeTownPosts<P extends { provinceSlug: string; buyer: { slug: string }; openBids: OpenBid[] }>(pages: P[], posts: readonly TownPostLite[], today: string): P[] {
+export function mergeTownPosts<P extends { provinceSlug: string; buyer: { slug: string }; openBids: OpenBid[] }>(pages: P[], posts: readonly TownPostLite[], now: Date = new Date()): P[] {
   if (!posts.length) return pages;
   const byKey = new Map<string, OpenBid[]>();
   for (const p of posts) {
-    if (!p.buyer_key || p.status !== "published" || (p.deadline && p.deadline < today)) continue;
+    if (!p.buyer_key || p.status !== "published" || (p.deadline && p.deadline < townToday(p.buyer_key, now))) continue;
     byKey.set(p.buyer_key, [...(byKey.get(p.buyer_key) ?? []), { slug: p.slug, title: p.title, deadline: p.deadline }]);
   }
   if (!byKey.size) return pages;

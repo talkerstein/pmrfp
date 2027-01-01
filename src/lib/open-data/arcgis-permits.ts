@@ -212,7 +212,7 @@ export const ARCGIS_CITIES: ArcgisCity[] = [
     extraWhere: "MasterPermitNumber = '0000000000'",
     contractorTidy: (n) => n.replace(/\\,/g, ",").trim(),
     attribution: MIAMI_DADE_PERMITS_CREDIT,
-    licence: "Miami-Dade County: no licence, \"as is\" disclaimer (shown); Rishon's call Dec 8, 2026",
+    licence: "Miami-Dade County: no licence, \"as is\" disclaimer (shown); Owner's decision, Dec 8, 2026",
     licenceChecked: true,
     datasetUrl: "https://www.arcgis.com/home/item.html?id=6db5f56e886446df88313ca279e59120",
     // Count Dec 8 (last 90 days, main permits, business contractor, $5K to $250M): 6,380.

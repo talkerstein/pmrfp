@@ -27,6 +27,12 @@ const LIVE_DATA_ROUTES = [
   "building-permits",
   "building-permits/[city]",
   "trades/[category]/[city]",
+  // The hubs above them, and the admin report on which ones are in search.
+  "trades",
+  "regions",
+  "trades/[category]",
+  "regions/[slug]",
+  "admin/search-pages",
   // Showed "0 awarded contracts" on production Dec 4, 2026 (empty build copy).
   "reports/public-building-contracts",
   // Empty build copies on production Dec 6, 2026: the monthly index said no
@@ -36,6 +42,8 @@ const LIVE_DATA_ROUTES = [
   "reports/contract-winners",
   "vs/[competitor]",
   "for/[vertical]",
+  // Buyers, awards and town posts all come from the live database.
+  "buyers",
   // Unlisted group page: live tender count, and its trial lines follow trialsOpen().
   "welcome/ejt",
 ];

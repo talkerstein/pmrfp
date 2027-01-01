@@ -23,6 +23,8 @@ export interface BidAlertFormProps {
   /** Free account link (already localized), offered once the email is in. */
   accountHref: string | null;
   accountLabel: string;
+  /** Is the weekly email being sent? Read on the server. Missing = say it hasn't started yet. */
+  started?: boolean;
 }
 
 /**
@@ -46,7 +48,7 @@ export function BidAlertForm(p: BidAlertFormProps) {
     return (
       <div className="dg-box" role="status" data-bid-alert="sent">
         <div className="dg-hd">{state.held ? t.heldTitle : t.sentTitle}</div>
-        <p className="dg-lead">{fmt(state.held ? t.heldBody : t.sentBody, { email: state.email ?? "" })}</p>
+        <p className="dg-lead">{fmt(state.held ? t.heldBody : p.started ? t.sentBody : t.sentBodySoon, { email: state.email ?? "" })}</p>
         {p.accountHref && <a className="dg-link" href={p.accountHref}>{p.accountLabel} →</a>}
         <button type="button" className="dg-link" onClick={() => setAgain(true)}>{t.again}</button>
       </div>
@@ -57,6 +59,7 @@ export function BidAlertForm(p: BidAlertFormProps) {
     <form className="dg-box" action={(fd) => { setAgain(false); return action(fd); }} data-bid-alert="form">
       <div className="dg-hd">{p.title}</div>
       <p className="dg-lead">{p.lead}</p>
+      {!p.started && <p className="dg-lead" data-digest="not-started">{t.soon}</p>}
       <input type="hidden" name="source" value={p.source} />
       <input type="hidden" name="lang" value={p.lang} />
       <input type="hidden" name="country" value={p.country} />

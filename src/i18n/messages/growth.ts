@@ -252,7 +252,7 @@ const fr: typeof en = {
     soon: "Le courriel hebdomadaire n'a pas encore commencé. Inscrivez-vous maintenant et vous recevrez le premier dès son lancement.",
   },
   bidAlert: {
-    title: "Recevez des appels comme celui-ci par courriel, gratuitement",
+    title: "Recevez des appels d'offres comme ceux-ci par courriel, gratuitement",
     lead: "Les appels d'offres ouverts en {trade} ({place}) et les octrois récents, dans le courriel hebdomadaire gratuit.",
     leadPlace: "Les appels d'offres ouverts ({place}) et les octrois récents, dans le courriel hebdomadaire gratuit.",
     yourProvince: "votre province",
@@ -380,7 +380,7 @@ const es: typeof en = {
     soon: "El correo semanal todavía no empezó. Suscríbase ahora y recibirá el primero cuando empiece.",
   },
   bidAlert: {
-    title: "Reciba licitaciones como esta por correo, gratis",
+    title: "Reciba licitaciones como estas por correo, gratis",
     lead: "Licitaciones abiertas de {trade} en {place} y adjudicaciones recientes, en el correo semanal gratuito.",
     leadPlace: "Licitaciones abiertas en {place} y adjudicaciones recientes, en el correo semanal gratuito.",
     yourProvince: "su provincia",

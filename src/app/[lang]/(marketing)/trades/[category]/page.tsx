@@ -22,6 +22,7 @@ import {
 } from "@/lib/seo/jsonld";
 import { getCategories, getRegions } from "@/lib/data/taxonomy";
 import { listVendors } from "@/lib/data/directory";
+import { HUB_CARDS, hubListings } from "@/lib/data/hub-listings";
 import { listRfps, withPublicRfpPhotos } from "@/lib/data/rfps";
 import { getTemplatesForTrade } from "@/lib/seo/rfp-templates";
 import { localizeRfpTemplate } from "@/lib/seo/rfp-templates.fr";
@@ -130,29 +131,47 @@ export default async function TradeCategoryPage({
   const photo = tradePhoto(cat.slug);
   const forum = forumForTrade(cat.slug);
   const forumT = getT("forum");
-  // Photos only for the cards shown (six per country), one small query.
-  const shownCards = [...inCountry(rfps, "CA").slice(0, 6), ...inCountry(rfps, "US").slice(0, 6)];
+  const listings = { CA: hubListings(inCountry(rfps, "CA")), US: hubListings(inCountry(rfps, "US")) };
+  // Photos only for the cards shown, one small query.
+  const shownCards = [listings.CA, listings.US].flatMap(({ open, recent }) => [...open, ...recent]);
   const withPhotos = new Map((await withPublicRfpPhotos(shownCards).catch(() => shownCards)).map((r) => [r.slug, r]));
+  const cardGrid = (list: typeof rfps) => (
+    <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {list.map((r) => <RfpCard key={r.slug} rfp={withPhotos.get(r.slug) ?? r} locked />)}
+    </div>
+  );
+  // Sits under the "Open" heading, so closed and awarded work gets a heading of its own.
   const rfpGrid = (c: CountryCode) => {
-    const list = inCountry(rfps, c);
-    return list.length === 0 ? (
-      <div className="mt-4"><EmptyState title={fmt(t.emptyRfps.title, vars)} description={t.emptyRfps.description} /></div>
-    ) : (
-      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {list.slice(0, 6).map((r) => <RfpCard key={r.slug} rfp={withPhotos.get(r.slug) ?? r} locked />)}
-      </div>
+    const { open, recent } = listings[c];
+    return (
+      <>
+        {open.length === 0 ? (
+          <div className="mt-4"><EmptyState title={fmt(t.emptyRfps.title, vars)} description={t.emptyRfps.description} /></div>
+        ) : (
+          cardGrid(open)
+        )}
+        {recent.length > 0 && (
+          <>
+            <h2 className="mt-10 text-2xl font-semibold tracking-tight">{fmt(t.recentTitle, vars)}</h2>
+            {cardGrid(recent)}
+          </>
+        )}
+      </>
     );
   };
+  const shownVendors = (c: CountryCode) => vendors.filter((v) => (v.countries ?? ["CA"]).includes(c)).slice(0, HUB_CARDS);
   const vendorGrid = (c: CountryCode) => {
-    const list = vendors.filter((v) => (v.countries ?? ["CA"]).includes(c));
+    const list = shownVendors(c);
     return list.length === 0 ? (
       <div className="mt-4"><EmptyState title={fmt(t.emptyVendors.title, vars)} description={t.emptyVendors.description} /></div>
     ) : (
       <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {list.slice(0, 6).map((v) => <DirectoryCard key={v.slug} vendor={v} />)}
+        {list.map((v) => <DirectoryCard key={v.slug} vendor={v} />)}
       </div>
     );
   };
+  // The markup lists what the page's HTML shows: the Canadian grid (ByMarket swaps in the U.S. one in the browser).
+  const listedVendors = shownVendors("CA");
 
   return (
     <>
@@ -161,7 +180,9 @@ export default async function TradeCategoryPage({
         { name: seo.crumbs.trades, path: localizePath("/trades", lang) },
         { name: vars.trade, path: localizePath(`/trades/${cat.slug}`, lang) },
       ])} />
-      <JsonLd data={itemListSchema(fmt(t.listName, vars), vendors.map((v) => ({ name: v.name, path: localizePath(`/directory/${v.slug}`, lang) })))} />
+      {listedVendors.length > 0 && (
+        <JsonLd data={itemListSchema(fmt(t.listName, vars), listedVendors.map((v) => ({ name: v.name, path: localizePath(`/directory/${v.slug}`, lang) })))} />
+      )}
       <JsonLd data={faqSchema(faqs.map((f) => ({ q: f.q, a: f.a })))} />
 
       <section className="border-b border-border bg-secondary/30">

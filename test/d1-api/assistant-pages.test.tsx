@@ -75,6 +75,23 @@ const words = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g,
 const shown = (at = Date.now()) => new Date(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto" }).format(new Date(at))).toLocaleDateString("en-CA", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" });
 
 describe("Settings", () => {
+  it("has one email box, showing what is saved", async () => {
+    const box = async () => (await settings()).match(/<input type="checkbox"[^>]*>/g) ?? [];
+    expect(await box()).toEqual([expect.stringContaining("checked")]);
+    h.w.run("INSERT INTO notification_preferences(user_id,new_rfps) VALUES(?,'off') ON CONFLICT(user_id) DO UPDATE SET new_rfps='off'", PRO);
+    expect(await box()).toEqual([expect.not.stringContaining("checked")]);
+  });
+
+  it("explains the email box only when the box is there", async () => {
+    const about = "This box controls our emails about work";
+    expect(words(await settings())).toContain(about);
+    h.down = true;
+    const html = await settings();
+    expect(html).not.toContain('type="checkbox"');
+    expect(words(html)).toContain("We couldn't check your email setting right now.");
+    expect(words(html)).not.toContain(about);
+  });
+
   it("offers to connect one, with our exact address for both apps", async () => {
     const html = await settings();
     const link = new URL(/href="(https:\/\/claude\.ai\/[^"]+)"/.exec(html)![1].replace(/&amp;/g, "&"));
@@ -151,7 +168,8 @@ describe("before it is open to a member", () => {
     for (const html of [await settings(), await bids()]) expect(html).not.toMatch(/Claude|ChatGPT|api\/mcp|assistant/);
     h.trips = 0;
     await settings();
-    expect(h.trips).toBe(0);
+    // The one read is the member's own email setting, which the page shows with or without the plugin.
+    expect(h.trips).toBe(1);
   });
 
   it("nor do a manager's, even once every trade can connect", async () => {

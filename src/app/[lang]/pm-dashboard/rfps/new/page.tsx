@@ -10,6 +10,7 @@ import { localizeRfpTemplate } from "@/lib/seo/rfp-templates.fr";
 import { getLang } from "@/i18n/server";
 import { getLinkableAward, regionSlugById } from "@/lib/gc/data";
 import { parseAwardRef } from "@/lib/gc/packages";
+import { pmJobAlertsEnabled } from "@/lib/pm-jobs/alerts";
 import { retenderDefaults } from "@/lib/contracts/server";
 import { postAgainDefaults } from "@/lib/pm-jobs/post-again-server";
 import { SITE } from "@/lib/site";
@@ -74,7 +75,7 @@ export default async function NewRfpPage({
       <div>
         <PageHeader
           title={t.gcTitle}
-          description={t.gcDescription}
+          description={pmJobAlertsEnabled() ? t.gcDescription : t.gcDescriptionBoard}
         />
         <GcPackageForm
           categories={categories}

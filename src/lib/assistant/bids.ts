@@ -21,7 +21,8 @@ import { bidJobs, listRooms, loadRoom, saveRoom, type RoomPage, type SaveResult 
 import { D1ApiError, parseSaveInput } from "@/lib/d1/contracts";
 import { loadSavedRfps } from "@/lib/d1/saved-page";
 import { readVpsRfpDetail } from "@/lib/d1/vps-rfp-detail";
-import { daysUntil, isPastContract } from "@/lib/data/fomo";
+import { closingDayPassed, daysLeft } from "@/lib/data/closing-day";
+import { isPastContract } from "@/lib/data/fomo";
 import { torontoToday } from "@/lib/data/monthly-winners-load";
 import { WINDOW_MONTHS } from "@/lib/data/price-benchmarks";
 import { getRfpTeaser, listRfps } from "@/lib/data/rfps";
@@ -53,7 +54,7 @@ const words = () => getDictionary("en").bidRoom;
 const page = (path: string) => `${assistantOrigin()}${path}`;
 const day = (date: string | null | undefined) => date?.slice(0, 10) ?? null;
 /** A job can end before its closing date (filled, or withdrawn). Then that date says nothing true. */
-const closingDay = (deadline: string | null, closed: boolean) => (closed && (daysUntil(deadline) ?? 0) >= 0 ? null : day(deadline));
+const closingDay = (deadline: string | null, province: string | null | undefined, closed: boolean) => (closed && !closingDayPassed(deadline, province) ? null : day(deadline));
 const placeOf = (j: Pick<RfpListItem, "city" | "province" | "regionName"> | undefined) =>
   j && quote([j.city, j.province].filter(Boolean).join(", ") || j.regionName, 80);
 
@@ -81,7 +82,7 @@ export async function listMyBids(c: Caller, a: { include_finished?: boolean }) {
     bids: asked.slice(0, MOST_BIDS).map((b) => ({
       job: b.slug,
       quoted_from_notice: { title: quote(b.title), place: placeOf(b.listed) },
-      closes: closingDay(b.deadline, b.closed),
+      closes: closingDay(b.deadline, b.listed?.province, b.closed),
       days_left: b.closed ? null : b.days,
       closed: b.closed || undefined,
       group: b.group,
@@ -112,7 +113,7 @@ async function findJob(c: Caller, slug: string): Promise<Job> {
   if (!room) throw new Sorry("PMRFP has no job with that id for this member. list_my_bids and find_jobs_for_my_company give the ids.");
   const tender = listed ?? listingFromRoom(slug, room.tender);
   if (isPastContract(tender)) throw new Sorry("That's a contract somebody already won, so there's nothing to bid on. find_jobs_for_my_company gives the open jobs.");
-  return { slug, tender, room, closed: !room.tender.open || (daysUntil(tender.deadline) ?? 0) < 0 };
+  return { slug, tender, room, closed: !room.tender.open || closingDayPassed(tender.deadline, tender.province) };
 }
 
 interface Bid extends Job {
@@ -202,8 +203,8 @@ export async function getBidRoom(c: Caller, a: { job: string }) {
     },
     ...(changedOn ? { notice_changed: { on: day(changedOn), closing_date_was: day(moved) ?? undefined, so: "The member should read it again before sending a bid." } } : {}),
     trades: bid.tender.categories,
-    closes: closingDay(bid.tender.deadline, bid.closed),
-    days_left: bid.closed ? null : daysUntil(bid.tender.deadline),
+    closes: closingDay(bid.tender.deadline, bid.tender.province, bid.closed),
+    days_left: bid.closed ? null : daysLeft(bid.tender.deadline, bid.tender.province),
     closed: bid.closed,
     ...(bid.closed ? {} : { where_a_bid_goes: bid.official ? t.send.public : t.send.private }),
     on_my_bids: bid.room.saved || mine !== null,
@@ -250,7 +251,7 @@ export async function findJobs(c: Caller, a: { country?: "CA" | "US" }) {
       job: item.slug,
       quoted_from_notice: { title: quote(cleanTenderTitle(item.title)), place: placeOf(item) },
       closes: day(item.deadline),
-      days_left: daysUntil(item.deadline),
+      days_left: daysLeft(item.deadline, item.province),
       your_trades: trades,
       your_area: region ?? undefined,
       on_my_bids: mine.has(item.slug),
@@ -321,7 +322,7 @@ export async function saveJob(c: Caller, a: { job: string }) {
     quoted_from_notice: { title: quote(cleanTenderTitle(job.tender.title)) },
     done: job.room.saved ? "It was on My bids already." : "It's on My bids now.",
     closes: day(job.tender.deadline),
-    days_left: daysUntil(job.tender.deadline),
+    days_left: daysLeft(job.tender.deadline, job.tender.province),
     ...stillPassed(job.room.stored?.room),
   };
 }

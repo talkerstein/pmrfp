@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { emptyRoom, type Room } from "@/lib/bid-room/model";
 import type { SaveResult } from "@/lib/bid-room/store";
 
@@ -26,7 +26,6 @@ vi.mock("@/lib/rate-limit", async (original) => ({
   checkRateLimit: async () => h.limited, checkPublicReadLimit: async () => h.limited,
 }));
 vi.mock("@/lib/data/rfps", () => ({ getRfpTeaser: async (slug: string) => { h.asked.push(slug); return h.tender; } }));
-vi.mock("@/lib/data/monthly-winners-load", () => ({ torontoToday: () => "2026-12-23" }));
 
 import { POST } from "@/app/api/bid-room/route";
 import { GET } from "@/app/api/bid-room/calendar/route";
@@ -128,6 +127,19 @@ describe("POST /api/bid-room", () => {
 describe("GET /api/bid-room/calendar", () => {
   const tender = { slug: "roof-tor-1", title: "Roof repair", deadline: "2027-01-05", sourceType: "public_source", status: "open", summary: null };
   const get = (query: string) => GET(new Request(`https://pmrfp.com/api/bid-room/calendar?${query}`));
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-23T17:00:00Z"));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it("lasts until the closing day ends where the job is", async () => {
+    vi.setSystemTime(new Date("2027-01-06T05:30:00Z")); // 12:30 am on January 6 in Toronto, 9:30 pm on January 5 in Victoria
+    h.tender = { ...tender, province: "British Columbia" };
+    expect((await get("bid=roof-tor-1")).status).toBe(200);
+    h.tender = { ...tender, province: "Ontario" };
+    expect((await get("bid=roof-tor-1")).status).toBe(404);
+  });
 
   it("hands over the closing date in the reader's language, and asks nobody to sign in", async () => {
     h.tender = tender;

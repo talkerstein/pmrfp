@@ -9,6 +9,7 @@ import { money, torontoToday } from "@/lib/data/monthly-winners-load";
 import { HUB_DAYS, HUB_PAGE_SIZE, filterWins, hubFilterOptions, hubTotals, hubWins, openPackages, sourceKeys } from "@/lib/gc/hub";
 import { AWARD_LICENCES, officialNotices } from "@/lib/gc/official";
 import { gcPostPath } from "@/lib/gc/packages";
+import { pmJobAlertsEnabled } from "@/lib/pm-jobs/alerts";
 import { slugify } from "@/lib/tenders/shared";
 import { signUpHrefForPlan } from "@/lib/billing/plan-intent";
 import { PRICING } from "@/lib/site";
@@ -128,6 +129,7 @@ export default async function GcHubPage({ params, searchParams }: { params: Prom
     .map((c) => ({ ...c, slug: benchSlug.get(c.trade)! }));
   const keys = sourceKeys(all);
   const portalRows = keys.some((k) => k === "toronto-awards" || k === "ns-awards");
+  const sameDay = pmJobAlertsEnabled();
   let no = 0;
 
   return (
@@ -146,7 +148,7 @@ export default async function GcHubPage({ params, searchParams }: { params: Prom
         </div>
 
         <SH2 no={++no} id="packages">{t.sec.packages}</SH2>
-        <p>{t.packages.intro}</p>
+        <p>{sameDay ? t.packages.intro : t.packages.introBoard}</p>
         {packages.length ? (
           <>
             <ul className="s-table" data-list="packages">
@@ -290,7 +292,7 @@ export default async function GcHubPage({ params, searchParams }: { params: Prom
         <SH2 no={++no} id="post">{t.sec.gc}</SH2>
         <p className="intro">{t.gc.title}</p>
         <ol className="g-steps">
-          {t.gc.steps.map((s) => <li key={s}>{s}</li>)}
+          {(sameDay ? t.gc.steps : [...t.gc.steps.slice(0, -1), t.gc.lastStepBoard]).map((s) => <li key={s}>{s}</li>)}
         </ol>
         <p className="small muted">{t.gc.free}</p>
         <div className="g-acts">

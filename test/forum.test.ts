@@ -15,7 +15,7 @@ import {
   canPost,
   type PostCheckInput,
 } from "@/lib/forum/rules";
-import { excerpt, handleFrom, normalizeBody, parseBody, parseThreadParam, safeHref, slugify, wordCount } from "@/lib/forum/text";
+import { excerpt, handleFrom, newHandle, normalizeBody, parseBody, parseThreadParam, postingName, safeHref, slugify, wordCount } from "@/lib/forum/text";
 import { forumForTrade, tradeForForum, FORUM_CATEGORY_SLUGS, channelOf, defaultThreadType, isFrenchForum } from "@/lib/forum/categories";
 import { isGoogleUser } from "@/lib/forum/eligibility";
 import { previewSamplesOn, samplePosts, sampleProfile, sampleThread } from "@/lib/forum/preview-samples";
@@ -194,6 +194,19 @@ describe("sanitizer", () => {
     expect(handleFrom("jo@acme.ca")).toMatch(/^[a-z0-9_]{3,24}$/);
     expect(excerpt("**Short** answer")).toBe("Short answer");
     expect(excerpt("word ".repeat(100), 50).length).toBeLessThanOrEqual(50);
+  });
+
+  it("a new member's handle comes from their name, or is a neutral one", () => {
+    // The database and the profile page accept only these characters (lib/forum/data).
+    const valid = /^[a-z0-9_]{3,30}$/;
+    expect(newHandle(postingName(" Jane Doé "))).toBe("jane_doe");
+    expect(newHandle("Jane Doé", true)).toMatch(/^jane_doe_[a-z0-9]{4}$/);
+    expect(newHandle("A very long company name that goes on and on", true)).toMatch(valid);
+    for (const none of [null, undefined, "", "   ", "jo@acme.ca"]) {
+      expect(postingName(none)).toBeNull();
+      expect(newHandle(postingName(none))).toMatch(/^member_[a-z0-9]{8}$/);
+      expect(newHandle(postingName(none), true)).toMatch(valid);
+    }
   });
 });
 

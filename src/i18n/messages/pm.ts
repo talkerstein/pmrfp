@@ -78,6 +78,9 @@ const en = {
     gcTitle: "Post a sub-trade package",
     gcDescription:
       "One package per trade. Matching local trades are emailed the same day it's published. Free for contractors. We review every package before it goes live.",
+    /** Shown instead while same-day job emails are off (lib/pm-jobs/alerts). */
+    gcDescriptionBoard:
+      "One package per trade. Trades can find it on the board, and Trade Pro members it matches get it in their next morning email. Free for contractors. We review every package before it goes live.",
     /** Appended to the linked award's title: "Roof replacement — won by Acme". */
     gcWonBy: " — won by {winner}",
     againDescription: "Copied from one of your earlier RFPs. Nothing is saved until you submit.",
@@ -221,6 +224,8 @@ const fr: typeof en = {
     gcTitle: "Publier un lot de sous-traitance",
     gcDescription:
       "Un lot par corps de métier. Les entrepreneurs locaux correspondants reçoivent un courriel le jour même de sa publication. Gratuit pour les entrepreneurs. Nous vérifions chaque lot avant sa mise en ligne.",
+    gcDescriptionBoard:
+      "Un lot par corps de métier. Les entrepreneurs peuvent le trouver sur la plateforme, et les membres Trade Pro à qui il correspond le reçoivent dans leur prochain courriel du matin. Gratuit pour les entrepreneurs. Nous vérifions chaque lot avant sa mise en ligne.",
     gcWonBy: " — remporté par {winner}",
     againDescription: "Copié à partir d'un de vos appels d'offres précédents. Rien n'est enregistré avant que vous soumettiez.",
     againNotice: "Copié à partir de « {title} ». Les dates sont vides : fixez une nouvelle date limite, vérifiez les détails, puis soumettez. L'appel d'offres précédent n'est pas modifié.",
@@ -364,6 +369,8 @@ const es: typeof en = {
     gcTitle: "Publicar un paquete de subcontratación",
     gcDescription:
       "Un paquete por oficio. Los contratistas locales que coinciden reciben un correo el mismo día en que se publica. Gratis para contratistas. Revisamos cada paquete antes de que aparezca en línea.",
+    gcDescriptionBoard:
+      "Un paquete por oficio. Los contratistas pueden encontrarlo en el tablero, y los miembros de Trade Pro a quienes les corresponde lo reciben en su próximo correo de la mañana. Gratis para contratistas. Revisamos cada paquete antes de que aparezca en línea.",
     gcWonBy: " — ganado por {winner}",
     againDescription: "Copiado de una de sus solicitudes anteriores. No se guarda nada hasta que la envíe.",
     againNotice: "Copiado de \u201c{title}\u201d. Las fechas están en blanco: fije una nueva fecha límite, revise los detalles y envíe. La solicitud anterior no cambia.",

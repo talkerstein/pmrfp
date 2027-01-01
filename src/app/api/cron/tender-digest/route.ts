@@ -215,7 +215,8 @@ export async function GET(request: Request) {
     const regs = regsByOrg.get(org.id) ?? new Set<string>();
     const countries = orgCountries(org, ownRegsByOrg.get(org.id) ?? [], countryByRegion);
     const orgMatches = cats?.size ? freeDigestMatches(openRfps, { categories: cats, regions: regs, countries }, nationalIds, countryByRegion) : [];
-    const missed = missedOn && cats?.size ? computeMissedBids(weekRfps, { categories: cats, regions: regs, countries }, nationalIds, countryByRegion, today) : null;
+    // One date for every place, the same one the list below is cut by.
+    const missed = missedOn && cats?.size ? computeMissedBids(weekRfps, { categories: cats, regions: regs, countries }, nationalIds, countryByRegion, () => today) : null;
     if (!orgMatches.length && !follows) continue;
 
     // Label by the trade that matched most often ("snow removal tenders").

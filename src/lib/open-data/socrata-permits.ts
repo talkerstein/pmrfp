@@ -210,7 +210,7 @@ export const SOCRATA_CITIES: SocrataCity[] = [
     retries: 4,
     retryDelayMs: 20_000,
     attribution: NEW_YORK_PERMITS_CREDIT,
-    licence: "NYC Open Data, no licence set; NYC open-data law and portal FAQ: no restrictions on use (Rishon's call Dec 8, 2026)",
+    licence: "NYC Open Data, no licence set; NYC open-data law and portal FAQ: no restrictions on use (Owner's decision, Dec 8, 2026)",
     licenceChecked: true,
     datasetUrl: "https://data.cityofnewyork.us/d/rbx6-tga4",
     estimatedRows: 15_000,

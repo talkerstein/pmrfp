@@ -47,8 +47,8 @@ function rfp(over: Partial<RfpListItem> & { region: string; past?: boolean }): R
   };
 }
 
-const build = (rfps: RfpListItem[], vendorCounts = new Map<string, number>()) =>
-  buildTradeCityIndex({ rfps, categories, regions, tree, vendorCounts });
+const build = (rfps: RfpListItem[], vendors = new Map<string, string[]>(), thinCompanies = new Set<string>()) =>
+  buildTradeCityIndex({ rfps, categories, regions, tree, vendors, thinCompanies });
 const keys = (combos: ReturnType<typeof build>) => combos.map((c) => `${c.category.slug}|${c.region.slug}`).sort();
 
 describe("trade × place pages", () => {
@@ -76,10 +76,30 @@ describe("trade × place pages", () => {
   });
 
   it("keeps the vendor gate for cities only", () => {
-    const vendors = new Map([["roofing|toronto", 2], ["roofing|ontario", 5]]);
+    const vendors = new Map([["roofing|toronto", ["a", "b"]], ["roofing|ontario", ["a", "b", "c", "d", "e"]]]);
     const combos = build([], vendors);
     expect(keys(combos)).toEqual(["roofing|toronto"]);
     expect(combos[0].open).toEqual([]);
+    expect(combos[0].vendorCount).toBe(2);
+  });
+
+  it("keeps a page open but out of search when it only repeats another place", () => {
+    const combos = build([], new Map([["roofing|toronto", ["a", "b"]], ["roofing|vaughan", ["b", "a"]], ["hvac|toronto", ["c", "d"]]]));
+    expect(keys(combos)).toEqual(["hvac|toronto", "roofing|toronto", "roofing|vaughan"]);
+    const vaughan = combos.find((c) => c.region.slug === "vaughan")!;
+    expect(vaughan.index).toEqual({ indexable: false, reason: "same-list-as-another-place", sameAs: "toronto" });
+    expect(combos.filter((c) => c.index.indexable)).toHaveLength(2);
+  });
+
+  it("knows a state from the region tree, not from a list of names", () => {
+    const combos = build([], new Map([["roofing|us-texas", ["a", "b"]]]));
+    expect(keys(combos)).toEqual(["roofing|us-texas"]); // still opens, as before
+    expect(combos[0].index.reason).toBe("province-companies-only");
+  });
+
+  it("ignores companies kept out of search when deciding", () => {
+    const [page] = build([], new Map([["roofing|toronto", ["a", "p"]]]), new Set(["p"]));
+    expect(page.index.reason).toBe("companies-too-thin");
   });
 
   it("sorts open by soonest deadline and past by most recent", () => {

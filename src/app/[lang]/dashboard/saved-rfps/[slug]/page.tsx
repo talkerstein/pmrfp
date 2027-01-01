@@ -17,7 +17,8 @@ import { checklistFor, onProfile, signsFor, type CheckItem } from "@/lib/bid-roo
 import { fitFor, guideFor, listingFromRoom, pastPrices, tenderFacts } from "@/lib/bid-room/facts";
 import { bidRoomDb, loadRoom, type RoomPage } from "@/lib/bid-room/store";
 import { RFP_SLUG } from "@/lib/d1/contracts";
-import { daysUntil, isPastContract } from "@/lib/data/fomo";
+import { daysLeft } from "@/lib/data/closing-day";
+import { isPastContract } from "@/lib/data/fomo";
 import { getFullRfp, getPublicTenderNoticeUrl, getRfpTeaser } from "@/lib/data/rfps";
 import { isGcPackage } from "@/lib/gc/packages";
 import { loadRfpChanges } from "@/lib/rfp-detail/changes";
@@ -91,15 +92,16 @@ export default async function BidRoomPage({ params }: { params: Promise<{ lang: 
     isTownSource(tender.sourceType) ? getTownListing(slug) : null,
   ]);
   const stored = loaded?.page?.stored ?? null;
-  // The board's copy counts its days in UTC, so it calls a job closed on the evening of its last day. Here the bidder's day decides.
+  // The database knows first when a job was taken down; its last day ends where the job is, like on the board.
   const live = loaded?.page?.tender;
-  const closed = live ? !live.open || (daysUntil(tender.deadline) ?? 0) < 0 : tender.status !== "open";
+  const left = daysLeft(tender.deadline, tender.province);
+  const closed = live ? !live.open || (left ?? 0) < 0 : tender.status !== "open";
   // A finished job with nothing written about it has no room for a free account, nor for anyone who never saved it.
   if (closed && loaded && !demo && !stored && !(pro && loaded.page?.saved)) redirect(elsewhere);
 
   const { isPublic, country, province } = facts;
   const currency = country === "US" ? "USD" : "CAD";
-  const days = closed ? null : daysUntil(tender.deadline);
+  const days = closed ? null : left;
   const trades = tender.categories.map((c) => tradeName(c, lang)).join(", ");
   const place = [tender.city, tender.province && regionName(tender.province, lang)].filter(Boolean).join(", ") || (tender.regionName ? regionName(tender.regionName, lang) : "");
   const national = !tender.city && !tender.province && (!tender.regionName || ["Canada", "United States"].includes(tender.regionName));
@@ -130,9 +132,10 @@ export default async function BidRoomPage({ params }: { params: Promise<{ lang: 
         titleLang={facts.titleLang}
         line={[poster, place, trades].filter(Boolean).join(" · ")}
         deadline={tender.deadline}
+        province={tender.province}
         days={days}
         closed={closed}
-        calendarHref={!closed && tender.deadline ? `/api/bid-room/calendar?bid=${tender.slug}&lang=${lang}` : null}
+        calendarHref={!closed && tender.deadline ?`/api/bid-room/calendar?bid=${tender.slug}&lang=${lang}` : null}
         official={official}
         tenderHref={tenderHref}
       >

@@ -9,6 +9,7 @@ import { notFound } from "next/navigation";
 import { JsonLd, breadcrumbSchema } from "@/lib/seo/jsonld";
 import { getMajorProject, getMajorProjects } from "@/lib/major-projects/data";
 import { frozenSourceDate, isThinProject, linkedListings } from "@/lib/major-projects/filters";
+import { projectDescription } from "@/lib/major-projects/meta";
 import { compactDollars } from "@/lib/data/fomo";
 import { getLang, getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -35,13 +36,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const vars = {
     name: p.name,
     city: p.city ?? (p.province ? regionName(p.province, l) : "Canada"),
-    status: m.statuses[p.status].toLowerCase(),
-    value: p.estValueCad ? `, ${compactDollars(p.estValueCad, l)}` : "",
-    owner: p.owner ?? "—",
   };
   return {
     title: fmt(m.meta.projectTitle, vars),
-    description: fmt(m.meta.projectDescription, vars),
+    description: projectDescription(p, m, l),
     alternates: alternatesFor(l, `/major-projects/${p.slug}`),
     ...(isThinProject(p) ? { robots: { index: false, follow: true } } : {}),
   };

@@ -17,7 +17,8 @@ import { JsonLd, breadcrumbSchema, faqSchema, itemListSchema } from "@/lib/seo/j
 import { getCategories, getRegions } from "@/lib/data/taxonomy";
 import { getRegionLiquidityBySlug } from "@/lib/data/liquidity";
 import { FoundingRegionNotice } from "@/components/public/founding-region-notice";
-import { listVendors } from "@/lib/data/directory";
+import { companiesInRegion, listRegionPages, listTradeCompaniesCached } from "@/lib/data/region-pages";
+import { HUB_CARDS, hubListings } from "@/lib/data/hub-listings";
 import { listRfps, withPublicRfpPhotos } from "@/lib/data/rfps";
 import { listTradesForRegion } from "@/lib/data/trade-city";
 import { SITE } from "@/lib/site";
@@ -60,21 +61,16 @@ export async function generateMetadata({
   const t = getDictionary(l).seo.region;
   const region = await getRegion(slug);
   if (!region) return { title: t.notFound };
-  // Thin-content guard: a region with no vendors AND no RFPs is an empty-state
-  // page with no unique value. Keep it out of the index (links still flow) until
-  // it has real content, so empty pages don't drag the domain's quality signal
-  // down. Auto-flips back to indexable once real listings exist.
-  const [vendors, rfps] = await Promise.all([
-    listVendors({ region: region.slug }),
-    listRfps({ region: region.slug }),
-  ]);
-  const isThin = vendors.length === 0 && rfps.length === 0;
+  // A region with next to nothing stays out of the index (links still flow) until
+  // it has real content, then turns back on by itself. The sitemap reads the same
+  // decision (lib/data/region-pages).
+  const indexable = (await listRegionPages()).find((p) => p.region.slug === region.slug)?.index.indexable ?? false;
   const vars = placeVars(region.name, l);
   return {
     title: fmt(t.meta.title, vars),
     description: fmt(t.meta.description, vars),
     alternates: alternatesFor(l, `/regions/${region.slug}`),
-    ...(isThin ? { robots: { index: false, follow: true } } : {}),
+    ...(indexable ? {} : { robots: { index: false, follow: true } }),
   };
 }
 
@@ -92,8 +88,8 @@ export default async function RegionPage({
   if (!region) notFound();
   const vars = placeVars(region.name, lang);
 
-  const [vendors, rfps, categories, liveTrades] = await Promise.all([
-    listVendors({ region: region.slug }),
+  const [companies, rfps, categories, liveTrades] = await Promise.all([
+    listTradeCompaniesCached(),
     listRfps({ region: region.slug }),
     getCategories(),
     listTradesForRegion(region.slug),
@@ -114,10 +110,20 @@ export default async function RegionPage({
       .filter((c) => !liveTradeSlugs.has(c.slug))
       .map((c) => ({ slug: c.slug, name: tradeName(c.name, lang), href: `/trades/${c.slug}` })),
   ].slice(0, Math.max(18, liveTrades.length));
-  // listRfps() includes closed RFPs — only status === "open" may be called open.
-  const openRfps = rfps.filter((r) => r.status === "open");
-  // Photos only for the six cards shown (one small query, not the whole board).
-  const cardRfps = await withPublicRfpPhotos(rfps.slice(0, 6)).catch(() => rfps.slice(0, 6));
+  const vendors = companiesInRegion(companies, region).slice(0, HUB_CARDS);
+  // listRfps() includes closed listings and award notices: only open work goes under "Open".
+  const { open, recent } = hubListings(rfps);
+  // Photos only for the cards shown (one small query, not the whole board).
+  const shownCards = [...open, ...recent];
+  const cards = await withPublicRfpPhotos(shownCards).catch(() => shownCards);
+  const rfpGrid = (list: typeof cards) => (
+    <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {list.map((r) => <RfpCard key={r.slug} rfp={r} locked />)}
+    </div>
+  );
+  const viewAllRfps = (
+    <Link href={`/rfps?region=${region.slug}`} className="text-sm text-teal-700 hover:underline">{seo.viewAll}</Link>
+  );
 
   const regionLiq = await getRegionLiquidityBySlug(region.slug);
   const showFounding = regionLiq ? regionLiq.tier !== "active" : false;
@@ -131,7 +137,10 @@ export default async function RegionPage({
         { name: seo.crumbs.regions, path: localizePath("/regions", lang) },
         { name: vars.place, path: localizePath(`/regions/${region.slug}`, lang) },
       ])} />
-      <JsonLd data={itemListSchema(fmt(t.listName, vars), vendors.map((v) => ({ name: v.name, path: localizePath(`/directory/${v.slug}`, lang) })))} />
+      {/* The companies shown below, no others. */}
+      {vendors.length > 0 && (
+        <JsonLd data={itemListSchema(fmt(t.listName, vars), vendors.map((v) => ({ name: v.name, path: localizePath(`/directory/${v.slug}`, lang) })))} />
+      )}
       <JsonLd data={faqSchema(faqs)} />
 
       <section className="border-b border-border bg-secondary/30">
@@ -167,25 +176,30 @@ export default async function RegionPage({
       )}
 
       <Container className="py-12">
-        <div className="flex items-end justify-between gap-4">
-          <h2 className="text-2xl font-semibold tracking-tight">
-            {fmt(openRfps.length > 0 ? t.openTitle : t.recentTitle, vars)}
-          </h2>
-          <Link href={`/rfps?region=${region.slug}`} className="text-sm text-teal-700 hover:underline">{seo.viewAll}</Link>
-        </div>
-        {rfps.length === 0 ? (
-          <div className="mt-4"><EmptyState title={fmt(t.emptyRfps.title, vars)} description={t.emptyRfps.description} /></div>
-        ) : (
+        {open.length > 0 && (
           <>
-            {openRfps.length === 0 && (
-              <p className="mt-2 text-sm text-muted-foreground">
-                {t.closedNote}
-              </p>
-            )}
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {cardRfps.map((r) => <RfpCard key={r.slug} rfp={r} locked />)}
+            <div className="flex items-end justify-between gap-4">
+              <h2 className="text-2xl font-semibold tracking-tight">{fmt(t.openTitle, vars)}</h2>
+              {viewAllRfps}
             </div>
+            {rfpGrid(cards.slice(0, open.length))}
           </>
+        )}
+        {(recent.length > 0 || open.length === 0) && (
+          <div className={open.length > 0 ? "mt-10" : undefined}>
+            <div className="flex items-end justify-between gap-4">
+              <h2 className="text-2xl font-semibold tracking-tight">{fmt(t.recentTitle, vars)}</h2>
+              {open.length === 0 && viewAllRfps}
+            </div>
+            {recent.length === 0 ? (
+              <div className="mt-4"><EmptyState title={fmt(t.emptyRfps.title, vars)} description={t.emptyRfps.description} /></div>
+            ) : (
+              <>
+                {open.length === 0 && <p className="mt-2 text-sm text-muted-foreground">{t.closedNote}</p>}
+                {rfpGrid(cards.slice(open.length))}
+              </>
+            )}
+          </div>
         )}
       </Container>
 
@@ -199,7 +213,7 @@ export default async function RegionPage({
             <div className="mt-4"><EmptyState title={fmt(t.emptyVendors.title, vars)} description={t.emptyVendors.description} /></div>
           ) : (
             <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {vendors.slice(0, 6).map((v) => <DirectoryCard key={v.slug} vendor={v} />)}
+              {vendors.map((v) => <DirectoryCard key={v.slug} vendor={v} />)}
             </div>
           )}
         </Container>

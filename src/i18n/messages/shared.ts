@@ -99,6 +99,8 @@ const en = {
   gcCta: {
     title: "Won this contract?",
     body: "Post your sub-trade packages free and get quotes from local trades. One package per trade — matching local trades are emailed the same day it's published.",
+    /** Shown instead while same-day job emails are off (lib/pm-jobs/alerts). */
+    bodyBoard: "Post your sub-trade packages free and get quotes from local trades. One package per trade. Trades can find it on the board, and Trade Pro members it matches get it in their next morning email.",
     cta: "Post sub-trade packages — free",
   },
   /**
@@ -206,6 +208,7 @@ const fr: typeof en = {
   gcCta: {
     title: "Vous avez remporté ce contrat?",
     body: "Publiez gratuitement vos lots de sous-traitance et recevez des prix d'entrepreneurs de votre région. Un lot par corps de métier — les entrepreneurs locaux correspondants reçoivent un courriel le jour même de sa publication.",
+    bodyBoard: "Publiez gratuitement vos lots de sous-traitance et recevez des prix d'entrepreneurs de votre région. Un lot par corps de métier. Les entrepreneurs peuvent le trouver sur la plateforme, et les membres Trade Pro à qui il correspond le reçoivent dans leur prochain courriel du matin.",
     cta: "Publier des lots de sous-traitance — gratuit",
   },
   status: {
@@ -345,6 +348,7 @@ const es: typeof en = {
   gcCta: {
     title: "¿Ganó este contrato?",
     body: "Publique gratis sus paquetes de subcontratación y reciba cotizaciones de contratistas locales. Un paquete por oficio — los contratistas locales que coinciden reciben un correo el mismo día en que se publica.",
+    bodyBoard: "Publique gratis sus paquetes de subcontratación y reciba cotizaciones de contratistas locales. Un paquete por oficio. Los contratistas pueden encontrarlo en el tablero, y los miembros de Trade Pro a quienes les corresponde lo reciben en su próximo correo de la mañana.",
     cta: "Publicar paquetes de subcontratación — gratis",
   },
   status: {

@@ -20,7 +20,7 @@ const PATH = "/toronto-contracts";
 export const metadata: Metadata = {
   title: "City of Toronto awarded contracts: who wins",
   description:
-    "Every City of Toronto awarded contract, grouped by supplier: who won, for how much and when. Published amounts, award dates and descriptions from Toronto Open Data.",
+    "Published City of Toronto awarded contracts, grouped by supplier: who won, when, and for how much where the City gives an amount. From Toronto Open Data. Awards to individuals are left out of the list.",
   alternates: { canonical: PATH },
 };
 
@@ -94,7 +94,7 @@ export default async function TorontoContractsPage({
         eyebrow="City of Toronto awarded contracts"
         h1="Who wins City of Toronto contracts."
         h1Size={56}
-        sub="Published City of Toronto award records, grouped by supplier: how often each company wins, for how much, and for which divisions. Spelling variants (“Ltd.” vs “Limited”, capitals) are merged so each company’s record is in one place."
+        sub="Published City of Toronto award records, grouped by supplier: how often each company wins, for how much, and for which divisions. Spelling variants (“Ltd.” vs “Limited”, capitals) are merged so each company’s record is in one place. Awards to individuals are left out of the list."
         links={[
           { href: "/contract-winners", label: "Contract winners across Canada →" },
           { href: ontarioHref, label: "Open Ontario RFPs →" },

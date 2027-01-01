@@ -55,8 +55,6 @@ vi.mock("@/components/public/record-footer", () => ({ RecordFooter: () => null }
 vi.mock("@/components/sponsors/sponsor-slot", () => ({ SponsorSlot: () => null }));
 vi.mock("@/components/ads/ad-slot", () => ({ AdSlot: () => null }));
 vi.mock("@/components/public/refer-banner", () => ({ ReferBanner: () => null }));
-vi.mock("@/components/public/email-capture", () => ({ EmailCapture: () => null }));
-vi.mock("@/components/v3-pages/digest", () => ({ DigestBand: () => null }));
 vi.mock("@/components/v3-pages/price", () => ({ PriceLine: () => null }));
 vi.mock("@/components/v3-pages/submit-select", () => ({ SubmitSelect: ({ children }: { children?: React.ReactNode }) => <select>{children}</select> }));
 

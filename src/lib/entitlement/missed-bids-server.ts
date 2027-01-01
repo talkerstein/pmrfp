@@ -8,6 +8,7 @@ import { customerAppAuthority } from "../../../workers/d1-api/customer-signup";
 import type { SessionContext } from "@/lib/access/access";
 import { expandRegionIds, type RegionNode } from "@/lib/data/region-tree";
 import { orgCountries, regionCountryMap } from "@/lib/alerts/country";
+import { localDays } from "@/lib/data/closing-day";
 import { displayTitle } from "@/lib/tenders/title";
 import { MISSED_WINDOW_DAYS, computeMissedBids, type MissedBids, type MissedRfp } from "./missed-bids";
 
@@ -34,7 +35,6 @@ export async function loadMissedBids(session: SessionContext, now: Date = new Da
   const native = !db && isVpsLiveCustomerAuth();
   if (!native && !db && !isSupabaseConfigured()) return null;
   try {
-    const today = now.toISOString().slice(0, 10);
     const since = new Date(now.getTime() - MISSED_WINDOW_DAYS * 86_400_000).toISOString();
     const sources = native ? await readMissedCandidates(org.id, session.userId, since)
       : await readLegacyCandidates(db ?? (await createClient()), org.id, since);
@@ -56,7 +56,7 @@ export async function loadMissedBids(session: SessionContext, now: Date = new Da
       { categories, regions: expandRegionIds(own, regionRows as RegionNode[]), countries: orgCountries(org, own, byRegion) },
       nationalIds,
       byRegion,
-      today,
+      localDays(now),
     );
   } catch (e) {
     console.warn("[missed-bids] unavailable", e instanceof Error ? e.message : e);

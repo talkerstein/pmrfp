@@ -364,10 +364,21 @@ describe("a town posts a job", () => {
         { slug: "rfq", title: "Grass", deadline: "2099-05-01", buyer_key: "ontario/town-of-cobourg", status: "published" },
         { slug: "old", title: "Old", deadline: "2000-01-01", buyer_key: "ontario/town-of-cobourg", status: "published" },
       ],
-      "2026-10-21",
+      new Date("2026-10-21T16:00:00Z"),
     );
     expect(out[0].openBids.map((b) => b.slug)).toEqual(["rfq", "imported"]);
     expect(out[1]).toBe(pages[1]);
+  });
+
+  it("keeps a town's post on its page until the closing day ends in that town", () => {
+    const keys = ["nova-scotia/town-of-truro", "ontario/town-of-cobourg", "british-columbia/village-of-x"];
+    const pages = keys.map((k) => ({ provinceSlug: k.split("/")[0], buyer: { slug: k.split("/")[1] }, openBids: [] as { slug: string; title: string; deadline: string | null }[] }));
+    const posts = keys.map((k) => ({ slug: k.split("/")[0], title: "Grass", deadline: "2026-12-31", buyer_key: k, status: "published" }));
+    const shown = (iso: string) => mergeTownPosts(pages, posts, new Date(iso)).flatMap((p) => p.openBids.map((b) => b.slug));
+    expect(shown("2027-01-01T03:30:00Z")).toEqual(["nova-scotia", "ontario", "british-columbia"]);
+    expect(shown("2027-01-01T04:30:00Z")).toEqual(["ontario", "british-columbia"]); // 12:30 am in Halifax
+    expect(shown("2027-01-01T05:30:00Z")).toEqual(["british-columbia"]); // 12:30 am in Toronto
+    expect(shown("2027-01-01T08:30:00Z")).toEqual([]);
   });
 
   it("reads the post form's town fields: a mirror needs its official link; questions close by the closing date", () => {
@@ -716,6 +727,18 @@ describe("questions: asked privately, answered once, published without the asker
     const again = await answerQuestion(h.db as never, { job: town(), questionId: qid, answer: "Changed my mind", publicQuestion: "", actorUserId: CLERK });
     expect(again).toEqual({ ok: false, error: "answered" });
     expect(log()).toEqual(["question_asked", "question_answered", "broadcast"]);
+  });
+
+  it("takes a question until the closing day ends in that town, as its page says", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date("2027-01-01T05:30:00Z")); // 12:30 am in Toronto, 9:30 pm on December 31 in Vancouver
+      const ask = (buyer_key: string) => askQuestion(h.db as never, { job: town({ buyer_key, deadline: "2026-12-31" }), userId: "u-a", organizationId: "org-a", question: "Is the WSIB letter needed now?", lang: "en" });
+      expect((await ask("british-columbia/village-of-x")).ok).toBe(true);
+      expect(await ask("ontario/town-of-cobourg")).toEqual({ ok: false, error: "not_open" });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("with answer emails on: only those not unsubscribed or on the do-not-contact list, and never the asker's name", async () => {

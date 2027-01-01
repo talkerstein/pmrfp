@@ -57,7 +57,20 @@ export function threadParam(slug: string, sid: string): string {
   return `${slug}-${sid}`;
 }
 
-/** A forum handle from a name or email: lowercase, a-z0-9_, 3-24 chars. */
+/** The name a new member posts under, or null when there is none on file. */
+export function postingName(fullName: string | null | undefined): string | null {
+  const name = (fullName ?? "").trim();
+  return name && !name.includes("@") ? name : null;
+}
+
+/** A new member's handle: from their name, plus a short id when `taken`. No name on file: a neutral handle. */
+export function newHandle(name: string | null, taken = false): string {
+  if (!name) return `member_${shortId(8)}`;
+  const base = handleFrom(name);
+  return taken ? `${base.slice(0, 24)}_${shortId(4)}` : base;
+}
+
+/** A forum handle from a name: lowercase, a-z0-9_, 3-24 chars. */
 export function handleFrom(source: string): string {
   const base = source
     .split("@")[0]

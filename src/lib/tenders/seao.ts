@@ -175,6 +175,32 @@ export function latestByOcid(releases: OcdsRelease[]): OcdsRelease[] {
   return [...latest.values()];
 }
 
+/** Tender statuses (OCDS) that say the call is over. Unknown or blank is not one of them. */
+const SEAO_ENDED = new Set(["cancelled", "withdrawn", "unsuccessful", "complete"]);
+
+const noticeUrl = (t: OcdsTender | undefined): string | undefined =>
+  t?.documents?.find((d) => d.url?.includes("seao.gouv.qc.ca"))?.url;
+
+/**
+ * What the weekly files say now, from every tender release in them: the newest
+ * usable release per call, and the notice URLs of calls whose newest release
+ * says they are over, even if their closing date is still ahead.
+ *
+ * "Newest" is decided before anything is filtered out, so a cancellation that
+ * carries no closing date still counts. Its URL can come from an older release
+ * of the same call. It is not proven that SEAO publishes cancelled or withdrawn
+ * releases in these files; when it doesn't, this finds nothing and nothing changes.
+ */
+export function settleSeaoReleases(all: OcdsRelease[]): { releases: OcdsRelease[]; endedUrls: string[] } {
+  const ended = new Set(latestByOcid(all).filter((r) => SEAO_ENDED.has(r.tender?.status ?? "")).map((r) => r.ocid));
+  const usable = all.filter((r) => r.tender?.tenderPeriod?.endDate || r.awards?.length);
+  const urls = all.flatMap((r) => (ended.has(r.ocid) ? (noticeUrl(r.tender) ?? []) : []));
+  return {
+    releases: latestByOcid(usable).filter((r) => !(r.tender?.status === "active" && ended.has(r.ocid))),
+    endedUrls: [...new Set(urls)],
+  };
+}
+
 export function classifySeao(r: OcdsRelease, today: string): string[] {
   const t = r.tender;
   if (!t || t.status !== "active") return [];
@@ -383,7 +409,8 @@ export function assertSeaoListFresh(list: { livePage: boolean; newest: string | 
 
 /**
  * Reads the recent weekly files one at a time (each ~17 MB), 10 s apart,
- * and keeps only tender-bearing releases, so memory stays flat.
+ * and keeps only tender-bearing releases, so memory stays flat. A release with
+ * no closing date and no award is kept as its status and links only.
  */
 export async function fetchSeaoReleases(today = new Date().toISOString().slice(0, 10)) {
   const kept: OcdsRelease[] = [];
@@ -394,10 +421,13 @@ export async function fetchSeaoReleases(today = new Date().toISOString().slice(0
     if (!res.ok) throw new Error(`SEAO weekly fetch failed: HTTP ${res.status}`);
     const { releases } = (await res.json()) as { releases: OcdsRelease[] };
     for (const r of releases) {
-      if (r.tender && (r.tender.tenderPeriod?.endDate || r.awards?.length)) {
+      if (!r.tender) continue;
+      if (r.tender.tenderPeriod?.endDate || r.awards?.length) {
         kept.push({ ocid: r.ocid, date: r.date, parties: r.parties, buyer: r.buyer, tender: r.tender, awards: r.awards });
+      } else {
+        kept.push({ ocid: r.ocid, date: r.date, tender: { status: r.tender.status, documents: r.tender.documents } });
       }
     }
   }
-  return { releases: latestByOcid(kept), archiveHold };
+  return { ...settleSeaoReleases(kept), archiveHold };
 }

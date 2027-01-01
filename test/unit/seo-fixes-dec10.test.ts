@@ -95,7 +95,10 @@ describe("/toronto-contracts title", () => {
   it("uses the searchers' words", () => {
     const page = src("src/app/[lang]/(v3)/toronto-contracts/page.tsx");
     expect(page).toMatch(/title: "City of Toronto awarded contracts: who wins"/);
-    expect(page).toMatch(/description:\s*"Every City of Toronto awarded contract/);
+    // "Published", never "Every": awards to individuals are not listed, and both places say so.
+    expect(page).toMatch(/description:\s*"Published City of Toronto awarded contracts/);
+    expect(page).not.toMatch(/Every City of Toronto/);
+    expect(page.match(/Awards to individuals are left out of the list\./g)).toHaveLength(2);
     expect(page).toMatch(/eyebrow="City of Toronto awarded contracts"/);
   });
 });

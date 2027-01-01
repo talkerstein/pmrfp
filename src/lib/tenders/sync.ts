@@ -49,8 +49,14 @@ export interface Source {
    * after the tender closed).
    */
   history?: boolean;
-  /** A lagging catalogue may attach a reason to keep its missing listings. */
-  collect: (today: string) => Promise<Candidate[] & { archiveHold?: string | null }>;
+  /** This source's own title clean-up, so a stored title that only needed cleaning is not logged as the buyer's change. */
+  cleanTitle?: (stored: string) => string;
+  /**
+   * A lagging catalogue may attach a reason to keep its missing listings.
+   * `endedUrls`: notices the feed itself says are over (cancelled, withdrawn,
+   * awarded), which leave the board even when their closing date is ahead.
+   */
+  collect: (today: string) => Promise<Candidate[] & { archiveHold?: string | null; endedUrls?: readonly string[] }>;
   /**
    * Optional second pass over this run's NEW candidates only (no row yet),
    * e.g. reading each one's detail page. Returns the candidates to insert
@@ -60,6 +66,20 @@ export interface Source {
    */
   enrich?: (fresh: Candidate[], opts: { today: string; dry: boolean }) => Promise<Candidate[]>;
 }
+
+/**
+ * Does the feed still say what we stored, once our own clean-up is allowed for?
+ * A long title was cut before its lead-in came off, so what is left of it only
+ * has to be how the feed's title starts.
+ */
+function sameTitle(feedTitle: string, stored: string, cleanTitle?: (stored: string) => string): boolean {
+  const cleaned = cleanTitle ? cleanTitle(stored) : stored;
+  const [feed, ours] = [titleKey(feedTitle), titleKey(cleaned)];
+  return feed === ours || (cleaned !== stored && stored.endsWith("…") && ours.length > 0 && feed.startsWith(ours));
+}
+
+/** Up to this many calls ended early in one run are always believed, whatever share of the source they are. */
+const ENDED_HOLD_MIN = 10;
 
 type Service = ReturnType<typeof createServiceClient>;
 
@@ -181,7 +201,7 @@ export async function syncPublicSources(
             )
               // Only the buyer's own edits are logged: replacing a junk title, or repairing a
               // title the feed did not change, is our clean-up, not a change to the notice.
-              .filter((d) => d.field !== "title" || (!isBadTenderTitle(prior.title) && titleKey(feedTitle) !== titleKey(prior.title)))
+              .filter((d) => d.field !== "title" || (!isBadTenderTitle(prior.title) && !sameTitle(feedTitle, prior.title, src.cleanTitle)))
               .map((d) => ({ ...d, rfpId: prior.id, slug: prior.slug, sourceKey }));
             updates.push({
               prior,
@@ -246,10 +266,32 @@ export async function syncPublicSources(
       .filter((r) => r.ok && !r.archiveHold && (matchedBySource.get(r.src.key) ?? 0) >= r.src.minMatchesToArchive)
       .map(({ src }) => [src.key, src.archiveMissingBefore]),
   );
+  const endedBySource = new Map(results.flatMap((r) => (r.ok ? [[r.src.key, new Set(r.candidates.endedUrls)] as const] : [])));
+  // minMatchesToArchive counts past contracts too, so it can't see a bad batch of statuses.
+  // More than ENDED_HOLD_MIN calls marked over before closing, and most of the source's open
+  // calls, is not believed: those calls stay until they close or the feed is checked.
+  const early = new Map<string, { open: number; ended: number }>();
+  for (const e of existing) {
+    if (e.status !== "published" || (e.deadline && e.deadline < today)) continue;
+    const { key, past } = publicTenderSource(e.slug);
+    if (past || !archivable.has(key)) continue;
+    const n = early.get(key) ?? { open: 0, ended: 0 };
+    n.open++;
+    if (e.source_url && endedBySource.get(key)?.has(e.source_url) && !openSources.has(e.source_url)) n.ended++;
+    early.set(key, n);
+  }
+  const endedHeld = new Map<string, number>();
+  for (const [key, { open, ended }] of early) {
+    if (ended <= ENDED_HOLD_MIN || ended * 2 <= open) continue;
+    endedHeld.set(key, ended);
+    endedBySource.delete(key);
+  }
   const archiveRows = existing
     .filter((e) => {
-      const key = publicTenderSource(e.slug).key;
+      const { key, past } = publicTenderSource(e.slug);
       if (e.status !== "published" || !archivable.has(key)) return false;
+      // The buyer's own feed says this call is over. Past contracts are records, not calls.
+      if (!past && e.source_url && endedBySource.get(key)?.has(e.source_url) && !openSources.has(e.source_url)) return true;
       const cutoff = archivable.get(key)?.(today, e);
       if (cutoff && (!e.deadline || e.deadline >= cutoff)) return false;
       const still = historySeen.get(key) ?? openSources;
@@ -286,12 +328,14 @@ export async function syncPublicSources(
         const done = progress.bySource[r.src.key] ?? { inserted: 0, refreshed: 0, archived: 0 };
         const seen = matchedBySource.get(r.src.key) ?? 0;
         const heldBack = !archivable.has(r.src.key);
+        const ended = endedHeld.get(r.src.key);
         return {
           feed: r.src.key, job, country: sourceCountry(r.src),
-          status: writeError ? "error" : heldBack ? "partial" : "ok",
+          status: writeError ? "error" : heldBack || ended ? "partial" : "ok",
           seen, added: done.inserted, updated: done.refreshed, removed: done.archived,
           note: writeError ? `write failed: ${writeError}` : r.archiveHold ??
-            (heldBack ? `${seen} rows, below the ${r.src.minMatchesToArchive} needed to trust the feed: nothing archived` : null),
+            (heldBack ? `${seen} rows, below the ${r.src.minMatchesToArchive} needed to trust the feed: nothing archived`
+              : ended ? `${ended} calls marked ended before closing: held for review` : null),
           ms: Date.now() - started,
         };
       }),

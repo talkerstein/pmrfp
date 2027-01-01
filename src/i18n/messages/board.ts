@@ -49,7 +49,7 @@ const en = {
   recent: {
     eyebrow: "Award notices",
     title: "Recently awarded",
-    body: "Public contracts with the winning company and the value. Trade Pro members are alerted the day the next one in their trade is posted.",
+    body: "Public contracts with the winning company and the value. Trade Pro match emails also show recent awards near you.",
     all: { one: "All {n} awards", other: "All {n} awards" },
   },
 
@@ -133,7 +133,9 @@ const en = {
         "Already awarded by {issuer}. Listed so trades can see what this kind of work sells for and who wins it. It did not go through PMRFP.",
       openTitle: "Public tender.",
       openBody:
-        "Issued by {issuer} and published on {portal}. PMRFP collects the tenders that fit commercial trades. Bids go directly to the issuer, not through PMRFP.",
+        "Issued by {issuer} and published on {portal}. PMRFP collects the tenders that fit commercial trades. Bids go directly to the issuer, not through PMRFP. If anything here differs from the official notice, the official notice governs.",
+      /** When the importer last read the feed (lib/feeds/freshness); left out when unknown. */
+      lastRead: "Last read from {portal}: {date}.",
     },
     gcNote: {
       title: "GC sub-trade package.",
@@ -190,6 +192,9 @@ const en = {
     },
     closed: {
       title: "This one closed on {date}.",
+      /** Gone from the buyer's feed before its closing date: that date says nothing true any more. */
+      early: "No longer in the buyer's feed. Look for the official notice on {portal}.",
+      earlyShort: "No longer in the buyer's feed",
       region: {
         one: "{n} open RFP is live in {region} right now.",
         other: "{n} open RFPs are live in {region} right now.",
@@ -218,6 +223,8 @@ const en = {
       trade: "Trade",
       alerts: "Get alerts for my trade",
       unlock: "Unlock full details",
+      /** Under an open public tender's closing date: we hold the day, not the hour. */
+      exactTime: "Check the notice for the exact time.",
       closedNote: "This RFP is closed. Trade Pro members get alerted to new ones in their trade and region.",
       unlockNote: "Scope, documents, buyer contact and the ability to express interest are included with Trade Pro.",
     },
@@ -240,6 +247,8 @@ const en = {
     eyebrowRegion: "RFP · {region}",
     notFound: "Opportunity not found",
     closes: "Closes {date}",
+    closed: "Closed {date}",
+    awarded: "Awarded {date}",
     regionFallback: "Canada",
   },
 };
@@ -276,7 +285,7 @@ const fr: typeof en = {
     lead: { one: "{n} appel d'offres ouvert", other: "{n} appels d'offres ouverts" },
     leadNone: "Appels d'offres ouverts",
     description:
-      "{lead} en immobilier commercial, privés et publics, au Canada et aux États-Unis : déneigement, CVC, toiture, entretien ménager, électricité et plus. Mis à jour chaque jour : chaque appel d'offre avec sa date de clôture, et les contrats octroyés.",
+      "{lead} en immobilier commercial, privés et publics, au Canada et aux États-Unis : déneigement, CVC, toiture, entretien ménager, électricité et plus. Mis à jour chaque jour : chaque appel d'offres avec sa date de clôture, et les contrats octroyés.",
   },
   hero: {
     eyebrow: "Tableau des appels d'offres",
@@ -310,7 +319,7 @@ const fr: typeof en = {
   recent: {
     eyebrow: "Avis d'octroi",
     title: "Octroyés récemment",
-    body: "Des contrats publics avec l'adjudicataire et la valeur. Les membres Trade Pro sont avertis le jour même où le prochain est publié dans leur corps de métier.",
+    body: "Des contrats publics avec l'adjudicataire et la valeur. Les courriels d'alerte de Trade Pro montrent aussi des contrats octroyés récemment près de chez vous.",
     all: { one: "Voir le contrat octroyé", other: "Voir les {n} contrats octroyés" },
   },
 
@@ -391,7 +400,8 @@ const fr: typeof en = {
         "Déjà octroyé par {issuer}. Publié pour que les gens de métier voient combien ce genre de travail se paie et qui le remporte. Il n'est pas passé par PMRFP.",
       openTitle: "Appel d'offres public.",
       openBody:
-        "Émis par {issuer} et publié sur {portal}. PMRFP rassemble les appels d'offres qui conviennent aux entrepreneurs commerciaux. Les soumissions vont directement à l'émetteur, pas à PMRFP.",
+        "Émis par {issuer} et publié sur {portal}. PMRFP rassemble les appels d'offres qui conviennent aux entrepreneurs commerciaux. Les soumissions vont directement à l'émetteur, pas à PMRFP. Si une information ici diffère de l'avis officiel, c'est l'avis officiel qui prévaut.",
+      lastRead: "Dernière lecture sur {portal} : {date}.",
     },
     gcNote: {
       title: "Lot de sous-traitance d'entrepreneur général.",
@@ -447,6 +457,8 @@ const fr: typeof en = {
     },
     closed: {
       title: "Cet appel d'offres a pris fin le {date}.",
+      early: "N'est plus dans les données de l'acheteur. Cherchez l'avis officiel sur {portal}.",
+      earlyShort: "N'est plus dans les données de l'acheteur",
       region: {
         one: "{region} : {n} appel d'offres ouvert en ce moment.",
         other: "{region} : {n} appels d'offres ouverts en ce moment.",
@@ -478,6 +490,7 @@ const fr: typeof en = {
       trade: "Corps de métier",
       alerts: "Recevoir les alertes pour mon corps de métier",
       unlock: "Débloquer tous les détails",
+      exactTime: "Vérifiez l'heure exacte dans l'avis.",
       closedNote: "Cet appel d'offres est fermé. Les membres Trade Pro sont avertis des nouveaux dans leur corps de métier et leur région.",
       unlockNote: "La portée, les documents, le contact de l'acheteur et la possibilité de manifester votre intérêt sont inclus avec Trade Pro.",
     },
@@ -647,6 +660,8 @@ const fr: typeof en = {
     eyebrowRegion: "Appel d'offres · {region}",
     notFound: "Occasion introuvable",
     closes: "Clôture le {date}",
+    closed: "Fermé le {date}",
+    awarded: "Octroyé le {date}",
     regionFallback: "Canada",
   },
 };
@@ -719,7 +734,7 @@ const es: typeof en = {
   recent: {
     eyebrow: "Avisos de adjudicación",
     title: "Adjudicados recientemente",
-    body: "Contratos públicos con la empresa ganadora y el valor. Los miembros de Trade Pro reciben una alerta el mismo día en que se publica el próximo de su oficio.",
+    body: "Contratos públicos con la empresa ganadora y el valor. Los correos de alerta de Trade Pro también muestran adjudicaciones recientes cerca de usted.",
     all: { one: "Ver la adjudicación", other: "Ver las {n} adjudicaciones" },
   },
 
@@ -800,7 +815,8 @@ const es: typeof en = {
         "Ya adjudicado por {issuer}. Se publica para que los contratistas vean cuánto se paga por este tipo de trabajo y quién lo gana. No pasó por PMRFP.",
       openTitle: "Licitación pública.",
       openBody:
-        "Emitida por {issuer} y publicada en {portal}. PMRFP reúne las licitaciones que encajan con los oficios comerciales. Las ofertas van directamente al emisor, no a través de PMRFP.",
+        "Emitida por {issuer} y publicada en {portal}. PMRFP reúne las licitaciones que encajan con los oficios comerciales. Las ofertas van directamente al emisor, no a través de PMRFP. Si algo aquí difiere del aviso oficial, prevalece el aviso oficial.",
+      lastRead: "Última lectura en {portal}: {date}.",
     },
     gcNote: {
       title: "Paquete de subcontratación del contratista general.",
@@ -856,6 +872,8 @@ const es: typeof en = {
     },
     closed: {
       title: "Esta oportunidad cerró el {date}.",
+      early: "Ya no aparece en los datos del comprador. Busque el aviso oficial en {portal}.",
+      earlyShort: "Ya no aparece en los datos del comprador",
       region: {
         one: "Hay {n} solicitud de propuestas abierta en {region} ahora mismo.",
         other: "Hay {n} solicitudes de propuestas abiertas en {region} ahora mismo.",
@@ -887,6 +905,7 @@ const es: typeof en = {
       trade: "Oficio",
       alerts: "Recibir alertas de mi oficio",
       unlock: "Desbloquear todos los detalles",
+      exactTime: "Verifique la hora exacta en el aviso.",
       closedNote: "Esta solicitud de propuestas está cerrada. Los miembros de Trade Pro reciben alertas de las nuevas en su oficio y su región.",
       unlockNote: "El alcance, los documentos, el contacto del comprador y la posibilidad de manifestar interés están incluidos con Trade Pro.",
     },
@@ -1056,6 +1075,8 @@ const es: typeof en = {
     eyebrowRegion: "Solicitud de propuestas · {region}",
     notFound: "Oportunidad no encontrada",
     closes: "Cierra el {date}",
+    closed: "Cerró el {date}",
+    awarded: "Adjudicado el {date}",
     regionFallback: "Canadá",
   },
 };

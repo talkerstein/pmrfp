@@ -9,7 +9,9 @@ const en = {
     provinceTitle: "Major construction projects in {province}",
     provinceDescription: "Large projects in {province} from public inventories and city permits: status, value, owner, and how trades get on the bid list.",
     projectTitle: "{name}: {city} major project",
-    projectDescription: "{name}: {status}{value}. Owner: {owner}. How trades get on the bid list, and open work nearby.",
+    projectDescription: "{name}{detail}.{owner} How trades get on the bid list, and open work nearby.",
+    projectDetail: ": {facts}",
+    projectOwner: "Owner: {owner}.",
     notFound: "Project not found",
   },
   categories: {
@@ -43,6 +45,7 @@ const en = {
   },
   list: {
     eyebrow: "Major projects",
+    agendasLink: "Building work on city council agendas",
     h1: "Major construction projects in Canada.",
     sub: "Big jobs that are planned, approved or being built now: from federal and provincial project lists (Infrastructure Canada, Québec, Ontario, British Columbia, Manitoba), city capital plans, building permits over $3M and large development applications. See who owns each one and how trades get on the bid list.",
     stats: { projects: "Projects", value: "Total value", building: "Under construction" },
@@ -223,7 +226,9 @@ const fr: typeof en = {
     provinceTitle: "Grands projets de construction : {province}",
     provinceDescription: "Les grands projets en {province} tirés des inventaires publics et des permis municipaux : état, valeur, propriétaire et comment se placer sur la liste des soumissionnaires.",
     projectTitle: "{name} : grand projet à {city}",
-    projectDescription: "{name} : {status}{value}. Propriétaire : {owner}. Comment se placer sur la liste des soumissionnaires, et les appels d'offres ouverts à proximité.",
+    projectDetail: " : {facts}",
+    projectOwner: "Propriétaire : {owner}.",
+    projectDescription: "{name}{detail}.{owner} Comment se placer sur la liste des soumissionnaires, et les appels d'offres ouverts à proximité.",
     notFound: "Projet introuvable",
   },
   categories: {
@@ -257,6 +262,7 @@ const fr: typeof en = {
   },
   list: {
     eyebrow: "Grands projets",
+    agendasLink: "Travaux de bâtiment aux ordres du jour des conseils municipaux",
     h1: "Grands projets de construction au Canada.",
     sub: "Les gros chantiers prévus, approuvés ou en cours : tirés des listes fédérales et provinciales de projets (Infrastructure Canada, Québec, Ontario, Colombie-Britannique, Manitoba), des plans d'immobilisations municipaux, des permis de construire de plus de 3 M$ et des grandes demandes d'aménagement. Voyez à qui appartient chaque projet et comment les entrepreneurs se placent sur la liste des soumissionnaires.",
     stats: { projects: "Projets", value: "Valeur totale", building: "En construction" },
@@ -437,7 +443,9 @@ const es: typeof en = {
     provinceTitle: "Grandes proyectos de construcción en {province}",
     provinceDescription: "Grandes proyectos en {province} de inventarios públicos y permisos municipales: estado, valor, propietario y cómo entrar en la lista de licitantes.",
     projectTitle: "{name}: gran proyecto en {city}",
-    projectDescription: "{name}: {status}{value}. Propietario: {owner}. Cómo entrar en la lista de licitantes y trabajo abierto cerca.",
+    projectDetail: ": {facts}",
+    projectOwner: "Propietario: {owner}.",
+    projectDescription: "{name}{detail}.{owner} Cómo entrar en la lista de licitantes y trabajo abierto cerca.",
     notFound: "Proyecto no encontrado",
   },
   categories: {
@@ -471,6 +479,7 @@ const es: typeof en = {
   },
   list: {
     eyebrow: "Grandes proyectos",
+    agendasLink: "Obras en las agendas de los concejos municipales",
     h1: "Grandes proyectos de construcción en Canadá.",
     sub: "Obras grandes planeadas, aprobadas o en construcción: de listas federales y provinciales de proyectos (Infrastructure Canada, Quebec, Ontario, Columbia Británica, Manitoba), planes de inversión municipales, permisos de construcción de más de $3M y grandes solicitudes de desarrollo. Vea de quién es cada una y cómo los contratistas entran en la lista de licitantes.",
     stats: { projects: "Proyectos", value: "Valor total", building: "En construcción" },

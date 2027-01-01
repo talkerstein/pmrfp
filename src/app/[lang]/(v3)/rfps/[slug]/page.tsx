@@ -84,7 +84,9 @@ import { RecordFooter } from "@/components/public/record-footer";
 import { TrackListingView } from "@/components/track";
 import { awardNoticeUrl } from "@/lib/tenders/awards";
 import { closedArchiveAward, closedArchiveNoticeUrl } from "@/lib/tenders/closed-archive";
+import { closingDayPassed, daysLeft } from "@/lib/data/closing-day";
 import { daysUntil, parseAward } from "@/lib/data/fomo";
+import { lastReadOn, publicFeedDates } from "@/lib/feeds/freshness";
 import { tradePhotoForName } from "@/lib/photos";
 import { signUpHrefForPlan } from "@/lib/billing/plan-intent";
 import { upgradeInterval } from "@/lib/billing/checkout-flow";
@@ -139,7 +141,7 @@ export async function generateMetadata({
     buyer: metaBuyer(rfp, issuer, src?.key),
     city: rfp.city,
     province: rfp.province ? regionName(rfp.province, lang) : null,
-    date: rfp.deadline ? fmt(rfp.deadline, lang) : null,
+    date: rfp.deadline && !pulledEarly(rfp) ? fmt(rfp.deadline, lang) : null,
     // A province on its own takes its own French preposition ("au Québec"), as on the page.
     where: frenchProvinceWhere(lang, rfp.city ? null : canonicalProvince(rfp.province)),
   });
@@ -155,6 +157,13 @@ export async function generateMetadata({
 function fmt(d: string | null, lang: Locale) {
   return d ? formatDate(d, lang, { month: "long", day: "numeric", year: "numeric" }) : "—";
 }
+
+/**
+ * A public tender that left the buyer's feed before its closing date, so that date isn't shown as the day it closed.
+ * Known only until the date passes: the day the import archived it isn't read, so after that the page gives the old date again.
+ */
+const pulledEarly = (r: Pick<RfpListItem, "status" | "sourceType" | "deadline" | "province">) =>
+  r.status !== "open" && r.sourceType === "public_source" && !closingDayPassed(r.deadline, r.province);
 
 const LockIcon = ({ size = 16, stroke = "#1B1D3A" }: { size?: number; stroke?: string }) => (
   <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke={stroke} strokeWidth="2.2" aria-hidden><rect x="3" y="7" width="10" height="7" rx="2" /><path d="M5.5 7V5a2.5 2.5 0 015 0v2" /></svg>
@@ -259,6 +268,8 @@ export default async function RfpDetailPage({
   const award = isAward ? parseAward(teaser.summary) : null;
   // Past its deadline but not an award notice: say so plainly and point at what's open.
   const isClosed = !isAward && !teaserIsOpen;
+  const endedEarly = isClosed && pulledEarly(teaser);
+  const closedHeading = endedEarly ? fill(t.closed.early, { portal: source.portal }) : fill(t.closed.title, { date: fmt(teaser.deadline, lang) });
   // A real closed tender from the buyer's historical open data: official
   // notice for everyone (nothing to bid on), plus the real award if one exists.
   const closedArchive = isClosed && isPublicTender && Boolean(tenderSource.closedArchive);
@@ -272,14 +283,17 @@ export default async function RfpDetailPage({
   const canSave = configured && canSaveRfps(viewer);
   // Their Bid Room for this job (/dashboard/saved-rfps/[slug]): trade and supplier accounts only, and only while there is something to bid on.
   const roomHref = configured && !isAward && !isClosed && viewer && (FREE_SAVE_ROLES as readonly string[]).includes(viewer.primaryRole) ? L(`/dashboard/saved-rfps/${teaser.slug}`) : null;
-  const [bidCheck, changes, savedHere, freeNoticeHref] = await Promise.all([
+  const [bidCheck, changes, savedHere, freeNoticeHref, feedDates] = await Promise.all([
     !isAward && !isClosed ? getBidCheckBySlug(teaser.slug) : null,
     // Change log: what the importer saw change on notices we read.
     openListing && isPublicTender ? loadRfpChanges(teaser.slug) : [],
     // The member's own saved list, so a tender they saved reads "Saved" on every visit, not "Save".
     canSave && session ? loadSavedRfps(session.userId).then((rows) => rows.some((r) => r.slug === teaser.slug)).catch(() => false) : false,
     locked && configured && canOpenOfficialLink(viewer, teaser.sourceType, Boolean(permission)) ? getPublicTenderNoticeUrl(teaser.slug) : null,
+    isPublicTender ? publicFeedDates() : null,
   ]);
+  // The day our importer last read this tender's feed; not shown when we don't know it.
+  const lastRead = lastReadOn(tenderSource.key, feedDates);
   // Ask for monthly only when a monthly price exists (a "monthly" link with no monthly price ended in "That plan isn't available yet").
   const askInterval = upgradeInterval(Boolean(process.env.STRIPE_PRICE_TRADE_PRO_MONTHLY));
   const upgradeHref = session ? `/dashboard/billing?plan=pro&interval=${askInterval}` : signUpHrefForPlan("pro", askInterval);
@@ -369,7 +383,7 @@ export default async function RfpDetailPage({
       ? buyerPageForRfp((await loadBuyers()).pages, teaser, buyerFromSummary(teaser.summary) ?? awardBuyerFromSummary(teaser.summary) ?? issuerBuyerEn)
       : null;
   const sourceLabel = town ? townTag(town) : isPublicTender ? portalName : isGc ? t.facts.gc : t.facts.pm;
-  const days = !isAward && !isClosed ? daysUntil(teaser.deadline) : null;
+  const days = !isAward && !isClosed ? daysLeft(teaser.deadline, teaser.province) : null;
   const soon = days === null || days < 0 || days > 7 ? null : days;
   const closesIn = soon === null ? null : soon === 0 ? t.closesIn.today : soon === 1 ? t.closesIn.tomorrow : fill(t.closesIn.n, { n: soon });
   const status = isAward ? t.facts.awarded : isClosed ? t.facts.closed : closesIn ?? (teaser.deadline ? fill(v.closesOn, { date: formatDate(teaser.deadline, lang, { month: "short", day: "numeric" }) }) : t.facts.ongoing);
@@ -414,7 +428,7 @@ export default async function RfpDetailPage({
     countdown.kind === "today" ? d.facts.today : countdown.kind === "tomorrow" ? d.facts.tomorrow : countdown.kind === "days" ? fill(d.facts.inDays, { n: num(countdown.days ?? 0) }) : null;
   const stated = statedValue(full ? { min: full.budgetMin, max: full.budgetMax, isPublic: full.budgetPublic } : null);
   const facts = ([
-    { k: dateLabel, v: teaser.deadline ? fmt(teaser.deadline, lang) : t.facts.ongoing, hi: true, sub: countdownText },
+    { k: dateLabel, v: endedEarly ? t.closed.earlyShort : teaser.deadline ? fmt(teaser.deadline, lang) : t.facts.ongoing, hi: true, sub: countdownText },
     stated ? { k: d.facts.value, v: valueLabel(stated, currency, lang, d.facts) } : null,
     teaser.categories.length ? { k: t.side.trade, v: teaser.categories.map(trade).join(", ") } : null,
     workType ? { k: d.facts.workType, v: d.facts.workTypes[workType] } : null,
@@ -714,7 +728,7 @@ export default async function RfpDetailPage({
             <div className="vp-dcard zoom">
               <Image {...heroPhoto} alt={heroPhoto.alt} fill priority sizes="(max-width: 1023px) 100vw, 480px" className="kb vp-hero-img" />
               <div className="vp-dcard-shade" />
-              {teaser.deadline && (
+              {teaser.deadline && !endedEarly && (
                 <div className="vp-float float">
                   <div className="mo">{dateLabel} · {formatDate(teaser.deadline, lang, { month: "short", year: "numeric" })}</div>
                   <div className="n">{Number(teaser.deadline.slice(8, 10))}</div>
@@ -726,7 +740,7 @@ export default async function RfpDetailPage({
                   <span>{status}</span>
                 </div>
                 <p>
-                  {teaser.deadline ? `${fmt(teaser.deadline, lang)}. ` : ""}
+                  {endedEarly ? `${t.closed.earlyShort}. ` : teaser.deadline ? `${fmt(teaser.deadline, lang)}. ` : ""}
                   {(isPublicTender && !isAward) || town?.post.post_kind === "tender_mirror" ? v.directToIssuer : isAward ? v.awardNote : v.viaPmrfp}
                 </p>
               </div>
@@ -872,7 +886,7 @@ export default async function RfpDetailPage({
             </div>
           ) : closedArchive ? (
             <div className="vp-closedbox">
-              <h2 className="vp-h3">{fill(t.closed.title, { date: fmt(teaser.deadline, lang) })}</h2>
+              <h2 className="vp-h3">{closedHeading}</h2>
               {closedAward ? (
                 <div className="vp-winner">
                   <div className="v3-label">{t.closedArchive.awardedTo}</div>
@@ -898,6 +912,10 @@ export default async function RfpDetailPage({
             </div>
           ) : showFull && full ? (
             <div className="vp-full">
+              {/* A member still reads everything on a closed listing; it just says it is over (the poster's own "closed" note is above). */}
+              {isClosed && full.status !== "closed" && full.status !== "awarded" && (
+                <p className="vp-note" data-closed="member"><b>{closedHeading}</b> <a href={L("/rfps")}>{t.closed.seeOpen} →</a></p>
+              )}
               {bidChecklist && <div className="v3-tw vp-tw-stack">{bidChecklist}</div>}
               <Block title={t.full.scope} body={full.scope} />
               <Block title={t.full.requirements} body={full.requirements} />
@@ -929,7 +947,7 @@ export default async function RfpDetailPage({
           ) : isClosed ? (
             <div className="vp-closedbox">
               <h2 className="vp-h3">
-                {fill(t.closed.title, { date: fmt(teaser.deadline, lang) })}{" "}
+                {closedHeading}{" "}
                 {regionMatchCount > 0 && teaser.regionName
                   ? plural(regionMatchCount, t.closed.region, { n: num(regionMatchCount), region: regionName(teaser.regionName, lang) })
                   : totalOpenCount > 0
@@ -1015,6 +1033,7 @@ export default async function RfpDetailPage({
                   <><b>{t.publicNote.openTitle}</b> {fill(t.publicNote.openBody, { issuer: source.issuer, portal: source.portal })}</>
                 )}{" "}
                 {!isAward && !(showFull && full) && source.attribution}
+                {lastRead && <p className="vp-attr" data-last-read={lastRead}>{fill(t.publicNote.lastRead, { portal: source.portal, date: fmt(lastRead, lang) })}</p>}
               </div>
             </div>
           )}
@@ -1039,7 +1058,8 @@ export default async function RfpDetailPage({
               <span className="v3-label">{dateLabel}</span>
               {closesIn && <span className="badge">{closesIn}</span>}
             </div>
-            <div className="dt">{teaser.deadline ? fmt(teaser.deadline, lang) : t.facts.ongoing}</div>
+            {endedEarly ? <p className="nt">{closedHeading}</p> : <div className="dt">{teaser.deadline ? fmt(teaser.deadline, lang) : t.facts.ongoing}</div>}
+            {openListing && isPublicTender && teaser.deadline && <p className="nt" data-note="exact-time">{t.side.exactTime}</p>}
             {town ? (
               <div className="vp-tw-col"><TownAsideCtas listing={town} respond={respond} viewer={townViewer} slug={teaser.slug} /></div>
             ) : isAward ? (
@@ -1052,7 +1072,10 @@ export default async function RfpDetailPage({
             ) : showFull && full ? (
               <div className="vp-tw-col">
                 {isPublicTender ? (
-                  full.sourceUrl && <a href={full.sourceUrl} target="_blank" rel="noopener noreferrer" className="v3-pill navy vp-block-btn">{source.bidLabel} ↗</a>
+                  // Closed: the same link, named for what it is now (a record, not a place to bid).
+                  full.sourceUrl && <a href={full.sourceUrl} target="_blank" rel="noopener noreferrer" className="v3-pill navy vp-block-btn">{isClosed ? t.closedArchive.official : source.bidLabel} ↗</a>
+                ) : isClosed ? (
+                  <p className="nt">{t.side.closedNote}</p>
                 ) : respond?.already ? (
                   <p className="nt">{respondNote} <a href={L("/dashboard/interests")}>{tr.seeResponses}</a></p>
                 ) : (

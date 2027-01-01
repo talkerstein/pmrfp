@@ -18,19 +18,27 @@ export interface DigestFormProps {
   /** Province/state lists per country (value = full English name, label = in the page language). */
   places: Record<"CA" | "US", { value: string; label: string }[]>;
   trades: { slug: string; label: string }[];
+  /** Is the weekly email being sent? Read on the server. Missing = say it hasn't started yet. */
+  started?: boolean;
+  /** What the page is already filtered by: wins over the visitor's own country and province. */
+  defaultCountry?: "CA" | "US";
+  defaultProvince?: string;
+  defaultTrades?: string[];
 }
 
 /**
  * Free weekly email sign-up (double opt-in). Country first, then that
- * country's provinces/states only; prefilled from the visitor's country and
- * province once the page knows it. Explicit consent checkbox (CASL).
+ * country's provinces/states only; prefilled from the page's own filters, else
+ * from the visitor's country and province once the page knows it. Explicit
+ * consent checkbox (CASL).
  */
 export function DigestSignupForm(p: DigestFormProps) {
   // Prefill once the visitor's country is known (cached pages render Canada first):
   // the form remounts with that default, before anyone has typed.
   const visitor = useVisitorCountry();
-  const country = visitor?.country ?? "CA";
-  const province = visitor?.province && p.places[country].some((x) => x.value === visitor.province) ? visitor.province : "";
+  const country = p.defaultCountry ?? visitor?.country ?? "CA";
+  const wanted = p.defaultProvince ?? (visitor?.country === country ? visitor.province : null);
+  const province = wanted && p.places[country].some((x) => x.value === wanted) ? wanted : "";
   return <SignupForm key={`${country}|${province}`} {...p} initialCountry={country} initialProvince={province} />;
 }
 
@@ -39,14 +47,14 @@ function SignupForm({ initialCountry, initialProvince, ...p }: DigestFormProps &
   const [state, action, pending] = useActionState<DigestSignupState, FormData>(subscribeDigestAction, {});
   const [country, setCountry] = useState<"CA" | "US">(initialCountry);
   const [province, setProvince] = useState(initialProvince);
-  const [picked, setPicked] = useState<string[]>([]);
+  const [picked, setPicked] = useState<string[]>(() => (p.defaultTrades ?? []).filter((s) => p.trades.some((x) => x.slug === s)).slice(0, MAX));
   const [again, setAgain] = useState(false);
 
   if (state.ok && !again) {
     return (
       <div className="dg-box" role="status" data-digest="sent">
         <div className="dg-hd">{state.held ? t.heldTitle : t.sentTitle}</div>
-        <p className="dg-lead">{fmt(state.held ? t.heldBody : t.sentBody, { email: state.email ?? "" })}</p>
+        <p className="dg-lead">{fmt(state.held ? t.heldBody : p.started ? t.sentBody : t.sentBodySoon, { email: state.email ?? "" })}</p>
         <button type="button" className="dg-link" onClick={() => setAgain(true)}>{t.again}</button>
       </div>
     );
@@ -60,6 +68,7 @@ function SignupForm({ initialCountry, initialProvince, ...p }: DigestFormProps &
     <form className="dg-box" action={(fd) => { setAgain(false); return action(fd); }} data-digest="form">
       <div className="dg-hd">{p.title}</div>
       <p className="dg-lead">{p.lead}</p>
+      {!p.started && <p className="dg-lead" data-digest="not-started">{t.soon}</p>}
       <input type="hidden" name="source" value={p.source} />
       <input type="hidden" name="lang" value={p.lang} />
       <div className="dg-row">

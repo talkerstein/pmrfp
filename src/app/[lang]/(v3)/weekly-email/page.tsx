@@ -11,7 +11,7 @@ import { alternatesFor } from "@/i18n/metadata";
  * The free weekly email: what's in it, the sign-up form, and where the
  * confirm / unsubscribe links land (?confirmed=1, ?unsubscribed=1,
  * ?invalid=1). The form is always open (sign-up is decoupled from sending);
- * until WEEKLY_DIGEST_ENABLED is on the page says the email hasn't started.
+ * until WEEKLY_DIGEST_ENABLED is on the form says the email hasn't started.
  */
 type SP = Promise<Record<string, string | undefined>>;
 
@@ -43,7 +43,6 @@ export default async function WeeklyEmailPage({ params, searchParams }: { params
       )}
       <SH2 no={1} id="what">{t.whatTitle}</SH2>
       <ul className="s-legal">{t.what.map((w) => <li key={w}>{w}</li>)}</ul>
-      {!enabled && <p className="muted" data-digest="not-started">{t.soon}</p>}
       <DigestSignupBlock source="weekly-email" />
     </SimplePage>
   );

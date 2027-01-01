@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import type { D1Binding, D1Statement } from "@/lib/d1/contracts";
 import {
   adjustNativeSealedOpening, breakNativeSealedGlass, confirmNativeSealedOpening, confirmNativeWitness,
@@ -155,6 +155,18 @@ it("keeps prices private until a valid second approver or one-use witness opens 
     expect(await loadNativeTownDetail("one",newJob,db)).toMatchObject({
       questions:[{answer:"Three floors",public_question:"What is the building height?"}],addenda:[{number:1,body:"Use a low-VOC paint."}],
     });
+    // On the closing evening the question box goes by the town's own clock, in the rule and in the SQL.
+    vi.useFakeTimers({ toFake:["Date"] });
+    try {
+      vi.setSystemTime(new Date("2027-01-01T05:30:00Z")); // 12:30 am in Toronto, 9:30 pm on December 31 in Vancouver
+      sqlite.prepare("UPDATE rfp_posts SET deadline='2026-12-31' WHERE id=?").run(posted.id);
+      const lastDay = { ...newJob,deadline:"2026-12-31" };
+      const ask = (buyer_key: string) => askNativeTownQuestion({ ...lastDay,buyer_key },"bidder","trade","Is parking free?","en",db);
+      expect(await ask("british-columbia/village-of-x")).toMatchObject({ok:true});
+      expect(await ask("ontario/town-of-cobourg")).toEqual({ok:false,error:"not_open"});
+    } finally {
+      vi.useRealTimers();
+    }
   } finally {
     sqlite.close();
   }

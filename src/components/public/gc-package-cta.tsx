@@ -2,6 +2,7 @@ import Link from "@/i18n/link";
 import { HardHat } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { gcPostPath } from "@/lib/gc/packages";
+import { pmJobAlertsEnabled } from "@/lib/pm-jobs/alerts";
 import { cn } from "@/lib/utils";
 import { getT } from "@/i18n/server";
 
@@ -25,7 +26,7 @@ export function GcPackageCta({
         <HardHat className="size-4 text-teal-600" /> {title ?? t.title}
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        {t.body}
+        {pmJobAlertsEnabled() ? t.body : t.bodyBoard}
       </p>
       <Link href={gcPostPath(awardSlug)} className={cn(buttonVariants(), "mt-4 w-full")}>
         {t.cta}

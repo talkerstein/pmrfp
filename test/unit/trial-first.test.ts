@@ -18,6 +18,7 @@ import { EXPIRED_NOTE_DAYS, NO_USAGE, lostParts, trialBannerView, trialDayNumber
 import { bannerCopy } from "@/lib/entitlement/banner-copy";
 import { MISSED_TITLES_SHOWN, computeMissedBids, isStillOpen, type MissedRfp } from "@/lib/entitlement/missed-bids";
 import { freeDigestMatches } from "@/lib/alerts/country";
+import { localDays } from "@/lib/data/closing-day";
 import { missedBidsEmailEnabled, missedBidsEmailHtml, missedBidsTrialUrl } from "@/lib/entitlement/missed-bids-email";
 import { annualSaving } from "@/lib/pricing/annual";
 import { PRICING } from "@/lib/site";
@@ -270,36 +271,44 @@ describe("bids you may have missed", () => {
   });
   const org = { categories: new Set(["roofing"]), regions: new Set(["on", "tor"]), countries: new Set<CountryCode>(["CA"]) };
   const TODAY = "2026-10-26";
+  const today = () => TODAY;
 
   it("is exactly the Monday roundup's match (freeDigestMatches), split into open and closed", () => {
     const week = [rfp("a"), rfp("b", { deadline: null }), rfp("c", { deadline: "2026-10-20" }), rfp("d", { rfp_categories: [{ category_id: "plumbing" }] }), rfp("e", { region_id: "tx", province: "Texas" })];
     const direct = freeDigestMatches(week, org, national, byRegion).map((r) => r.id);
     expect(direct.sort()).toEqual(["a", "b", "c"]);
-    const m = computeMissedBids(week, org, national, byRegion, TODAY)!;
+    const m = computeMissedBids(week, org, national, byRegion, today)!;
     expect(m.openCount).toBe(2);
     expect(m.closedCount).toBe(1);
     expect(m.openCount + m.closedCount).toBe(direct.length);
   });
   it("shows up to three titles, soonest closing first, no closing date last", () => {
     const week = [rfp("a", { deadline: "2026-11-30" }), rfp("b", { deadline: null }), rfp("c", { deadline: "2026-10-28" }), rfp("d", { deadline: "2026-11-02" }), rfp("e", { deadline: "2026-12-01" })];
-    const m = computeMissedBids(week, org, national, byRegion, TODAY)!;
+    const m = computeMissedBids(week, org, national, byRegion, today)!;
     expect(m.openCount).toBe(5);
     expect(m.shown).toHaveLength(MISSED_TITLES_SHOWN);
     expect(m.shown.map((s) => s.slug)).toEqual(["bid-c", "bid-d", "bid-a"]);
   });
   it("hides the card entirely when nothing open matched (no fake numbers)", () => {
-    expect(computeMissedBids([], org, national, byRegion, TODAY)).toBeNull();
-    expect(computeMissedBids([rfp("c", { deadline: "2026-10-20" })], org, national, byRegion, TODAY)).toBeNull();
-    expect(computeMissedBids([rfp("a")], { ...org, categories: new Set() }, national, byRegion, TODAY)).toBeNull();
+    expect(computeMissedBids([], org, national, byRegion, today)).toBeNull();
+    expect(computeMissedBids([rfp("c", { deadline: "2026-10-20" })], org, national, byRegion, today)).toBeNull();
+    expect(computeMissedBids([rfp("a")], { ...org, categories: new Set() }, national, byRegion, today)).toBeNull();
   });
   it("keeps Canada and the U.S. apart", () => {
     const week = [rfp("ca"), rfp("us", { region_id: "tx", province: "Texas" }), rfp("natl-ca", { region_id: "ca", province: null }), rfp("natl-us", { region_id: "us", province: null })];
-    const canadian = computeMissedBids(week, org, national, byRegion, TODAY)!;
+    const canadian = computeMissedBids(week, org, national, byRegion, today)!;
     expect(canadian.shown.map((s) => s.slug).sort()).toEqual(["bid-ca", "bid-natl-ca"]);
-    const american = computeMissedBids(week, { categories: org.categories, regions: new Set(["tx"]), countries: new Set<CountryCode>(["US"]) }, national, byRegion, TODAY)!;
+    const american = computeMissedBids(week, { categories: org.categories, regions: new Set(["tx"]), countries: new Set<CountryCode>(["US"]) }, national, byRegion, today)!;
     expect(american.shown.map((s) => s.slug).sort()).toEqual(["bid-natl-us", "bid-us"]);
     // A company with a Canadian region never gets the U.S. bid, even one filed with no region.
-    expect(computeMissedBids([rfp("x", { region_id: null, province: "Texas" })], org, national, byRegion, TODAY)).toBeNull();
+    expect(computeMissedBids([rfp("x", { region_id: null, province: "Texas" })], org, national, byRegion, today)).toBeNull();
+  });
+  it("counts each bid's closing day where the job is", () => {
+    const evening = localDays(new Date("2026-11-21T05:30:00Z")); // 12:30 am in Toronto, 9:30 pm on November 20 in Vancouver
+    const week = [rfp("on"), rfp("bc", { region_id: "ca", province: "British Columbia" })];
+    const m = computeMissedBids(week, org, national, byRegion, evening)!;
+    expect(m.shown.map((s) => s.slug)).toEqual(["bid-bc"]);
+    expect(m).toMatchObject({ openCount: 1, closedCount: 1 });
   });
   it("a bid with no closing date counts as open", () => {
     expect(isStillOpen(null, TODAY)).toBe(true);

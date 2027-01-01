@@ -9,6 +9,7 @@ import { listVendors } from "@/lib/data/directory";
 import { getNoindexSlugs } from "@/lib/links/data";
 import { listResources } from "@/lib/data/resources";
 import { getCategories, getRegions } from "@/lib/data/taxonomy";
+import { buildRegionPages, regionRows } from "@/lib/data/region-pages";
 import { listQualifyingCombos } from "@/lib/data/trade-city";
 import { listCaseStudies } from "@/lib/data/case-studies";
 import { benchmarkAwards, benchmarkCombos, provinceSlug } from "@/lib/data/price-benchmarks";
@@ -104,17 +105,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/forum/rules", priority: 0.3, freq: "yearly" },
   ];
 
-  const [rfps, vendors, noindexSlugs, resources, categories, regions, tradeCityCombos, caseStudies, toronto] = await Promise.all([
+  const [rfps, tradeCompanies, suppliers, noindexSlugs, resources, categories, regions, regionTreeRows, tradeCityCombos, caseStudies, toronto] = await Promise.all([
     listRfps().catch(() => []),
-    Promise.all([listVendors().catch(() => []), listVendors({ orgType: "supplier" }).catch(() => [])]).then(([trades, suppliers]) => [...trades, ...suppliers]),
+    listVendors().catch(() => []),
+    listVendors({ orgType: "supplier" }).catch(() => []),
     getNoindexSlugs(),
     listResources().catch(() => []),
     getCategories().catch(() => []),
     getRegions().catch(() => []),
+    regionRows().catch(() => []),
     listQualifyingCombos().catch(() => []),
     listCaseStudies().catch(() => []),
     getTorontoIndexSafe(),
   ]);
+  // Everyone with a profile page. The trade and region pages show trade companies only, so their rules below count only those.
+  const vendors = [...tradeCompanies, ...suppliers];
 
   const entries: MetadataRoute.Sitemap = staticPaths.map((p) => ({
     url: `${base}${p.path}`,
@@ -177,15 +182,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Same thin-content guard as the trade page: a trade with no companies and no
   // RFPs is noindexed there, so it must not be in the sitemap either.
   for (const c of categories) {
-    const hasContent = vendors.some((v) => v.categories.includes(c.name)) || rfps.some((r) => r.categories.includes(c.name));
+    const hasContent = tradeCompanies.some((v) => v.categories.includes(c.name)) || rfps.some((r) => r.categories.includes(c.name));
     if (hasContent) entries.push({ url: `${base}/trades/${c.slug}`, changeFrequency: "weekly", priority: 0.7 });
   }
-  // Same thin-content guard as the region page (no companies and no RFPs there
-  // → noindex). Listing those sent Google noindexed URLs (e.g. /regions/edmonton).
-  for (const rg of regions.filter((rg) => vendors.some((v) => v.regions.includes(rg.name)) || rfps.some((r) => r.regionName === rg.name))) entries.push({ url: `${base}/regions/${rg.slug}`, changeFrequency: "weekly", priority: 0.7 });
-  // Trade×city pages exist only for combos that clear the vendor gate, so the
-  // sitemap stays in lockstep with what actually renders.
-  for (const tc of tradeCityCombos) entries.push({ url: `${base}/trades/${tc.category.slug}/${tc.region.slug}`, changeFrequency: "weekly", priority: 0.7 });
+  // The region page's own decision (its robots tag reads it too). Listing thin
+  // ones sent Google noindexed URLs (e.g. /regions/edmonton, /regions/nunavut).
+  for (const p of buildRegionPages({ regions, rows: regionTreeRows, companies: tradeCompanies, rfps, thinCompanies: noindexSlugs }))
+    if (p.index.indexable) entries.push({ url: `${base}/regions/${p.region.slug}`, changeFrequency: "weekly", priority: 0.7 });
+  // Trade×city pages: only those with content of their own (lib/seo/place-pages).
+  // The rest still open, but say noindex, so they stay out of here.
+  for (const tc of tradeCityCombos.filter((c) => c.index.indexable)) entries.push({ url: `${base}/trades/${tc.category.slug}/${tc.region.slug}`, changeFrequency: "weekly", priority: 0.7 });
   // Price benchmarks: only trade × province pages with a real range (5+ valued
   // awards) — the same rule that keeps the others noindexed.
   const benchCombos = benchmarkCombos(benchmarkAwards(rfps, { regionProvince: new Map(regions.map((rg) => [rg.name, rg.province] as const)) }), torontoToday()).filter((c) => c.enough);

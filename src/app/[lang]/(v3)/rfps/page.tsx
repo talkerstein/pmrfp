@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { ReferBanner } from "@/components/public/refer-banner";
-import { EmailCapture } from "@/components/public/email-capture";
-import { DigestBand } from "@/components/v3-pages/digest";
+import { BidAlertBox } from "@/components/growth/bid-alert-box";
+import { DigestSignupBlock } from "@/components/growth/digest-signup-block";
 import { AdSlot } from "@/components/ads/ad-slot";
 import { SponsorSlot } from "@/components/sponsors/sponsor-slot";
 import { rotationSeed } from "@/lib/sponsors/model";
@@ -11,10 +11,11 @@ import { PriceLine } from "@/components/v3-pages/price";
 import { SubmitSelect } from "@/components/v3-pages/submit-select";
 import { listRfps, withPublicRfpPhotos } from "@/lib/data/rfps";
 import { resolveBoardCountry, type BoardCountry } from "@/lib/data/board-country";
+import { bidAlertPlace } from "@/lib/digest/config";
 import { getOpenRfpCounts } from "@/lib/data/rfp-counts";
 import { getCategories, getPropertyTypes, getRegions } from "@/lib/data/taxonomy";
 import { listAllRfpsCached } from "@/lib/data/trade-city";
-import { hasActiveTradeAccess } from "@/lib/access/access";
+import { getSession, hasActiveTradeAccess } from "@/lib/access/access";
 import { accountsLive } from "@/lib/access/accounts-live";
 import { compactDollars, daysUntil, isPastContract, parseAward } from "@/lib/data/fomo";
 import { awardsOnRecord, boardStats, isOpenListing, isPmListing } from "@/lib/data/site-counters";
@@ -103,7 +104,7 @@ export default async function RfpsPage({
   const trade = (name: string) => tradeName(name, lang);
   // Known parameters with valid values only (lib/data/board-filters); the rest of the query string is ignored.
   const sp: BoardParams = parseBoardParams(await searchParams);
-  const [allRfps, board, categories, allRegions, propertyTypes, access, visitor] = await Promise.all([
+  const [allRfps, board, categories, allRegions, propertyTypes, access, session, visitor] = await Promise.all([
     listRfps({
       category: sp.category,
       region: sp.region,
@@ -116,6 +117,7 @@ export default async function RfpsPage({
     getRegions(),
     getPropertyTypes(),
     hasActiveTradeAccess(),
+    getSession(),
     getVisitorCountry(),
   ]);
   const market = visitor.country;
@@ -232,14 +234,13 @@ export default async function RfpsPage({
   const keep = (names: (keyof BoardParams)[]) =>
     names.filter((k) => sp[k] !== undefined).map((k) => <input key={k} type="hidden" name={k} value={String(sp[k])} />);
 
-  // Digest band: the visitor's filter, preselected.
-  const digestTrades = [{ value: "", label: v.search.allTrades }, ...categories.map((c) => ({ value: c.slug, label: trade(c.name) }))];
-  const digestAreas: { label: string; region?: string; country?: "ca" | "us" }[] = [
-    { label: v.search.allCanada, country: "ca" },
-    { label: v.search.allUs, country: "us" },
-    ...regions.map((r) => ({ label: regionName(r.name, lang), region: r.slug })),
-  ];
-  const digestArea = region ? digestAreas.findIndex((a) => a.region === region.slug) : country === "us" ? 1 : 0;
+  // Weekly-email sign-ups: the visitor's filters, preselected. An area that is a whole country
+  // ("United States") has no province to fill in, but still says which country's list to offer.
+  // With no area picked and both countries showing, the long form starts from the visitor's own country.
+  const signupPlace = region ? bidAlertPlace(region.province ?? region.name) : null;
+  const signupCountry = signupPlace?.country ?? (region ? regionCountry(region) : country === "all" ? undefined : country === "us" ? "US" : "CA");
+  const signupTrades = category ? [category.slug] : [];
+  const weeklyEmail = <DigestSignupBlock source="board" className="vp-signup" country={signupCountry} province={signupPlace?.province} trades={signupTrades} />;
 
   const row = (r: RfpListItem) => {
     const isOpen = r.status === "open";
@@ -522,15 +523,10 @@ export default async function RfpsPage({
                 <span className="b">{v.promo.cta}</span>
               </a>
 
-              {/* In the page flow, never over the results or the sticky CTAs; dismissible. */}
-              <EmailCapture
-                inline
-                trade={category ? trade(category.name) : null}
-                region={region ? regionName(region.name, lang) : null}
-                categorySlug={category?.slug}
-                regionSlug={region?.slug}
-                signedInHint={access}
-              />
+              {/* The same weekly email, one field. Trade Pro members already get a daily one. */}
+              {!access && (
+                <BidAlertBox source="board" className="vp-signup" province={signupPlace?.province} country={signupCountry ?? market} trades={signupTrades} signedIn={Boolean(session)} />
+              )}
             </aside>
           </div>
 
@@ -579,14 +575,7 @@ export default async function RfpsPage({
                       )}
                     />
                   )}
-                  <DigestBand
-                    t={v.digest}
-                    lang={lang}
-                    trades={digestTrades}
-                    areas={digestAreas}
-                    defaultTrade={category?.slug}
-                    defaultArea={digestArea < 0 ? 0 : digestArea}
-                  />
+                  {weeklyEmail}
                   {pageItems.slice(5).map(row)}
                 </div>
                 {pages > 1 && (
@@ -605,18 +594,21 @@ export default async function RfpsPage({
                 )}
               </>
             ) : (
-              <div className="vp-empty fadeup">
-                <div className="z" aria-hidden>0</div>
-                <div>
-                  <div className="v3-label">{v.empty.eyebrow}</div>
-                  <h2 className="h">{showAwarded ? t.empty.awarded : showGc ? t.empty.gc : v.empty.title}</h2>
-                  <p className="b">{hasFilters ? v.empty.body : t.empty.unfiltered}</p>
-                  <div className="ctas">
-                    {hasFilters && <a href={clearAll} className="v3-pill navy">{v.empty.clear}</a>}
-                    <a href={L(`/sign-up?role=trade${category ? `&category=${category.slug}` : ""}`)} className="vp-ghost">{v.empty.email}</a>
+              <>
+                <div className="vp-empty fadeup">
+                  <div className="z" aria-hidden>0</div>
+                  <div>
+                    <div className="v3-label">{v.empty.eyebrow}</div>
+                    <h2 className="h">{showAwarded ? t.empty.awarded : showGc ? t.empty.gc : v.empty.title}</h2>
+                    <p className="b">{hasFilters ? v.empty.body : t.empty.unfiltered}</p>
+                    <div className="ctas">
+                      {hasFilters && <a href={clearAll} className="v3-pill navy">{v.empty.clear}</a>}
+                      <a href="#weekly-email" className="vp-ghost">{v.empty.email}</a>
+                    </div>
                   </div>
                 </div>
-              </div>
+                <div id="weekly-email" style={{ marginTop: 20, scrollMarginTop: 110 }}>{weeklyEmail}</div>
+              </>
             )}
             {/* One labelled sponsor card under the list (never above it); it changes every hour. Not shown to Trade Pro members. */}
             {!access && (

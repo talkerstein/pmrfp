@@ -4,6 +4,7 @@
  */
 import { renderOgImage, OG_SIZE, OG_CONTENT_TYPE } from "@/lib/og/template";
 import { getRfpTeaser } from "@/lib/data/rfps";
+import { closingDayPassed } from "@/lib/data/closing-day";
 import { getDictionary } from "@/i18n/dictionaries";
 import { hasLocale, type Locale } from "@/i18n/config";
 import { metaBuyer, metaKindOf } from "@/lib/rfp-detail/meta";
@@ -52,8 +53,11 @@ export default async function OG({ params }: { params: Promise<{ lang: string; s
   const src = rfp.sourceType === "public_source" ? publicTenderSource(rfp.slug) : null;
   const sourceCopy = src ? (dict.board.detail.sources as Record<string, { issuer?: string } | undefined>)[src.key] : undefined;
   const buyer = metaBuyer(rfp, sourceCopy?.issuer ?? src?.issuer, src?.key);
-  const closes = fmtDate(rfp.deadline, lang);
-  const subline = closes ? fmt(t.closes, { date: closes }) : undefined;
+  const date = fmtDate(rfp.deadline, lang);
+  // On an award notice the date is the award date. A tender pulled before its closing date did not close on it: no date.
+  const dateCopy =
+    kind === "award" ? t.awarded : rfp.status === "open" ? t.closes : closingDayPassed(rfp.deadline, rfp.province) ? t.closed : null;
+  const subline = date && dateCopy ? fmt(dateCopy, { date }) : undefined;
   const caption =
     buyer ??
     (rfp.propertyTypeName ? `${propertyTypeName(rfp.propertyTypeName, lang)}${rfp.city ? ` · ${rfp.city}` : ""}` : rfp.city ?? undefined);

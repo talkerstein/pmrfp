@@ -117,6 +117,25 @@ describe("loadCompanyMatches on the live server", () => {
     expect(r.matches[2]).toMatchObject({ trades: ["Roofing"], region: null });
   });
 
+  it("drops a tender when its closing day ends where the job is, as the board does", async () => {
+    const { sqlite, db } = sqliteD1(SCHEMA);
+    sqlite.exec(`INSERT INTO organization_regions VALUES('${ORG}','r-bc')`);
+    vi.mocked(vpsAppDatabase).mockReturnValue(db as never);
+    const regions = [...REGIONS.map((r) => ({ ...r, province: r.id === "r-ca" || r.id === "r-us" ? null : r.name })), { id: "r-bc", slug: "british-columbia", name: "British Columbia", parent_id: "r-ca", country: "Canada", active: true, province: "British Columbia" }];
+    vi.mocked(getTaxonomyRows).mockImplementation(async (table) => (table === "regions" ? regions : TRADES) as never);
+    const day = { deadline: "2026-12-31" };
+    const board = [row("ontario", day), row("bc", { ...day, regionId: "r-bc", province: "British Columbia" }), row("bc-region-only", { ...day, regionId: "r-bc", province: null })];
+    vi.mocked(getBoardRows).mockResolvedValue(board);
+    vi.mocked(listRfps).mockResolvedValue(board.map(item));
+    const at = async (iso: string) => {
+      const r = await loadCompanyMatches(session(ORG), "CA", new Date(iso));
+      return r.state === "ready" ? r.matches.map((m) => m.item.slug).sort() : r.state;
+    };
+    expect(await at("2027-01-01T04:30:00Z")).toEqual(["bc", "bc-region-only", "ontario"]); // 11:30 pm in Toronto
+    expect(await at("2027-01-01T05:30:00Z")).toEqual(["bc"]); // 9:30 pm in Vancouver; no province named goes by Toronto
+    expect(await at("2027-01-01T08:30:00Z")).toEqual([]);
+  });
+
   it("never mixes in the other country", async () => {
     const r = await loadCompanyMatches(session(ORG), "US", NOW);
     expect(r).toMatchObject({ state: "ready", country: "US", matches: [] });

@@ -1,4 +1,5 @@
 import { freeDigestMatches } from "@/lib/alerts/country";
+import type { DayIn } from "@/lib/data/closing-day";
 import type { CountryCode } from "@/lib/visitor-geo";
 
 /**
@@ -48,18 +49,19 @@ export function isStillOpen(deadline: string | null | undefined, today: string):
 
 /**
  * `rfps` are the published, non-demo bids posted in the last 7 days (the
- * caller reads them). Returns null when no OPEN bid matched.
+ * caller reads them). `dayIn` is today where the job is (lib/data/closing-day).
+ * Returns null when no OPEN bid matched.
  */
 export function computeMissedBids(
   rfps: readonly MissedRfp[],
   org: MissedOrg,
   nationalIds: ReadonlySet<string>,
   byRegion: ReadonlyMap<string, CountryCode>,
-  today: string,
+  dayIn: DayIn,
 ): MissedBids | null {
   if (!org.categories.size) return null;
   const matched = freeDigestMatches(rfps, org, nationalIds, byRegion);
-  const open = matched.filter((r) => isStillOpen(r.deadline, today));
+  const open = matched.filter((r) => isStillOpen(r.deadline, dayIn(r.province)));
   if (open.length === 0) return null;
   const shown = [...open]
     .sort((a, b) => (a.deadline ?? "9999-12-31").localeCompare(b.deadline ?? "9999-12-31") || a.title.localeCompare(b.title))

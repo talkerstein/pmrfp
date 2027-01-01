@@ -23,8 +23,14 @@ import {
 } from "@/lib/data/trade-city";
 import { listVendors } from "@/lib/data/directory";
 import { withPublicRfpPhotos } from "@/lib/data/rfps";
+import { getRegions } from "@/lib/data/taxonomy";
 import { parseAward } from "@/lib/data/fomo";
+import { torontoToday } from "@/lib/data/monthly-winners-load";
+import { MIN_USABLE_AMOUNT } from "@/lib/data/price-benchmarks";
+import { awardFacts, creditsOf, hasPriceBenchmark, placeOf, sourcesRead, type AwardDates } from "@/lib/data/trade-place-facts";
 import { isPublishableWinner, winnerKey, winnersFromRfps } from "@/lib/data/winners";
+import { publicFeedDates } from "@/lib/feeds/freshness";
+import { benchmarkPath } from "@/lib/insights/paths";
 import { publicTenderSource } from "@/lib/tenders/sources";
 import { signUpHrefForPlan } from "@/lib/billing/plan-intent";
 import { costGuidesFor } from "@/lib/seo/cost-guides.fr";
@@ -38,14 +44,16 @@ import { AdSlot } from "@/components/ads/ad-slot";
 import { tradeRegionContext } from "@/lib/ads/context";
 import { BidAlertBox } from "@/components/growth/bid-alert-box";
 import { OpenDataTradeBlocks } from "@/components/public/open-data-blocks";
+import { RecordFooter } from "@/components/public/record-footer";
 import { getLang, getT, setLangFrom } from "@/i18n/server";
 import { getDictionary } from "@/i18n/dictionaries";
 import { hasLocale, localizePath, type Locale } from "@/i18n/config";
-import { alternatesFor } from "@/i18n/metadata";
-import { fmt, formatNumber, plural } from "@/i18n/format";
+import { alternatesFor, searchRobots } from "@/i18n/metadata";
+import { fmt, formatDate, formatNumber, plural } from "@/i18n/format";
 import { regionName, tradeName } from "@/i18n/terms";
-import { frIn, frPortal, frTradeOf } from "@/lib/seo/phrases.fr";
-import { esIn, esPortal, esTradeOf } from "@/lib/seo/phrases.es";
+import { portalLabel } from "@/lib/seo/portal-label";
+import { frIn, frTradeOf } from "@/lib/seo/phrases.fr";
+import { esIn, esTradeOf } from "@/lib/seo/phrases.es";
 
 // Evaluate the content gate against the live company directory and taxonomy.
 export const dynamic = "force-dynamic";
@@ -79,19 +87,17 @@ function comboVars(tradeEn: string, placeEn: string, lang: Locale) {
   };
 }
 
-function awardStats(c: TradeCityCombo) {
-  const amounts = c.past
-    .map((r) => parseAward(r.summary).amount)
-    .filter((n): n is number => !!n && n > 0)
-    .sort((a, b) => a - b);
-  if (amounts.length < 3) return null;
-  return {
-    count: amounts.length,
-    median: amounts[Math.floor(amounts.length / 2)],
-    min: amounts[0],
-    max: amounts[amounts.length - 1],
-  };
+/** "Award dates: January 2026 to November 2026."; "" when no award is dated. */
+function awardDatesLine(dates: AwardDates | null, t: { one: string; range: string }, lang: Locale): string {
+  if (!dates) return "";
+  const month = (d: string) => formatDate(d, lang, { month: "long", year: "numeric" });
+  const from = month(dates.from);
+  const to = month(dates.to);
+  return fmt(from === to ? t.one : t.range, { from, to });
 }
+
+const sentences = (...parts: (string | false)[]) => parts.filter(Boolean).join(" ");
+const capitalized = (s: string) => s.replace(/^./, (c) => c.toUpperCase());
 
 export async function generateMetadata({
   params,
@@ -106,33 +112,36 @@ export async function generateMetadata({
   if (!combo) return { title: seo.notFound };
   const { category: cat, region, open, past } = combo;
   const vars = comboVars(cat.name, region.name, l);
-  const alternates = alternatesFor(l, `/trades/${cat.slug}/${region.slug}`);
+  const path = `/trades/${cat.slug}/${region.slug}`;
+  // A page that only repeats another place's list keeps its own canonical and carries noindex (lib/seo/place-pages).
+  const search = { alternates: alternatesFor(l, path), ...searchRobots(l, path, combo.index.indexable) };
 
   if (!hasListings(combo)) {
     return {
       title: fmt(m.vendorTitle, vars),
       description: plural(combo.vendorCount, m.vendorDescription, { ...vars, n: num(combo.vendorCount, l) }),
-      alternates,
+      ...search,
     };
   }
 
-  const stats = awardStats(combo);
+  const { stats, valued } = awardFacts(past);
   // Searchers type "<trade> rfp <city>" / "<trade> tenders <city>" / "<trade>
   // contracts <city>" — say those words, and the live count.
   const parts = [
     open.length ? plural(open.length, m.partOpen, { ...vars, n: num(open.length, l) }) : fmt(m.partNoOpen, vars),
     past.length
-      ? plural(past.length, m.partPast, {
+      ? plural(past.length, valued ? m.partPast.priced : m.partPast.unpriced, {
           ...vars,
           n: num(past.length, l),
+          valued: num(valued, l),
           median: stats ? fmt(m.median, { money: money(stats.median, l) }) : "",
         })
       : null,
   ].filter(Boolean);
   return {
     title: fmt(m.title, { ...vars, open: open.length ? plural(open.length, m.openSuffix, { n: num(open.length, l) }) : "" }),
-    description: fmt(m.description, { ...vars, parts: parts.join(m.join) }).replace(/^./, (c) => c.toUpperCase()),
-    alternates,
+    description: capitalized(fmt(m.description, { ...vars, parts: parts.join(m.join) })),
+    ...search,
   };
 }
 
@@ -153,12 +162,14 @@ export default async function TradeCityPage({
   const vars = comboVars(cat.name, region.name, lang);
   const n = (x: number) => num(x, lang);
 
-  const [vendors, caseStudies, allRfps, sameTrade, sameRegion] = await Promise.all([
+  const [vendors, caseStudies, allRfps, sameTrade, sameRegion, regions, feedDates] = await Promise.all([
     listVendors({ category: cat.slug, region: region.slug }),
     listCaseStudies({ categorySlug: cat.slug, regionSlug: region.slug, limit: 3 }),
     listAllRfpsCached(),
     listCitiesForTrade(cat.slug),
     listTradesForRegion(region.slug),
+    getRegions(),
+    publicFeedDates(),
   ]);
   const [heroes, openCards] = await Promise.all([
     heroUrlsBySlug(caseStudies.map((cs) => cs.slug)),
@@ -168,7 +179,7 @@ export default async function TradeCityPage({
   // A vendor-only page whose approvals were just revoked: don't render a hollow page.
   if (!hasListings(combo) && vendors.length === 0) notFound();
 
-  const stats = awardStats(combo);
+  const { stats, valued, dates, statsDates } = awardFacts(past);
   const winnerPages = new Map(winnersFromRfps(allRfps).map((w) => [winnerKey(w.name), w.slug]));
   const pastRows = past.slice(0, 15).map((r) => {
     const a = parseAward(r.summary);
@@ -192,6 +203,20 @@ export default async function TradeCityPage({
   const sources = [...new Set([...open, ...past].filter((r) => r.sourceType === "public_source").map((r) => publicTenderSource(r.slug).portal))];
   const hasPmRfps = open.some((r) => r.sourceType !== "public_source");
 
+  // What PMRFP reads for this place, named by province or state (a city's sources are its province's).
+  const place = placeOf(region);
+  const areaEn = place.province ?? (place.country === "US" ? "United States" : "Canada");
+  const area = {
+    area: areaEn === "United States" && lang === "en" ? "the United States" : regionName(areaEn, lang),
+    areaIn: placeIn(areaEn, lang),
+  };
+  const coverage = hasListings(combo) ? sourcesRead(place, feedDates) : [];
+  const benchmarkHref =
+    place.province && hasPriceBenchmark(allRfps, cat.name, place.province, regions, torontoToday())
+      ? benchmarkPath(cat.slug, place.province)
+      : null;
+  const boardHref = `/rfps?category=${cat.slug}&region=${region.slug}`;
+
   const guide = costGuidesFor(lang).find((g) => g.tradeSlug === cat.slug);
   const templates = getTemplatesForTrade(cat.slug).map((tpl) => localizeRfpTemplate(tpl, lang));
   const proHref = signUpHrefForPlan("pro", "annual");
@@ -199,7 +224,7 @@ export default async function TradeCityPage({
   const otherTrades = sameRegion.filter((c) => c.category.slug !== cat.slug).slice(0, 10);
 
   const f = t.faqs;
-  const sourceList = sources.map((s) => (lang === "fr" ? frPortal(s) : lang === "es" ? esPortal(s) : s)).join(", ");
+  const sourceList = sources.map((s) => portalLabel(s, lang)).join(", ");
   const faqs = hasListings(combo)
     ? [
         {
@@ -212,13 +237,19 @@ export default async function TradeCityPage({
           ? [
               {
                 q: fmt(f.payQ, vars),
-                a: fmt(f.payA, {
-                  ...vars,
-                  count: n(stats.count),
-                  median: money(stats.median, lang),
-                  min: money(stats.min, lang),
-                  max: money(stats.max, lang),
-                }),
+                a: sentences(
+                  fmt(f.payA, {
+                    ...vars,
+                    count: n(stats.n),
+                    floor: money(MIN_USABLE_AMOUNT, lang),
+                    median: money(stats.median, lang),
+                    min: money(stats.min, lang),
+                    max: money(stats.max, lang),
+                  }),
+                  awardDatesLine(statsDates, t.awardDates, lang),
+                  t.multiYear,
+                  f.payTable,
+                ),
               },
             ]
           : []),
@@ -228,7 +259,7 @@ export default async function TradeCityPage({
         },
         {
           q: fmt(f.hiringQ, vars),
-          a: fmt(f.hiringA, vars),
+          a: fmt(vendors.length > 0 ? f.hiringA : f.hiringNoCompany, vars),
         },
       ]
     : [
@@ -251,7 +282,8 @@ export default async function TradeCityPage({
         <JsonLd
           data={itemListSchema(
             fmt(t.openTitle, vars),
-            open.slice(0, 20).map((r) => ({ name: r.title, path: localizePath(`/rfps/${r.slug}`, lang) })),
+            // Exactly the cards shown below, no more.
+            openCards.map((r) => ({ name: r.title, path: localizePath(`/rfps/${r.slug}`, lang) })),
           )}
         />
       ) : vendors.length > 0 ? (
@@ -282,11 +314,11 @@ export default async function TradeCityPage({
                 {fmt(t.title, vars)}
               </h1>
               <p className="mt-4 max-w-2xl text-muted-foreground">
-                {open.length > 0
-                  ? plural(open.length, t.leadOpen, { ...vars, n: n(open.length) })
-                  : fmt(t.leadNoOpen, vars)}
-                {past.length > 0 ? plural(past.length, t.leadPast, { ...vars, n: n(past.length) }) : ""}
-                {t.leadTail}
+                {sentences(
+                  `${open.length > 0 ? plural(open.length, t.leadOpen, { ...vars, n: n(open.length) }) : fmt(t.leadNoOpen, vars)}.`,
+                  past.length > 0 &&
+                    plural(past.length, valued ? t.leadPast.priced : t.leadPast.unpriced, { ...vars, n: n(past.length), valued: n(valued) }),
+                )}
               </p>
               <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-3">
                 <div>
@@ -310,6 +342,15 @@ export default async function TradeCityPage({
                   </div>
                 )}
               </dl>
+              {stats && (
+                <p className="mt-3 max-w-2xl text-xs text-muted-foreground">
+                  {sentences(
+                    fmt(t.medianNote, { count: n(stats.n), floor: money(MIN_USABLE_AMOUNT, lang) }),
+                    awardDatesLine(statsDates, t.awardDates, lang),
+                    t.multiYear,
+                  )}
+                </p>
+              )}
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link href={proHref} className={buttonVariants()}>
                   {fmt(t.byEmail, vars)}
@@ -349,7 +390,7 @@ export default async function TradeCityPage({
             <h2 className="text-2xl font-semibold tracking-tight">
               {fmt(t.openTitle, vars)}
             </h2>
-            <Link href={`/rfps?category=${cat.slug}`} className="text-sm text-teal-700 hover:underline">
+            <Link href={boardHref} className="text-sm text-teal-700 hover:underline">
               {fmt(t.allRfps, vars)}
             </Link>
           </div>
@@ -360,7 +401,7 @@ export default async function TradeCityPage({
           </div>
           {open.length > 12 && (
             <p className="mt-4 text-sm text-muted-foreground">
-              {fmt(t.more.before, { n: n(open.length - 12) })}<Link href={`/rfps?category=${cat.slug}`} className="text-teal-700 underline">{t.more.link}</Link>{t.more.after}
+              {fmt(t.more.before, { n: n(open.length - 12) })}<Link href={boardHref} className="text-teal-700 underline">{t.more.link}</Link>{t.more.after}
             </p>
           )}
         </Container>
@@ -373,7 +414,11 @@ export default async function TradeCityPage({
               {fmt(t.pastTitle, vars)}
             </h2>
             <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-              {t.pastLead}
+              {sentences(
+                t.pastLead,
+                awardDatesLine(dates, t.awardDates, lang),
+                past.length > pastRows.length && fmt(t.pastShown, { shown: n(pastRows.length) }),
+              )}
             </p>
             <div className="mt-4 overflow-x-auto rounded-lg border border-border bg-card">
               <table className="w-full text-sm">
@@ -392,6 +437,12 @@ export default async function TradeCityPage({
                         <Link href={`/rfps/${r.slug}`} className="hover:text-teal-ink hover:underline">
                           {r.title}
                         </Link>
+                        {/* The date column doesn't fit on a phone, so the date sits under the title there. */}
+                        {r.deadline && (
+                          <span className="mt-1 block text-xs text-muted-foreground sm:hidden">
+                            {t.table.awarded} {r.deadline}
+                          </span>
+                        )}
                       </td>
                       <td className="p-3">
                         {winner ? (
@@ -431,6 +482,30 @@ export default async function TradeCityPage({
             )}
           </Container>
         </section>
+      )}
+
+      {hasListings(combo) && (
+        <Container className="pt-8 pb-4 text-xs text-muted-foreground">
+          <h2 className="text-sm font-semibold text-foreground">{fmt(t.sources.title, area)}</h2>
+          <ul className="mt-2 space-y-1">
+            {coverage.map(({ portal, reads }) => (
+              <li key={portal}>
+                <span className="font-medium text-foreground">{capitalized(portalLabel(portal, lang))}</span>
+                {lang === "fr" ? " : " : ": "}
+                {reads
+                  .map(({ what, on }) => (on ? fmt(t.sources.readOn, { what: t.sources.what[what], date: formatDate(on, lang) }) : t.sources.what[what]))
+                  .join("; ")}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 max-w-2xl">{fmt(t.sources.limits, vars)}</p>
+          {benchmarkHref && (
+            <p className="mt-2">
+              <Link href={benchmarkHref} className="text-teal-700 hover:underline">{fmt(t.sources.benchmark, { ...vars, ...area })}</Link>
+            </p>
+          )}
+          <RecordFooter credits={creditsOf([...open, ...past])} lang={lang} kind="other" path={`/trades/${cat.slug}/${region.slug}`} className="mt-3 space-y-1" />
+        </Container>
       )}
 
       {vendors.length > 0 && (

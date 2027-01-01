@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { JsonLd, breadcrumbSchema } from "@/lib/seo/jsonld";
 import { SITE } from "@/lib/site";
 import type { MonthlyReport, Tally } from "@/lib/data/monthly-winners";
-import { REPORTS_PATH, loadMonthReport, money, monthLabel, pct, shortMoney } from "@/lib/data/monthly-winners-load";
+import { REPORTS_PATH, REPORT_COUNTRY, loadMonthReport, money, monthLabel, pct, shortMoney } from "@/lib/data/monthly-winners-load";
+import { newestAwardAdded } from "@/lib/data/monthly-report-updated";
+import { listRfps } from "@/lib/data/rfps";
 import { getT, setLangFrom } from "@/i18n/server";
 import { getDictionary, type Messages } from "@/i18n/dictionaries";
 import { LOCALE_TAG, hasLocale, localizePath, type Locale } from "@/i18n/config";
@@ -80,7 +82,8 @@ export default async function MonthlyReportPage({ params }: { params: Params }) 
   if (!r) notFound();
 
   const t = getT("reports");
-  const jurT = getT("partners").report.jurisdictions;
+  const partnersReport = getT("partners").report;
+  const jurT = partnersReport.jurisdictions;
   const home = getT("v3Pages").simple.home;
   const L = (p: string) => localizePath(p, lang);
   const n = (x: number) => formatNumber(x, lang);
@@ -93,9 +96,8 @@ export default async function MonthlyReportPage({ params }: { params: Params }) 
   const path = L(`${REPORTS_PATH}/${month}`);
   const url = `${base}${path}`;
   const csvUrl = `${base}${REPORTS_PATH}/${month}.csv`;
-  const now = new Date();
-  const updated = now.toISOString();
-  const updatedLabel = now.toLocaleString(LOCALE_TAG[lang], { dateStyle: "long", timeStyle: "short", timeZone: "America/Toronto" });
+  // The day the last of these awards was added. The board read is the one the report already made.
+  const updated = newestAwardAdded(r.rows.map((a) => a.slug), await listRfps({ country: REPORT_COUNTRY }).catch(() => []));
   const h1 = fmt(t.h1, { country, month: label });
   const winnerCell = (name: string, slug: string | null) => (slug ? <a href={L(`/contract-winners/${slug}`)}>{name}</a> : name);
 
@@ -129,7 +131,7 @@ export default async function MonthlyReportPage({ params }: { params: Params }) 
     country,
     month: label,
     url,
-    date: now.toLocaleDateString(LOCALE_TAG[lang], { month: "long", day: "numeric", year: "numeric", timeZone: "America/Toronto" }),
+    date: new Date().toLocaleDateString(LOCALE_TAG[lang], { month: "long", day: "numeric", year: "numeric", timeZone: "America/Toronto" }),
   });
   const signed = (v: number | null) => (v == null ? "—" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${pct(v, lang)}`);
   let no = 0;
@@ -151,7 +153,7 @@ export default async function MonthlyReportPage({ params }: { params: Params }) 
           description: sentences[0],
           inLanguage: lang,
           datePublished: `${r.period.to ?? `${month}-28`}`,
-          dateModified: updated,
+          ...(updated ? { dateModified: updated } : {}),
           mainEntityOfPage: url,
           author: { "@type": "Organization", name: SITE.name, url: base },
           publisher: { "@type": "Organization", name: SITE.name, url: base },
@@ -167,7 +169,7 @@ export default async function MonthlyReportPage({ params }: { params: Params }) 
           inLanguage: lang,
           isAccessibleForFree: true,
           creator: { "@type": "Organization", name: SITE.name, url: base },
-          dateModified: updated,
+          ...(updated ? { dateModified: updated } : {}),
           temporalCoverage: `${month}-01/${month}-${String(new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0)).getUTCDate()).padStart(2, "0")}`,
           spatialCoverage: r.byCountry.map((c) => ({ "@type": "Place", name: t.country[c.name] ?? c.name })),
           variableMeasured: ["number of contract awards", "disclosed contract value (CAD)", "number of winning companies"],
@@ -187,7 +189,11 @@ export default async function MonthlyReportPage({ params }: { params: Params }) 
         title={h1}
         lead={t.eyebrow}
       >
-        <p className="s-meta"><time dateTime={updated}>{fmt(t.updated, { date: updatedLabel })}</time></p>
+        {updated && (
+          <p className="s-meta">
+            <time dateTime={updated}>{fmt(t.updated, { date: formatDate(`${updated}T12:00:00Z`, lang, { month: "long", day: "numeric", year: "numeric" }) })}</time>
+          </p>
+        )}
 
         <SH2 no={++no} id="headline">{t.sec.headline}</SH2>
         <div className="s-facts">
@@ -217,6 +223,7 @@ export default async function MonthlyReportPage({ params }: { params: Params }) 
 
         <SH2 no={++no} id="trades">{t.sec.trades}</SH2>
         <TallyTable rows={r.byTrade} head={t.col.trade} label={(x) => tradeName(x, lang)} lang={lang} />
+        <p className="small muted">{partnersReport.tradeNote}</p>
 
         {r.topBuyers.length > 0 && (
           <>

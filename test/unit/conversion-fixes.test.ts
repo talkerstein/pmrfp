@@ -17,7 +17,9 @@ const src = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 
 
 describe("weekly email: capture is decoupled from sending", () => {
   it("the sign-up block and the /weekly-email form no longer wait for WEEKLY_DIGEST_ENABLED", () => {
-    expect(src("src/components/growth/digest-signup-block.tsx")).not.toMatch(/weeklyDigestEnabled/);
+    // The flag only picks the wording (test/unit/weekly-email-promise.test.tsx); the form renders either way.
+    expect(src("src/components/growth/digest-signup-block.tsx").match(/weeklyDigestEnabled\(\)/g)).toEqual(["weeklyDigestEnabled()"]);
+    expect(src("src/components/growth/digest-signup-block.tsx")).toMatch(/started=\{weeklyDigestEnabled\(\)\}/);
     expect(src("src/lib/digest/actions.ts")).not.toMatch(/weeklyDigestEnabled/);
     const page = src("src/app/[lang]/(v3)/weekly-email/page.tsx");
     expect(page).toMatch(/<DigestSignupBlock source="weekly-email" \/>/);
@@ -107,6 +109,9 @@ describe('"Email me bids like this" box', () => {
       expect(growth[l].bidAlert.lead).toContain("{trade}");
       expect(growth[l].bidAlert.leadPlace).toContain("{place}");
     }
+    // The board and the trade pages show a list, so the title can't point at one bid.
+    expect(growth.fr.bidAlert.title).toContain("comme ceux-ci");
+    expect(growth.es.bidAlert.title).toContain("como estas");
   });
 });
 

@@ -44,13 +44,14 @@ export function countOpenListings(rows: readonly Row[], country: CountryCode): n
 
 /**
  * Open listings in one country that close within `days` days (0 = today), Toronto time.
+ * One that is over in Toronto but still open where the job is counts too, as in the board's filter.
  * Label: "closing in 7 days".
  */
 export function countClosingWithinDays(rows: readonly Row[], country: CountryCode, days = 7, now = new Date()): number {
   return inCountry(rows, country).filter((r) => {
     if (!isOpenListing(r)) return false;
     const d = daysUntil(r.deadline, now);
-    return d !== null && d >= 0 && d <= days;
+    return d !== null && d <= days;
   }).length;
 }
 
@@ -146,7 +147,7 @@ export function boardStats(rows: readonly Row[], now = new Date()): BoardStats {
       if (isPmListing(r)) openPm++;
       if (r.sourceType === "public_source") openPublic++;
       const d = daysUntil(r.deadline, now);
-      if (d !== null && d >= 0 && d <= 7) closingThisWeek++;
+      if (d !== null && d <= 7) closingThisWeek++;
     }
   }
   return { open, openPm, openPublic, closingThisWeek, pastContracts, awardedValue };

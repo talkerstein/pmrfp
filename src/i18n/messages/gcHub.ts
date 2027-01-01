@@ -28,6 +28,9 @@ const en = {
   packages: {
     intro:
       "Packages posted by general contractors on PMRFP, one trade each. Matching local trades are emailed the same day each one is published.",
+    /** "…Board" strings: shown instead while same-day job emails are off (lib/pm-jobs/alerts). */
+    introBoard:
+      "Packages posted by general contractors on PMRFP, one trade each. Trades can find them on the board. Trade Pro members they match get them in their next morning email.",
     none: "No open packages right now. When a contractor posts one, it shows up here the day it goes live.",
     quotesDue: "Quotes due {date}",
     project: "Project: {name}",
@@ -69,6 +72,8 @@ const en = {
       "Post one package per trade: scope, site and quotes-due date.",
       "After a quick review it goes on the board, and matching local trades are emailed the same day it's published.",
     ],
+    /** Replaces the last step while same-day job emails are off. */
+    lastStepBoard: "After a quick review it goes on the board, where trades can find it. Trade Pro members it matches get it in their next morning email.",
     free: "Free for contractors. No fees, no contract, no per-lead charges.",
     cta: "Post a sub-trade package — free",
     more: "How it works for general contractors",
@@ -94,6 +99,8 @@ const en = {
     gcTitle: "Is this your company?",
     gcBody:
       "Post a sub-trade package for any of these contracts, free. It shows the public contract it belongs to, so trades know the job is real, and matching local trades are emailed the same day it's published.",
+    gcBodyBoard:
+      "Post a sub-trade package for any of these contracts, free. It shows the public contract it belongs to, so trades know the job is real. Trades can find it on the board, and Trade Pro members it matches get it in their next morning email.",
     gcCta: "Post a sub-trade package — free",
     gcPick: "Or start from one contract:",
     gcFor: "Post packages for this contract",
@@ -127,6 +134,8 @@ const fr: typeof en = {
   packages: {
     intro:
       "Lots publiés par des entrepreneurs généraux sur PMRFP, un corps de métier par lot. Les entrepreneurs locaux correspondants reçoivent un courriel le jour même de la publication de chaque lot.",
+    introBoard:
+      "Lots publiés par des entrepreneurs généraux sur PMRFP, un corps de métier par lot. Les entrepreneurs peuvent les trouver sur la plateforme. Les membres Trade Pro à qui ils correspondent les reçoivent dans leur prochain courriel du matin.",
     none: "Aucun lot ouvert pour le moment. Dès qu'un entrepreneur en publie un, il apparaît ici le jour de sa mise en ligne.",
     quotesDue: "Prix demandés pour le {date}",
     project: "Projet : {name}",
@@ -168,6 +177,7 @@ const fr: typeof en = {
       "Publiez un lot par corps de métier : portée, chantier et date limite des prix.",
       "Après une brève vérification, il est mis en ligne, et les entrepreneurs locaux correspondants reçoivent un courriel le jour même de sa publication.",
     ],
+    lastStepBoard: "Après une brève vérification, il est mis en ligne sur la plateforme, où les entrepreneurs peuvent le trouver. Les membres Trade Pro à qui il correspond le reçoivent dans leur prochain courriel du matin.",
     free: "Gratuit pour les entrepreneurs. Aucuns frais, aucun contrat, aucun paiement par demande.",
     cta: "Publier un lot de sous-traitance — gratuit",
     more: "Comment ça marche pour les entrepreneurs généraux",
@@ -193,6 +203,8 @@ const fr: typeof en = {
     gcTitle: "C'est votre entreprise?",
     gcBody:
       "Publiez gratuitement un lot de sous-traitance pour n'importe lequel de ces contrats. Il affiche le contrat public auquel il se rattache, pour que les sous-traitants sachent que le chantier est réel, et les entrepreneurs locaux correspondants reçoivent un courriel le jour même de sa publication.",
+    gcBodyBoard:
+      "Publiez gratuitement un lot de sous-traitance pour n'importe lequel de ces contrats. Il affiche le contrat public auquel il se rattache, pour que les sous-traitants sachent que le chantier est réel. Les entrepreneurs peuvent le trouver sur la plateforme, et les membres Trade Pro à qui il correspond le reçoivent dans leur prochain courriel du matin.",
     gcCta: "Publier un lot de sous-traitance — gratuit",
     gcPick: "Ou partez d'un contrat :",
     gcFor: "Publier des lots pour ce contrat",
@@ -226,6 +238,8 @@ const es: typeof en = {
   packages: {
     intro:
       "Paquetes publicados en PMRFP por contratistas generales, un oficio por paquete. Los contratistas locales que coinciden reciben un correo el mismo día en que se publica cada uno.",
+    introBoard:
+      "Paquetes publicados en PMRFP por contratistas generales, un oficio por paquete. Los contratistas pueden encontrarlos en el tablero. Los miembros de Trade Pro a quienes les corresponden los reciben en su próximo correo de la mañana.",
     none: "No hay paquetes abiertos en este momento. Cuando un contratista publique uno, aparecerá aquí el día en que se publique.",
     quotesDue: "Cotizaciones hasta el {date}",
     project: "Proyecto: {name}",
@@ -267,6 +281,7 @@ const es: typeof en = {
       "Publique un paquete por oficio: alcance, obra y fecha límite de cotizaciones.",
       "Tras una revisión rápida se publica en el tablero, y los contratistas locales que coinciden reciben un correo el mismo día en que se publica.",
     ],
+    lastStepBoard: "Tras una revisión rápida se publica en el tablero, donde los contratistas pueden encontrarlo. Los miembros de Trade Pro a quienes les corresponde lo reciben en su próximo correo de la mañana.",
     free: "Gratis para contratistas. Sin tarifas, sin contrato, sin cobros por contacto.",
     cta: "Publicar un paquete de subcontratación — gratis",
     more: "Cómo funciona para contratistas generales",
@@ -292,6 +307,8 @@ const es: typeof en = {
     gcTitle: "¿Es su empresa?",
     gcBody:
       "Publique gratis un paquete de subcontratación para cualquiera de estos contratos. Muestra el contrato público al que pertenece, para que los oficios sepan que la obra es real, y los contratistas locales que coinciden reciben un correo el mismo día en que se publica.",
+    gcBodyBoard:
+      "Publique gratis un paquete de subcontratación para cualquiera de estos contratos. Muestra el contrato público al que pertenece, para que los oficios sepan que la obra es real. Los contratistas pueden encontrarlo en el tablero, y los miembros de Trade Pro a quienes les corresponde lo reciben en su próximo correo de la mañana.",
     gcCta: "Publicar un paquete de subcontratación — gratis",
     gcPick: "O empiece desde un contrato:",
     gcFor: "Publicar paquetes para este contrato",

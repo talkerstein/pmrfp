@@ -17,7 +17,7 @@ import {
   askDecision, checkQuestionDeadline, cleanAnswer, cleanInviteEmail, cleanQuestion, dayStartToronto, emailInviteDecision,
   inviteBudget, INVITE_DAILY_MAX, planAddendum, planTradeInvites, todayToronto, townInvitesEnabled, townQaEmailsEnabled, type LogEvent,
 } from "./rules";
-import { isClosed, townClosesAt } from "./sealed";
+import { isClosed, townClosesAt, townToday } from "./sealed";
 import type { EmailInviteResult, InvitePreview, InviteRunResult, TownJob, TownJobDetail, TownJobSummary } from "./server";
 
 const townJobColumns = "id,title,slug,summary,status,source_type,post_kind,buyer_key,buyer_name,official_url,official_portal,deadline,question_deadline,posted_by_user_id,posted_by_organization_id,poster_lang,created_at,published_at,sealed";
@@ -196,7 +196,7 @@ export async function loadNativePublicTownJob(id: string, db: D1Binding = vpsApp
 }
 
 export async function askNativeTownQuestion(job: TownJob, actor: string, org: string | null, raw: unknown, lang: EmailLang, db: D1Binding = vpsAppDatabase()) {
-  const today = todayToronto();
+  const today = townToday(job.buyer_key);
   const refusal = askDecision({ signedIn:true,job,userId:actor,organizationId:org,today });
   if (refusal) return { ok:false,error:refusal } as const;
   const question = cleanQuestion(raw);

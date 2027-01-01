@@ -1,7 +1,10 @@
 import Link from "@/i18n/link";
 import { requireRole } from "@/lib/access/access";
 import { AssistantCard, connectedAssistants } from "@/components/assistant/connections";
+import { OpportunityEmailsToggle } from "@/components/dashboard/opportunity-emails-toggle";
 import { PageHeader } from "@/components/dashboard/stat-card";
+import { readOpportunityEmails } from "@/lib/dashboard/opportunity-emails";
+import { fmt } from "@/i18n/format";
 import { getT, setLangFrom } from "@/i18n/server";
 import type { Metadata } from "next";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -12,19 +15,12 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   return { title: getDictionary(hasLocale(lang) ? lang : "en").dash.meta.settings };
 }
 
-const NOTIFICATIONS = [
-  { id: "new-rfps", key: "newRfps", defaultChecked: true },
-  { id: "interest-updates", key: "interestUpdates", defaultChecked: true },
-  { id: "intro-requests", key: "introRequests", defaultChecked: true },
-  { id: "product", key: "product", defaultChecked: false },
-] as const;
-
 export default async function SettingsPage({ params, searchParams }: { params: Promise<object>; searchParams: Promise<{ assistant?: string }> }) {
   await setLangFrom(params);
   const t = getT("dash").settings;
   const session = await requireRole(["trade", "supplier"]);
   const { profile } = session;
-  const connected = await connectedAssistants(session);
+  const [connected, emails] = await Promise.all([connectedAssistants(session), readOpportunityEmails(session.userId, profile.email)]);
 
   return (
     <div className="space-y-6">
@@ -52,14 +48,10 @@ export default async function SettingsPage({ params, searchParams }: { params: P
 
       <div className="rounded-lg border border-border bg-card p-6">
         <h2 className="text-base font-semibold">{t.notifications}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">{t.notificationsHint}</p>
-        <div className="mt-4 space-y-3">
-          {NOTIFICATIONS.map((n) => (
-            <label key={n.id} className="flex items-center gap-2.5 text-sm">
-              <input type="checkbox" defaultChecked={n.defaultChecked} className="size-4" />
-              {t.options[n.key]}
-            </label>
-          ))}
+        {emails && <p className="mt-1 text-sm text-muted-foreground">{t.notificationsHint}</p>}
+        <div className="mt-4">
+          {emails ? <OpportunityEmailsToggle on={emails.on} label={t.newRfps} saved={t.saved} failed={t.saveFailed} /> : <p className="text-sm">{t.notRead}</p>}
+          {emails?.blocked && <p className="mt-2 text-sm" data-emails="blocked">{fmt(t.blocked, { email: profile.email })}</p>}
         </div>
       </div>
 
